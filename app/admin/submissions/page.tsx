@@ -1,0 +1,285 @@
+import { createClient } from "@supabase/supabase-js";
+
+// אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+type SearchParams = { token?: string | string[] };
+
+type SubmitterType = "resident" | "business";
+type SubmissionStatus = "pending" | "needs_info" | "approved" | "rejected";
+
+type SubmissionRow = {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  status: string;
+  submitter_type: string;
+  submitter_name: string;
+  contact_info: string;
+  request_details: string;
+  suggested_business_name: string | null;
+  suggested_category: string | null;
+  city: string;
+  source: string;
+  consent_given: boolean;
+  admin_notes: string | null;
+};
+
+const SUBMITTER_TYPE_LABEL: Record<SubmitterType, string> = {
+  resident: "תושב/ת",
+  business: "בעל/ת עסק",
+};
+
+const STATUS_LABEL: Record<SubmissionStatus, string> = {
+  pending: "ממתין",
+  needs_info: "צריך השלמה",
+  approved: "אושר",
+  rejected: "נדחה",
+};
+
+const STATUS_BADGE: Record<SubmissionStatus, string> = {
+  pending:
+    "border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] text-[#FBBF24]",
+  needs_info:
+    "border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.12)] text-[#9AA9FF]",
+  approved:
+    "border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] text-[#2DD4BF]",
+  rejected:
+    "border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.12)] text-[#FCA5A5]",
+};
+
+function formatDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString("he-IL", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return iso;
+  }
+}
+
+export default async function AdminSubmissionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+  const tokenParam =
+    typeof params.token === "string" ? params.token.trim() : "";
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+
+  // טוקן חייב להיות מוגדר בסביבה ולהתאים בדיוק לערך שנשלח. אחרת — אין גישה,
+  // לא טוענים נתונים, ולא חושפים אם הסיבה היא טוקן חסר/חסום או הגדרה חסרה.
+  const hasAccess =
+    expectedToken.length > 0 &&
+    tokenParam.length > 0 &&
+    tokenParam === expectedToken;
+
+  if (!hasAccess) {
+    return (
+      <Shell>
+        <AccessDenied />
+      </Shell>
+    );
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return (
+      <Shell>
+        <MissingConfig />
+      </Shell>
+    );
+  }
+
+  const supabase = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data, error } = await supabase
+    .from("business_submissions")
+    .select(
+      "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes"
+    )
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    return (
+      <Shell>
+        <FetchError />
+      </Shell>
+    );
+  }
+
+  const submissions = (data ?? []) as SubmissionRow[];
+
+  return (
+    <Shell>
+      {submissions.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <ul className="grid gap-4 lg:grid-cols-2" aria-label="פניות הצטרפות">
+          {submissions.map((submission) => (
+            <li key={submission.id}>
+              <SubmissionCard submission={submission} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      dir="rtl"
+      className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]"
+    >
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8"
+      >
+        <header className="mb-8 space-y-2">
+          <p className="text-sm font-semibold text-[#4F6FE8]">ניהול</p>
+          <h1 className="text-3xl font-semibold leading-tight">פניות הצטרפות</h1>
+          <p className="text-base leading-7 text-[#9DA3C8]">
+            כאן יוצגו עסקים ותושבים שהשאירו פרטים דרך האתר.
+          </p>
+        </header>
+        {children}
+      </main>
+    </div>
+  );
+}
+
+function AccessDenied() {
+  return (
+    <div className="rounded-2xl border border-[rgba(239,68,68,0.3)] bg-[rgba(239,68,68,0.08)] px-5 py-12 text-center">
+      <p className="text-2xl font-semibold text-[#FCA5A5]">אין גישה</p>
+    </div>
+  );
+}
+
+function MissingConfig() {
+  return (
+    <div className="rounded-2xl border border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.08)] px-5 py-10 text-center text-[#FBBF24]">
+      <p className="text-base leading-7">
+        חסר חיבור מאובטח לניהול הפניות. בדקו משתני סביבה.
+      </p>
+    </div>
+  );
+}
+
+function FetchError() {
+  return (
+    <div className="rounded-2xl border border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.08)] px-5 py-10 text-center text-[#FBBF24]">
+      <p className="text-base leading-7">
+        שגיאה בטעינת הפניות. בדקו את החיבור למסד הנתונים.
+      </p>
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] px-5 py-12 text-center">
+      <p className="text-base leading-7 text-[#9DA3C8]">
+        עדיין אין פניות להצגה.
+      </p>
+    </div>
+  );
+}
+
+function SubmissionCard({ submission }: { submission: SubmissionRow }) {
+  const statusKey = submission.status as SubmissionStatus;
+  const submitterKey = submission.submitter_type as SubmitterType;
+
+  const statusLabel = STATUS_LABEL[statusKey] ?? submission.status;
+  const statusBadge = STATUS_BADGE[statusKey] ?? STATUS_BADGE.pending;
+  const submitterLabel =
+    SUBMITTER_TYPE_LABEL[submitterKey] ?? submission.submitter_type;
+
+  return (
+    <article className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)]">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusBadge}`}
+          >
+            {statusLabel}
+          </span>
+          <span className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1 text-xs font-medium text-[#9DA3C8]">
+            {submitterLabel}
+          </span>
+        </div>
+        <time
+          className="text-xs text-[#5B6080]"
+          dateTime={submission.created_at}
+        >
+          תאריך פנייה: {formatDate(submission.created_at)}
+        </time>
+      </header>
+
+      <dl className="space-y-2 text-sm leading-7">
+        <Field label="שם" value={submission.submitter_name} />
+        <Field label="פרטי קשר" value={submission.contact_info} />
+        <Field
+          label="פירוט / המלצה"
+          value={submission.request_details}
+          multiline
+        />
+        <Field
+          label="שם עסק מוצע"
+          value={submission.suggested_business_name}
+        />
+        <Field label="קטגוריה" value={submission.suggested_category} />
+        <Field label="עיר" value={submission.city} />
+        <Field label="מקור" value={submission.source} />
+        <Field label="הסכמה" value={submission.consent_given ? "כן" : "לא"} />
+        <Field
+          label="הערות אדמין"
+          value={submission.admin_notes}
+          multiline
+        />
+      </dl>
+
+      <footer className="space-y-1 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
+        <p>עודכן לאחרונה: {formatDate(submission.updated_at)}</p>
+        <p className="break-all">מזהה פנייה: {submission.id}</p>
+      </footer>
+    </article>
+  );
+}
+
+function Field({
+  label,
+  value,
+  multiline = false,
+}: {
+  label: string;
+  value: string | null | undefined;
+  multiline?: boolean;
+}) {
+  const display = value && value.toString().trim().length > 0 ? value : "—";
+  return (
+    <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+      <dt className="min-w-[7rem] shrink-0 text-xs font-semibold text-[#5B6080]">
+        {label}
+      </dt>
+      <dd
+        className={`text-[#EEF0FF] ${multiline ? "whitespace-pre-line" : ""}`}
+      >
+        {display}
+      </dd>
+    </div>
+  );
+}
