@@ -14,7 +14,10 @@ import {
   getOpenBusinesses,
 } from "@/lib/mock-data";
 import {
+  buildSubmissionSuccessMessage,
   initialBusinessSubmissionFormState,
+  isLikelyValidUrl,
+  normalizeUrl,
   submissionCategories,
   type BusinessSubmissionFormState,
   type BusinessSubmissionInsert,
@@ -55,6 +58,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [joinNotice, setJoinNotice] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string>("");
 
   const visibleCategories = getCategoriesWithBusinesses();
   const openBusinesses = getOpenBusinesses().slice(0, 3);
@@ -98,6 +102,19 @@ export default function HomePage() {
       return;
     }
 
+    // Step 1.11: soft validation for optional URL fields (business only).
+    // Empty is always allowed; we only reject inputs that clearly are not URLs.
+    if (isBusinessSubmission) {
+      if (!isLikelyValidUrl(formData.website_url)) {
+        setJoinNotice("כתובת אתר אינטרנט נראית לא תקינה. אפשר להשאיר ריק או לתקן ולנסות שוב.");
+        return;
+      }
+      if (!isLikelyValidUrl(formData.social_url)) {
+        setJoinNotice("הקישור לפייסבוק / אינסטגרם נראה לא תקין. אפשר להשאיר ריק או לתקן ולנסות שוב.");
+        return;
+      }
+    }
+
     setLoading(true);
 
     try {
@@ -117,6 +134,13 @@ export default function HomePage() {
         throw new Error("Missing Supabase public configuration.");
       }
 
+      // Helper: keep optional text fields nullable. Resident submissions get
+      // null for all business-only fields regardless of state.
+      const nullableText = (value: string): string | null => {
+        const trimmed = value.trim();
+        return trimmed.length > 0 ? trimmed : null;
+      };
+
       const submission: BusinessSubmissionInsert = {
         submitter_type: formData.submitter_type,
         submitter_name: formData.submitter_name.trim(),
@@ -130,6 +154,28 @@ export default function HomePage() {
         status: "pending",
         source: "homepage",
         consent_given: formData.consent_given,
+        // Step 1.11: optional business details — null for residents.
+        business_address: isBusinessSubmission
+          ? nullableText(formData.business_address)
+          : null,
+        neighborhood: isBusinessSubmission
+          ? nullableText(formData.neighborhood)
+          : null,
+        public_phone: isBusinessSubmission
+          ? nullableText(formData.public_phone)
+          : null,
+        public_whatsapp: isBusinessSubmission
+          ? nullableText(formData.public_whatsapp)
+          : null,
+        opening_hours_text: isBusinessSubmission
+          ? nullableText(formData.opening_hours_text)
+          : null,
+        website_url: isBusinessSubmission
+          ? normalizeUrl(formData.website_url)
+          : null,
+        social_url: isBusinessSubmission
+          ? normalizeUrl(formData.social_url)
+          : null,
       };
 
       const supabase = createClient(cleanUrl, cleanKey);
@@ -139,6 +185,7 @@ export default function HomePage() {
         throw error;
       }
 
+      setSuccessMessage(buildSubmissionSuccessMessage(submission));
       setSubmitted(true);
       setFormData(initialBusinessSubmissionFormState);
     } catch (error) {
@@ -531,6 +578,161 @@ export default function HomePage() {
                     </div>
                   ) : null}
 
+                  {isBusinessSubmission ? (
+                    <section
+                      aria-labelledby="business-optional-title"
+                      className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4"
+                    >
+                      <div className="space-y-1">
+                        <h3
+                          id="business-optional-title"
+                          className="text-sm font-semibold text-[#EEF0FF]"
+                        >
+                          פרטים שיעזרו לנו לאשר את העסק מהר יותר
+                        </h3>
+                        <p className="text-xs leading-6 text-[#9DA3C8]">
+                          כל השדות אופציונליים. כל פרט שתמלאו יקצר לנו את זמן הבדיקה. הפרטים לא מוצגים באתר עד אישור.
+                        </p>
+                      </div>
+
+                      <div className="space-y-2">
+                        <label
+                          className="block text-sm font-medium text-[#EEF0FF]"
+                          htmlFor="join-business-address"
+                        >
+                          כתובת העסק בעיר
+                        </label>
+                        <input
+                          id="join-business-address"
+                          type="text"
+                          value={formData.business_address}
+                          onChange={(event) =>
+                            updateFormData({ business_address: event.target.value })
+                          }
+                          placeholder="הרצל 12, באר יעקב"
+                          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label
+                          className="block text-sm font-medium text-[#EEF0FF]"
+                          htmlFor="join-neighborhood"
+                        >
+                          אזור / שכונה
+                        </label>
+                        <input
+                          id="join-neighborhood"
+                          type="text"
+                          value={formData.neighborhood}
+                          onChange={(event) =>
+                            updateFormData({ neighborhood: event.target.value })
+                          }
+                          placeholder="מרכז העיר / נווה דורון / פארק המושבה"
+                          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label
+                          className="block text-sm font-medium text-[#EEF0FF]"
+                          htmlFor="join-public-phone"
+                        >
+                          טלפון לפרסום באתר
+                        </label>
+                        <input
+                          id="join-public-phone"
+                          type="tel"
+                          value={formData.public_phone}
+                          onChange={(event) =>
+                            updateFormData({ public_phone: event.target.value })
+                          }
+                          placeholder="03-1234567 או 050-1234567"
+                          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label
+                          className="block text-sm font-medium text-[#EEF0FF]"
+                          htmlFor="join-public-whatsapp"
+                        >
+                          וואטסאפ לפרסום באתר
+                        </label>
+                        <input
+                          id="join-public-whatsapp"
+                          type="tel"
+                          value={formData.public_whatsapp}
+                          onChange={(event) =>
+                            updateFormData({ public_whatsapp: event.target.value })
+                          }
+                          placeholder="050-1234567"
+                          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label
+                          className="block text-sm font-medium text-[#EEF0FF]"
+                          htmlFor="join-opening-hours"
+                        >
+                          שעות פעילות
+                        </label>
+                        <textarea
+                          id="join-opening-hours"
+                          value={formData.opening_hours_text}
+                          onChange={(event) =>
+                            updateFormData({ opening_hours_text: event.target.value })
+                          }
+                          placeholder="ראשון–חמישי 09:00–18:00, שישי 09:00–13:00"
+                          className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label
+                          className="block text-sm font-medium text-[#EEF0FF]"
+                          htmlFor="join-website"
+                        >
+                          אתר אינטרנט, אם יש
+                        </label>
+                        <input
+                          id="join-website"
+                          type="text"
+                          inputMode="url"
+                          autoComplete="url"
+                          value={formData.website_url}
+                          onChange={(event) =>
+                            updateFormData({ website_url: event.target.value })
+                          }
+                          placeholder="example.co.il"
+                          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label
+                          className="block text-sm font-medium text-[#EEF0FF]"
+                          htmlFor="join-social"
+                        >
+                          פייסבוק / אינסטגרם, אם יש
+                        </label>
+                        <input
+                          id="join-social"
+                          type="text"
+                          inputMode="url"
+                          autoComplete="url"
+                          value={formData.social_url}
+                          onChange={(event) =>
+                            updateFormData({ social_url: event.target.value })
+                          }
+                          placeholder="facebook.com/... או instagram.com/..."
+                          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        />
+                      </div>
+                    </section>
+                  ) : null}
+
                   <label className="flex items-start gap-3 rounded-2xl border border-[rgba(99,108,200,0.25)] bg-[#111220] p-3 text-sm leading-7 text-[#9DA3C8]">
                     <input
                       required
@@ -563,11 +765,11 @@ export default function HomePage() {
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#2DD4BF] bg-[rgba(45,212,191,0.12)] text-3xl text-[#2DD4BF]">
                     ✓
                   </div>
-                  <h3 className="text-2xl font-semibold text-[#EEF0FF]">
-                    הפרטים נשלחו. תודה!
-                  </h3>
-                  <p className="text-base leading-7 text-[#9DA3C8]">
-                    נחזור אליכם אם נצטרך מידע נוסף.
+                  <p
+                    aria-live="polite"
+                    className="mx-auto max-w-md text-lg font-semibold leading-8 text-[#EEF0FF]"
+                  >
+                    {successMessage}
                   </p>
                 </div>
               )}

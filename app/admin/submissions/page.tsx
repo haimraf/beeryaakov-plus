@@ -26,6 +26,14 @@ type SubmissionRow = {
   source: string;
   consent_given: boolean;
   admin_notes: string | null;
+  // Step 1.11: optional business details (nullable, business-only).
+  business_address: string | null;
+  neighborhood: string | null;
+  public_phone: string | null;
+  public_whatsapp: string | null;
+  opening_hours_text: string | null;
+  website_url: string | null;
+  social_url: string | null;
 };
 
 const SUBMITTER_TYPE_LABEL: Record<SubmitterType, string> = {
@@ -108,7 +116,7 @@ export default async function AdminSubmissionsPage({
   const { data, error } = await supabase
     .from("business_submissions")
     .select(
-      "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes"
+      "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
     )
     .order("created_at", { ascending: false })
     .limit(100);
@@ -255,6 +263,34 @@ function SubmissionCard({
         <Field label="הסכמה" value={submission.consent_given ? "כן" : "לא"} />
       </dl>
 
+      {submission.submitter_type === "business" ? (
+        <section
+          aria-label="פרטי עסק (אופציונלי)"
+          className="space-y-2 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-3"
+        >
+          <h3 className="text-xs font-semibold text-[#9DA3C8]">
+            פרטי עסק (אופציונלי)
+          </h3>
+          <dl className="space-y-2 text-sm leading-7">
+            <Field label="כתובת" value={submission.business_address} />
+            <Field label="אזור / שכונה" value={submission.neighborhood} />
+            <Field label="טלפון לפרסום" value={submission.public_phone} />
+            <Field label="וואטסאפ לפרסום" value={submission.public_whatsapp} />
+            <Field
+              label="שעות פעילות"
+              value={submission.opening_hours_text}
+              multiline
+            />
+            <Field label="אתר אינטרנט" value={submission.website_url} link />
+            <Field
+              label="פייסבוק / אינסטגרם"
+              value={submission.social_url}
+              link
+            />
+          </dl>
+        </section>
+      ) : null}
+
       <section
         aria-label="ניהול פנייה"
         className="space-y-2 border-t border-[rgba(99,108,200,0.18)] pt-3"
@@ -280,12 +316,16 @@ function Field({
   label,
   value,
   multiline = false,
+  link = false,
 }: {
   label: string;
   value: string | null | undefined;
   multiline?: boolean;
+  link?: boolean;
 }) {
-  const display = value && value.toString().trim().length > 0 ? value : "—";
+  const trimmed = value?.toString().trim() ?? "";
+  const hasValue = trimmed.length > 0;
+
   return (
     <div className="flex flex-wrap gap-2 sm:flex-nowrap">
       <dt className="min-w-[7rem] shrink-0 text-xs font-semibold text-[#5B6080]">
@@ -294,7 +334,22 @@ function Field({
       <dd
         className={`text-[#EEF0FF] ${multiline ? "whitespace-pre-line" : ""}`}
       >
-        {display}
+        {hasValue ? (
+          link && /^https?:\/\//i.test(trimmed) ? (
+            <a
+              href={trimmed}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="break-all text-[#9AA9FF] underline decoration-[rgba(154,169,255,0.4)] underline-offset-4 hover:text-[#EEF0FF]"
+            >
+              {trimmed}
+            </a>
+          ) : (
+            trimmed
+          )
+        ) : (
+          "—"
+        )}
       </dd>
     </div>
   );
