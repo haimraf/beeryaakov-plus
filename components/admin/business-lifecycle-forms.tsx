@@ -58,7 +58,7 @@ export function UnpublishBusinessForm({ businessId, token }: CommonProps) {
 }
 
 /**
- * "ארכוון" — any state (except archived) → archived. Used when a business
+ * "העבר לארכיון" — any state (except archived) → archived. Used when a business
  * closed permanently or asked to be removed entirely.
  */
 export function ArchiveBusinessForm({ businessId, token }: CommonProps) {
@@ -76,7 +76,7 @@ export function ArchiveBusinessForm({ businessId, token }: CommonProps) {
         disabled={isPending}
         className="rounded-xl border border-[rgba(99,108,200,0.4)] bg-[rgba(99,108,200,0.08)] px-3 py-1.5 text-xs font-semibold text-[#9DA3C8] transition hover:bg-[rgba(99,108,200,0.16)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isPending ? "מעביר לארכיון..." : "ארכוון"}
+        {isPending ? "מעביר לארכיון..." : "העבר לארכיון"}
       </button>
       <ResultMessage
         state={state}
