@@ -56,7 +56,20 @@ export default function SiteFooter() {
             BY+ הוא מיזם פרטי ועצמאי, לא אתר רשמי של עיריית באר יעקב. המאגר
             נבנה בהדרגה, ועסקים יוצגו באתר רק לאחר בדיקה ואישור.
           </p>
-          <p className="whitespace-nowrap">© {year} BY+</p>
+          <div className="space-y-1 md:text-left">
+            <p className="whitespace-nowrap">© {year} BY+</p>
+            <p>
+              נבנה באהבה על ידי{" "}
+              <a
+                href="https://studio-haim.com/"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="font-semibold text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+              >
+                Studio Haim
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>
