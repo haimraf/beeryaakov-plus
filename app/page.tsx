@@ -12,22 +12,20 @@ export default function LandingPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    
-    // בדיקת דבאג - תראה מה מופיע בקונסול בלחיצה
-    console.log("Checking Env:", {
-      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
-      key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? "EXISTS" : "MISSING"
-    })
 
     try {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-      const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
+      const rawKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
 
-      if (!supabaseUrl || !supabaseAnonKey) {
-        throw new Error("משתני הסביבה (URL או Key) לא נמצאו בדפדפן")
+      // חילוץ אגרסיבי: מחפש רק את כתובת ה-URL ומתעלם מכל מסגרת של Markdown או רווחים
+      const cleanUrl = rawUrl.match(/https:\/\/[a-zA-Z0-9-]+\.supabase\.co/)?.[0] || rawUrl.trim()
+      const cleanKey = rawKey.trim()
+
+      if (!cleanUrl || !cleanKey) {
+        throw new Error("משתני הסביבה לא הוגדרו נכון. הכתובת שנמצאה: " + cleanUrl)
       }
 
-      const supabase = createClient(supabaseUrl, supabaseAnonKey)
+      const supabase = createClient(cleanUrl, cleanKey)
 
       const { error } = await supabase
         .from('leads')
@@ -40,7 +38,6 @@ export default function LandingPage() {
       console.error('Submission Error:', err)
       alert('שגיאה: ' + err.message)
     } finally {
-      // משחרר את הכפתור בכל מקרה
       setLoading(false)
     }
   }
@@ -74,7 +71,8 @@ export default function LandingPage() {
                 <input 
                   required
                   type="text" 
-                  className="w-full bg-white bg-opacity-20 rounded-xl p-3 border-none placeholder-blue-200 focus:ring-2 focus:ring-blue-400"
+                  /* הוספתי text-white כדי שהטקסט יהיה קריא */
+                  className="w-full bg-white bg-opacity-20 rounded-xl p-3 border-none text-white placeholder-blue-200 focus:ring-2 focus:ring-blue-400"
                   placeholder="הזינו כאן..."
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                 />
@@ -85,7 +83,8 @@ export default function LandingPage() {
                 <input 
                   required
                   type="text" 
-                  className="w-full bg-white bg-opacity-20 rounded-xl p-3 border-none placeholder-blue-200 focus:ring-2 focus:ring-blue-400"
+                  /* הוספתי text-white כדי שהטקסט יהיה קריא */
+                  className="w-full bg-white bg-opacity-20 rounded-xl p-3 border-none text-white placeholder-blue-200 focus:ring-2 focus:ring-blue-400"
                   placeholder="05X-XXXXXXX"
                   onChange={(e) => setFormData({...formData, contact_info: e.target.value})}
                 />
