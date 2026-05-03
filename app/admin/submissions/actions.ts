@@ -9,6 +9,7 @@ import {
   makeUniqueSlug,
   type BusinessRow,
 } from "@/lib/businesses";
+import { isLikelyValidUrl, normalizeUrl } from "@/lib/submissions";
 
 // רשימת סטטוסים מותרים — חייבת להיות זהה לסכמת ה-DB
 // (constraint business_submissions_status_check ב-001_create_business_submissions.sql).
@@ -386,4 +387,430 @@ export async function publishBusinessFromForm(
   formData: FormData
 ): Promise<PublishBusinessResult> {
   return publishBusiness(formData);
+}
+
+// =====================================================================
+// Step 1.13: edit / unpublish / archive / restore / delete a business.
+//
+// Each action validates the admin token before touching the DB. The
+// service role client bypasses RLS, but only this server-side surface
+// can reach it — there is no public path that exposes these actions.
+//
+// We re-fetch the row inside the action whenever the action is gated
+// on current state (e.g. unpublish is only valid from 'published'),
+// so the gate cannot be bypassed by stale UI snapshots.
+// =====================================================================
+
+export type UpdateBusinessResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason: "forbidden" | "invalid" | "config" | "not_found" | "db";
+    };
+
+type BusinessEditableInput = {
+  name: string;
+  category: string;
+  description: string;
+  address: string;
+  neighborhood: string;
+  public_phone: string;
+  public_whatsapp: string;
+  opening_hours_text: string;
+  website_url: string;
+  social_url: string;
+  launch_benefit_text: string;
+  admin_notes: string;
+};
+
+/**
+ * Edit the editable fields of a business. Does NOT change:
+ * - id, slug (stable for links)
+ * - source_submission_id, city
+ * - status (use unpublish/archive/restore/publish)
+ * - founder_*, verified_at, published_at, last_reviewed_at, created_at
+ *
+ * Required fields: name, category, description (NOT NULL in DB).
+ * URL fields are normalized (https:// added if missing) and lightly
+ * validated; empty input becomes NULL.
+ */
+export async function updateBusiness(
+  formData: FormData
+): Promise<UpdateBusinessResult> {
+  const token = String(formData.get("token") ?? "").trim();
+  const businessId = String(formData.get("business_id") ?? "").trim();
+
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  if (!isAdminTokenValid(token, expectedToken)) {
+    return { ok: false, reason: "forbidden" };
+  }
+
+  if (businessId.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  // Pull every editable input via FormData, with sane defaults so we never
+  // pass `undefined` to the DB.
+  const input: BusinessEditableInput = {
+    name: String(formData.get("name") ?? ""),
+    category: String(formData.get("category") ?? ""),
+    description: String(formData.get("description") ?? ""),
+    address: String(formData.get("address") ?? ""),
+    neighborhood: String(formData.get("neighborhood") ?? ""),
+    public_phone: String(formData.get("public_phone") ?? ""),
+    public_whatsapp: String(formData.get("public_whatsapp") ?? ""),
+    opening_hours_text: String(formData.get("opening_hours_text") ?? ""),
+    website_url: String(formData.get("website_url") ?? ""),
+    social_url: String(formData.get("social_url") ?? ""),
+    launch_benefit_text: String(formData.get("launch_benefit_text") ?? ""),
+    admin_notes: String(formData.get("admin_notes") ?? ""),
+  };
+
+  const trimmedName = input.name.trim();
+  const trimmedCategory = input.category.trim();
+  const trimmedDescription = input.description.trim();
+
+  // Required fields. Empty here means the form was submitted incomplete.
+  if (
+    trimmedName.length === 0 ||
+    trimmedCategory.length === 0 ||
+    trimmedDescription.length === 0
+  ) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  // Soft URL validation. Empty input is fine; bad input is rejected.
+  if (
+    !isLikelyValidUrl(input.website_url) ||
+    !isLikelyValidUrl(input.social_url)
+  ) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  const supabase = createServiceRoleClient();
+  if (!supabase) {
+    return { ok: false, reason: "config" };
+  }
+
+  // Helper: empty -> null, non-empty -> trimmed.
+  const nullableText = (value: string): string | null => {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  };
+
+  const updatePayload = {
+    name: trimmedName,
+    category: trimmedCategory,
+    description: trimmedDescription,
+    address: nullableText(input.address),
+    neighborhood: nullableText(input.neighborhood),
+    public_phone: nullableText(input.public_phone),
+    public_whatsapp: nullableText(input.public_whatsapp),
+    opening_hours_text: nullableText(input.opening_hours_text),
+    website_url: normalizeUrl(input.website_url),
+    social_url: normalizeUrl(input.social_url),
+    launch_benefit_text: nullableText(input.launch_benefit_text),
+    admin_notes: nullableText(input.admin_notes),
+    last_reviewed_at: new Date().toISOString(),
+  };
+
+  const { error, count } = await supabase
+    .from("businesses")
+    .update(updatePayload, { count: "exact" })
+    .eq("id", businessId);
+
+  if (error) {
+    return { ok: false, reason: "db" };
+  }
+  if (count === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  revalidatePath("/admin/submissions");
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function updateBusinessFromForm(
+  _prevState: UpdateBusinessResult | null,
+  formData: FormData
+): Promise<UpdateBusinessResult> {
+  return updateBusiness(formData);
+}
+
+export type UnpublishBusinessResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
+    };
+
+/**
+ * Move a business from 'published' back to 'draft'. We keep `published_at`
+ * intact (history) but reset the status so the row immediately disappears
+ * from the public homepage on the next render.
+ */
+export async function unpublishBusiness(
+  formData: FormData
+): Promise<UnpublishBusinessResult> {
+  const token = String(formData.get("token") ?? "").trim();
+  const businessId = String(formData.get("business_id") ?? "").trim();
+
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  if (!isAdminTokenValid(token, expectedToken)) {
+    return { ok: false, reason: "forbidden" };
+  }
+
+  if (businessId.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  const supabase = createServiceRoleClient();
+  if (!supabase) {
+    return { ok: false, reason: "config" };
+  }
+
+  const { data: business, error: fetchError } = await supabase
+    .from("businesses")
+    .select("status")
+    .eq("id", businessId)
+    .maybeSingle<{ status: string }>();
+
+  if (fetchError) {
+    return { ok: false, reason: "db" };
+  }
+  if (!business) {
+    return { ok: false, reason: "not_found" };
+  }
+  if (business.status !== "published") {
+    return { ok: false, reason: "wrong_state" };
+  }
+
+  const nowIso = new Date().toISOString();
+  const { error: updateError } = await supabase
+    .from("businesses")
+    .update({ status: "draft", last_reviewed_at: nowIso })
+    .eq("id", businessId);
+
+  if (updateError) {
+    return { ok: false, reason: "db" };
+  }
+
+  revalidatePath("/admin/submissions");
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function unpublishBusinessFromForm(
+  _prevState: UnpublishBusinessResult | null,
+  formData: FormData
+): Promise<UnpublishBusinessResult> {
+  return unpublishBusiness(formData);
+}
+
+export type ArchiveBusinessResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
+    };
+
+/**
+ * Archive a business. Allowed from any state except 'archived' itself.
+ * Hides it from the public homepage (RLS only allows reading 'published').
+ */
+export async function archiveBusiness(
+  formData: FormData
+): Promise<ArchiveBusinessResult> {
+  const token = String(formData.get("token") ?? "").trim();
+  const businessId = String(formData.get("business_id") ?? "").trim();
+
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  if (!isAdminTokenValid(token, expectedToken)) {
+    return { ok: false, reason: "forbidden" };
+  }
+
+  if (businessId.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  const supabase = createServiceRoleClient();
+  if (!supabase) {
+    return { ok: false, reason: "config" };
+  }
+
+  const { data: business, error: fetchError } = await supabase
+    .from("businesses")
+    .select("status")
+    .eq("id", businessId)
+    .maybeSingle<{ status: string }>();
+
+  if (fetchError) {
+    return { ok: false, reason: "db" };
+  }
+  if (!business) {
+    return { ok: false, reason: "not_found" };
+  }
+  if (business.status === "archived") {
+    return { ok: false, reason: "wrong_state" };
+  }
+
+  const nowIso = new Date().toISOString();
+  const { error: updateError } = await supabase
+    .from("businesses")
+    .update({ status: "archived", last_reviewed_at: nowIso })
+    .eq("id", businessId);
+
+  if (updateError) {
+    return { ok: false, reason: "db" };
+  }
+
+  revalidatePath("/admin/submissions");
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function archiveBusinessFromForm(
+  _prevState: ArchiveBusinessResult | null,
+  formData: FormData
+): Promise<ArchiveBusinessResult> {
+  return archiveBusiness(formData);
+}
+
+export type RestoreBusinessResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
+    };
+
+/**
+ * Restore an archived business back to 'draft' so the admin can re-review,
+ * edit and (if relevant) publish again.
+ */
+export async function restoreBusiness(
+  formData: FormData
+): Promise<RestoreBusinessResult> {
+  const token = String(formData.get("token") ?? "").trim();
+  const businessId = String(formData.get("business_id") ?? "").trim();
+
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  if (!isAdminTokenValid(token, expectedToken)) {
+    return { ok: false, reason: "forbidden" };
+  }
+
+  if (businessId.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  const supabase = createServiceRoleClient();
+  if (!supabase) {
+    return { ok: false, reason: "config" };
+  }
+
+  const { data: business, error: fetchError } = await supabase
+    .from("businesses")
+    .select("status")
+    .eq("id", businessId)
+    .maybeSingle<{ status: string }>();
+
+  if (fetchError) {
+    return { ok: false, reason: "db" };
+  }
+  if (!business) {
+    return { ok: false, reason: "not_found" };
+  }
+  if (business.status !== "archived") {
+    return { ok: false, reason: "wrong_state" };
+  }
+
+  const nowIso = new Date().toISOString();
+  const { error: updateError } = await supabase
+    .from("businesses")
+    .update({ status: "draft", last_reviewed_at: nowIso })
+    .eq("id", businessId);
+
+  if (updateError) {
+    return { ok: false, reason: "db" };
+  }
+
+  revalidatePath("/admin/submissions");
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function restoreBusinessFromForm(
+  _prevState: RestoreBusinessResult | null,
+  formData: FormData
+): Promise<RestoreBusinessResult> {
+  return restoreBusiness(formData);
+}
+
+export type DeleteBusinessDraftResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
+    };
+
+/**
+ * Hard-delete a business row. Defensively allowed only when status='draft'
+ * — published and archived rows have history we want to preserve. The
+ * source_submission_id FK uses ON DELETE SET NULL so submissions stay safe.
+ */
+export async function deleteBusinessDraft(
+  formData: FormData
+): Promise<DeleteBusinessDraftResult> {
+  const token = String(formData.get("token") ?? "").trim();
+  const businessId = String(formData.get("business_id") ?? "").trim();
+
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  if (!isAdminTokenValid(token, expectedToken)) {
+    return { ok: false, reason: "forbidden" };
+  }
+
+  if (businessId.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  const supabase = createServiceRoleClient();
+  if (!supabase) {
+    return { ok: false, reason: "config" };
+  }
+
+  const { data: business, error: fetchError } = await supabase
+    .from("businesses")
+    .select("status")
+    .eq("id", businessId)
+    .maybeSingle<{ status: string }>();
+
+  if (fetchError) {
+    return { ok: false, reason: "db" };
+  }
+  if (!business) {
+    return { ok: false, reason: "not_found" };
+  }
+  if (business.status !== "draft") {
+    return { ok: false, reason: "wrong_state" };
+  }
+
+  const { error: deleteError } = await supabase
+    .from("businesses")
+    .delete()
+    .eq("id", businessId);
+
+  if (deleteError) {
+    return { ok: false, reason: "db" };
+  }
+
+  revalidatePath("/admin/submissions");
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function deleteBusinessDraftFromForm(
+  _prevState: DeleteBusinessDraftResult | null,
+  formData: FormData
+): Promise<DeleteBusinessDraftResult> {
+  return deleteBusinessDraft(formData);
 }

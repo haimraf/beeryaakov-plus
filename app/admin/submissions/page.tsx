@@ -1,5 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 
+import BusinessEditForm from "@/components/admin/business-edit-form";
+import {
+  ArchiveBusinessForm,
+  DeleteBusinessDraftForm,
+  RestoreBusinessForm,
+  UnpublishBusinessForm,
+} from "@/components/admin/business-lifecycle-forms";
 import CreateBusinessDraftForm from "@/components/admin/create-business-draft-form";
 import PublishBusinessForm from "@/components/admin/publish-business-form";
 import SubmissionManagementForm from "@/components/admin/submission-management-form";
@@ -704,9 +711,9 @@ function BusinessDraftSection({
       ) : null}
 
       {/*
-        Draft-only UI: launch benefit text, readiness checklist, missing-items
-        summary, and the publish button. Published/archived rows show only the
-        header + identity + founder badges above.
+        Draft-only readiness UI: launch benefit, checklist, missing summary,
+        publish button. Published/archived rows skip this — they are already
+        past the readiness gate.
       */}
       {isDraft ? (
         <>
@@ -754,6 +761,47 @@ function BusinessDraftSection({
           ) : null}
         </>
       ) : null}
+
+      {/*
+        Step 1.13: editable form for all admin-mutable fields. Collapsed by
+        default via <details> so the section stays compact unless the admin
+        actively wants to make changes.
+      */}
+      {!isArchived ? (
+        <details className="group rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220]">
+          <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-xs font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+            <span className="mr-1 inline-block transition-transform group-open:rotate-90">
+              ▸
+            </span>
+            ערוך פרטי עסק
+          </summary>
+          <div className="border-t border-[rgba(99,108,200,0.18)] p-3">
+            <BusinessEditForm business={business} token={token} />
+          </div>
+        </details>
+      ) : null}
+
+      {/*
+        Step 1.13: lifecycle actions (unpublish/archive/restore/delete).
+        Visible buttons depend on current status:
+          - draft     → archive, delete
+          - published → unpublish, archive
+          - archived  → restore (no edit, no delete)
+      */}
+      <div className="flex flex-wrap gap-2 border-t border-[rgba(99,108,200,0.18)] pt-3">
+        {isPublished ? (
+          <UnpublishBusinessForm businessId={business.id} token={token} />
+        ) : null}
+        {!isArchived ? (
+          <ArchiveBusinessForm businessId={business.id} token={token} />
+        ) : null}
+        {isArchived ? (
+          <RestoreBusinessForm businessId={business.id} token={token} />
+        ) : null}
+        {isDraft ? (
+          <DeleteBusinessDraftForm businessId={business.id} token={token} />
+        ) : null}
+      </div>
     </section>
   );
 }
