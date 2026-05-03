@@ -1,21 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-// המטא-דאטה החדש של באר יעקב+
 export const metadata: Metadata = {
-  title: "באר יעקב+ | תשובה ב-10 שניות",
-  description: "כל העסקים, השירותים וההטבות של באר יעקב במקום אחד. המיזם הקהילתי העצמאי של העיר.",
+  title: "באר יעקב+ | BY+",
+  description:
+    "BY+ הוא מיזם מקומי עצמאי בבאר יעקב, הנמצא בשלב הצטרפות מוקדמת לבניית מאגר עסקים ושירותים לאחר בדיקה ואישור.",
 };
 
 export default function RootLayout({
@@ -24,15 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // הגדרת כיווניות לימין (RTL) ושפה לעברית (he)
-    <html
-      lang="he"
-      dir="rtl"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col font-sans">
-        {children}
-      </body>
+    <html lang="he" dir="rtl">
+      <body>{children}</body>
     </html>
   );
 }

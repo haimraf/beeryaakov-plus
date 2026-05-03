@@ -1,152 +1,435 @@
-"use client"
-import { useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
+"use client";
 
-export const dynamic = 'force-dynamic'
+import { createClient } from "@supabase/supabase-js";
+import { FormEvent, useState } from "react";
 
-export default function LandingPage() {
-  const [formData, setFormData] = useState({ name: '', contact_info: '', type: 'resident' })
-  const [loading, setLoading] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+import SearchForm from "@/components/home/search-form";
+import SiteFooter from "@/components/layout/site-footer";
+import SiteHeader from "@/components/layout/site-header";
+import PrivacyBanner from "@/components/privacy/privacy-banner";
+import {
+  businesses,
+  filterBusinesses,
+  getCategoriesWithBusinesses,
+  getOpenBusinesses,
+} from "@/lib/mock-data";
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
+type JoinFormState = {
+  name: string;
+  contact_info: string;
+  request_details: string;
+  type: "resident" | "business";
+};
+
+const initialJoinFormState: JoinFormState = {
+  name: "",
+  contact_info: "",
+  request_details: "",
+  type: "resident",
+};
+
+const trustSignals = ["יוזמה פרטית ועצמאית", "בדיקה ואישור לפני פרסום", "המאגר נפתח בהדרגה"];
+
+const howItWorksSteps = [
+  {
+    title: "משאירים פרטים",
+    text: "עסק או תושב שולחים פרטים דרך הטופס.",
+  },
+  {
+    title: "בודקים ידנית",
+    text: "מוודאים שהמידע אמיתי, ברור ורלוונטי לבאר יעקב.",
+  },
+  {
+    title: "עולים בהדרגה",
+    text: "עסקים מאושרים יופיעו באתר לפי קטגוריות, שעות פעילות ופרטי קשר.",
+  },
+];
+
+export default function HomePage() {
+  const hasLeadCaptureConfig = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
+  );
+  const [query, setQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [openNowOnly, setOpenNowOnly] = useState(false);
+  const [formData, setFormData] = useState<JoinFormState>(initialJoinFormState);
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [joinNotice, setJoinNotice] = useState<string | null>(null);
+
+  const visibleCategories = getCategoriesWithBusinesses();
+  const openBusinesses = getOpenBusinesses().slice(0, 3);
+  const hasVerifiedBusinesses = businesses.length > 0;
+  const hasActiveFilters =
+    query.trim().length > 0 || selectedCategory !== "" || openNowOnly;
+  const selectedCategoryLabel = visibleCategories.find(
+    (category) => category.slug === selectedCategory
+  )?.label;
+  const filteredBusinesses = filterBusinesses(businesses, {
+    query,
+    selectedCategory,
+    openNowOnly,
+  });
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setJoinNotice(null);
 
     try {
-      const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
-      const rawKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-
-      const cleanUrl = rawUrl.match(/https:\/\/[a-zA-Z0-9-]+\.supabase\.co/)?.[0] || rawUrl.trim()
-      const cleanKey = rawKey.trim()
-
-      if (!cleanUrl || !cleanKey) {
-        throw new Error("משתני הסביבה לא הוגדרו נכון.")
+      if (!hasLeadCaptureConfig) {
+        setJoinNotice("תודה, קיבלנו את הפרטים ונחזור אליכם לקראת ההשקה.");
+        return;
       }
 
-      const supabase = createClient(cleanUrl, cleanKey)
+      const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+      const rawKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
-      const { error } = await supabase
-        .from('leads')
-        .insert([formData])
+      const cleanUrl =
+        rawUrl.match(/https:\/\/[a-zA-Z0-9-]+\.supabase\.co/)?.[0] || rawUrl.trim();
+      const cleanKey = rawKey.trim();
 
-      if (error) throw error
-      
-      setSubmitted(true)
-    } catch (err: any) {
-      console.error('Submission Error:', err)
-      alert('שגיאה: ' + err.message)
+      if (!cleanUrl || !cleanKey) {
+        throw new Error("משתני הסביבה לא הוגדרו נכון.");
+      }
+
+      const supabase = createClient(cleanUrl, cleanKey);
+      const contactInfo = [
+        formData.contact_info,
+        formData.request_details ? `בקשה / המלצה: ${formData.request_details}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+      const { error } = await supabase.from("leads").insert([
+        {
+          name: formData.name,
+          contact_info: contactInfo,
+          type: formData.type,
+        },
+      ]);
+
+      if (error) {
+        throw error;
+      }
+
+      setSubmitted(true);
+      setFormData(initialJoinFormState);
+    } catch (error) {
+      console.error("Submission Error:", error);
+      const message =
+        error instanceof Error ? error.message : "אירעה שגיאה בשליחת הפרטים.";
+      setJoinNotice(`שגיאה: ${message}`);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   return (
-    <main className="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-950 font-sans text-right" dir="rtl">
-      
-      {/* רקע אנימטיבי - כדורי אור מטושטשים */}
-      <div className="absolute top-[-10%] right-[-5%] w-96 h-96 bg-blue-600 rounded-full mix-blend-screen filter blur-[128px] opacity-40 animate-pulse"></div>
-      <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-emerald-600 rounded-full mix-blend-screen filter blur-[128px] opacity-30 animate-pulse" style={{ animationDelay: '2s' }}></div>
-      <div className="absolute top-[20%] left-[20%] w-72 h-72 bg-indigo-600 rounded-full mix-blend-screen filter blur-[128px] opacity-30 animate-pulse" style={{ animationDelay: '4s' }}></div>
+    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+      <SiteHeader />
 
-      {/* תוכן מרכזי */}
-      <div className="relative z-10 w-full max-w-lg p-6">
-        
-        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/10 rounded-3xl p-8 sm:p-10 shadow-[0_8px_32px_0_rgba(0,0,0,0.4)]">
-          
-          {!submitted ? (
-            <div className="transition-all duration-500 ease-in-out">
-              <div className="text-center mb-10">
-                <div className="inline-block px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-emerald-400 text-sm font-medium tracking-wide mb-5 shadow-sm">
-                  🚀 פרויקט חדש יוצא לדרך
-                </div>
-                <h1 className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 mb-4 tracking-tight">
-                  באר יעקב<span className="text-emerald-500">+</span>
+      <main id="main-content" className="min-h-screen">
+        <section className="border-b border-[rgba(99,108,200,0.15)] bg-[#111220]">
+          <div className="mx-auto grid w-full max-w-6xl gap-7 px-4 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-12">
+            <div className="space-y-5">
+              <div className="space-y-3">
+                <p className="text-sm font-semibold text-[#4F6FE8]">
+                  BY+ | באר יעקב פלוס
+                </p>
+                <p className="text-sm font-medium text-[#9DA3C8]">
+                  יוזמה פרטית ועצמאית, לא אתר עירייה רשמי
+                </p>
+                <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-[#EEF0FF] sm:text-5xl">
+                  המדריך המקומי של באר יעקב.
                 </h1>
-                <p className="text-slate-400 text-lg leading-relaxed">
-                  הקהילה הדיגיטלית שתרכז הכל במקום אחד. המדריך המקיף לעסקים, תושבים והזדמנויות.
+                <p className="max-w-xl text-base leading-7 text-[#9DA3C8] sm:text-lg">
+                  המטרה: למצוא עסק, שירות או בעל מקצוע בעיר תוך 10 שניות.
+                </p>
+                <p className="max-w-xl rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
+                  המאגר נפתח בהדרגה. עסקים יוצגו באתר רק לאחר בדיקה ואישור.
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <ul className="flex flex-wrap gap-2 text-sm text-[#9DA3C8]" aria-label="עקרונות BY+">
+                {trustSignals.map((signal) => (
+                  <li
+                    key={signal}
+                    className="rounded-full border border-[rgba(99,108,200,0.2)] bg-[#161728] px-3 py-1.5"
+                  >
+                    {signal}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-[rgba(99,108,200,0.25)] bg-[#161728] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
+              <SearchForm
+                query={query}
+                selectedCategoryLabel={selectedCategoryLabel}
+                openNowOnly={openNowOnly}
+                resultCount={filteredBusinesses.length}
+                showOpenNowFilter={hasVerifiedBusinesses}
+                onQueryChange={setQuery}
+                onOpenNowOnlyChange={setOpenNowOnly}
+                onClearFilters={() => {
+                  setQuery("");
+                  setSelectedCategory("");
+                  setOpenNowOnly(false);
+                }}
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
+          {visibleCategories.length > 0 ? (
+            <section className="space-y-3" aria-labelledby="categories-title">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-300 mr-1">איך נגדיר אותך?</label>
-                  <div className="relative">
-                    <select 
-                      className="w-full bg-slate-900/50 border border-slate-700/50 rounded-xl p-4 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all shadow-inner hover:bg-slate-800/50"
-                      onChange={(e) => setFormData({...formData, type: e.target.value})}
-                      value={formData.type}
-                    >
-                      <option value="resident" className="bg-slate-900">🏠 תושב/ת העיר</option>
-                      <option value="business" className="bg-slate-900">💼 בעל/ת עסק</option>
-                    </select>
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                      ▼
-                    </div>
+                  <p className="text-sm font-semibold text-[#4F6FE8]">קטגוריות בעיר</p>
+                  <h2 id="categories-title" className="text-xl font-semibold text-[#EEF0FF]">
+                    מה מחפשים היום?
+                  </h2>
+                </div>
+
+                {selectedCategory ? (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory("")}
+                    className="rounded-full px-3 py-2 text-sm font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                  >
+                    כל הקטגוריות
+                  </button>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+
+          {openBusinesses.length > 0 ? (
+            <section className="space-y-3" aria-labelledby="open-now-title">
+              <p className="text-sm font-semibold text-[#4F6FE8]">פתוחים עכשיו</p>
+              <h2 id="open-now-title" className="text-xl font-semibold text-[#EEF0FF]">
+                פתוחים עכשיו וזמינים לתת שירות
+              </h2>
+            </section>
+          ) : null}
+
+          {hasActiveFilters ? (
+            <section className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] px-5 py-7 text-center shadow-[0_14px_40px_rgba(0,0,0,0.2)]">
+              <div className="mx-auto max-w-xl space-y-3">
+                <p className="text-sm font-semibold text-[#4F6FE8]">המאגר נפתח בהדרגה</p>
+                <h2 className="text-xl font-semibold text-[#EEF0FF]">
+                  עוד לא מצאנו התאמה
+                </h2>
+                <p className="text-base leading-7 text-[#9DA3C8]">
+                  לא מצאתם את העסק? שלחו לו קישור כדי שיופיע כאן
+                </p>
+                <a
+                  href="#join-byplus"
+                  className="inline-flex rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                >
+                  שלחו המלצה
+                </a>
+              </div>
+            </section>
+          ) : null}
+
+          {!hasVerifiedBusinesses && !hasActiveFilters ? (
+            <>
+              <section className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)]" aria-labelledby="founder-offer-title">
+                <div className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
+                  <div className="space-y-3">
+                    <p className="text-sm font-semibold text-[#4F6FE8]">הצעת השקה לעסקים</p>
+                    <h2 id="founder-offer-title" className="text-2xl font-semibold leading-tight text-[#EEF0FF]">
+                      50 העסקים הראשונים נכנסים לפני כולם 🚀
+                    </h2>
+                  </div>
+                  <div className="space-y-3 text-base leading-7 text-[#9DA3C8]">
+                    <p>
+                      בשלב ההצטרפות המוקדמת, 50 העסקים הראשונים מבאר יעקב יקבלו
+                      תג “מצטרף ראשון”, עדיפות בהופעה בתקופת ההשקה, ואפשרות
+                      להוסיף הטבת פתיחה לתושבים.
+                    </p>
+                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
+                      הפרסום באתר יתבצע רק לאחר בדיקה ואישור.
+                    </p>
                   </div>
                 </div>
+              </section>
 
+              <section
+                id="how-it-works"
+                className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)]"
+                aria-labelledby="how-it-works-title"
+              >
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-300 mr-1">שם מלא / שם העסק</label>
-                  <input 
-                    required
-                    type="text" 
-                    className="w-full bg-slate-900/50 border border-slate-700/50 rounded-xl p-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all shadow-inner hover:bg-slate-800/50"
-                    placeholder="ישראל ישראלי"
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  />
+                  <p className="text-sm font-semibold text-[#4F6FE8]">תהליך ההצטרפות</p>
+                  <h2 id="how-it-works-title" className="text-2xl font-semibold leading-tight text-[#EEF0FF]">
+                    איך זה עובד?
+                  </h2>
                 </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-300 mr-1">איך ניצור קשר?</label>
-                  <input 
-                    required
-                    type="text" 
-                    className="w-full bg-slate-900/50 border border-slate-700/50 rounded-xl p-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all shadow-inner hover:bg-slate-800/50"
-                    placeholder="טלפון או אימייל"
-                    onChange={(e) => setFormData({...formData, contact_info: e.target.value})}
-                  />
+                <div className="grid gap-3 md:grid-cols-3">
+                  {howItWorksSteps.map((step, index) => (
+                    <article
+                      key={step.title}
+                      className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4"
+                    >
+                      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(79,111,232,0.16)] text-sm font-semibold text-[#EEF0FF]">
+                        {index + 1}
+                      </div>
+                      <h3 className="text-lg font-semibold text-[#EEF0FF]">{step.title}</h3>
+                      <p className="mt-2 text-sm leading-7 text-[#9DA3C8]">{step.text}</p>
+                    </article>
+                  ))}
                 </div>
+              </section>
+            </>
+          ) : null}
 
-                <button 
-                  type="submit"
-                  disabled={loading}
-                  className="w-full relative group overflow-hidden bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-bold text-lg py-4 rounded-xl transition-all duration-300 shadow-[0_0_20px_rgba(16,185,129,0.2)] hover:shadow-[0_0_30px_rgba(16,185,129,0.4)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70 disabled:hover:scale-100 mt-2"
-                >
-                  <span className="relative inline-flex items-center justify-center gap-2">
-                    {loading ? (
-                      <>
-                        <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                        מקים חיבור מאובטח...
-                      </>
-                    ) : 'הצטרפו לרשימת ההמתנה'}
-                  </span>
-                </button>
-              </form>
-            </div>
-          ) : (
-            <div className="text-center py-10 transition-all duration-500 ease-in-out">
-              <div className="w-24 h-24 bg-gradient-to-br from-emerald-400/20 to-teal-500/20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_30px_rgba(16,185,129,0.2)] border border-emerald-500/30">
-                <span className="text-5xl">✨</span>
+          <section
+            id="join-byplus"
+            className="grid gap-6 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] px-4 py-6 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:px-6 lg:grid-cols-[0.9fr_1.1fr]"
+            aria-labelledby="join-title"
+          >
+            <div className="space-y-5">
+              <div className="space-y-3">
+                <p className="text-sm font-semibold text-[#4F6FE8]">
+                  שלב הצטרפות מוקדמת
+                </p>
+                <h2 id="join-title" className="text-2xl font-semibold leading-tight text-[#EEF0FF]">
+                  בעלי עסק בבאר יעקב?
+                </h2>
+                <p className="text-base leading-7 text-[#9DA3C8]">
+                  השאירו פרטים והיכנסו לרשימת ההצטרפות המוקדמת של BY+.
+                </p>
               </div>
-              <h2 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 mb-4 tracking-tight">
-                ברוך הבא לקהילה!
-              </h2>
-              <p className="text-slate-300 text-lg leading-relaxed">
-                שמרנו את הפרטים שלך בהצלחה. אנחנו עובדים במרץ על הפלטפורמה ונעדכן אותך ברגע שנעלה לאוויר.
-              </p>
+
+              <div className="space-y-2 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 text-sm leading-7 text-[#9DA3C8]">
+                <p className="font-semibold text-[#EEF0FF]">תושבים?</p>
+                <p>
+                  ספרו לנו איזה עסק, שירות או בעל מקצוע חסר לכם בעיר — וננסה
+                  להכניס אותו למאגר.
+                </p>
+              </div>
             </div>
-          )}
-        </div>
-        
-        {/* Footer קטן וסולידי */}
-        <div className="text-center mt-8 text-slate-500 text-sm font-medium tracking-wide">
-          נבנה באהבה עבור תושבי באר יעקב
-        </div>
-      </div>
-    </main>
-  )
+
+            <div className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4">
+              {!submitted ? (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-[#EEF0FF]" htmlFor="join-type">
+                      איך נגדיר אתכם?
+                    </label>
+                    <select
+                      id="join-type"
+                      className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      value={formData.type}
+                      onChange={(event) =>
+                        setFormData((currentFormData) => ({
+                          ...currentFormData,
+                          type: event.target.value as JoinFormState["type"],
+                        }))
+                      }
+                    >
+                      <option value="resident">תושב/ת</option>
+                      <option value="business">בעל/ת עסק</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-[#EEF0FF]" htmlFor="join-name">
+                      שם מלא / שם העסק
+                    </label>
+                    <input
+                      id="join-name"
+                      required
+                      type="text"
+                      value={formData.name}
+                      onChange={(event) =>
+                        setFormData((currentFormData) => ({
+                          ...currentFormData,
+                          name: event.target.value,
+                        }))
+                      }
+                      placeholder="שם מלא או שם העסק"
+                      className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-[#EEF0FF]" htmlFor="join-contact">
+                      איך חוזרים אליכם?
+                    </label>
+                    <input
+                      id="join-contact"
+                      required
+                      type="text"
+                      value={formData.contact_info}
+                      onChange={(event) =>
+                        setFormData((currentFormData) => ({
+                          ...currentFormData,
+                          contact_info: event.target.value,
+                        }))
+                      }
+                      placeholder="טלפון / וואטסאפ / אימייל"
+                      className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-[#EEF0FF]" htmlFor="join-request">
+                      איזה עסק או שירות תרצו להוסיף?
+                    </label>
+                    <textarea
+                      id="join-request"
+                      required
+                      value={formData.request_details}
+                      onChange={(event) =>
+                        setFormData((currentFormData) => ({
+                          ...currentFormData,
+                          request_details: event.target.value,
+                        }))
+                      }
+                      placeholder="לדוגמה: מספרה, טכנאי מזגנים, חוג ילדים או העסק שלכם"
+                      className="min-h-28 w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-5 py-3 text-base font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    {loading ? "שולחים פרטים..." : "שלחו פרטים"}
+                  </button>
+
+                  {joinNotice ? (
+                    <p className="rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-sm leading-7 text-[#2DD4BF]">
+                      {joinNotice}
+                    </p>
+                  ) : null}
+                </form>
+              ) : (
+                <div className="space-y-4 py-6 text-center">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#2DD4BF] bg-[rgba(45,212,191,0.12)] text-3xl text-[#2DD4BF]">
+                    ✓
+                  </div>
+                  <h3 className="text-2xl font-semibold text-[#EEF0FF]">
+                    הפרטים נשמרו, תודה
+                  </h3>
+                  <p className="text-base leading-7 text-[#9DA3C8]">
+                    קיבלנו את הפרטים ונחזור אליכם לקראת ההשקה.
+                  </p>
+                </div>
+              )}
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <SiteFooter />
+      <PrivacyBanner />
+    </div>
+  );
 }

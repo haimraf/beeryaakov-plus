@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Heebo';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/heebo/v28/NGSpv5_NC0k9P_v6ZUCbLRAHxK1E1yyccg.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Heebo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/heebo/v28/NGSpv5_NC0k9P_v6ZUCbLRAHxK1EiSyccg.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Heebo';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/heebo/v28/NGSpv5_NC0k9P_v6ZUCbLRAHxK1Euyyccg.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Heebo';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/heebo/v28/NGSpv5_NC0k9P_v6ZUCbLRAHxK1EVyuccg.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Heebo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/heebo/v28/NGSpv5_NC0k9P_v6ZUCbLRAHxK1Ebiuccg.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Heebo';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/heebo/v28/NGSpv5_NC0k9P_v6ZUCbLRAHxK1ECSuccg.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Heebo';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/heebo/v28/NGSpv5_NC0k9P_v6ZUCbLRAHxK1EICuccg.ttf) format('truetype');
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --by-bg:       #0D0E1A;
+  --by-bg2:      #111220;
+  --by-surface:  #161728;
+  --by-surface2: #1C1E33;
+  --by-indigo:   #4F6FE8;
+  --by-purple:   #8B5CF6;
+  --by-teal:     #2DD4BF;
+  --by-amber:    #FBBF24;
+  --by-text:     #EEF0FF;
+  --by-text-2:   #9DA3C8;
+  --by-text-3:   #5B6080;
+  --by-border:   rgba(99,108,200,0.18);
+  --by-border-h: rgba(99,108,200,0.45);
+  --by-open-bg:  rgba(45,212,191,0.12);
+  --by-open-fg:  #2DD4BF;
+  --by-closed-bg: rgba(251,191,36,0.12);
+  --by-closed-fg: #FBBF24;
+  --by-radius-sm: 10px;
+  --by-radius:    16px;
+  --by-radius-lg: 22px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html, body {
+  direction: rtl;
+  font-family: 'Heebo', sans-serif;
+  background: var(--by-bg);
+  color: var(--by-text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@keyframes byFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+.by-fade-up   { animation: byFadeUp 0.45s ease both; }
+.by-fade-up-2 { animation: byFadeUp 0.45s 0.08s ease both; }
+.by-fade-up-3 { animation: byFadeUp 0.45s 0.16s ease both; }
