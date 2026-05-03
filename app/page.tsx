@@ -2,11 +2,14 @@
 import { useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-// חיבור ל-Supabase
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+// הגדרת המשתנים מחוץ לקומפוננטה בצורה בטוחה
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+
+// יצירת הלקוח רק אם המשתנים קיימים - מונע שגיאת Invalid URL בזמן ה-Build
+const supabase = (supabaseUrl && supabaseAnonKey) 
+  ? createClient(supabaseUrl, supabaseAnonKey) 
+  : null
 
 export default function LandingPage() {
   const [formData, setFormData] = useState({ name: '', contact_info: '', type: 'resident' })
@@ -15,6 +18,14 @@ export default function LandingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    // בדיקה שהלקוח אכן מוכן לפני השליחה
+    if (!supabase) {
+      console.error("Supabase client is not initialized. Check Env Variables.")
+      alert("שגיאת מערכת: לא ניתן להתחבר לבסיס הנתונים.")
+      return
+    }
+
     setLoading(true)
     
     const { error } = await supabase
@@ -48,6 +59,7 @@ export default function LandingPage() {
                 <select 
                   className="w-full bg-white bg-opacity-20 rounded-xl p-3 border-none text-white focus:ring-2 focus:ring-blue-400"
                   onChange={(e) => setFormData({...formData, type: e.target.value})}
+                  value={formData.type}
                 >
                   <option value="resident" className="text-black">תושב/ת</option>
                   <option value="business" className="text-black">בעל/ת עסק</option>
@@ -77,6 +89,7 @@ export default function LandingPage() {
               </div>
 
               <button 
+                type="submit"
                 disabled={loading}
                 className="w-full bg-blue-500 hover:bg-blue-400 text-white font-bold py-3 rounded-xl transition-all shadow-lg active:scale-95 disabled:opacity-50"
               >
