@@ -18,6 +18,7 @@ import {
   type BusinessStatus,
   type ReadinessChecks,
 } from "@/lib/businesses";
+import { buildBusinessLocationQuery } from "@/lib/navigation-links";
 
 // אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
 export const dynamic = "force-dynamic";
@@ -693,6 +694,24 @@ function BusinessDraftSection({
         <p className="text-xs text-[#5B6080]">
           קטגוריה: {business.category} · slug: {business.slug}
         </p>
+        {(() => {
+          // Step 1.15: show the exact destination string we'd hand to Waze /
+          // Google Maps so admin can sanity-check it before publishing.
+          const navTarget = buildBusinessLocationQuery(business);
+          if (!navTarget) {
+            return (
+              <p className="text-xs text-[#FBBF24]">
+                יעד ניווט: חסר (אין כתובת או אזור)
+              </p>
+            );
+          }
+          return (
+            <p className="text-xs text-[#5B6080]">
+              יעד ניווט: {navTarget.query}
+              {navTarget.precision === "neighborhood" ? " (לפי אזור)" : ""}
+            </p>
+          );
+        })()}
       </div>
 
       {showFounderBadges ? (

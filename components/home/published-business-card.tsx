@@ -3,6 +3,11 @@ import {
   getCategoryAccent,
   type BusinessRow,
 } from "@/lib/businesses";
+import {
+  buildBusinessLocationQuery,
+  buildGoogleMapsUrl,
+  buildWazeUrl,
+} from "@/lib/navigation-links";
 
 type Props = {
   business: BusinessRow;
@@ -36,6 +41,14 @@ export default function PublishedBusinessCard({ business }: Props) {
   const website = business.website_url?.trim() ?? "";
   const social = business.social_url?.trim() ?? "";
   const benefit = business.launch_benefit_text?.trim() ?? "";
+
+  // Step 1.15: navigation deep links built from address/neighborhood + city.
+  // Both URLs return null when the business has no usable location, in which
+  // case the buttons stay hidden. `precision` lets us flag area-only routing.
+  const wazeUrl = buildWazeUrl(business);
+  const googleMapsUrl = buildGoogleMapsUrl(business);
+  const locationPrecision =
+    buildBusinessLocationQuery(business)?.precision ?? null;
 
   return (
     <article className="by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(79,111,232,0.5)] hover:shadow-[0_24px_60px_rgba(79,111,232,0.18)]">
@@ -102,45 +115,72 @@ export default function PublishedBusinessCard({ business }: Props) {
       {phone.length > 0 ||
       whatsapp.length > 0 ||
       website.length > 0 ||
-      social.length > 0 ? (
-        <div className="flex flex-wrap gap-2 text-sm font-medium">
-          {whatsapp.length > 0 ? (
-            <a
-              href={buildWhatsappLink(whatsapp)}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3 py-2 text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-            >
-              וואטסאפ
-            </a>
-          ) : null}
-          {phone.length > 0 ? (
-            <a
-              href={`tel:${phone}`}
-              className="rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-            >
-              חיוג
-            </a>
-          ) : null}
-          {website.length > 0 ? (
-            <a
-              href={website}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-            >
-              אתר
-            </a>
-          ) : null}
-          {social.length > 0 ? (
-            <a
-              href={social}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-            >
-              רשת חברתית
-            </a>
+      social.length > 0 ||
+      wazeUrl !== null ||
+      googleMapsUrl !== null ? (
+        <div className="space-y-2">
+          <div className="flex flex-wrap gap-2 text-sm font-medium">
+            {whatsapp.length > 0 ? (
+              <a
+                href={buildWhatsappLink(whatsapp)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3 py-2 text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              >
+                וואטסאפ
+              </a>
+            ) : null}
+            {phone.length > 0 ? (
+              <a
+                href={`tel:${phone}`}
+                className="rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              >
+                חיוג
+              </a>
+            ) : null}
+            {wazeUrl !== null ? (
+              <a
+                href={wazeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-3 py-2 text-[#2DD4BF] shadow-sm transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              >
+                וויז
+              </a>
+            ) : null}
+            {googleMapsUrl !== null ? (
+              <a
+                href={googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              >
+                גוגל מפות
+              </a>
+            ) : null}
+            {website.length > 0 ? (
+              <a
+                href={website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              >
+                אתר
+              </a>
+            ) : null}
+            {social.length > 0 ? (
+              <a
+                href={social}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              >
+                רשת חברתית
+              </a>
+            ) : null}
+          </div>
+          {locationPrecision === "neighborhood" ? (
+            <p className="text-[11px] text-[#5B6080]">ניווט לפי אזור</p>
           ) : null}
         </div>
       ) : null}
