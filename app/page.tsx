@@ -2,14 +2,8 @@
 import { useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-// הגדרת המשתנים מחוץ לקומפוננטה בצורה בטוחה
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-
-// יצירת הלקוח רק אם המשתנים קיימים - מונע שגיאת Invalid URL בזמן ה-Build
-const supabase = (supabaseUrl && supabaseAnonKey) 
-  ? createClient(supabaseUrl, supabaseAnonKey) 
-  : null
+// 1. הפקודה הזו אומרת ל-Vercel לא לנסות לרנדר את הדף ב-Build
+export const dynamic = 'force-dynamic'
 
 export default function LandingPage() {
   const [formData, setFormData] = useState({ name: '', contact_info: '', type: 'resident' })
@@ -18,16 +12,21 @@ export default function LandingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setLoading(true)
     
-    // בדיקה שהלקוח אכן מוכן לפני השליחה
-    if (!supabase) {
-      console.error("Supabase client is not initialized. Check Env Variables.")
-      alert("שגיאת מערכת: לא ניתן להתחבר לבסיס הנתונים.")
+    // 2. יצירת ה-Client רק בזמן הלחיצה (Client Side בלבד)
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+      console.error("Missing Env Variables")
+      alert("שגיאת חיבור. וודא שמשתני הסביבה מוגדרים ב-Vercel.")
+      setLoading(false)
       return
     }
 
-    setLoading(true)
-    
+    const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
     const { error } = await supabase
       .from('leads')
       .insert([formData])
@@ -43,7 +42,6 @@ export default function LandingPage() {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-900 to-indigo-800 flex items-center justify-center p-6 text-white font-sans text-right" dir="rtl">
-      {/* Glassmorphism Card */}
       <div className="bg-white bg-opacity-10 backdrop-blur-lg border border-white border-opacity-20 rounded-3xl p-8 max-w-md w-full shadow-2xl">
         
         {!submitted ? (
