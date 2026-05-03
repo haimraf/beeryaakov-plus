@@ -13,22 +13,18 @@ import {
   getCategoriesWithBusinesses,
   getOpenBusinesses,
 } from "@/lib/mock-data";
+import {
+  initialBusinessSubmissionFormState,
+  submissionCategories,
+  type BusinessSubmissionFormState,
+  type BusinessSubmissionInsert,
+} from "@/lib/submissions";
 
-type JoinFormState = {
-  name: string;
-  contact_info: string;
-  request_details: string;
-  type: "resident" | "business";
-};
-
-const initialJoinFormState: JoinFormState = {
-  name: "",
-  contact_info: "",
-  request_details: "",
-  type: "resident",
-};
-
-const trustSignals = ["יוזמה פרטית ועצמאית", "בדיקה ואישור לפני פרסום", "המאגר נפתח בהדרגה"];
+const trustSignals = [
+  "יוזמה פרטית ועצמאית",
+  "בדיקה ואישור לפני פרסום",
+  "המאגר נפתח בהדרגה",
+];
 
 const howItWorksSteps = [
   {
@@ -53,7 +49,9 @@ export default function HomePage() {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [openNowOnly, setOpenNowOnly] = useState(false);
-  const [formData, setFormData] = useState<JoinFormState>(initialJoinFormState);
+  const [formData, setFormData] = useState<BusinessSubmissionFormState>(
+    initialBusinessSubmissionFormState
+  );
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [joinNotice, setJoinNotice] = useState<string | null>(null);
@@ -71,15 +69,40 @@ export default function HomePage() {
     selectedCategory,
     openNowOnly,
   });
+  const isBusinessSubmission = formData.submitter_type === "business";
+  const submitterNameLabel = isBusinessSubmission ? "שם איש קשר" : "שם מלא";
+  const submitterNamePlaceholder = isBusinessSubmission
+    ? "שם האדם שנוכל לדבר איתו"
+    : "שם מלא";
+  const categoryLabel = isBusinessSubmission ? "קטגוריה" : "קטגוריה משוערת";
+  const requestDetailsLabel = isBusinessSubmission
+    ? "מה העסק עושה?"
+    : "איזה עסק, שירות או בעל מקצוע חסר לכם בעיר?";
+  const requestDetailsPlaceholder = isBusinessSubmission
+    ? "ספרו בקצרה על השירות, שעות פעילות או אזור השירות"
+    : "לדוגמה: מספרה, טכנאי מזגנים, חוג ילדים או שירות שחסר לכם";
+
+  function updateFormData(nextFormData: Partial<BusinessSubmissionFormState>) {
+    setFormData((currentFormData) => ({
+      ...currentFormData,
+      ...nextFormData,
+    }));
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setLoading(true);
     setJoinNotice(null);
+
+    if (!formData.consent_given) {
+      setJoinNotice("כדי לשלוח את הפרטים צריך לאשר שימוש בהם לצורך חזרה אליכם ובדיקת הפנייה.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       if (!hasLeadCaptureConfig) {
-        setJoinNotice("תודה, קיבלנו את הפרטים ונחזור אליכם לקראת ההשקה.");
+        setJoinNotice("משהו השתבש בשליחה. נסו שוב בעוד רגע.");
         return;
       }
 
@@ -91,35 +114,36 @@ export default function HomePage() {
       const cleanKey = rawKey.trim();
 
       if (!cleanUrl || !cleanKey) {
-        throw new Error("משתני הסביבה לא הוגדרו נכון.");
+        throw new Error("Missing Supabase public configuration.");
       }
 
+      const submission: BusinessSubmissionInsert = {
+        submitter_type: formData.submitter_type,
+        submitter_name: formData.submitter_name.trim(),
+        contact_info: formData.contact_info.trim(),
+        request_details: formData.request_details.trim(),
+        suggested_business_name: isBusinessSubmission
+          ? formData.suggested_business_name.trim() || null
+          : null,
+        suggested_category: formData.suggested_category || null,
+        city: "באר יעקב",
+        status: "pending",
+        source: "homepage",
+        consent_given: formData.consent_given,
+      };
+
       const supabase = createClient(cleanUrl, cleanKey);
-      const contactInfo = [
-        formData.contact_info,
-        formData.request_details ? `בקשה / המלצה: ${formData.request_details}` : "",
-      ]
-        .filter(Boolean)
-        .join("\n\n");
-      const { error } = await supabase.from("leads").insert([
-        {
-          name: formData.name,
-          contact_info: contactInfo,
-          type: formData.type,
-        },
-      ]);
+      const { error } = await supabase.from("business_submissions").insert([submission]);
 
       if (error) {
         throw error;
       }
 
       setSubmitted(true);
-      setFormData(initialJoinFormState);
+      setFormData(initialBusinessSubmissionFormState);
     } catch (error) {
       console.error("Submission Error:", error);
-      const message =
-        error instanceof Error ? error.message : "אירעה שגיאה בשליחת הפרטים.";
-      setJoinNotice(`שגיאה: ${message}`);
+      setJoinNotice("משהו השתבש בשליחה. נסו שוב בעוד רגע.");
     } finally {
       setLoading(false);
     }
@@ -151,7 +175,10 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <ul className="flex flex-wrap gap-2 text-sm text-[#9DA3C8]" aria-label="עקרונות BY+">
+              <ul
+                className="flex flex-wrap gap-2 text-sm text-[#9DA3C8]"
+                aria-label="עקרונות BY+"
+              >
                 {trustSignals.map((signal) => (
                   <li
                     key={signal}
@@ -237,11 +264,19 @@ export default function HomePage() {
 
           {!hasVerifiedBusinesses && !hasActiveFilters ? (
             <>
-              <section className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)]" aria-labelledby="founder-offer-title">
+              <section
+                className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)]"
+                aria-labelledby="founder-offer-title"
+              >
                 <div className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
                   <div className="space-y-3">
-                    <p className="text-sm font-semibold text-[#4F6FE8]">הצעת השקה לעסקים</p>
-                    <h2 id="founder-offer-title" className="text-2xl font-semibold leading-tight text-[#EEF0FF]">
+                    <p className="text-sm font-semibold text-[#4F6FE8]">
+                      הצעת השקה לעסקים
+                    </p>
+                    <h2
+                      id="founder-offer-title"
+                      className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+                    >
                       50 העסקים הראשונים נכנסים לפני כולם 🚀
                     </h2>
                   </div>
@@ -264,8 +299,13 @@ export default function HomePage() {
                 aria-labelledby="how-it-works-title"
               >
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold text-[#4F6FE8]">תהליך ההצטרפות</p>
-                  <h2 id="how-it-works-title" className="text-2xl font-semibold leading-tight text-[#EEF0FF]">
+                  <p className="text-sm font-semibold text-[#4F6FE8]">
+                    תהליך ההצטרפות
+                  </p>
+                  <h2
+                    id="how-it-works-title"
+                    className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+                  >
                     איך זה עובד?
                   </h2>
                 </div>
@@ -324,12 +364,16 @@ export default function HomePage() {
                     <select
                       id="join-type"
                       className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                      value={formData.type}
+                      value={formData.submitter_type}
                       onChange={(event) =>
-                        setFormData((currentFormData) => ({
-                          ...currentFormData,
-                          type: event.target.value as JoinFormState["type"],
-                        }))
+                        updateFormData({
+                          submitter_type: event.target
+                            .value as BusinessSubmissionFormState["submitter_type"],
+                          suggested_business_name:
+                            event.target.value === "resident"
+                              ? ""
+                              : formData.suggested_business_name,
+                        })
                       }
                     >
                       <option value="resident">תושב/ת</option>
@@ -339,62 +383,166 @@ export default function HomePage() {
 
                   <div className="space-y-2">
                     <label className="block text-sm font-semibold text-[#EEF0FF]" htmlFor="join-name">
-                      שם מלא / שם העסק
+                      {submitterNameLabel}
                     </label>
                     <input
                       id="join-name"
                       required
                       type="text"
-                      value={formData.name}
-                      onChange={(event) =>
-                        setFormData((currentFormData) => ({
-                          ...currentFormData,
-                          name: event.target.value,
-                        }))
-                      }
-                      placeholder="שם מלא או שם העסק"
+                      value={formData.submitter_name}
+                      onChange={(event) => updateFormData({ submitter_name: event.target.value })}
+                      placeholder={submitterNamePlaceholder}
                       className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <label className="block text-sm font-semibold text-[#EEF0FF]" htmlFor="join-contact">
-                      איך חוזרים אליכם?
-                    </label>
-                    <input
-                      id="join-contact"
-                      required
-                      type="text"
-                      value={formData.contact_info}
-                      onChange={(event) =>
-                        setFormData((currentFormData) => ({
-                          ...currentFormData,
-                          contact_info: event.target.value,
-                        }))
-                      }
-                      placeholder="טלפון / וואטסאפ / אימייל"
-                      className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                    />
-                  </div>
+                  {isBusinessSubmission ? (
+                    <div className="space-y-2">
+                      <label
+                        className="block text-sm font-semibold text-[#EEF0FF]"
+                        htmlFor="join-suggested-business"
+                      >
+                        שם העסק
+                      </label>
+                      <input
+                        id="join-suggested-business"
+                        required
+                        type="text"
+                        value={formData.suggested_business_name}
+                        onChange={(event) =>
+                          updateFormData({ suggested_business_name: event.target.value })
+                        }
+                        placeholder="שם העסק כפי שתרצו שיופיע בהמשך"
+                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      />
+                    </div>
+                  ) : null}
+
+                  {!isBusinessSubmission ? (
+                    <div className="space-y-2">
+                      <label
+                        className="block text-sm font-semibold text-[#EEF0FF]"
+                        htmlFor="join-contact"
+                      >
+                        איך חוזרים אליכם?
+                      </label>
+                      <input
+                        id="join-contact"
+                        required
+                        type="text"
+                        value={formData.contact_info}
+                        onChange={(event) => updateFormData({ contact_info: event.target.value })}
+                        placeholder="טלפון / וואטסאפ / אימייל"
+                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      />
+                    </div>
+                  ) : null}
+
+                  {isBusinessSubmission ? (
+                    <div className="space-y-2">
+                      <label
+                        className="block text-sm font-semibold text-[#EEF0FF]"
+                        htmlFor="join-category"
+                      >
+                        {categoryLabel}
+                      </label>
+                      <select
+                        id="join-category"
+                        required
+                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        value={formData.suggested_category}
+                        onChange={(event) =>
+                          updateFormData({
+                            suggested_category:
+                              event.target.value as BusinessSubmissionFormState["suggested_category"],
+                          })
+                        }
+                      >
+                        <option value="">בחרו קטגוריה</option>
+                        {submissionCategories.map((category) => (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
 
                   <div className="space-y-2">
                     <label className="block text-sm font-semibold text-[#EEF0FF]" htmlFor="join-request">
-                      איזה עסק או שירות תרצו להוסיף?
+                      {requestDetailsLabel}
                     </label>
                     <textarea
                       id="join-request"
                       required
                       value={formData.request_details}
-                      onChange={(event) =>
-                        setFormData((currentFormData) => ({
-                          ...currentFormData,
-                          request_details: event.target.value,
-                        }))
-                      }
-                      placeholder="לדוגמה: מספרה, טכנאי מזגנים, חוג ילדים או העסק שלכם"
+                      onChange={(event) => updateFormData({ request_details: event.target.value })}
+                      placeholder={requestDetailsPlaceholder}
                       className="min-h-28 w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                     />
                   </div>
+
+                  {!isBusinessSubmission ? (
+                    <div className="space-y-2">
+                      <label
+                        className="block text-sm font-semibold text-[#EEF0FF]"
+                        htmlFor="join-category"
+                      >
+                        {categoryLabel}
+                      </label>
+                      <select
+                        id="join-category"
+                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        value={formData.suggested_category}
+                        onChange={(event) =>
+                          updateFormData({
+                            suggested_category:
+                              event.target.value as BusinessSubmissionFormState["suggested_category"],
+                          })
+                        }
+                      >
+                        <option value="">בחרו קטגוריה אם מתאים</option>
+                        {submissionCategories.map((category) => (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
+
+                  {isBusinessSubmission ? (
+                    <div className="space-y-2">
+                      <label
+                        className="block text-sm font-semibold text-[#EEF0FF]"
+                        htmlFor="join-contact"
+                      >
+                        איך חוזרים אליכם?
+                      </label>
+                      <input
+                        id="join-contact"
+                        required
+                        type="text"
+                        value={formData.contact_info}
+                        onChange={(event) => updateFormData({ contact_info: event.target.value })}
+                        placeholder="טלפון / וואטסאפ / אימייל"
+                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      />
+                    </div>
+                  ) : null}
+
+                  <label className="flex items-start gap-3 rounded-2xl border border-[rgba(99,108,200,0.25)] bg-[#111220] p-3 text-sm leading-7 text-[#9DA3C8]">
+                    <input
+                      required
+                      type="checkbox"
+                      checked={formData.consent_given}
+                      onChange={(event) => updateFormData({ consent_given: event.target.checked })}
+                      className="mt-1 h-4 w-4 rounded border-[rgba(99,108,200,0.45)] bg-[#1C1E33] accent-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    />
+                    <span>
+                      אני מאשר/ת שימוש בפרטים לצורך חזרה אליי ובדיקת הפנייה במסגרת BY+.
+                    </span>
+                  </label>
 
                   <button
                     type="submit"
@@ -405,7 +553,7 @@ export default function HomePage() {
                   </button>
 
                   {joinNotice ? (
-                    <p className="rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-sm leading-7 text-[#2DD4BF]">
+                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
                       {joinNotice}
                     </p>
                   ) : null}
@@ -416,10 +564,10 @@ export default function HomePage() {
                     ✓
                   </div>
                   <h3 className="text-2xl font-semibold text-[#EEF0FF]">
-                    הפרטים נשמרו, תודה
+                    הפרטים נשלחו. תודה!
                   </h3>
                   <p className="text-base leading-7 text-[#9DA3C8]">
-                    קיבלנו את הפרטים ונחזור אליכם לקראת ההשקה.
+                    נחזור אליכם אם נצטרך מידע נוסף.
                   </p>
                 </div>
               )}
