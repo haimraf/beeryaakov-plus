@@ -1,0 +1,175 @@
+import { createClient } from "@supabase/supabase-js";
+
+export type BusinessStatus = "draft" | "published" | "archived";
+
+export type BusinessRow = {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  source_submission_id: string | null;
+  name: string;
+  slug: string;
+  category: string;
+  description: string;
+  city: string;
+  address: string | null;
+  neighborhood: string | null;
+  public_phone: string | null;
+  public_whatsapp: string | null;
+  opening_hours_text: string | null;
+  website_url: string | null;
+  social_url: string | null;
+  status: string;
+  is_founder_business: boolean;
+  founder_position: number | null;
+  launch_benefit_text: string | null;
+  verified_at: string | null;
+  published_at: string | null;
+  last_reviewed_at: string | null;
+  admin_notes: string | null;
+};
+
+export type ReadinessChecks = {
+  hasName: boolean;
+  hasCategory: boolean;
+  hasDescription: boolean;
+  hasContact: boolean;
+  hasLocation: boolean;
+  hasHours: boolean;
+};
+
+export type ReadinessResult = {
+  checks: ReadinessChecks;
+  ready: boolean;
+};
+
+export const READINESS_LABELS: Record<keyof ReadinessChecks, string> = {
+  hasName: "שם העסק",
+  hasCategory: "קטגוריה",
+  hasDescription: "תיאור קצר",
+  hasContact: "פרטי קשר",
+  hasLocation: "אזור / כתובת",
+  hasHours: "שעות פעילות / זמינות",
+};
+
+export const BUSINESS_STATUS_LABEL: Record<BusinessStatus, string> = {
+  draft: "טיוטה",
+  published: "פורסם",
+  archived: "בארכיון",
+};
+
+export const FOUNDER_QUOTA = 50;
+
+function nonEmpty(value: string | null | undefined): boolean {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+/**
+ * Compute the readiness checklist for a business draft.
+ * A business is "ready to publish" only if all six fields are present.
+ */
+export function computeReadiness(business: BusinessRow): ReadinessResult {
+  const hasName = nonEmpty(business.name);
+  const hasCategory = nonEmpty(business.category);
+  const hasDescription = nonEmpty(business.description);
+  const hasContact =
+    nonEmpty(business.public_phone) || nonEmpty(business.public_whatsapp);
+  const hasLocation =
+    nonEmpty(business.address) || nonEmpty(business.neighborhood);
+  const hasHours = nonEmpty(business.opening_hours_text);
+
+  const checks: ReadinessChecks = {
+    hasName,
+    hasCategory,
+    hasDescription,
+    hasContact,
+    hasLocation,
+    hasHours,
+  };
+  const ready =
+    hasName &&
+    hasCategory &&
+    hasDescription &&
+    hasContact &&
+    hasLocation &&
+    hasHours;
+
+  return { checks, ready };
+}
+
+/**
+ * Generate a URL-friendly slug. Hebrew letters are preserved as-is; Latin
+ * letters are lowercased; everything else is dropped except spaces and
+ * hyphens. Spaces collapse to hyphens. Empty input falls back to "business"
+ * so we always have a non-empty slug to work with.
+ */
+export function makeSlug(name: string): string {
+  const base = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^֐-׿a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return base.length > 0 ? base : "business";
+}
+
+/**
+ * Pick a slug that does not collide with anything in `existingSlugs`.
+ * If the base slug is taken, append a short random suffix and retry up to
+ * 10 times. As a last resort, append a base36 timestamp.
+ */
+export function makeUniqueSlug(
+  name: string,
+  existingSlugs: ReadonlySet<string>
+): string {
+  const base = makeSlug(name);
+  if (!existingSlugs.has(base)) {
+    return base;
+  }
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const suffix = Math.random().toString(36).slice(2, 6);
+    const candidate = `${base}-${suffix}`;
+    if (!existingSlugs.has(candidate)) {
+      return candidate;
+    }
+  }
+  return `${base}-${Date.now().toString(36)}`;
+}
+
+const PUBLIC_BUSINESS_SELECT =
+  "id,created_at,updated_at,source_submission_id,name,slug,category,description,city,address,neighborhood,public_phone,public_whatsapp,opening_hours_text,website_url,social_url,status,is_founder_business,founder_position,launch_benefit_text,verified_at,published_at,last_reviewed_at,admin_notes";
+
+/**
+ * Server-only: fetch all currently published businesses for the public
+ * homepage. Uses the anon key on purpose — the RLS policy already restricts
+ * anon SELECT to status='published'. This keeps service role usage confined
+ * to admin actions.
+ *
+ * Returns an empty array if Supabase config is missing, the table does not
+ * yet exist, or any other read error occurs. The homepage gracefully renders
+ * the pre-launch state in that case.
+ */
+export async function fetchPublishedBusinesses(): Promise<BusinessRow[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!url || !anonKey) {
+    return [];
+  }
+
+  const supabase = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data, error } = await supabase
+    .from("businesses")
+    .select(PUBLIC_BUSINESS_SELECT)
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(200);
+
+  if (error) {
+    return [];
+  }
+  return (data ?? []) as BusinessRow[];
+}

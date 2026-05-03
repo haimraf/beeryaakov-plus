@@ -1,0 +1,84 @@
+"use client";
+
+import { useActionState } from "react";
+
+import {
+  publishBusinessFromForm,
+  type PublishBusinessResult,
+} from "@/app/admin/submissions/actions";
+
+const FAILURE_LABEL: Record<
+  Extract<PublishBusinessResult, { ok: false }>["reason"],
+  string
+> = {
+  forbidden: "אין הרשאה. ודאו שהטוקן תקין.",
+  config: "חסר חיבור מאובטח לשרת.",
+  not_found: "העסק לא נמצא.",
+  not_ready: "חסר מידע לפרסום. השלימו את הצ'קליסט.",
+  db: "הפרסום נכשל. נסו שוב.",
+};
+
+type Props = {
+  businessId: string;
+  token: string;
+  ready: boolean;
+};
+
+export default function PublishBusinessForm({ businessId, token, ready }: Props) {
+  const [state, formAction, isPending] = useActionState<
+    PublishBusinessResult | null,
+    FormData
+  >(publishBusinessFromForm, null);
+
+  return (
+    <form action={formAction} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="token" value={token} />
+      <input type="hidden" name="business_id" value={businessId} />
+
+      <button
+        type="submit"
+        disabled={!ready || isPending}
+        className="rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] disabled:cursor-not-allowed disabled:opacity-50"
+        title={ready ? undefined : "השלימו את הצ'קליסט כדי לאפשר פרסום"}
+      >
+        {isPending ? "מפרסם..." : "פרסם עסק"}
+      </button>
+
+      <ActionStatus state={state} isPending={isPending} />
+    </form>
+  );
+}
+
+function ActionStatus({
+  state,
+  isPending,
+}: {
+  state: PublishBusinessResult | null;
+  isPending: boolean;
+}) {
+  if (isPending || state === null) {
+    return null;
+  }
+
+  if (state.ok) {
+    return (
+      <p
+        role="status"
+        aria-live="polite"
+        className="text-xs font-medium text-[#2DD4BF]"
+      >
+        העסק פורסם באתר.
+      </p>
+    );
+  }
+
+  return (
+    <p
+      role="status"
+      aria-live="polite"
+      className="text-xs font-medium text-[#FCA5A5]"
+    >
+      {FAILURE_LABEL[state.reason]}
+    </p>
+  );
+}

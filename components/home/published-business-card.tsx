@@ -1,0 +1,136 @@
+import type { BusinessRow } from "@/lib/businesses";
+
+type Props = {
+  business: BusinessRow;
+};
+
+/**
+ * Public-facing card for a single published business.
+ *
+ * Displays whatever optional fields are populated on the row. We never claim
+ * "פתוח עכשיו" because opening_hours_text is free text and we cannot parse
+ * Hebrew schedules reliably yet — we just render the text as-is.
+ *
+ * launch_benefit_text is shown only when the business is published AND the
+ * field is non-empty, so we never produce fake offers.
+ */
+export default function PublishedBusinessCard({ business }: Props) {
+  const location =
+    business.neighborhood?.trim() ||
+    business.address?.trim() ||
+    "";
+  const hours = business.opening_hours_text?.trim() ?? "";
+  const phone = business.public_phone?.trim() ?? "";
+  const whatsapp = business.public_whatsapp?.trim() ?? "";
+  const website = business.website_url?.trim() ?? "";
+  const social = business.social_url?.trim() ?? "";
+  const benefit = business.launch_benefit_text?.trim() ?? "";
+
+  return (
+    <article className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition hover:-translate-y-0.5 hover:border-[rgba(99,108,200,0.45)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.28)]">
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-[rgba(79,111,232,0.12)] px-2.5 py-1 text-xs font-medium text-[#4F6FE8]">
+            {business.category}
+          </span>
+          {business.is_founder_business ? (
+            <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-1 text-xs font-semibold text-[#FBBF24]">
+              מצטרף ראשון
+            </span>
+          ) : null}
+        </div>
+
+        <div className="space-y-1.5">
+          <h3 className="text-lg font-semibold text-[#EEF0FF]">{business.name}</h3>
+          <p className="line-clamp-3 text-sm leading-6 text-[#9DA3C8]">
+            {business.description}
+          </p>
+        </div>
+
+        <dl className="space-y-1.5 text-sm text-[#9DA3C8]">
+          {location.length > 0 ? (
+            <div className="flex items-start gap-2">
+              <dt className="shrink-0 font-medium text-[#EEF0FF]">אזור:</dt>
+              <dd>{location}</dd>
+            </div>
+          ) : null}
+          {hours.length > 0 ? (
+            <div className="flex items-start gap-2">
+              <dt className="shrink-0 font-medium text-[#EEF0FF]">שעות:</dt>
+              <dd className="whitespace-pre-line">{hours}</dd>
+            </div>
+          ) : null}
+        </dl>
+
+        {benefit.length > 0 ? (
+          <p className="rounded-xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-3 py-2 text-xs leading-6 text-[#FBBF24]">
+            הטבת השקה: {benefit}
+          </p>
+        ) : null}
+      </div>
+
+      {phone.length > 0 ||
+      whatsapp.length > 0 ||
+      website.length > 0 ||
+      social.length > 0 ? (
+        <div className="flex flex-wrap gap-2 text-sm font-medium">
+          {whatsapp.length > 0 ? (
+            <a
+              href={buildWhatsappLink(whatsapp)}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3 py-2 text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            >
+              וואטסאפ
+            </a>
+          ) : null}
+          {phone.length > 0 ? (
+            <a
+              href={`tel:${phone}`}
+              className="rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            >
+              חיוג
+            </a>
+          ) : null}
+          {website.length > 0 ? (
+            <a
+              href={website}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            >
+              אתר
+            </a>
+          ) : null}
+          {social.length > 0 ? (
+            <a
+              href={social}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            >
+              רשת חברתית
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
+/**
+ * Build a wa.me link from a free-text phone field. Strips everything that's
+ * not a digit. If the user typed an Israeli local number (e.g. 050-1234567),
+ * we add Israel's country code so the link works internationally.
+ */
+function buildWhatsappLink(rawWhatsapp: string): string {
+  const digitsOnly = rawWhatsapp.replace(/\D/g, "");
+  if (digitsOnly.length === 0) {
+    return "#";
+  }
+  // Israeli local format: starts with 0 and is 9-10 digits.
+  if (digitsOnly.startsWith("0") && digitsOnly.length >= 9 && digitsOnly.length <= 10) {
+    return `https://wa.me/972${digitsOnly.slice(1)}`;
+  }
+  return `https://wa.me/${digitsOnly}`;
+}

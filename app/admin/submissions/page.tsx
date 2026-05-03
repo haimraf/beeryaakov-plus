@@ -1,6 +1,16 @@
 import { createClient } from "@supabase/supabase-js";
 
+import CreateBusinessDraftForm from "@/components/admin/create-business-draft-form";
+import PublishBusinessForm from "@/components/admin/publish-business-form";
 import SubmissionManagementForm from "@/components/admin/submission-management-form";
+import {
+  BUSINESS_STATUS_LABEL,
+  computeReadiness,
+  READINESS_LABELS,
+  type BusinessRow,
+  type BusinessStatus,
+  type ReadinessChecks,
+} from "@/lib/businesses";
 
 // אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
 export const dynamic = "force-dynamic";
@@ -131,6 +141,28 @@ export default async function AdminSubmissionsPage({
 
   const submissions = (data ?? []) as SubmissionRow[];
 
+  // Step 1.12: also fetch any business drafts/published rows that originate
+  // from these submissions, so we can show draft state inside each card.
+  // If the businesses table does not exist yet (SQL 003 not run), this fails
+  // silently and the admin still sees submissions normally.
+  const submissionIds = submissions.map((submission) => submission.id);
+  let businessBySubmissionId = new Map<string, BusinessRow>();
+  if (submissionIds.length > 0) {
+    const { data: businessRows } = await supabase
+      .from("businesses")
+      .select(
+        "id,created_at,updated_at,source_submission_id,name,slug,category,description,city,address,neighborhood,public_phone,public_whatsapp,opening_hours_text,website_url,social_url,status,is_founder_business,founder_position,launch_benefit_text,verified_at,published_at,last_reviewed_at,admin_notes"
+      )
+      .in("source_submission_id", submissionIds);
+    if (businessRows) {
+      businessBySubmissionId = new Map(
+        (businessRows as BusinessRow[])
+          .filter((row) => row.source_submission_id !== null)
+          .map((row) => [row.source_submission_id as string, row])
+      );
+    }
+  }
+
   return (
     <Shell>
       {submissions.length === 0 ? (
@@ -139,7 +171,11 @@ export default async function AdminSubmissionsPage({
         <ul className="grid gap-4 lg:grid-cols-2" aria-label="פניות הצטרפות">
           {submissions.map((submission) => (
             <li key={submission.id}>
-              <SubmissionCard submission={submission} token={tokenParam} />
+              <SubmissionCard
+                submission={submission}
+                token={tokenParam}
+                business={businessBySubmissionId.get(submission.id) ?? null}
+              />
             </li>
           ))}
         </ul>
@@ -212,9 +248,11 @@ function EmptyState() {
 function SubmissionCard({
   submission,
   token,
+  business,
 }: {
   submission: SubmissionRow;
   token: string;
+  business: BusinessRow | null;
 }) {
   const statusKey = submission.status as SubmissionStatus;
   const submitterKey = submission.submitter_type as SubmitterType;
@@ -304,11 +342,192 @@ function SubmissionCard({
         />
       </section>
 
+      {(() => {
+        // Step 1.12 cleanup: only business submitters with a name can produce
+        // a draft. Resident submissions never show "צור טיוטת עסק" — they
+        // get a manual-handling note instead.
+        const isApproved = submission.status === "approved";
+        const isBusinessSubmitter = submission.submitter_type === "business";
+        const hasBusinessName =
+          (submission.suggested_business_name?.trim().length ?? 0) > 0;
+        const noExistingBusiness = business === null;
+
+        if (isApproved && noExistingBusiness && isBusinessSubmitter && hasBusinessName) {
+          return (
+            <section
+              aria-label="יצירת טיוטת עסק"
+              className="space-y-2 border-t border-[rgba(99,108,200,0.18)] pt-3"
+            >
+              <h3 className="text-xs font-semibold text-[#9DA3C8]">
+                עסק חדש מתוך פנייה זו
+              </h3>
+              <CreateBusinessDraftForm
+                submissionId={submission.id}
+                token={token}
+              />
+            </section>
+          );
+        }
+
+        if (isApproved && noExistingBusiness && submission.submitter_type === "resident") {
+          return (
+            <section
+              aria-label="הערה לפנייה מאושרת מתושב"
+              className="space-y-2 border-t border-[rgba(99,108,200,0.18)] pt-3"
+            >
+              <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
+                המלצת תושב — נדרש טיפול ידני לפני יצירת עסק.
+              </p>
+            </section>
+          );
+        }
+
+        return null;
+      })()}
+
+      {business !== null ? (
+        <BusinessDraftSection business={business} token={token} />
+      ) : null}
+
       <footer className="space-y-1 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
         <p>עודכן לאחרונה: {formatDate(submission.updated_at)}</p>
         <p className="break-all">מזהה פנייה: {submission.id}</p>
       </footer>
     </article>
+  );
+}
+
+const READINESS_KEYS: Array<keyof ReadinessChecks> = [
+  "hasName",
+  "hasCategory",
+  "hasDescription",
+  "hasContact",
+  "hasLocation",
+  "hasHours",
+];
+
+/**
+ * Renders the business-state UI for a single submission.
+ *
+ * Three clean states (Step 1.12 cleanup):
+ *   draft     → "טיוטת עסק נוצרה" + readiness checklist + (publish button if ready)
+ *   published → "העסק פורסם באתר" + name/category/slug + founder badges only
+ *   archived  → "העסק בארכיון" + name/category/slug + founder badges only
+ *
+ * No duplicated headers. No "מוכן לפרסום" message when already published.
+ * No publish button outside of draft state.
+ */
+function BusinessDraftSection({
+  business,
+  token,
+}: {
+  business: BusinessRow;
+  token: string;
+}) {
+  const isDraft = business.status === "draft";
+  const isPublished = business.status === "published";
+  const isArchived = business.status === "archived";
+
+  const headerText = isPublished
+    ? "העסק פורסם באתר"
+    : isArchived
+      ? "העסק בארכיון"
+      : isDraft
+        ? "טיוטת עסק נוצרה"
+        : `סטטוס: ${
+            BUSINESS_STATUS_LABEL[business.status as BusinessStatus] ??
+            business.status
+          }`;
+
+  const showFounderBadges =
+    business.is_founder_business || business.founder_position !== null;
+
+  const { checks, ready } = computeReadiness(business);
+  const missingLabels = READINESS_KEYS.filter((key) => !checks[key]).map(
+    (key) => READINESS_LABELS[key]
+  );
+
+  return (
+    <section
+      aria-label="מצב העסק"
+      className="space-y-3 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] p-3"
+    >
+      <h3 className="text-xs font-semibold text-[#9DA3C8]">{headerText}</h3>
+
+      <div className="space-y-1">
+        <p className="text-base font-semibold text-[#EEF0FF]">{business.name}</p>
+        <p className="text-xs text-[#5B6080]">
+          קטגוריה: {business.category} · slug: {business.slug}
+        </p>
+      </div>
+
+      {showFounderBadges ? (
+        <div className="flex flex-wrap gap-2">
+          {business.is_founder_business ? (
+            <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
+              מצטרף ראשון
+            </span>
+          ) : null}
+          {business.founder_position !== null ? (
+            <span className="rounded-full border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.06)] px-3 py-1 text-xs font-medium text-[#FBBF24]">
+              מיקום בין 50 הראשונים: #{business.founder_position}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/*
+        Draft-only UI: launch benefit text, readiness checklist, missing-items
+        summary, and the publish button. Published/archived rows show only the
+        header + identity + founder badges above.
+      */}
+      {isDraft ? (
+        <>
+          {business.launch_benefit_text &&
+          business.launch_benefit_text.trim().length > 0 ? (
+            <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
+              הטבת השקה: {business.launch_benefit_text}
+            </p>
+          ) : null}
+
+          <div className="space-y-2">
+            <p
+              className={`text-xs font-semibold ${
+                ready ? "text-[#2DD4BF]" : "text-[#FBBF24]"
+              }`}
+            >
+              {ready ? "מוכן לפרסום" : "חסר מידע לפרסום"}
+            </p>
+            <ul className="space-y-1 text-xs leading-6">
+              {READINESS_KEYS.map((key) => (
+                <li
+                  key={key}
+                  className={`flex items-center gap-2 ${
+                    checks[key] ? "text-[#9DA3C8]" : "text-[#FBBF24]"
+                  }`}
+                >
+                  <span aria-hidden="true">{checks[key] ? "✓" : "•"}</span>
+                  <span>{READINESS_LABELS[key]}</span>
+                </li>
+              ))}
+            </ul>
+            {!ready && missingLabels.length > 0 ? (
+              <p className="text-xs leading-6 text-[#FBBF24]">
+                פריטים חסרים: {missingLabels.join(", ")}
+              </p>
+            ) : null}
+          </div>
+
+          {ready ? (
+            <PublishBusinessForm
+              businessId={business.id}
+              token={token}
+              ready={ready}
+            />
+          ) : null}
+        </>
+      ) : null}
+    </section>
   );
 }
 
