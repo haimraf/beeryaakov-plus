@@ -14,6 +14,13 @@ const STATUS_OPTIONS = [
   { value: "rejected", label: "נדחה" },
 ] as const;
 
+const STATUS_HELP: Record<(typeof STATUS_OPTIONS)[number]["value"], string> = {
+  pending: "פנייה חדשה שעוד לא בדקת. לא עושה כלום באתר הציבורי.",
+  needs_info: "חסר מידע או צריך לחזור לאדם/לעסק. עדיין לא מופיע באתר.",
+  approved: "הפנייה טובה. עכשיו אפשר ליצור ממנה טיוטת עסק פנימית.",
+  rejected: "לא ממשיכים עם הפנייה כרגע. זה לא מוחק אותה, רק מסמן שהיא נדחתה.",
+};
+
 const FAILURE_LABEL: Record<
   Extract<UpdateSubmissionResult, { ok: false }>["reason"],
   string
@@ -42,11 +49,10 @@ export default function SubmissionManagementForm({
     FormData
   >(updateSubmissionFromForm, null);
 
-  // אם הסטטוס הראשוני אינו ברשימה — נופלים ל-pending. שומר על ה-select תקף.
   const initialStatusSafe = STATUS_OPTIONS.some(
     (option) => option.value === initialStatus
   )
-    ? initialStatus
+    ? (initialStatus as (typeof STATUS_OPTIONS)[number]["value"])
     : "pending";
 
   return (
@@ -56,6 +62,14 @@ export default function SubmissionManagementForm({
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="id" value={submissionId} />
+
+      <div className="rounded-xl border border-[rgba(79,111,232,0.25)] bg-[rgba(79,111,232,0.08)] p-3 text-xs leading-6 text-[#9DA3C8]">
+        <p className="font-semibold text-[#EEF0FF]">מה הסטטוס עושה?</p>
+        <p>
+          זה סימון פנימי בשבילך. שינוי סטטוס לא מפרסם עסק ולא מוחק עסק. רק
+          סטטוס “אושר” מאפשר ליצור טיוטת עסק להמשך עבודה.
+        </p>
+      </div>
 
       <div className="space-y-1">
         <label
@@ -77,6 +91,14 @@ export default function SubmissionManagementForm({
             </option>
           ))}
         </select>
+        <ul className="space-y-1 pt-2 text-xs leading-6 text-[#9DA3C8]">
+          {STATUS_OPTIONS.map((option) => (
+            <li key={option.value}>
+              <strong className="text-[#EEF0FF]">{option.label}:</strong>{" "}
+              {STATUS_HELP[option.value]}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="space-y-1">
@@ -91,7 +113,7 @@ export default function SubmissionManagementForm({
           name="admin_notes"
           defaultValue={initialNotes ?? ""}
           disabled={isPending}
-          placeholder="לרישום פנימי בלבד. לא מוצג למבקרי האתר."
+          placeholder="רישום פנימי בשבילך. לא מוצג למבקרי האתר."
           className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
         />
       </div>

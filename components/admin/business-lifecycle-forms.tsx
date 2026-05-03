@@ -30,11 +30,6 @@ function describeFailure(reason: string): string {
   return SHARED_FAILURE_LABEL[reason] ?? "הפעולה נכשלה.";
 }
 
-/**
- * "בטל פרסום" — published → draft. Hides from public homepage immediately
- * (RLS only exposes status='published'). Used to react to complaints
- * without opening Supabase Dashboard.
- */
 export function UnpublishBusinessForm({ businessId, token }: CommonProps) {
   const [state, formAction, isPending] = useActionState<
     UnpublishBusinessResult | null,
@@ -42,9 +37,13 @@ export function UnpublishBusinessForm({ businessId, token }: CommonProps) {
   >(unpublishBusinessFromForm, null);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="token" value={token} />
-      <input type="hidden" name="business_id" value={businessId} />
+    <AdminActionForm
+      action={formAction}
+      businessId={businessId}
+      token={token}
+      title="בטל פרסום"
+      description="מוריד את העסק מהאתר הציבורי ומחזיר אותו לטיוטה. טוב כשצריך לתקן פרטים או לעצור פרסום זמנית. אפשר לפרסם שוב אחר כך."
+    >
       <button
         type="submit"
         disabled={isPending}
@@ -52,15 +51,11 @@ export function UnpublishBusinessForm({ businessId, token }: CommonProps) {
       >
         {isPending ? "מבטל פרסום..." : "בטל פרסום"}
       </button>
-      <ResultMessage state={state} isPending={isPending} successText="פרסום בוטל." />
-    </form>
+      <ResultMessage state={state} isPending={isPending} successText="הפרסום בוטל. העסק כבר לא מוצג באתר." />
+    </AdminActionForm>
   );
 }
 
-/**
- * "העבר לארכיון" — any state (except archived) → archived. Used when a business
- * closed permanently or asked to be removed entirely.
- */
 export function ArchiveBusinessForm({ businessId, token }: CommonProps) {
   const [state, formAction, isPending] = useActionState<
     ArchiveBusinessResult | null,
@@ -68,9 +63,13 @@ export function ArchiveBusinessForm({ businessId, token }: CommonProps) {
   >(archiveBusinessFromForm, null);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="token" value={token} />
-      <input type="hidden" name="business_id" value={businessId} />
+    <AdminActionForm
+      action={formAction}
+      businessId={businessId}
+      token={token}
+      title="העבר לארכיון"
+      description="מסיר את העסק מניהול פעיל ומהאתר הציבורי בלי למחוק אותו. מתאים לעסק שנסגר, ביקש הסרה, או שלא רוצים להתעסק איתו כרגע."
+    >
       <button
         type="submit"
         disabled={isPending}
@@ -83,13 +82,10 @@ export function ArchiveBusinessForm({ businessId, token }: CommonProps) {
         isPending={isPending}
         successText="העסק הועבר לארכיון."
       />
-    </form>
+    </AdminActionForm>
   );
 }
 
-/**
- * "החזר ל-draft" — archived → draft. Lets admin re-review and republish.
- */
 export function RestoreBusinessForm({ businessId, token }: CommonProps) {
   const [state, formAction, isPending] = useActionState<
     RestoreBusinessResult | null,
@@ -97,30 +93,29 @@ export function RestoreBusinessForm({ businessId, token }: CommonProps) {
   >(restoreBusinessFromForm, null);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="token" value={token} />
-      <input type="hidden" name="business_id" value={businessId} />
+    <AdminActionForm
+      action={formAction}
+      businessId={businessId}
+      token={token}
+      title="החזר לטיוטה"
+      description="מחזיר עסק מהארכיון למצב טיוטה. הוא עדיין לא יוצג באתר עד שתבדוק ותלחץ על פרסום."
+    >
       <button
         type="submit"
         disabled={isPending}
         className="rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isPending ? "משחזר..." : "החזר לטיוטה"}
+        {isPending ? "מחזיר..." : "החזר לטיוטה"}
       </button>
       <ResultMessage
         state={state}
         isPending={isPending}
         successText="העסק הוחזר לטיוטה."
       />
-    </form>
+    </AdminActionForm>
   );
 }
 
-/**
- * "מחק טיוטה" — hard DELETE. Allowed only for drafts as a defensive guard
- * against losing a published or archived row. We still confirm via native
- * window.confirm because this is destructive.
- */
 export function DeleteBusinessDraftForm({ businessId, token }: CommonProps) {
   const [state, formAction, isPending] = useActionState<
     DeleteBusinessDraftResult | null,
@@ -130,20 +125,21 @@ export function DeleteBusinessDraftForm({ businessId, token }: CommonProps) {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     if (
       typeof window !== "undefined" &&
-      !window.confirm("למחוק את הטיוטה? פעולה זו לא ניתנת לשחזור.")
+      !window.confirm("למחוק את הטיוטה? זו מחיקה אמיתית ואי אפשר לשחזר אותה.")
     ) {
       event.preventDefault();
     }
   }
 
   return (
-    <form
+    <AdminActionForm
       action={formAction}
+      businessId={businessId}
+      token={token}
+      title="מחק טיוטה"
+      description="מוחק טיוטת עסק שלא פורסמה. זה מיועד רק לטיוטות מיותרות או בדיקות. עסק שכבר פורסם לא נמחק מכאן."
       onSubmit={handleSubmit}
-      className="flex flex-wrap items-center gap-2"
     >
-      <input type="hidden" name="token" value={token} />
-      <input type="hidden" name="business_id" value={businessId} />
       <button
         type="submit"
         disabled={isPending}
@@ -156,6 +152,40 @@ export function DeleteBusinessDraftForm({ businessId, token }: CommonProps) {
         isPending={isPending}
         successText="הטיוטה נמחקה."
       />
+    </AdminActionForm>
+  );
+}
+
+function AdminActionForm({
+  action,
+  businessId,
+  token,
+  title,
+  description,
+  children,
+  onSubmit,
+}: {
+  action: (formData: FormData) => void;
+  businessId: string;
+  token: string;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+  onSubmit?: (event: React.FormEvent<HTMLFormElement>) => void;
+}) {
+  return (
+    <form
+      action={action}
+      onSubmit={onSubmit}
+      className="w-full space-y-2 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3"
+    >
+      <input type="hidden" name="token" value={token} />
+      <input type="hidden" name="business_id" value={businessId} />
+      <div className="space-y-1">
+        <p className="text-xs font-semibold text-[#EEF0FF]">{title}</p>
+        <p className="text-xs leading-6 text-[#9DA3C8]">{description}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
     </form>
   );
 }

@@ -14,7 +14,7 @@ const FAILURE_LABEL: Record<
   forbidden: "אין הרשאה. ודאו שהטוקן תקין.",
   config: "חסר חיבור מאובטח לשרת.",
   not_found: "הפנייה לא נמצאה.",
-  not_approved: "ניתן ליצור טיוטת עסק רק לפנייה במצב 'אושר'.",
+  not_approved: "אפשר ליצור טיוטת עסק רק מפנייה במצב 'אושר'.",
   already_exists: "כבר קיימת טיוטת עסק לפנייה הזו.",
   db: "יצירת הטיוטה נכשלה. נסו שוב.",
 };
@@ -33,14 +33,20 @@ export default function CreateBusinessDraftForm({ submissionId, token }: Props) 
   return (
     <form
       action={formAction}
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(45,212,191,0.25)] bg-[rgba(45,212,191,0.06)] p-3"
+      className="space-y-2 rounded-xl border border-[rgba(45,212,191,0.25)] bg-[rgba(45,212,191,0.06)] p-3"
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="submission_id" value={submissionId} />
 
-      <p className="text-xs leading-6 text-[#9DA3C8]">
-        הפנייה מאושרת. אפשר ליצור טיוטת עסק שתמתין לבדיקה ופרסום.
-      </p>
+      <div className="space-y-1">
+        <p className="text-xs font-semibold text-[#EEF0FF]">
+          צור טיוטת עסק
+        </p>
+        <p className="text-xs leading-6 text-[#9DA3C8]">
+          זה עדיין לא מפרסם את העסק באתר. זה רק יוצר כרטיס פנימי שאפשר לערוך,
+          להשלים ולפרסם רק כשאתה מוכן.
+        </p>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <button
