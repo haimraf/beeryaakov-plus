@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
+import SubmissionManagementForm from "@/components/admin/submission-management-form";
+
 // אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -129,7 +131,7 @@ export default async function AdminSubmissionsPage({
         <ul className="grid gap-4 lg:grid-cols-2" aria-label="פניות הצטרפות">
           {submissions.map((submission) => (
             <li key={submission.id}>
-              <SubmissionCard submission={submission} />
+              <SubmissionCard submission={submission} token={tokenParam} />
             </li>
           ))}
         </ul>
@@ -199,7 +201,13 @@ function EmptyState() {
   );
 }
 
-function SubmissionCard({ submission }: { submission: SubmissionRow }) {
+function SubmissionCard({
+  submission,
+  token,
+}: {
+  submission: SubmissionRow;
+  token: string;
+}) {
   const statusKey = submission.status as SubmissionStatus;
   const submitterKey = submission.submitter_type as SubmitterType;
 
@@ -209,7 +217,7 @@ function SubmissionCard({ submission }: { submission: SubmissionRow }) {
     SUBMITTER_TYPE_LABEL[submitterKey] ?? submission.submitter_type;
 
   return (
-    <article className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)]">
+    <article className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)]">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -245,12 +253,20 @@ function SubmissionCard({ submission }: { submission: SubmissionRow }) {
         <Field label="עיר" value={submission.city} />
         <Field label="מקור" value={submission.source} />
         <Field label="הסכמה" value={submission.consent_given ? "כן" : "לא"} />
-        <Field
-          label="הערות אדמין"
-          value={submission.admin_notes}
-          multiline
-        />
       </dl>
+
+      <section
+        aria-label="ניהול פנייה"
+        className="space-y-2 border-t border-[rgba(99,108,200,0.18)] pt-3"
+      >
+        <h3 className="text-xs font-semibold text-[#9DA3C8]">ניהול פנייה</h3>
+        <SubmissionManagementForm
+          submissionId={submission.id}
+          token={token}
+          initialStatus={submission.status}
+          initialNotes={submission.admin_notes}
+        />
+      </section>
 
       <footer className="space-y-1 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
         <p>עודכן לאחרונה: {formatDate(submission.updated_at)}</p>
