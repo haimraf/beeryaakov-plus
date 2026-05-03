@@ -6,6 +6,7 @@ const SITE_DESCRIPTION =
   "המדריך המקומי של באר יעקב — עסקים, שירותים ובעלי מקצוע מאומתים. יוזמה פרטית ועצמאית.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://beeryaakovplus.co.il"),
   // Title pattern: subpages override `title`, here we provide a default + a
   // template so e.g. /privacy renders "מדיניות פרטיות · BY+ באר יעקב פלוס".
   title: {
