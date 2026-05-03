@@ -137,7 +137,7 @@ export function DeleteBusinessDraftForm({ businessId, token }: CommonProps) {
       businessId={businessId}
       token={token}
       title="מחק טיוטה"
-      description="מוחק טיוטת עסק שלא פורסמה. זה מיועד רק לטיוטות מיותרות או בדיקות. עסק שכבר פורסם לא נמחק מכאן."
+      description="מוחק את טיוטת העסק בלבד. הפנייה המקורית מהטופס נשארת לתיעוד, ואם היא עדיין בסטטוס “אושר” אפשר ליצור ממנה טיוטה חדשה. אם זו בדיקה שסיימת איתה, שנה את סטטוס הפנייה ל־“נדחה”."
       onSubmit={handleSubmit}
     >
       <button
@@ -150,7 +150,7 @@ export function DeleteBusinessDraftForm({ businessId, token }: CommonProps) {
       <ResultMessage
         state={state}
         isPending={isPending}
-        successText="הטיוטה נמחקה."
+        successText="הטיוטה נמחקה. הפנייה המקורית נשארה לתיעוד."
       />
     </AdminActionForm>
   );

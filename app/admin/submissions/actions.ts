@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 
 import {
   FOUNDER_QUOTA,
@@ -122,6 +122,100 @@ export async function updateSubmissionFromForm(
   formData: FormData
 ): Promise<UpdateSubmissionResult> {
   return updateSubmission(formData);
+}
+
+export type DeleteSubmissionResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason:
+        | "forbidden"
+        | "config"
+        | "not_found"
+        | "published_exists"
+        | "db";
+    };
+
+/**
+ * Hard-delete an admin submission from business_submissions.
+ *
+ * This is the "clean up test/noise" action for the admin panel:
+ * - If the submission has draft/archived business rows, delete them too.
+ * - If it has a published business, refuse so a live public listing is not
+ *   removed by accident. The admin should unpublish/archive first.
+ * - The action is service-role only and guarded by ADMIN_PANEL_TOKEN.
+ */
+export async function deleteSubmission(
+  formData: FormData
+): Promise<DeleteSubmissionResult> {
+  const token = String(formData.get("token") ?? "").trim();
+  const submissionId = String(formData.get("submission_id") ?? "").trim();
+
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  if (!isAdminTokenValid(token, expectedToken)) {
+    return { ok: false, reason: "forbidden" };
+  }
+
+  if (submissionId.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  const supabase = createServiceRoleClient();
+  if (!supabase) {
+    return { ok: false, reason: "config" };
+  }
+
+  const { data: linkedBusinesses, error: linkedFetchError } = await supabase
+    .from("businesses")
+    .select("id,status")
+    .eq("source_submission_id", submissionId);
+
+  if (linkedFetchError) {
+    return { ok: false, reason: "db" };
+  }
+
+  const hasPublishedBusiness = (linkedBusinesses ?? []).some(
+    (business: { status: string }) => business.status === "published"
+  );
+  if (hasPublishedBusiness) {
+    return { ok: false, reason: "published_exists" };
+  }
+
+  if ((linkedBusinesses ?? []).length > 0) {
+    const { error: deleteBusinessesError } = await supabase
+      .from("businesses")
+      .delete()
+      .eq("source_submission_id", submissionId)
+      .neq("status", "published");
+
+    if (deleteBusinessesError) {
+      return { ok: false, reason: "db" };
+    }
+  }
+
+  const { error: deleteSubmissionError, count } = await supabase
+    .from("business_submissions")
+    .delete({ count: "exact" })
+    .eq("id", submissionId);
+
+  if (deleteSubmissionError) {
+    return { ok: false, reason: "db" };
+  }
+  if (count === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  revalidatePath("/admin/submissions");
+  revalidatePath("/");
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteSubmissionFromForm(
+  _prevState: DeleteSubmissionResult | null,
+  formData: FormData
+): Promise<DeleteSubmissionResult> {
+  return deleteSubmission(formData);
 }
 
 // =====================================================================
@@ -528,6 +622,7 @@ export async function updateBusiness(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
+  refresh();
   return { ok: true };
 }
 
@@ -805,6 +900,7 @@ export async function deleteBusinessDraft(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
+  refresh();
   return { ok: true };
 }
 
