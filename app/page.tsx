@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-// 1. הפקודה הזו אומרת ל-Vercel לא לנסות לרנדר את הדף ב-Build
+// הוראה ל-Vercel לא לנסות לרנדר את הדף כסטטי בבנייה
 export const dynamic = 'force-dynamic'
 
 export default function LandingPage() {
@@ -14,30 +14,31 @@ export default function LandingPage() {
     e.preventDefault()
     setLoading(true)
     
-    // 2. יצירת ה-Client רק בזמן הלחיצה (Client Side בלבד)
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    try {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+      const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-    if (!supabaseUrl || !supabaseAnonKey) {
-      console.error("Missing Env Variables")
-      alert("שגיאת חיבור. וודא שמשתני הסביבה מוגדרים ב-Vercel.")
-      setLoading(false)
-      return
-    }
+      // בדיקה שהמשתנים קיימים לפני הניסיון להתחבר
+      if (!supabaseUrl || !supabaseAnonKey) {
+        throw new Error("Missing Supabase configuration (URL or Key)")
+      }
 
-    const supabase = createClient(supabaseUrl, supabaseAnonKey)
+      const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
-    const { error } = await supabase
-      .from('leads')
-      .insert([formData])
+      const { error } = await supabase
+        .from('leads')
+        .insert([formData])
 
-    if (error) {
-      console.error('Error:', error)
-      alert('הייתה שגיאה ברישום. נסה שוב.')
-    } else {
+      if (error) throw error
+      
       setSubmitted(true)
+    } catch (err: any) {
+      console.error('Submission Error:', err.message)
+      alert('שגיאה בחיבור: ' + err.message + '\nוודא שמשתני הסביבה מוגדרים ב-Vercel.')
+    } finally {
+      // מבטיח שהכפתור ישתחרר גם אם הייתה שגיאה
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   return (
