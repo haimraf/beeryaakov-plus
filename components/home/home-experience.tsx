@@ -168,6 +168,19 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
     event.preventDefault();
     setJoinNotice(null);
 
+    // Honeypot: hidden field "homepage_url" that real users never see/fill.
+    // Bots that auto-fill every field will populate it. We pretend the
+    // submission succeeded so the bot doesn't retry, but we never write to
+    // the DB. Costs ~5ms; cheapest spam protection that exists.
+    const nativeFormData = new FormData(event.currentTarget);
+    const honeypot = String(nativeFormData.get("homepage_url") ?? "").trim();
+    if (honeypot.length > 0) {
+      setSuccessMessage("תודה! קיבלנו את הפרטים. אם נצטרך מידע נוסף, נחזור אליכם.");
+      setSubmitted(true);
+      setFormData(initialBusinessSubmissionFormState);
+      return;
+    }
+
     if (!formData.consent_given) {
       setJoinNotice(
         "כדי לשלוח את הפרטים צריך לאשר שימוש בהם לצורך חזרה אליכם ובדיקת הפנייה."
@@ -944,6 +957,31 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                     </div>
                   </section>
                 ) : null}
+
+                {/*
+                  Honeypot field — visually hidden, not focusable, not announced
+                  to assistive tech. Real users never see it. Bots that scrape
+                  forms and auto-fill all fields will populate it; the submit
+                  handler reads `homepage_url` and silently aborts when set.
+                  Keep `tabIndex={-1}` and `autoComplete="off"` so accidental
+                  password-managers don't fill it for legitimate visitors.
+                */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0"
+                >
+                  <label htmlFor="homepage_url">
+                    Homepage URL (אל תמלאו)
+                  </label>
+                  <input
+                    id="homepage_url"
+                    name="homepage_url"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    defaultValue=""
+                  />
+                </div>
 
                 <label className="flex items-start gap-3 rounded-2xl border border-[rgba(99,108,200,0.25)] bg-[#111220] p-3 text-sm leading-7 text-[#9DA3C8]">
                   <input
