@@ -60,6 +60,94 @@ export const BUSINESS_STATUS_LABEL: Record<BusinessStatus, string> = {
 
 export const FOUNDER_QUOTA = 50;
 
+/**
+ * Stable color buckets for category-derived UI (avatar bg, gradient stripe).
+ * The hash function below picks one bucket per category text — Hebrew or
+ * Latin — so the same category always renders in the same color.
+ */
+export type CategoryAccent = {
+  /** Tailwind background utility for the avatar circle. */
+  avatarBg: string;
+  /** Tailwind text utility paired with avatarBg for contrast. */
+  avatarText: string;
+  /** Tailwind class for a 1-line gradient stripe on top of the card. */
+  gradientStripe: string;
+};
+
+const CATEGORY_ACCENTS: ReadonlyArray<CategoryAccent> = [
+  {
+    avatarBg: "bg-[#4F6FE8]",
+    avatarText: "text-white",
+    gradientStripe: "bg-gradient-to-l from-[#4F6FE8] via-[#8B5CF6] to-transparent",
+  },
+  {
+    avatarBg: "bg-[#8B5CF6]",
+    avatarText: "text-white",
+    gradientStripe: "bg-gradient-to-l from-[#8B5CF6] via-[#EC4899] to-transparent",
+  },
+  {
+    avatarBg: "bg-[#2DD4BF]",
+    avatarText: "text-[#0D0E1A]",
+    gradientStripe: "bg-gradient-to-l from-[#2DD4BF] via-[#06B6D4] to-transparent",
+  },
+  {
+    avatarBg: "bg-[#FBBF24]",
+    avatarText: "text-[#0D0E1A]",
+    gradientStripe: "bg-gradient-to-l from-[#FBBF24] via-[#F97316] to-transparent",
+  },
+  {
+    avatarBg: "bg-[#EC4899]",
+    avatarText: "text-white",
+    gradientStripe: "bg-gradient-to-l from-[#EC4899] via-[#8B5CF6] to-transparent",
+  },
+  {
+    avatarBg: "bg-[#06B6D4]",
+    avatarText: "text-white",
+    gradientStripe: "bg-gradient-to-l from-[#06B6D4] via-[#4F6FE8] to-transparent",
+  },
+];
+
+export function getCategoryAccent(category: string): CategoryAccent {
+  const text = category.trim();
+  if (text.length === 0) {
+    return CATEGORY_ACCENTS[0];
+  }
+  // Simple deterministic hash. Don't need cryptographic strength — we just
+  // want the same category to land on the same bucket every render.
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    hash = (hash * 31 + text.charCodeAt(i)) | 0;
+  }
+  return CATEGORY_ACCENTS[Math.abs(hash) % CATEGORY_ACCENTS.length];
+}
+
+/**
+ * Best-effort first character of a business name, intended for the avatar
+ * circle on the public card. Hebrew, Latin, digits all render fine.
+ */
+export function getBusinessInitial(name: string): string {
+  const trimmed = name.trim();
+  if (trimmed.length === 0) {
+    return "ב";
+  }
+  // Use Array.from to handle surrogate pairs / emoji gracefully.
+  return Array.from(trimmed)[0];
+}
+
+/**
+ * Number of published founder businesses in a given list. Used by the
+ * homepage to drive the "X / 50" counter on the founder offer banner.
+ */
+export function countPublishedFounders(items: ReadonlyArray<BusinessRow>): number {
+  return items.reduce(
+    (total, business) =>
+      business.is_founder_business && business.status === "published"
+        ? total + 1
+        : total,
+    0
+  );
+}
+
 function nonEmpty(value: string | null | undefined): boolean {
   return typeof value === "string" && value.trim().length > 0;
 }

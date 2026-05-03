@@ -1,4 +1,8 @@
-import type { BusinessRow } from "@/lib/businesses";
+import {
+  getBusinessInitial,
+  getCategoryAccent,
+  type BusinessRow,
+} from "@/lib/businesses";
 
 type Props = {
   business: BusinessRow;
@@ -7,18 +11,25 @@ type Props = {
 /**
  * Public-facing card for a single published business.
  *
- * Displays whatever optional fields are populated on the row. We never claim
- * "פתוח עכשיו" because opening_hours_text is free text and we cannot parse
- * Hebrew schedules reliably yet — we just render the text as-is.
+ * Visual notes:
+ * - Initial avatar (first letter of name) with a stable category-derived
+ *   color, for instant visual identification.
+ * - Thin gradient stripe on top, also category-derived.
+ * - Stronger hover lift (4px) with colored shadow.
+ * - Fade-in animation on first render via globals.css `.by-fade-up` class.
  *
- * launch_benefit_text is shown only when the business is published AND the
+ * We never claim "פתוח עכשיו" — opening_hours_text is free text and we don't
+ * parse Hebrew schedules yet. The text is rendered as-is.
+ *
+ * launch_benefit_text shows only when the business is published AND the
  * field is non-empty, so we never produce fake offers.
  */
 export default function PublishedBusinessCard({ business }: Props) {
+  const accent = getCategoryAccent(business.category);
+  const initial = getBusinessInitial(business.name);
+
   const location =
-    business.neighborhood?.trim() ||
-    business.address?.trim() ||
-    "";
+    business.neighborhood?.trim() || business.address?.trim() || "";
   const hours = business.opening_hours_text?.trim() ?? "";
   const phone = business.public_phone?.trim() ?? "";
   const whatsapp = business.public_whatsapp?.trim() ?? "";
@@ -27,40 +38,59 @@ export default function PublishedBusinessCard({ business }: Props) {
   const benefit = business.launch_benefit_text?.trim() ?? "";
 
   return (
-    <article className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition hover:-translate-y-0.5 hover:border-[rgba(99,108,200,0.45)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.28)]">
+    <article className="by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(79,111,232,0.5)] hover:shadow-[0_24px_60px_rgba(79,111,232,0.18)]">
+      {/* Category-colored gradient stripe across the top edge. */}
+      <div
+        aria-hidden="true"
+        className={`absolute inset-x-0 top-0 h-[3px] ${accent.gradientStripe}`}
+      />
+
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-[rgba(79,111,232,0.12)] px-2.5 py-1 text-xs font-medium text-[#4F6FE8]">
-            {business.category}
-          </span>
-          {business.is_founder_business ? (
-            <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-1 text-xs font-semibold text-[#FBBF24]">
-              מצטרף ראשון
-            </span>
-          ) : null}
+        <div className="flex items-start gap-3">
+          <div
+            aria-hidden="true"
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-bold shadow-sm ${accent.avatarBg} ${accent.avatarText}`}
+          >
+            {initial}
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-[rgba(79,111,232,0.12)] px-2.5 py-0.5 text-xs font-medium text-[#4F6FE8]">
+                {business.category}
+              </span>
+              {business.is_founder_business ? (
+                <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]">
+                  מצטרף ראשון
+                </span>
+              ) : null}
+            </div>
+            <h3 className="break-words text-lg font-semibold text-[#EEF0FF]">
+              {business.name}
+            </h3>
+          </div>
         </div>
 
-        <div className="space-y-1.5">
-          <h3 className="text-lg font-semibold text-[#EEF0FF]">{business.name}</h3>
-          <p className="line-clamp-3 text-sm leading-6 text-[#9DA3C8]">
-            {business.description}
-          </p>
-        </div>
+        <p className="line-clamp-3 text-sm leading-6 text-[#9DA3C8]">
+          {business.description}
+        </p>
 
-        <dl className="space-y-1.5 text-sm text-[#9DA3C8]">
-          {location.length > 0 ? (
-            <div className="flex items-start gap-2">
-              <dt className="shrink-0 font-medium text-[#EEF0FF]">אזור:</dt>
-              <dd>{location}</dd>
-            </div>
-          ) : null}
-          {hours.length > 0 ? (
-            <div className="flex items-start gap-2">
-              <dt className="shrink-0 font-medium text-[#EEF0FF]">שעות:</dt>
-              <dd className="whitespace-pre-line">{hours}</dd>
-            </div>
-          ) : null}
-        </dl>
+        {location.length > 0 || hours.length > 0 ? (
+          <dl className="space-y-1.5 text-sm text-[#9DA3C8]">
+            {location.length > 0 ? (
+              <div className="flex items-start gap-2">
+                <dt className="shrink-0 font-medium text-[#EEF0FF]">אזור:</dt>
+                <dd>{location}</dd>
+              </div>
+            ) : null}
+            {hours.length > 0 ? (
+              <div className="flex items-start gap-2">
+                <dt className="shrink-0 font-medium text-[#EEF0FF]">שעות:</dt>
+                <dd className="whitespace-pre-line">{hours}</dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
 
         {benefit.length > 0 ? (
           <p className="rounded-xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-3 py-2 text-xs leading-6 text-[#FBBF24]">
@@ -120,16 +150,19 @@ export default function PublishedBusinessCard({ business }: Props) {
 
 /**
  * Build a wa.me link from a free-text phone field. Strips everything that's
- * not a digit. If the user typed an Israeli local number (e.g. 050-1234567),
- * we add Israel's country code so the link works internationally.
+ * not a digit. Israeli local numbers (starting with 0) get the country code
+ * prepended so the deep link works cross-platform.
  */
 function buildWhatsappLink(rawWhatsapp: string): string {
   const digitsOnly = rawWhatsapp.replace(/\D/g, "");
   if (digitsOnly.length === 0) {
     return "#";
   }
-  // Israeli local format: starts with 0 and is 9-10 digits.
-  if (digitsOnly.startsWith("0") && digitsOnly.length >= 9 && digitsOnly.length <= 10) {
+  if (
+    digitsOnly.startsWith("0") &&
+    digitsOnly.length >= 9 &&
+    digitsOnly.length <= 10
+  ) {
     return `https://wa.me/972${digitsOnly.slice(1)}`;
   }
   return `https://wa.me/${digitsOnly}`;

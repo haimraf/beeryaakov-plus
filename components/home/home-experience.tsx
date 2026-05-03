@@ -14,11 +14,25 @@ import {
   type BusinessSubmissionFormState,
   type BusinessSubmissionInsert,
 } from "@/lib/submissions";
-import type { BusinessRow } from "@/lib/businesses";
+import {
+  countPublishedFounders,
+  FOUNDER_QUOTA,
+  type BusinessRow,
+} from "@/lib/businesses";
 
 type Props = {
   publishedBusinesses: BusinessRow[];
 };
+
+// Fallback quick-search chips for the empty pre-launch state, when we have
+// no real categories to show yet. Values are intentionally common queries
+// that map to typical neighborhood needs.
+const FALLBACK_QUICK_SUGGESTIONS = [
+  "קפה",
+  "טכנאי מזגנים",
+  "מספרה",
+  "אופטיקה",
+];
 
 const trustSignals = [
   "יוזמה פרטית ועצמאית",
@@ -116,6 +130,19 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const filteredBusinesses = useMemo(
     () => applyFilters(publishedBusinesses, query, selectedCategory),
     [publishedBusinesses, query, selectedCategory]
+  );
+  const publishedFounderCount = useMemo(
+    () => countPublishedFounders(publishedBusinesses),
+    [publishedBusinesses]
+  );
+  // Quick-search chips: prefer real categories (max 5). When the catalog is
+  // empty (pre-launch), fall back to common queries so the user has hints.
+  const quickSuggestions = useMemo<string[]>(
+    () =>
+      visibleCategories.length > 0
+        ? visibleCategories.slice(0, 5)
+        : FALLBACK_QUICK_SUGGESTIONS,
+    [visibleCategories]
   );
   const isBusinessSubmission = formData.submitter_type === "business";
   const submitterNameLabel = isBusinessSubmission ? "שם איש קשר" : "שם מלא";
@@ -246,29 +273,49 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
   return (
     <main id="main-content" className="min-h-screen">
-      <section className="border-b border-[rgba(99,108,200,0.15)] bg-[#111220]">
-        <div className="mx-auto grid w-full max-w-6xl gap-7 px-4 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-12">
+      <section className="relative overflow-hidden border-b border-[rgba(99,108,200,0.15)] bg-[#111220]">
+        {/*
+          Decorative animated blobs in the hero background. Sit behind content
+          (z-0) and use mix-blend-screen so they brighten without overpowering.
+          `prefers-reduced-motion` (handled in globals.css) disables the pulse.
+        */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+          <div className="absolute -right-[10%] -top-[15%] h-80 w-80 rounded-full bg-[#4F6FE8] opacity-20 mix-blend-screen blur-[120px] [animation:pulse_5s_ease-in-out_infinite]" />
+          <div
+            className="absolute -bottom-[20%] -left-[10%] h-[28rem] w-[28rem] rounded-full bg-[#2DD4BF] opacity-15 mix-blend-screen blur-[120px] [animation:pulse_6s_ease-in-out_infinite]"
+            style={{ animationDelay: "1.5s" }}
+          />
+          <div
+            className="absolute left-[25%] top-[30%] h-72 w-72 rounded-full bg-[#8B5CF6] opacity-15 mix-blend-screen blur-[120px] [animation:pulse_7s_ease-in-out_infinite]"
+            style={{ animationDelay: "3s" }}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-7 px-4 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-12">
           <div className="space-y-5">
             <div className="space-y-3">
-              <p className="text-sm font-semibold text-[#4F6FE8]">
+              <p className="by-fade-up text-sm font-semibold text-[#4F6FE8]">
                 BY+ | באר יעקב פלוס
               </p>
-              <p className="text-sm font-medium text-[#9DA3C8]">
+              <p className="by-fade-up text-sm font-medium text-[#9DA3C8]">
                 יוזמה פרטית ועצמאית, לא אתר עירייה רשמי
               </p>
-              <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-[#EEF0FF] sm:text-5xl">
+              <h1 className="by-fade-up-2 max-w-2xl text-4xl font-semibold leading-tight text-[#EEF0FF] sm:text-5xl">
                 המדריך המקומי של באר יעקב.
               </h1>
-              <p className="max-w-xl text-base leading-7 text-[#9DA3C8] sm:text-lg">
+              <p className="by-fade-up-2 max-w-xl text-base leading-7 text-[#9DA3C8] sm:text-lg">
                 המטרה: למצוא עסק, שירות או בעל מקצוע בעיר תוך 10 שניות.
               </p>
-              <p className="max-w-xl rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
+              <p className="by-fade-up-3 max-w-xl rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
                 המאגר נפתח בהדרגה. עסקים יוצגו באתר רק לאחר בדיקה ואישור.
               </p>
             </div>
 
             <ul
-              className="flex flex-wrap gap-2 text-sm text-[#9DA3C8]"
+              className="by-fade-up-3 flex flex-wrap gap-2 text-sm text-[#9DA3C8]"
               aria-label="עקרונות BY+"
             >
               {trustSignals.map((signal) => (
@@ -282,7 +329,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[rgba(99,108,200,0.25)] bg-[#161728] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
+          <div className="by-fade-up-2 space-y-3 rounded-2xl border border-[rgba(99,108,200,0.25)] bg-[#161728] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
             <SearchForm
               query={query}
               selectedCategoryLabel={selectedCategory || undefined}
@@ -296,6 +343,27 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 setSelectedCategory("");
               }}
             />
+
+            {quickSuggestions.length > 0 ? (
+              <div
+                className="flex flex-wrap items-center gap-2 border-t border-[rgba(99,108,200,0.18)] pt-3"
+                aria-label="חיפושים מהירים"
+              >
+                <span className="text-xs font-medium text-[#5B6080]">
+                  חיפושים מהירים:
+                </span>
+                {quickSuggestions.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => setQuery(suggestion)}
+                    className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1.5 text-xs font-medium text-[#9DA3C8] transition hover:border-[#4F6FE8] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
@@ -349,6 +417,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           </section>
         ) : null}
 
+        {hasPublishedBusinesses && publishedFounderCount > 0 ? (
+          <FounderProgressBanner count={publishedFounderCount} />
+        ) : null}
+
         {hasActiveFilters ? (
           filteredBusinesses.length > 0 ? (
             <section
@@ -361,7 +433,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               >
                 {filteredBusinesses.length} תוצאות
               </h2>
-              <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
                 {filteredBusinesses.map((business) => (
                   <li key={business.id}>
                     <PublishedBusinessCard business={business} />
@@ -402,7 +474,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             >
               עסקים ראשונים במאגר
             </h2>
-            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
               {recentBusinesses.map((business) => (
                 <li key={business.id}>
                   <PublishedBusinessCard business={business} />
@@ -436,6 +508,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                     תג “מצטרף ראשון”, עדיפות בהופעה בתקופת ההשקה, ואפשרות
                     להוסיף הטבת פתיחה לתושבים.
                   </p>
+                  <FounderProgressBanner
+                    count={publishedFounderCount}
+                    variant="inline"
+                  />
                   <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
                     הפרסום באתר יתבצע רק לאחר בדיקה ואישור.
                   </p>
@@ -916,5 +992,86 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         </section>
       </section>
     </main>
+  );
+}
+
+/**
+ * Founder offer progress bar.
+ *
+ * - "default" variant renders a standalone banner card, used above the
+ *   recently-published list once at least one founder business is live.
+ * - "inline" variant renders a slim element used inside the pre-launch
+ *   founder offer panel; in that state count is usually 0 and we frame
+ *   it as "X מקומות פתוחים" rather than a tense "0 / 50".
+ */
+function FounderProgressBanner({
+  count,
+  variant = "default",
+}: {
+  count: number;
+  variant?: "default" | "inline";
+}) {
+  const safeCount = Math.max(0, Math.min(count, FOUNDER_QUOTA));
+  const remaining = Math.max(0, FOUNDER_QUOTA - safeCount);
+  const percent = Math.round((safeCount / FOUNDER_QUOTA) * 100);
+
+  const headline =
+    safeCount === 0
+      ? `${FOUNDER_QUOTA} מקומות פתוחים למצטרפים ראשונים`
+      : `${safeCount} / ${FOUNDER_QUOTA} מצטרפים ראשונים כבר עלו`;
+  const subline =
+    safeCount === 0
+      ? "אתם יכולים להיות הראשונים לקבל תג “מצטרף ראשון”."
+      : remaining > 0
+        ? `נשארו ${remaining} מקומות.`
+        : "כל המקומות נסגרו.";
+
+  if (variant === "inline") {
+    return (
+      <div
+        className="space-y-2 rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.06)] px-4 py-3"
+        aria-label="התקדמות מצטרפים ראשונים"
+      >
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="font-semibold text-[#FBBF24]">{headline}</span>
+          <span className="text-xs text-[#9DA3C8]">{subline}</span>
+        </div>
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-[rgba(251,191,36,0.15)]"
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-l from-[#FBBF24] to-[#F97316] transition-[width] duration-700"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <section
+      className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.06)] p-4 shadow-[0_14px_30px_rgba(251,191,36,0.05)]"
+      aria-label="התקדמות מצטרפים ראשונים"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <p className="text-sm font-semibold text-[#FBBF24]">{headline}</p>
+          <p className="text-xs text-[#9DA3C8]">{subline}</p>
+        </div>
+        <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
+          {percent}%
+        </span>
+      </div>
+      <div
+        aria-hidden="true"
+        className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[rgba(251,191,36,0.15)]"
+      >
+        <div
+          className="h-full rounded-full bg-gradient-to-l from-[#FBBF24] to-[#F97316] transition-[width] duration-700"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    </section>
   );
 }

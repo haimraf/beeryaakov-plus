@@ -16,10 +16,34 @@ import {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-type SearchParams = { token?: string | string[] };
+type SearchParams = {
+  token?: string | string[];
+  status?: string | string[];
+};
 
 type SubmitterType = "resident" | "business";
 type SubmissionStatus = "pending" | "needs_info" | "approved" | "rejected";
+
+const SUBMISSION_FILTER_VALUES = [
+  "all",
+  "pending",
+  "needs_info",
+  "approved",
+  "rejected",
+] as const;
+type SubmissionFilterValue = (typeof SUBMISSION_FILTER_VALUES)[number];
+
+function isSubmissionFilterValue(value: string): value is SubmissionFilterValue {
+  return (SUBMISSION_FILTER_VALUES as readonly string[]).includes(value);
+}
+
+const SUBMISSION_FILTER_LABEL: Record<SubmissionFilterValue, string> = {
+  all: "הכל",
+  pending: "ממתינות",
+  needs_info: "צריכות השלמה",
+  approved: "אושרו",
+  rejected: "נדחו",
+};
 
 type SubmissionRow = {
   id: string;
@@ -91,6 +115,11 @@ export default async function AdminSubmissionsPage({
   const params = await searchParams;
   const tokenParam =
     typeof params.token === "string" ? params.token.trim() : "";
+  const rawStatus =
+    typeof params.status === "string" ? params.status.trim() : "all";
+  const statusFilter: SubmissionFilterValue = isSubmissionFilterValue(rawStatus)
+    ? rawStatus
+    : "all";
   const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
 
   // טוקן חייב להיות מוגדר בסביבה ולהתאים בדיוק לערך שנשלח. אחרת — אין גישה,
@@ -123,13 +152,42 @@ export default async function AdminSubmissionsPage({
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data, error } = await supabase
+  // Aggregate counts for the top counters strip. We pull only the `status`
+  // column with a generous limit so the totals reflect the full dataset
+  // rather than just the 100 most recent submissions shown below.
+  const { data: submissionStatusRows } = await supabase
+    .from("business_submissions")
+    .select("status")
+    .limit(2000);
+  const submissionTotals = countByStatus(
+    (submissionStatusRows ?? []) as Array<{ status: string }>
+  );
+  const totalSubmissions = (submissionStatusRows ?? []).length;
+
+  // Same idea for businesses. If SQL 003 hasn't run yet, this fails silently
+  // and we fall back to zeros so the admin UI still works for submissions.
+  const { data: businessStatusRows } = await supabase
+    .from("businesses")
+    .select("status")
+    .limit(2000);
+  const businessTotals = countByStatus(
+    (businessStatusRows ?? []) as Array<{ status: string }>
+  );
+  const totalBusinesses = (businessStatusRows ?? []).length;
+
+  // Apply status filter to the displayed submissions list. The full counts
+  // above are unaffected so admins always see the dataset shape.
+  const submissionsQuery = supabase
     .from("business_submissions")
     .select(
       "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
     )
     .order("created_at", { ascending: false })
     .limit(100);
+  const { data, error } =
+    statusFilter === "all"
+      ? await submissionsQuery
+      : await submissionsQuery.eq("status", statusFilter);
 
   if (error) {
     return (
@@ -165,10 +223,22 @@ export default async function AdminSubmissionsPage({
 
   return (
     <Shell>
+      <CountersStrip
+        submissionTotals={submissionTotals}
+        totalSubmissions={totalSubmissions}
+        businessTotals={businessTotals}
+        totalBusinesses={totalBusinesses}
+      />
+
+      <FilterStrip token={tokenParam} active={statusFilter} />
+
       {submissions.length === 0 ? (
-        <EmptyState />
+        <EmptyState filter={statusFilter} />
       ) : (
-        <ul className="grid gap-4 lg:grid-cols-2" aria-label="פניות הצטרפות">
+        <ul
+          className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3"
+          aria-label="פניות הצטרפות"
+        >
           {submissions.map((submission) => (
             <li key={submission.id}>
               <SubmissionCard
@@ -181,6 +251,161 @@ export default async function AdminSubmissionsPage({
         </ul>
       )}
     </Shell>
+  );
+}
+
+function countByStatus(rows: ReadonlyArray<{ status: string }>): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const row of rows) {
+    counts[row.status] = (counts[row.status] ?? 0) + 1;
+  }
+  return counts;
+}
+
+function CountersStrip({
+  submissionTotals,
+  totalSubmissions,
+  businessTotals,
+  totalBusinesses,
+}: {
+  submissionTotals: Record<string, number>;
+  totalSubmissions: number;
+  businessTotals: Record<string, number>;
+  totalBusinesses: number;
+}) {
+  return (
+    <section
+      aria-label="סיכום נתונים"
+      className="mb-6 grid gap-4 lg:grid-cols-2"
+    >
+      <div className="space-y-2 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-[#EEF0FF]">פניות הצטרפות</h2>
+          <span className="text-xs text-[#5B6080]">סה״כ {totalSubmissions}</span>
+        </div>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <CounterPill
+            label="ממתינות"
+            count={submissionTotals.pending ?? 0}
+            tone="amber"
+          />
+          <CounterPill
+            label="צריכות השלמה"
+            count={submissionTotals.needs_info ?? 0}
+            tone="indigo"
+          />
+          <CounterPill
+            label="אושרו"
+            count={submissionTotals.approved ?? 0}
+            tone="teal"
+          />
+          <CounterPill
+            label="נדחו"
+            count={submissionTotals.rejected ?? 0}
+            tone="rose"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-2 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-[#EEF0FF]">עסקים במאגר</h2>
+          <span className="text-xs text-[#5B6080]">סה״כ {totalBusinesses}</span>
+        </div>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <CounterPill
+            label="טיוטות"
+            count={businessTotals.draft ?? 0}
+            tone="indigo"
+          />
+          <CounterPill
+            label="פורסמו"
+            count={businessTotals.published ?? 0}
+            tone="teal"
+          />
+          <CounterPill
+            label="בארכיון"
+            count={businessTotals.archived ?? 0}
+            tone="muted"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CounterPill({
+  label,
+  count,
+  tone,
+}: {
+  label: string;
+  count: number;
+  tone: "amber" | "indigo" | "teal" | "rose" | "muted";
+}) {
+  const toneClasses: Record<typeof tone, string> = {
+    amber:
+      "border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.1)] text-[#FBBF24]",
+    indigo:
+      "border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.1)] text-[#9AA9FF]",
+    teal:
+      "border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.1)] text-[#2DD4BF]",
+    rose:
+      "border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.1)] text-[#FCA5A5]",
+    muted:
+      "border-[rgba(99,108,200,0.3)] bg-[rgba(99,108,200,0.08)] text-[#9DA3C8]",
+  };
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ${toneClasses[tone]}`}
+    >
+      <span className="font-bold">{count}</span>
+      <span>{label}</span>
+    </span>
+  );
+}
+
+function FilterStrip({
+  token,
+  active,
+}: {
+  token: string;
+  active: SubmissionFilterValue;
+}) {
+  // We build the URL by hand so the token query stays paired with the status
+  // filter. Using <a> (server-side rendered) keeps the page a clean RSC.
+  const buildHref = (value: SubmissionFilterValue): string => {
+    const params = new URLSearchParams();
+    params.set("token", token);
+    if (value !== "all") {
+      params.set("status", value);
+    }
+    return `/admin/submissions?${params.toString()}`;
+  };
+
+  return (
+    <nav
+      aria-label="סינון לפי סטטוס פנייה"
+      className="mb-4 flex flex-wrap gap-2"
+    >
+      {SUBMISSION_FILTER_VALUES.map((value) => {
+        const isActive = active === value;
+        return (
+          <a
+            key={value}
+            href={buildHref(value)}
+            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] ${
+              isActive
+                ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
+                : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
+            }`}
+            aria-current={isActive ? "page" : undefined}
+          >
+            {SUBMISSION_FILTER_LABEL[value]}
+          </a>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -235,12 +460,14 @@ function FetchError() {
   );
 }
 
-function EmptyState() {
+function EmptyState({ filter }: { filter: SubmissionFilterValue }) {
+  const message =
+    filter === "all"
+      ? "עדיין אין פניות להצגה."
+      : `אין פניות במצב "${SUBMISSION_FILTER_LABEL[filter]}".`;
   return (
     <div className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] px-5 py-12 text-center">
-      <p className="text-base leading-7 text-[#9DA3C8]">
-        עדיין אין פניות להצגה.
-      </p>
+      <p className="text-base leading-7 text-[#9DA3C8]">{message}</p>
     </div>
   );
 }
