@@ -2,7 +2,6 @@
 import { useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-// הוראה ל-Vercel לא לנסות לרנדר את הדף כסטטי בבנייה
 export const dynamic = 'force-dynamic'
 
 export default function LandingPage() {
@@ -14,13 +13,18 @@ export default function LandingPage() {
     e.preventDefault()
     setLoading(true)
     
+    // בדיקת דבאג - תראה מה מופיע בקונסול בלחיצה
+    console.log("Checking Env:", {
+      url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? "EXISTS" : "MISSING"
+    })
+
     try {
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
       const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-      // בדיקה שהמשתנים קיימים לפני הניסיון להתחבר
       if (!supabaseUrl || !supabaseAnonKey) {
-        throw new Error("Missing Supabase configuration (URL or Key)")
+        throw new Error("משתני הסביבה (URL או Key) לא נמצאו בדפדפן")
       }
 
       const supabase = createClient(supabaseUrl, supabaseAnonKey)
@@ -33,10 +37,10 @@ export default function LandingPage() {
       
       setSubmitted(true)
     } catch (err: any) {
-      console.error('Submission Error:', err.message)
-      alert('שגיאה בחיבור: ' + err.message + '\nוודא שמשתני הסביבה מוגדרים ב-Vercel.')
+      console.error('Submission Error:', err)
+      alert('שגיאה: ' + err.message)
     } finally {
-      // מבטיח שהכפתור ישתחרר גם אם הייתה שגיאה
+      // משחרר את הכפתור בכל מקרה
       setLoading(false)
     }
   }
