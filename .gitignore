@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude code local workspace (worktrees, agent metadata) - not part of the repo
+.claude/

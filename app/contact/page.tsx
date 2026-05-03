@@ -32,7 +32,7 @@ export default function ContactPage() {
               <ul className="list-disc space-y-1 pr-5">
                 <li>הוספת עסק למאגר</li>
                 <li>תיקון פרטי עסק</li>
-                <li>המלצה על שירות שחסר בעיר</li>
+                <li>המלצה על עסק שכדאי להוסיף למאגר</li>
                 <li>שאלה בנושא פרטיות</li>
                 <li>דיווח על בעיית נגישות</li>
                 <li>שיתוף פעולה מקומי</li>

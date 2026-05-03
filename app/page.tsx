@@ -77,10 +77,10 @@ export default function HomePage() {
   const categoryLabel = isBusinessSubmission ? "קטגוריה" : "קטגוריה משוערת";
   const requestDetailsLabel = isBusinessSubmission
     ? "מה העסק עושה?"
-    : "איזה עסק, שירות או בעל מקצוע חסר לכם בעיר?";
+    : "איזה עסק, שירות או בעל מקצוע תרצו שנוסיף למאגר?";
   const requestDetailsPlaceholder = isBusinessSubmission
     ? "ספרו בקצרה על השירות, שעות פעילות או אזור השירות"
-    : "לדוגמה: מספרה, טכנאי מזגנים, חוג ילדים או שירות שחסר לכם";
+    : "לדוגמה: מספרה, טכנאי מזגנים, חוג ילדים, קפה שכונתי...";
 
   function updateFormData(nextFormData: Partial<BusinessSubmissionFormState>) {
     setFormData((currentFormData) => ({
@@ -348,7 +348,7 @@ export default function HomePage() {
               <div className="space-y-2 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 text-sm leading-7 text-[#9DA3C8]">
                 <p className="font-semibold text-[#EEF0FF]">תושבים?</p>
                 <p>
-                  ספרו לנו איזה עסק, שירות או בעל מקצוע חסר לכם בעיר — וננסה
+                  ספרו לנו איזה עסק, שירות או בעל מקצוע תרצו שנוסיף למאגר — וננסה
                   להכניס אותו למאגר.
                 </p>
               </div>

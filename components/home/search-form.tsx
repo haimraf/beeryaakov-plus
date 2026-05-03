@@ -31,7 +31,7 @@ export default function SearchForm({
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
           <label className="block text-base font-semibold text-[#EEF0FF]" htmlFor="byplus-search">
-            מה חסר לכם בעיר?
+            את מי כדאי להוסיף למאגר?
           </label>
           <span className="rounded-full bg-[rgba(45,212,191,0.1)] px-2.5 py-1 text-xs font-medium text-[#2DD4BF]">
             {hasFilters ? `${resultCount} תוצאות` : "שלב הצטרפות מוקדמת"}
