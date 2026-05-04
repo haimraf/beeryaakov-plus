@@ -1,14 +1,22 @@
+import Link from "next/link";
+
 import {
   getBusinessInitial,
   getCategoryAccent,
   type BusinessRow,
 } from "@/lib/businesses";
+import WhatsAppShareButton from "@/components/shared/whatsapp-share-button";
 import {
   buildBusinessLocationQuery,
   buildGoogleMapsUrl,
   buildWazeUrl,
 } from "@/lib/navigation-links";
-import { getBusinessAvailability } from "@/lib/opening-hours";
+import {
+  buildBusinessPath,
+  buildBusinessReportIntentPath,
+  buildBusinessUpdateIntentPath,
+  buildBusinessWhatsappContactUrl,
+} from "@/lib/share-links";
 
 type Props = {
   business: BusinessRow;
@@ -42,13 +50,15 @@ export default function PublishedBusinessCard({ business }: Props) {
   const website = business.website_url?.trim() ?? "";
   const social = business.social_url?.trim() ?? "";
   const benefit = business.launch_benefit_text?.trim() ?? "";
-  const availability = getBusinessAvailability(hours);
+  const detailPath = buildBusinessPath(business.slug);
+  const updateDetailsPath = buildBusinessUpdateIntentPath(business.slug);
+  const reportMistakePath = buildBusinessReportIntentPath(business.slug);
+  const compactDescription = getCompactDescription(business.description);
+  const hasLongDescription =
+    compactDescription.trim() !== business.description.trim();
   const lastUpdatedLabel = formatLastReviewedDate(
     business.last_reviewed_at ?? business.updated_at
   );
-  const updateDetailsLink = `https://wa.me/972505863776?text=${encodeURIComponent(
-    `היי, כאן בעל/ת העסק של ${business.name}. רציתי לעדכן פרטים בכרטיס שמופיע ב-BY+ באר יעקב פלוס.\n\nמה צריך לעדכן?\n`
-  )}`;
 
   // Step 1.15: navigation deep links built from address/neighborhood + city.
   // Both URLs return null when the business has no usable location, in which
@@ -88,29 +98,27 @@ export default function PublishedBusinessCard({ business }: Props) {
               <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
                 נבדק ידנית
               </span>
-              {availability.status !== "unknown" ? (
-                <span
-                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                    availability.status === "open"
-                      ? "border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] text-[#2DD4BF]"
-                      : availability.status === "appointment"
-                        ? "border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.12)] text-[#9AA9FF]"
-                        : "border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.1)] text-[#FBBF24]"
-                  }`}
-                >
-                  {availability.label}
-                </span>
-              ) : null}
             </div>
-            <h3 className="break-words text-lg font-semibold text-[#EEF0FF]">
+            <Link
+              href={detailPath}
+              className="block break-words text-lg font-semibold text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            >
               {business.name}
-            </h3>
+            </Link>
           </div>
         </div>
 
         <p className="whitespace-pre-line text-sm leading-6 text-[#9DA3C8]">
-          {business.description}
+          {compactDescription}
         </p>
+        {hasLongDescription ? (
+          <Link
+            href={detailPath}
+            className="-mt-1 inline-flex text-xs font-semibold text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          >
+            קראו את הפרטים המלאים
+          </Link>
+        ) : null}
 
         {location.length > 0 || hours.length > 0 ? (
           <dl className="space-y-1.5 text-sm text-[#9DA3C8]">
@@ -127,6 +135,11 @@ export default function PublishedBusinessCard({ business }: Props) {
               </div>
             ) : null}
           </dl>
+        ) : null}
+        {hours.length > 0 ? (
+          <p className="text-xs leading-5 text-[#5B6080]">
+            יש לוודא זמינות מול העסק לפני הגעה.
+          </p>
         ) : null}
 
         {benefit.length > 0 ? (
@@ -217,14 +230,31 @@ export default function PublishedBusinessCard({ business }: Props) {
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
         <span>{lastUpdatedLabel}</span>
-        <a
-          href={updateDetailsLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-        >
-          בעלי העסק? עדכנו פרטים
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={detailPath}
+            className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          >
+            כרטיס העסק
+          </Link>
+          <WhatsAppShareButton
+            businessName={business.name}
+            slug={business.slug}
+            className="font-medium text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          />
+          <Link
+            href={reportMistakePath}
+            className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          >
+            מצאתם טעות?
+          </Link>
+          <Link
+            href={updateDetailsPath}
+            className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          >
+            בעלי העסק? עדכנו פרטים
+          </Link>
+        </div>
       </div>
     </article>
   );
@@ -236,21 +266,7 @@ export default function PublishedBusinessCard({ business }: Props) {
  * prepended so the deep link works cross-platform.
  */
 function buildWhatsappLink(rawWhatsapp: string, businessName: string): string {
-  const digitsOnly = rawWhatsapp.replace(/\D/g, "");
-  if (digitsOnly.length === 0) {
-    return "#";
-  }
-  const message = encodeURIComponent(
-    `היי, הגעתי אליכם דרך האתר BY+ באר יעקב פלוס. אשמח לקבל פרטים לגבי ${businessName}.`
-  );
-  if (
-    digitsOnly.startsWith("0") &&
-    digitsOnly.length >= 9 &&
-    digitsOnly.length <= 10
-  ) {
-    return `https://wa.me/972${digitsOnly.slice(1)}?text=${message}`;
-  }
-  return `https://wa.me/${digitsOnly}?text=${message}`;
+  return buildBusinessWhatsappContactUrl(rawWhatsapp, businessName);
 }
 
 function WhatsAppIcon({ className }: { className?: string }) {
@@ -293,4 +309,20 @@ function formatLastReviewedDate(iso: string | null | undefined): string {
   } catch {
     return "עודכן לאחרונה: לאחר בדיקה";
   }
+}
+
+function getCompactDescription(description: string): string {
+  const normalized = description.trim();
+  if (normalized.length <= 220) {
+    return normalized;
+  }
+
+  const firstLine = normalized.split(/\r?\n/)[0]?.trim() ?? "";
+  if (firstLine.length > 40 && firstLine.length <= 220) {
+    return firstLine;
+  }
+
+  const slice = normalized.slice(0, 220);
+  const lastSpace = slice.lastIndexOf(" ");
+  return (lastSpace > 140 ? slice.slice(0, lastSpace) : slice).trim();
 }

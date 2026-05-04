@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
 
+import { fetchPublishedBusinesses } from "@/lib/businesses";
+
 const SITE_URL = "https://beeryaakovplus.co.il";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  const businesses = await fetchPublishedBusinesses();
 
   return [
     {
@@ -42,5 +45,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.3,
     },
+    ...businesses.map((business) => ({
+      url: `${SITE_URL}/business/${encodeURIComponent(business.slug)}`,
+      lastModified: new Date(
+        business.last_reviewed_at ?? business.updated_at ?? business.published_at
+      ),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
   ];
 }

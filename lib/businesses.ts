@@ -1,5 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 
+import {
+  createBusinessSlug,
+  createUniqueBusinessSlug,
+} from "@/lib/slugs";
+
 export type BusinessStatus = "draft" | "published" | "archived";
 
 export type BusinessRow = {
@@ -185,21 +190,8 @@ export function computeReadiness(business: BusinessRow): ReadinessResult {
   return { checks, ready };
 }
 
-/**
- * Generate a URL-friendly slug. Hebrew letters are preserved as-is; Latin
- * letters are lowercased; everything else is dropped except spaces and
- * hyphens. Spaces collapse to hyphens. Empty input falls back to "business"
- * so we always have a non-empty slug to work with.
- */
 export function makeSlug(name: string): string {
-  const base = name
-    .trim()
-    .toLowerCase()
-    .replace(/[^֐-׿a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-  return base.length > 0 ? base : "business";
+  return createBusinessSlug(name);
 }
 
 /**
@@ -211,18 +203,7 @@ export function makeUniqueSlug(
   name: string,
   existingSlugs: ReadonlySet<string>
 ): string {
-  const base = makeSlug(name);
-  if (!existingSlugs.has(base)) {
-    return base;
-  }
-  for (let attempt = 0; attempt < 10; attempt += 1) {
-    const suffix = Math.random().toString(36).slice(2, 6);
-    const candidate = `${base}-${suffix}`;
-    if (!existingSlugs.has(candidate)) {
-      return candidate;
-    }
-  }
-  return `${base}-${Date.now().toString(36)}`;
+  return createUniqueBusinessSlug(name, existingSlugs);
 }
 
 const PUBLIC_BUSINESS_SELECT =
@@ -260,4 +241,36 @@ export async function fetchPublishedBusinesses(): Promise<BusinessRow[]> {
     return [];
   }
   return (data ?? []) as BusinessRow[];
+}
+
+/**
+ * Server-only: fetch a single public business by slug.
+ * Draft and archived rows are intentionally excluded so hidden businesses
+ * cannot be opened directly by guessing a URL.
+ */
+export async function fetchPublishedBusinessBySlug(
+  slug: string
+): Promise<BusinessRow | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!url || !anonKey || slug.trim().length === 0) {
+    return null;
+  }
+
+  const supabase = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data, error } = await supabase
+    .from("businesses")
+    .select(PUBLIC_BUSINESS_SELECT)
+    .eq("status", "published")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error) {
+    return null;
+  }
+
+  return (data ?? null) as BusinessRow | null;
 }

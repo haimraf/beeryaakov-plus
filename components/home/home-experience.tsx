@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@supabase/supabase-js";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import PublishedBusinessCard from "@/components/home/published-business-card";
 import SearchForm from "@/components/home/search-form";
@@ -19,7 +19,7 @@ import {
   FOUNDER_QUOTA,
   type BusinessRow,
 } from "@/lib/businesses";
-import { getBusinessAvailability } from "@/lib/opening-hours";
+import { buildBusinessOwnerInviteShareUrl } from "@/lib/share-links";
 
 type Props = {
   publishedBusinesses: BusinessRow[];
@@ -80,18 +80,10 @@ function deriveCategories(items: BusinessRow[]): string[] {
 function applyFilters(
   items: BusinessRow[],
   query: string,
-  selectedCategory: string,
-  openNowOnly: boolean
+  selectedCategory: string
 ): BusinessRow[] {
   const q = normalize(query);
   return items.filter((business) => {
-    if (
-      openNowOnly &&
-      getBusinessAvailability(business.opening_hours_text).status !== "open"
-    ) {
-      return false;
-    }
-
     const matchesCategory =
       selectedCategory === "" || business.category === selectedCategory;
     if (!q) {
@@ -118,6 +110,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [openNowOnly, setOpenNowOnly] = useState(false);
+  const intentHandledRef = useRef(false);
   const [formData, setFormData] = useState<BusinessSubmissionFormState>(
     initialBusinessSubmissionFormState
   );
@@ -136,31 +129,11 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   );
   const hasPublishedBusinesses = publishedBusinesses.length > 0;
   const hasActiveFilters =
-    query.trim().length > 0 || selectedCategory !== "" || openNowOnly;
+    query.trim().length > 0 || selectedCategory !== "";
   const filteredBusinesses = useMemo(
     () =>
-      applyFilters(publishedBusinesses, query, selectedCategory, openNowOnly),
-    [publishedBusinesses, query, selectedCategory, openNowOnly]
-  );
-  const openNowBusinesses = useMemo(
-    () =>
-      publishedBusinesses
-        .filter(
-          (business) =>
-            getBusinessAvailability(business.opening_hours_text).status ===
-            "open"
-        )
-        .slice(0, 3),
-    [publishedBusinesses]
-  );
-  const hasOpenNowFilter = useMemo(
-    () =>
-      publishedBusinesses.some((business) =>
-        ["open", "closed"].includes(
-          getBusinessAvailability(business.opening_hours_text).status
-        )
-      ),
-    [publishedBusinesses]
+      applyFilters(publishedBusinesses, query, selectedCategory),
+    [publishedBusinesses, query, selectedCategory]
   );
   const publishedFounderCount = useMemo(
     () => countPublishedFounders(publishedBusinesses),
@@ -194,6 +167,50 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const customCategoryPlaceholder = isBusinessSubmission
     ? "לדוגמה: חנות משקאות, קיוסק, סטודיו לעיצוב..."
     : "לדוגמה: חנות משקאות, קיוסק, שירות חדש בעיר...";
+
+  useEffect(() => {
+    if (intentHandledRef.current) {
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const intent = params.get("intent");
+    const rawSlug = params.get("business");
+    if (
+      (intent !== "business-update" && intent !== "report-mistake") ||
+      !rawSlug
+    ) {
+      return;
+    }
+
+    intentHandledRef.current = true;
+    const decodedSlug = decodeURIComponent(rawSlug);
+    const relatedBusiness = publishedBusinesses.find(
+      (business) =>
+        business.slug === decodedSlug ||
+        encodeURIComponent(business.slug) === rawSlug
+    );
+    const businessName = relatedBusiness?.name ?? decodedSlug;
+    const isUpdateIntent = intent === "business-update";
+
+    window.setTimeout(() => {
+      setSubmitted(false);
+      setJoinNotice(null);
+      setSuccessMessage("");
+      setFormData((currentFormData) => ({
+        ...currentFormData,
+        submitter_type: isUpdateIntent ? "business" : "resident",
+        suggested_business_name: isUpdateIntent ? businessName : "",
+        request_details: isUpdateIntent
+          ? `עדכון פרטים עבור: ${businessName} (${decodedSlug})`
+          : `דיווח על טעות עבור: ${businessName} (${decodedSlug})`,
+      }));
+      document
+        .getElementById("join-byplus")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("join-name")?.focus({ preventScroll: true });
+    }, 80);
+  }, [publishedBusinesses]);
 
   function updateFormData(nextFormData: Partial<BusinessSubmissionFormState>) {
     setFormData((currentFormData) => ({
@@ -395,7 +412,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               selectedCategoryLabel={selectedCategory || undefined}
               openNowOnly={openNowOnly}
               resultCount={filteredBusinesses.length}
-              showOpenNowFilter={hasOpenNowFilter}
+              showOpenNowFilter={false}
               onQueryChange={setQuery}
               onOpenNowOnlyChange={setOpenNowOnly}
               onClearFilters={() => {
@@ -482,28 +499,30 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           <FounderProgressBanner count={publishedFounderCount} />
         ) : null}
 
-        {!hasActiveFilters && openNowBusinesses.length > 0 ? (
-          <section className="space-y-3" aria-labelledby="open-now-title">
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-[#2DD4BF]">
-                לפי שעות הפעילות שהעסקים מסרו
-              </p>
-              <h2
-                id="open-now-title"
-                className="text-xl font-semibold text-[#EEF0FF]"
-              >
-                פתוחים עכשיו
-              </h2>
-            </div>
-            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {openNowBusinesses.map((business) => (
-                <li key={business.id}>
-                  <PublishedBusinessCard business={business} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+        <section
+          className="grid gap-3 rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] p-4 sm:grid-cols-[1fr_auto] sm:items-center"
+          aria-labelledby="send-owner-title"
+        >
+          <div className="space-y-1">
+            <h2
+              id="send-owner-title"
+              className="text-lg font-semibold text-[#EEF0FF]"
+            >
+              מכירים בעל עסק שצריך להיות כאן?
+            </h2>
+            <p className="text-sm leading-6 text-[#9DA3C8]">
+              שלחו לו את BY+ כדי שייכנס לרשימת ההצטרפות המוקדמת.
+            </p>
+          </div>
+          <a
+            href={buildBusinessOwnerInviteShareUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+          >
+            שלחו לבעל העסק
+          </a>
+        </section>
 
         {hasActiveFilters ? (
           filteredBusinesses.length > 0 ? (
@@ -1151,6 +1170,45 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 </p>
               </div>
             )}
+          </div>
+        </section>
+
+        <section
+          className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.18)]"
+          aria-labelledby="about-project-title"
+        >
+          <div className="max-w-3xl space-y-3">
+            <p className="text-sm font-semibold text-[#4F6FE8]">
+              שכבת אמון
+            </p>
+            <h2
+              id="about-project-title"
+              className="text-2xl font-semibold text-[#EEF0FF]"
+            >
+              אודות המיזם
+            </h2>
+            <p className="text-base leading-8 text-[#9DA3C8]">
+              BY+ / באר יעקב פלוס הוא מיזם טכנולוגי מקומי ועצמאי שנבנה כדי
+              לעזור לתושבי באר יעקב למצוא עסקים, שירותים ובעלי מקצוע בצורה
+              מהירה וברורה.
+            </p>
+            <p className="text-base leading-8 text-[#9DA3C8]">
+              המיזם אינו אתר רשמי של העירייה. עסקים מוצגים רק לאחר בדיקה
+              ואישור, כדי לשמור על מאגר שימושי ואמין.
+            </p>
+            <p className="text-base leading-8 text-[#9DA3C8]">
+              המטרה פשוטה: לחזק את הכלכלה המקומית ולחסוך לתושבים את החיפוש
+              האינסופי בקבוצות ובתגובות.
+            </p>
+            <p className="text-sm leading-7 text-[#5B6080]">
+              נבנה על ידי Studio Haim.
+            </p>
+            <a
+              href="/contact"
+              className="inline-flex rounded-xl border border-[rgba(99,108,200,0.3)] px-4 py-2 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            >
+              יצירת קשר
+            </a>
           </div>
         </section>
       </section>
