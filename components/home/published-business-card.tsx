@@ -46,10 +46,8 @@ export default function PublishedBusinessCard({ business }: Props) {
   const lastUpdatedLabel = formatLastReviewedDate(
     business.last_reviewed_at ?? business.updated_at
   );
-  const reportLink = `mailto:hello@beeryaakovplus.co.il?subject=${encodeURIComponent(
-    `דיווח על פרט לא מעודכן: ${business.name}`
-  )}&body=${encodeURIComponent(
-    `שלום, רציתי לדווח על פרט לא מעודכן בכרטיס של ${business.name}.\n\nמה צריך לתקן?\n`
+  const updateDetailsLink = `https://wa.me/972505863776?text=${encodeURIComponent(
+    `היי, כאן בעל/ת העסק של ${business.name}. רציתי לעדכן פרטים בכרטיס שמופיע ב-BY+ באר יעקב פלוס.\n\nמה צריך לעדכן?\n`
   )}`;
 
   // Step 1.15: navigation deep links built from address/neighborhood + city.
@@ -214,7 +212,9 @@ export default function PublishedBusinessCard({ business }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
         <span>{lastUpdatedLabel}</span>
         <a
-          href={reportLink}
+          href={updateDetailsLink}
+          target="_blank"
+          rel="noopener noreferrer"
           className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
         >
           בעלי העסק? עדכנו פרטים
