@@ -6,6 +6,12 @@ import {
   type BusinessRow,
 } from "@/lib/businesses";
 import WhatsAppShareButton from "@/components/shared/whatsapp-share-button";
+import LaunchEventOnView from "@/components/shared/launch-event-on-view";
+import TrackedLink from "@/components/shared/tracked-link";
+import {
+  formatStructuredHoursSummary,
+  getAvailabilityBadge,
+} from "@/lib/availability";
 import {
   buildBusinessLocationQuery,
   buildGoogleMapsUrl,
@@ -42,9 +48,18 @@ export default function PublishedBusinessCard({ business }: Props) {
   const accent = getCategoryAccent(business.category);
   const initial = getBusinessInitial(business.name);
 
-  const location =
-    business.neighborhood?.trim() || business.address?.trim() || "";
+  const locationQuery = buildBusinessLocationQuery(business);
+  const location = locationQuery?.query ?? "";
   const hours = business.opening_hours_text?.trim() ?? "";
+  const structuredHoursSummary = formatStructuredHoursSummary(
+    business.opening_hours_structured
+  );
+  const availabilityBadge = getAvailabilityBadge(business);
+  const hoursDisplay = getNonDuplicateHoursDisplay(
+    hours,
+    structuredHoursSummary,
+    availabilityBadge?.label
+  );
   const phone = business.public_phone?.trim() ?? "";
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
@@ -65,11 +80,16 @@ export default function PublishedBusinessCard({ business }: Props) {
   // case the buttons stay hidden. `precision` lets us flag area-only routing.
   const wazeUrl = buildWazeUrl(business);
   const googleMapsUrl = buildGoogleMapsUrl(business);
-  const locationPrecision =
-    buildBusinessLocationQuery(business)?.precision ?? null;
+  const locationPrecision = locationQuery?.precision ?? null;
 
   return (
     <article className="by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(79,111,232,0.5)] hover:shadow-[0_24px_60px_rgba(79,111,232,0.18)]">
+      <LaunchEventOnView
+        eventName="business_card_view"
+        businessId={business.id}
+        businessSlug={business.slug}
+        category={business.category}
+      />
       {/* Category-colored gradient stripe across the top edge. */}
       <div
         aria-hidden="true"
@@ -98,6 +118,15 @@ export default function PublishedBusinessCard({ business }: Props) {
               <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
                 נבדק ידנית
               </span>
+              {availabilityBadge ? (
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getAvailabilityBadgeClass(
+                    availabilityBadge.tone
+                  )}`}
+                >
+                  {availabilityBadge.label}
+                </span>
+              ) : null}
             </div>
             <Link
               href={detailPath}
@@ -120,23 +149,23 @@ export default function PublishedBusinessCard({ business }: Props) {
           </Link>
         ) : null}
 
-        {location.length > 0 || hours.length > 0 ? (
+        {location.length > 0 || hoursDisplay.length > 0 ? (
           <dl className="space-y-1.5 text-sm text-[#9DA3C8]">
             {location.length > 0 ? (
               <div className="flex items-start gap-2">
-                <dt className="shrink-0 font-medium text-[#EEF0FF]">אזור:</dt>
+                <dt className="shrink-0 font-medium text-[#EEF0FF]">כתובת / אזור:</dt>
                 <dd>{location}</dd>
               </div>
             ) : null}
-            {hours.length > 0 ? (
+            {hoursDisplay.length > 0 ? (
               <div className="flex items-start gap-2">
                 <dt className="shrink-0 font-medium text-[#EEF0FF]">שעות:</dt>
-                <dd className="whitespace-pre-line">{hours}</dd>
+                <dd className="whitespace-pre-line">{hoursDisplay}</dd>
               </div>
             ) : null}
           </dl>
         ) : null}
-        {hours.length > 0 ? (
+        {hoursDisplay.length > 0 ? (
           <p className="text-xs leading-5 text-[#5B6080]">
             יש לוודא זמינות מול העסק לפני הגעה.
           </p>
@@ -158,68 +187,92 @@ export default function PublishedBusinessCard({ business }: Props) {
         <div className="space-y-2">
           <div className="flex flex-wrap gap-2 text-sm font-medium">
             {whatsapp.length > 0 ? (
-              <a
+              <TrackedLink
                 href={buildWhatsappLink(whatsapp, business.name)}
+                eventName="whatsapp_click"
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3 py-2 text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <WhatsAppIcon className="h-4 w-4" />
                 <span>וואטסאפ</span>
-              </a>
+              </TrackedLink>
             ) : null}
             {phone.length > 0 ? (
-              <a
+              <TrackedLink
                 href={`tel:${phone}`}
+                eventName="phone_click"
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">📞</span>
                 <span>חיוג</span>
-              </a>
+              </TrackedLink>
             ) : null}
             {wazeUrl !== null ? (
-              <a
+              <TrackedLink
                 href={wazeUrl}
+                eventName="waze_click"
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-3 py-2 text-[#2DD4BF] shadow-sm transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">🧭</span>
                 <span>וויז</span>
-              </a>
+              </TrackedLink>
             ) : null}
             {googleMapsUrl !== null ? (
-              <a
+              <TrackedLink
                 href={googleMapsUrl}
+                eventName="google_maps_click"
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">🗺️</span>
                 <span>גוגל מפות</span>
-              </a>
+              </TrackedLink>
             ) : null}
             {website.length > 0 ? (
-              <a
+              <TrackedLink
                 href={website}
+                eventName="website_click"
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">🌐</span>
                 <span>אתר</span>
-              </a>
+              </TrackedLink>
             ) : null}
             {social.length > 0 ? (
-              <a
+              <TrackedLink
                 href={social}
+                eventName="social_click"
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">◎</span>
                 <span>רשת חברתית</span>
-              </a>
+              </TrackedLink>
             ) : null}
           </div>
           {locationPrecision === "neighborhood" ? (
@@ -235,25 +288,35 @@ export default function PublishedBusinessCard({ business }: Props) {
             href={detailPath}
             className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
-            כרטיס העסק
+            פרטים מלאים
           </Link>
           <WhatsAppShareButton
             businessName={business.name}
             slug={business.slug}
+            businessId={business.id}
+            category={business.category}
             className="font-medium text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           />
-          <Link
+          <TrackedLink
             href={reportMistakePath}
+            eventName="report_mistake_click"
+            businessId={business.id}
+            businessSlug={business.slug}
+            category={business.category}
             className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
-            מצאתם טעות?
-          </Link>
-          <Link
+            דווחו על טעות
+          </TrackedLink>
+          <TrackedLink
             href={updateDetailsPath}
+            eventName="update_business_click"
+            businessId={business.id}
+            businessSlug={business.slug}
+            category={business.category}
             className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
-            בעלי העסק? עדכנו פרטים
-          </Link>
+            עדכון פרטים
+          </TrackedLink>
         </div>
       </div>
     </article>
@@ -325,4 +388,41 @@ function getCompactDescription(description: string): string {
   const slice = normalized.slice(0, 220);
   const lastSpace = slice.lastIndexOf(" ");
   return (lastSpace > 140 ? slice.slice(0, lastSpace) : slice).trim();
+}
+
+function getNonDuplicateHoursDisplay(
+  hours: string,
+  structuredSummary: string | null,
+  availabilityLabel: string | undefined
+): string {
+  if (hours && !isSameAvailabilityText(hours, availabilityLabel)) {
+    return hours;
+  }
+  return structuredSummary ?? "";
+}
+
+function isSameAvailabilityText(
+  value: string,
+  availabilityLabel: string | undefined
+): boolean {
+  const normalizedValue = value.trim().replace(/\s+/g, " ");
+  const normalizedLabel = availabilityLabel?.trim().replace(/\s+/g, " ") ?? "";
+  return (
+    normalizedValue.length > 0 &&
+    normalizedLabel.length > 0 &&
+    normalizedValue === normalizedLabel
+  );
+}
+
+function getAvailabilityBadgeClass(tone: "open" | "closed" | "neutral" | "warning"): string {
+  if (tone === "open") {
+    return "border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] text-[#2DD4BF]";
+  }
+  if (tone === "closed") {
+    return "border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.1)] text-[#FBBF24]";
+  }
+  if (tone === "warning") {
+    return "border-[rgba(239,68,68,0.35)] bg-[rgba(239,68,68,0.1)] text-[#FCA5A5]";
+  }
+  return "border-[rgba(99,108,200,0.35)] bg-[rgba(99,108,200,0.1)] text-[#9DA3C8]";
 }

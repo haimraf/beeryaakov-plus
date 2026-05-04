@@ -5,10 +5,19 @@ import { refresh, revalidatePath } from "next/cache";
 
 import {
   FOUNDER_QUOTA,
+  PUBLIC_BUSINESS_SELECT,
   computeReadiness,
   makeUniqueSlug,
   type BusinessRow,
 } from "@/lib/businesses";
+import {
+  normalizeAvailabilityMode,
+  normalizeStructuredHours,
+  type AvailabilityMode,
+  type StructuredOpeningHours,
+  type WeekdayKey,
+  WEEKDAYS,
+} from "@/lib/availability";
 import {
   inferSubmissionCategory,
   isLikelyValidUrl,
@@ -448,9 +457,7 @@ export async function publishBusiness(
   // trust the client-supplied snapshot for the gating decision.
   const { data: business, error: fetchError } = await supabase
     .from("businesses")
-    .select(
-      "id,created_at,updated_at,source_submission_id,name,slug,category,description,city,address,neighborhood,public_phone,public_whatsapp,opening_hours_text,website_url,social_url,status,is_founder_business,founder_position,launch_benefit_text,verified_at,published_at,last_reviewed_at,admin_notes"
-    )
+    .select(PUBLIC_BUSINESS_SELECT)
     .eq("id", businessId)
     .maybeSingle<BusinessRow>();
 
@@ -521,6 +528,10 @@ type BusinessEditableInput = {
   public_phone: string;
   public_whatsapp: string;
   opening_hours_text: string;
+  availability_mode: AvailabilityMode;
+  opening_hours_structured: StructuredOpeningHours | null;
+  availability_note: string;
+  timezone: string;
   website_url: string;
   social_url: string;
   launch_benefit_text: string;
@@ -564,6 +575,12 @@ export async function updateBusiness(
     public_phone: String(formData.get("public_phone") ?? ""),
     public_whatsapp: String(formData.get("public_whatsapp") ?? ""),
     opening_hours_text: String(formData.get("opening_hours_text") ?? ""),
+    availability_mode: normalizeAvailabilityMode(
+      String(formData.get("availability_mode") ?? "unknown")
+    ),
+    opening_hours_structured: buildStructuredHoursFromFormData(formData),
+    availability_note: String(formData.get("availability_note") ?? ""),
+    timezone: "Asia/Jerusalem",
     website_url: String(formData.get("website_url") ?? ""),
     social_url: String(formData.get("social_url") ?? ""),
     launch_benefit_text: String(formData.get("launch_benefit_text") ?? ""),
@@ -591,6 +608,13 @@ export async function updateBusiness(
     return { ok: false, reason: "invalid" };
   }
 
+  if (
+    input.availability_mode === "regular_hours" &&
+    input.opening_hours_structured === null
+  ) {
+    return { ok: false, reason: "invalid" };
+  }
+
   const supabase = createServiceRoleClient();
   if (!supabase) {
     return { ok: false, reason: "config" };
@@ -611,6 +635,13 @@ export async function updateBusiness(
     public_phone: nullableText(input.public_phone),
     public_whatsapp: nullableText(input.public_whatsapp),
     opening_hours_text: nullableText(input.opening_hours_text),
+    availability_mode: input.availability_mode,
+    opening_hours_structured:
+      input.availability_mode === "regular_hours"
+        ? input.opening_hours_structured
+        : null,
+    availability_note: nullableText(input.availability_note),
+    timezone: input.timezone,
     website_url: normalizeUrl(input.website_url),
     social_url: normalizeUrl(input.social_url),
     launch_benefit_text: nullableText(input.launch_benefit_text),
@@ -634,6 +665,34 @@ export async function updateBusiness(
   revalidatePath("/");
   refresh();
   return { ok: true };
+}
+
+function buildStructuredHoursFromFormData(
+  formData: FormData
+): StructuredOpeningHours | null {
+  const result: StructuredOpeningHours = {};
+
+  for (const { key } of WEEKDAYS) {
+    const open = String(formData.get(`hours_${key}_open`) ?? "").trim();
+    const close = String(formData.get(`hours_${key}_close`) ?? "").trim();
+
+    if (open.length === 0 && close.length === 0) {
+      result[key] = [];
+      continue;
+    }
+
+    if (!isValidTime(open) || !isValidTime(close)) {
+      return null;
+    }
+
+    result[key as WeekdayKey] = [[open, close]];
+  }
+
+  return normalizeStructuredHours(result);
+}
+
+function isValidTime(value: string): boolean {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
 export async function updateBusinessFromForm(

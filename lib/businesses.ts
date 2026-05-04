@@ -4,6 +4,10 @@ import {
   createBusinessSlug,
   createUniqueBusinessSlug,
 } from "@/lib/slugs";
+import type {
+  AvailabilityMode,
+  StructuredOpeningHours,
+} from "@/lib/availability";
 
 export type BusinessStatus = "draft" | "published" | "archived";
 
@@ -22,6 +26,10 @@ export type BusinessRow = {
   public_phone: string | null;
   public_whatsapp: string | null;
   opening_hours_text: string | null;
+  availability_mode: AvailabilityMode;
+  opening_hours_structured: StructuredOpeningHours | null;
+  availability_note: string | null;
+  timezone: string;
   website_url: string | null;
   social_url: string | null;
   status: string;
@@ -169,7 +177,13 @@ export function computeReadiness(business: BusinessRow): ReadinessResult {
     nonEmpty(business.public_phone) || nonEmpty(business.public_whatsapp);
   const hasLocation =
     nonEmpty(business.address) || nonEmpty(business.neighborhood);
-  const hasHours = nonEmpty(business.opening_hours_text);
+  const hasHours =
+    nonEmpty(business.opening_hours_text) ||
+    business.availability_mode === "by_appointment" ||
+    business.availability_mode === "flexible" ||
+    business.availability_mode === "temporarily_closed" ||
+    (business.availability_mode === "regular_hours" &&
+      business.opening_hours_structured !== null);
 
   const checks: ReadinessChecks = {
     hasName,
@@ -206,8 +220,8 @@ export function makeUniqueSlug(
   return createUniqueBusinessSlug(name, existingSlugs);
 }
 
-const PUBLIC_BUSINESS_SELECT =
-  "id,created_at,updated_at,source_submission_id,name,slug,category,description,city,address,neighborhood,public_phone,public_whatsapp,opening_hours_text,website_url,social_url,status,is_founder_business,founder_position,launch_benefit_text,verified_at,published_at,last_reviewed_at,admin_notes";
+export const PUBLIC_BUSINESS_SELECT =
+  "id,created_at,updated_at,source_submission_id,name,slug,category,description,city,address,neighborhood,public_phone,public_whatsapp,opening_hours_text,availability_mode,opening_hours_structured,availability_note,timezone,website_url,social_url,status,is_founder_business,founder_position,launch_benefit_text,verified_at,published_at,last_reviewed_at,admin_notes";
 
 /**
  * Server-only: fetch all currently published businesses for the public

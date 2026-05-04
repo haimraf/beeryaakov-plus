@@ -19,6 +19,8 @@ import {
   FOUNDER_QUOTA,
   type BusinessRow,
 } from "@/lib/businesses";
+import { compareBusinessesByAvailability } from "@/lib/availability";
+import { trackLaunchEvent } from "@/lib/launch-events";
 import { buildBusinessOwnerInviteShareUrl } from "@/lib/share-links";
 
 type Props = {
@@ -123,17 +125,21 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
     () => deriveCategories(publishedBusinesses),
     [publishedBusinesses]
   );
-  const recentBusinesses = useMemo(
-    () => publishedBusinesses.slice(0, 6),
+  const sortedPublishedBusinesses = useMemo(
+    () => [...publishedBusinesses].sort(compareBusinessesByAvailability),
     [publishedBusinesses]
+  );
+  const recentBusinesses = useMemo(
+    () => sortedPublishedBusinesses.slice(0, 6),
+    [sortedPublishedBusinesses]
   );
   const hasPublishedBusinesses = publishedBusinesses.length > 0;
   const hasActiveFilters =
     query.trim().length > 0 || selectedCategory !== "";
   const filteredBusinesses = useMemo(
     () =>
-      applyFilters(publishedBusinesses, query, selectedCategory),
-    [publishedBusinesses, query, selectedCategory]
+      applyFilters(sortedPublishedBusinesses, query, selectedCategory),
+    [sortedPublishedBusinesses, query, selectedCategory]
   );
   const publishedFounderCount = useMemo(
     () => countPublishedFounders(publishedBusinesses),
@@ -518,6 +524,11 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             href={buildBusinessOwnerInviteShareUrl()}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              trackLaunchEvent({
+                eventName: "send_to_business_owner_click",
+              })
+            }
             className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
           >
             שלחו לבעל העסק

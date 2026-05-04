@@ -14,12 +14,17 @@ import PublishBusinessForm from "@/components/admin/publish-business-form";
 import SubmissionManagementForm from "@/components/admin/submission-management-form";
 import {
   BUSINESS_STATUS_LABEL,
+  PUBLIC_BUSINESS_SELECT,
   computeReadiness,
   READINESS_LABELS,
   type BusinessRow,
   type BusinessStatus,
   type ReadinessChecks,
 } from "@/lib/businesses";
+import {
+  AVAILABILITY_MODE_LABEL,
+  getBusinessAvailability,
+} from "@/lib/availability";
 import { buildBusinessLocationQuery } from "@/lib/navigation-links";
 
 // אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
@@ -218,9 +223,7 @@ export default async function AdminSubmissionsPage({
   if (submissionIds.length > 0) {
     const { data: businessRows } = await supabase
       .from("businesses")
-      .select(
-        "id,created_at,updated_at,source_submission_id,name,slug,category,description,city,address,neighborhood,public_phone,public_whatsapp,opening_hours_text,website_url,social_url,status,is_founder_business,founder_position,launch_benefit_text,verified_at,published_at,last_reviewed_at,admin_notes"
-      )
+      .select(PUBLIC_BUSINESS_SELECT)
       .in("source_submission_id", submissionIds);
     if (businessRows) {
       businessBySubmissionId = new Map(
@@ -512,6 +515,8 @@ function SubmissionCard({
           : business.status === "archived"
             ? "בארכיון"
             : business.status;
+  const cardContextLabel =
+    business?.status === "published" ? "עסק שפורסם" : "כרטיס לטיפול";
 
   return (
     <article className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4 text-[15px] shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-5">
@@ -538,7 +543,7 @@ function SubmissionCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <p className="text-xs font-semibold text-[#4F6FE8]">
-              כרטיס לטיפול
+              {cardContextLabel}
             </p>
             <h2 className="break-words text-xl font-semibold leading-8 text-[#EEF0FF]">
               {displayName}
@@ -781,6 +786,8 @@ function BusinessDraftSection({
         })()}
       </div>
 
+      <AvailabilityAdminPreview business={business} />
+
       {showFounderBadges ? (
         <div className="flex flex-wrap gap-2">
           {business.is_founder_business ? (
@@ -904,6 +911,40 @@ function BusinessDraftSection({
         ) : null}
       </div>
     </section>
+  );
+}
+
+function AvailabilityAdminPreview({ business }: { business: BusinessRow }) {
+  const availability = getBusinessAvailability(business);
+  const modeLabel = AVAILABILITY_MODE_LABEL[business.availability_mode];
+  const hasStructuredHours =
+    business.availability_mode === "regular_hours" &&
+    business.opening_hours_structured !== null;
+
+  return (
+    <div className="space-y-1 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-xs leading-6">
+      <p className="font-semibold text-[#EEF0FF]">
+        מצב זמינות: {modeLabel}
+      </p>
+      {business.availability_mode === "regular_hours" ? (
+        hasStructuredHours ? (
+          <p className={availability.status === "open" ? "text-[#2DD4BF]" : "text-[#FBBF24]"}>
+            לפי השעות המובנות כרגע: {availability.label}
+          </p>
+        ) : (
+          <p className="text-[#FBBF24]">חסר מידע לשעות פתיחה מובנות</p>
+        )
+      ) : (
+        <p className="text-[#9DA3C8]">
+          {business.availability_mode === "unknown"
+            ? "לא מוצג חיווי פתוח/סגור לציבור."
+            : `יוצג לציבור: ${availability.label}`}
+        </p>
+      )}
+      <p className="text-[#5B6080]">
+        שעות טקסט חופשי משמשות להצגה בלבד. רק שעות מובנות מחשבות “פתוח עכשיו”.
+      </p>
+    </div>
   );
 }
 

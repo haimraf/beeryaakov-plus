@@ -10,7 +10,6 @@ type BusinessPreviewCardProps = {
 export default function BusinessPreviewCard({
   business,
   categoryLabel,
-  isOpen,
   todayHoursLabel,
 }: BusinessPreviewCardProps) {
   const reportLink = `mailto:hello@beeryaakovplus.co.il?subject=${encodeURIComponent(
@@ -27,14 +26,8 @@ export default function BusinessPreviewCard({
             </span>
           ) : null}
 
-          <span
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-              isOpen
-                ? "bg-[rgba(45,212,191,0.12)] text-[#2DD4BF]"
-                : "bg-[rgba(251,191,36,0.12)] text-[#FBBF24]"
-            }`}
-          >
-            {isOpen ? "פתוח עכשיו" : "סגור כרגע"}
+          <span className="rounded-full bg-[rgba(99,108,200,0.12)] px-2.5 py-1 text-xs font-medium text-[#9DA3C8]">
+            שעות פעילות
           </span>
         </div>
 

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import WhatsAppShareButton from "@/components/shared/whatsapp-share-button";
+import LaunchEventOnView from "@/components/shared/launch-event-on-view";
+import TrackedLink from "@/components/shared/tracked-link";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
@@ -12,6 +14,7 @@ import {
   type BusinessRow,
 } from "@/lib/businesses";
 import {
+  buildBusinessLocationQuery,
   buildGoogleMapsUrl,
   buildWazeUrl,
 } from "@/lib/navigation-links";
@@ -21,6 +24,12 @@ import {
   buildBusinessUrl,
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
+import {
+  formatStructuredHoursRows,
+  getAvailabilityBadge,
+  normalizeStructuredHours,
+  WEEKDAYS,
+} from "@/lib/availability";
 
 type BusinessPageProps = {
   params: Promise<{ slug: string }>;
@@ -84,11 +93,16 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const website = business.website_url?.trim() ?? "";
   const social = business.social_url?.trim() ?? "";
   const hours = business.opening_hours_text?.trim() ?? "";
+  const availabilityBadge = getAvailabilityBadge(business);
+  const shouldShowHours =
+    hours.length > 0 &&
+    !isSameAvailabilityText(hours, availabilityBadge?.label);
+  const structuredHoursRows =
+    business.opening_hours_structured !== null
+      ? formatStructuredHoursRows(business.opening_hours_structured)
+      : [];
   const benefit = business.launch_benefit_text?.trim() ?? "";
-  const location = [business.address, business.neighborhood, business.city]
-    .map((value) => value?.trim())
-    .filter(Boolean)
-    .join(", ");
+  const location = buildBusinessLocationQuery(business)?.query ?? "";
   const wazeUrl = buildWazeUrl(business);
   const googleMapsUrl = buildGoogleMapsUrl(business);
   const lastUpdated = formatLastReviewedDate(
@@ -103,6 +117,12 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <LaunchEventOnView
+          eventName="business_detail_view"
+          businessId={business.id}
+          businessSlug={business.slug}
+          category={business.category}
         />
 
         <div className="mb-5">
@@ -137,6 +157,15 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
                     נבדק ידנית
                   </span>
+                  {availabilityBadge ? (
+                    <span
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold ${getAvailabilityBadgeClass(
+                        availabilityBadge.tone
+                      )}`}
+                    >
+                      {availabilityBadge.label}
+                    </span>
+                  ) : null}
                 </div>
 
                 <h1 className="text-3xl font-semibold leading-tight text-[#EEF0FF] sm:text-4xl">
@@ -157,14 +186,38 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
               <dl className="grid gap-3 text-sm text-[#9DA3C8]">
                 {location ? (
-                  <InfoRow label="אזור / כתובת" value={location} />
+                  <InfoRow label="כתובת / אזור" value={location} />
                 ) : null}
-                {hours ? <InfoRow label="שעות פעילות" value={hours} /> : null}
+                {shouldShowHours ? (
+                  <InfoRow label="שעות פעילות" value={hours} />
+                ) : null}
                 {phone ? <InfoRow label="טלפון" value={phone} /> : null}
                 {lastUpdated ? <InfoRow label="עודכן לאחרונה" value={lastUpdated} /> : null}
               </dl>
 
-              {hours ? (
+              {structuredHoursRows.length > 0 ? (
+                <section
+                  className="rounded-2xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-4 py-3"
+                  aria-labelledby="weekly-hours-title"
+                >
+                  <h3
+                    id="weekly-hours-title"
+                    className="text-sm font-semibold text-[#EEF0FF]"
+                  >
+                    שעות שבועיות
+                  </h3>
+                  <dl className="mt-2 grid gap-1 text-sm leading-7 text-[#9DA3C8]">
+                    {structuredHoursRows.map((row) => (
+                      <div key={row.key} className="flex justify-between gap-3">
+                        <dt className="font-medium text-[#EEF0FF]">{row.label}</dt>
+                        <dd>{row.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ) : null}
+
+              {shouldShowHours || structuredHoursRows.length > 0 ? (
                 <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
                   יש לוודא זמינות מול העסק לפני הגעה.
                 </p>
@@ -187,83 +240,120 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
               </h2>
               <div className="grid gap-2 text-sm font-semibold">
                 {whatsapp ? (
-                  <a
+                  <TrackedLink
                     href={buildBusinessWhatsappContactUrl(whatsapp, business.name)}
+                    eventName="whatsapp_click"
+                    businessId={business.id}
+                    businessSlug={business.slug}
+                    category={business.category}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
                     וואטסאפ
-                  </a>
+                  </TrackedLink>
                 ) : null}
                 {phone ? (
-                  <a
+                  <TrackedLink
                     href={`tel:${phone}`}
+                    eventName="phone_click"
+                    businessId={business.id}
+                    businessSlug={business.slug}
+                    category={business.category}
                     className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
                     חיוג מהיר
-                  </a>
+                  </TrackedLink>
                 ) : null}
                 {wazeUrl ? (
-                  <a
+                  <TrackedLink
                     href={wazeUrl}
+                    eventName="waze_click"
+                    businessId={business.id}
+                    businessSlug={business.slug}
+                    category={business.category}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
                     וויז
-                  </a>
+                  </TrackedLink>
                 ) : null}
                 {googleMapsUrl ? (
-                  <a
+                  <TrackedLink
                     href={googleMapsUrl}
+                    eventName="google_maps_click"
+                    businessId={business.id}
+                    businessSlug={business.slug}
+                    category={business.category}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
                     גוגל מפות
-                  </a>
+                  </TrackedLink>
                 ) : null}
                 {website ? (
-                  <a
+                  <TrackedLink
                     href={website}
+                    eventName="website_click"
+                    businessId={business.id}
+                    businessSlug={business.slug}
+                    category={business.category}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
                     אתר העסק
-                  </a>
+                  </TrackedLink>
                 ) : null}
                 {social ? (
-                  <a
+                  <TrackedLink
                     href={social}
+                    eventName="social_click"
+                    businessId={business.id}
+                    businessSlug={business.slug}
+                    category={business.category}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
                     רשת חברתית
-                  </a>
+                  </TrackedLink>
                 ) : null}
               </div>
 
-              <div className="space-y-2 border-t border-[rgba(99,108,200,0.18)] pt-4">
+              <div className="grid gap-2 border-t border-[rgba(99,108,200,0.18)] pt-4">
+                <p className="text-xs font-semibold text-[#5B6080]">
+                  עזרה ועדכונים
+                </p>
                 <WhatsAppShareButton
                   businessName={business.name}
                   slug={business.slug}
+                  businessId={business.id}
+                  category={business.category}
                   className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                 />
-                <Link
+                <TrackedLink
                   href={buildBusinessReportIntentPath(business.slug)}
+                  eventName="report_mistake_click"
+                  businessId={business.id}
+                  businessSlug={business.slug}
+                  category={business.category}
                   className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] px-4 py-3 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                 >
-                  מצאתם טעות? עדכנו אותנו
-                </Link>
-                <Link
+                  דווחו על טעות
+                </TrackedLink>
+                <TrackedLink
                   href={buildBusinessUpdateIntentPath(business.slug)}
+                  eventName="update_business_click"
+                  businessId={business.id}
+                  businessSlug={business.slug}
+                  category={business.category}
                   className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] px-4 py-3 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                 >
-                  זה העסק שלכם? עדכנו פרטים
-                </Link>
+                  עדכון פרטים
+                </TrackedLink>
               </div>
             </aside>
           </div>
@@ -273,6 +363,32 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
       <PrivacyBanner />
     </div>
   );
+}
+
+function isSameAvailabilityText(
+  value: string,
+  availabilityLabel: string | undefined
+): boolean {
+  const normalizedValue = value.trim().replace(/\s+/g, " ");
+  const normalizedLabel = availabilityLabel?.trim().replace(/\s+/g, " ") ?? "";
+  return (
+    normalizedValue.length > 0 &&
+    normalizedLabel.length > 0 &&
+    normalizedValue === normalizedLabel
+  );
+}
+
+function getAvailabilityBadgeClass(tone: "open" | "closed" | "neutral" | "warning"): string {
+  if (tone === "open") {
+    return "border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] text-[#2DD4BF]";
+  }
+  if (tone === "closed") {
+    return "border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.1)] text-[#FBBF24]";
+  }
+  if (tone === "warning") {
+    return "border-[rgba(239,68,68,0.35)] bg-[rgba(239,68,68,0.1)] text-[#FCA5A5]";
+  }
+  return "border-[rgba(99,108,200,0.35)] bg-[rgba(99,108,200,0.1)] text-[#9DA3C8]";
 }
 
 function InfoRow({ label, value }: { label: string; value: string }) {
@@ -331,5 +447,41 @@ function buildBusinessJsonLd(business: BusinessRow) {
         },
     areaServed: "באר יעקב",
     sameAs: sameAs.length > 0 ? sameAs : undefined,
+    openingHoursSpecification:
+      business.availability_mode === "regular_hours"
+        ? buildOpeningHoursSpecification(business.opening_hours_structured)
+        : undefined,
   };
+}
+
+function buildOpeningHoursSpecification(value: unknown) {
+  const structured = normalizeStructuredHours(value);
+  if (!structured) {
+    return undefined;
+  }
+
+  const rows = WEEKDAYS.flatMap(({ key, label }) => {
+    const intervals = structured[key] ?? [];
+    return intervals.map(([open, close]) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: `https://schema.org/${getSchemaDayName(label)}`,
+      opens: open,
+      closes: close,
+    }));
+  });
+
+  return rows.length > 0 ? rows : undefined;
+}
+
+function getSchemaDayName(hebrewDay: string): string {
+  const map: Record<string, string> = {
+    ראשון: "Sunday",
+    שני: "Monday",
+    שלישי: "Tuesday",
+    רביעי: "Wednesday",
+    חמישי: "Thursday",
+    שישי: "Friday",
+    שבת: "Saturday",
+  };
+  return map[hebrewDay] ?? "Sunday";
 }

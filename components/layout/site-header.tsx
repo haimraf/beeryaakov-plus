@@ -8,7 +8,7 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-[rgba(99,108,200,0.18)] bg-[#0D0E1A]/90 backdrop-blur-xl supports-[backdrop-filter]:bg-[#0D0E1A]/75">
       <a
         href="#main-content"
-        className="pointer-events-none absolute right-4 top-4 z-50 -translate-y-24 rounded-xl bg-[#2DD4BF] px-4 py-2 text-sm font-semibold text-[#0D0E1A] opacity-0 transition focus:pointer-events-auto focus:translate-y-0 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-white focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100"
+        className="pointer-events-none absolute right-4 top-4 z-50 h-px w-px overflow-hidden whitespace-nowrap rounded-xl bg-[#2DD4BF] px-0 py-0 text-sm font-semibold text-[#0D0E1A] opacity-0 [clip:rect(0,0,0,0)] focus:pointer-events-auto focus:h-auto focus:w-auto focus:overflow-visible focus:px-4 focus:py-2 focus:opacity-100 focus:[clip:auto] focus:outline-none focus:ring-2 focus:ring-white focus-visible:pointer-events-auto focus-visible:h-auto focus-visible:w-auto focus-visible:overflow-visible focus-visible:px-4 focus-visible:py-2 focus-visible:opacity-100 focus-visible:[clip:auto]"
       >
         דלגו לתוכן המרכזי
       </a>

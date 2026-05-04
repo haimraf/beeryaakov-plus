@@ -32,6 +32,39 @@ function nonEmpty(value: string | null | undefined): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+const KNOWN_CITY_MARKERS = [
+  "רמלה",
+  "ראשון לציון",
+  "נס ציונה",
+  "לוד",
+  "רחובות",
+  "תל אביב",
+  "באר יעקב",
+];
+
+function valueAlreadyIncludesCity(value: string, city: string | null): boolean {
+  if (city && value.includes(city)) {
+    return true;
+  }
+
+  if (value.includes("והסביבה")) {
+    return true;
+  }
+
+  if (KNOWN_CITY_MARKERS.some((knownCity) => value.includes(knownCity))) {
+    return true;
+  }
+
+  const commaParts = value.split(",").map((part) => part.trim());
+  return commaParts.length > 1 && commaParts[1].length > 0;
+}
+
+function appendCityIfNeeded(value: string, city: string | null): string {
+  return city && !valueAlreadyIncludesCity(value, city)
+    ? `${value}, ${city}`
+    : value;
+}
+
 /**
  * Build the destination query for a business. Prefers full address + city.
  * Falls back to neighborhood + city. Returns null when neither is present
@@ -50,14 +83,14 @@ export function buildBusinessLocationQuery(
 
   if (address) {
     return {
-      query: city ? `${address}, ${city}` : address,
+      query: appendCityIfNeeded(address, city),
       precision: "address",
     };
   }
 
   if (neighborhood) {
     return {
-      query: city ? `${neighborhood}, ${city}` : neighborhood,
+      query: appendCityIfNeeded(neighborhood, city),
       precision: "neighborhood",
     };
   }

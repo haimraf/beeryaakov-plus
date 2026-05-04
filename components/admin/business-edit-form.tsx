@@ -1,12 +1,20 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useActionState, useRef, useState } from "react";
 
 import {
   updateBusinessFromForm,
   type UpdateBusinessResult,
 } from "@/app/admin/submissions/actions";
 import type { BusinessRow } from "@/lib/businesses";
+import {
+  AVAILABILITY_MODE_LABEL,
+  WEEKDAYS,
+  normalizeAvailabilityMode,
+  normalizeStructuredHours,
+  type AvailabilityMode,
+  type WeekdayKey,
+} from "@/lib/availability";
 import { submissionCategories } from "@/lib/submissions";
 
 const FAILURE_LABEL: Record<
@@ -26,6 +34,9 @@ type Props = {
 };
 
 export default function BusinessEditForm({ business, token }: Props) {
+  const [availabilityMode, setAvailabilityMode] = useState<AvailabilityMode>(
+    normalizeAvailabilityMode(business.availability_mode)
+  );
   const [state, formAction, isPending] = useActionState<
     UpdateBusinessResult | null,
     FormData
@@ -95,13 +106,21 @@ export default function BusinessEditForm({ business, token }: Props) {
       </div>
 
       <TextareaField
-        label="שעות פעילות"
+        label="טקסט שעות להצגה"
         name="opening_hours_text"
         defaultValue={business.opening_hours_text ?? ""}
         disabled={isPending}
-        placeholder="ראשון–חמישי 09:00–18:00, שישי 09:00–13:00"
+        helperText="הטקסט הזה מוצג לציבור, אבל לא משמש לחישוב פתוח/סגור."
+        placeholder="א׳–ה׳ 09:00–18:00 / בתיאום מראש / זמינות משתנה"
         quickFillLabel="הכנס בתיאום מראש"
         quickFillValue="בתיאום מראש"
+      />
+
+      <AvailabilityFields
+        business={business}
+        mode={availabilityMode}
+        disabled={isPending}
+        onModeChange={setAvailabilityMode}
       />
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -153,6 +172,117 @@ export default function BusinessEditForm({ business, token }: Props) {
   );
 }
 
+function AvailabilityFields({
+  business,
+  mode,
+  disabled,
+  onModeChange,
+}: {
+  business: BusinessRow;
+  mode: AvailabilityMode;
+  disabled?: boolean;
+  onModeChange: (mode: AvailabilityMode) => void;
+}) {
+  const structured = normalizeStructuredHours(business.opening_hours_structured);
+
+  return (
+    <section className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3">
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold text-[#EEF0FF]">
+          זמינות מובנית
+        </h3>
+        <p className="text-xs leading-6 text-[#9DA3C8]">
+          כאן קובעים אם האתר יכול להציג פתוח/סגור. רק מצב “שעות קבועות” עם
+          שעות מלאות מחשב זמינות אוטומטית.
+        </p>
+      </div>
+
+      <label className="block space-y-1">
+        <span className="text-xs font-semibold text-[#9DA3C8]">
+          מצב זמינות
+        </span>
+        <select
+          name="availability_mode"
+          value={mode}
+          disabled={disabled}
+          onChange={(event) =>
+            onModeChange(normalizeAvailabilityMode(event.target.value))
+          }
+          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+        >
+          <option value="unknown">{AVAILABILITY_MODE_LABEL.unknown}</option>
+          <option value="regular_hours">
+            {AVAILABILITY_MODE_LABEL.regular_hours}
+          </option>
+          <option value="by_appointment">
+            {AVAILABILITY_MODE_LABEL.by_appointment}
+          </option>
+          <option value="flexible">{AVAILABILITY_MODE_LABEL.flexible}</option>
+          <option value="temporarily_closed">
+            {AVAILABILITY_MODE_LABEL.temporarily_closed}
+          </option>
+        </select>
+      </label>
+
+      {mode === "regular_hours" ? (
+        <div className="space-y-2">
+          <p className="text-xs leading-6 text-[#9DA3C8]">
+            השאירו יום ריק אם העסק סגור באותו יום. אם ממלאים פתיחה, חייבים
+            למלא גם סגירה.
+          </p>
+          <div className="grid gap-2">
+            {WEEKDAYS.map(({ key, label }) => {
+              const interval = getFirstInterval(structured, key);
+              return (
+                <div
+                  key={key}
+                  className="grid gap-2 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#0D0E1A] p-2 sm:grid-cols-[5rem_1fr_1fr]"
+                >
+                  <span className="self-center text-xs font-semibold text-[#EEF0FF]">
+                    {label}
+                  </span>
+                  <input
+                    type="time"
+                    name={`hours_${key}_open`}
+                    defaultValue={interval?.[0] ?? ""}
+                    disabled={disabled}
+                    aria-label={`${label} פתיחה`}
+                    className="w-full rounded-lg border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+                  />
+                  <input
+                    type="time"
+                    name={`hours_${key}_close`}
+                    defaultValue={interval?.[1] ?? ""}
+                    disabled={disabled}
+                    aria-label={`${label} סגירה`}
+                    className="w-full rounded-lg border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      <TextareaField
+        label="הערת זמינות"
+        name="availability_note"
+        defaultValue={business.availability_note ?? ""}
+        disabled={disabled}
+        placeholder="לדוגמה: מומלץ לתאם מראש לפני הגעה."
+      />
+    </section>
+  );
+}
+
+function getFirstInterval(
+  hours: ReturnType<typeof normalizeStructuredHours>,
+  day: WeekdayKey
+): [string, string] | null {
+  const interval = hours?.[day]?.[0];
+  return interval ?? null;
+}
+
 function Field({
   label,
   name,
@@ -199,6 +329,7 @@ function TextareaField({
   required,
   disabled,
   placeholder,
+  helperText,
   quickFillLabel,
   quickFillValue,
 }: {
@@ -208,6 +339,7 @@ function TextareaField({
   required?: boolean;
   disabled?: boolean;
   placeholder?: string;
+  helperText?: string;
   quickFillLabel?: string;
   quickFillValue?: string;
 }) {
@@ -235,6 +367,11 @@ function TextareaField({
           </button>
         ) : null}
       </span>
+      {helperText ? (
+        <span className="block text-xs leading-5 text-[#5B6080]">
+          {helperText}
+        </span>
+      ) : null}
       <textarea
         ref={textareaRef}
         name={name}
