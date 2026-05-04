@@ -25,6 +25,20 @@ export type SubmitterType = "resident" | "business";
 
 export type SubmissionStatus = "pending" | "needs_info" | "approved" | "rejected";
 
+export type SubmissionServiceAreaType =
+  | "local"
+  | "serves_beer_yaakov"
+  | "unknown";
+
+export type SubmissionServiceMode =
+  | "by_appointment"
+  | "delivery"
+  | "home_visit"
+  | "online"
+  | "pickup"
+  | "nearby_location"
+  | "other";
+
 export type SubmissionCategory = (typeof submissionCategories)[number];
 
 export type BusinessSubmissionFormState = {
@@ -46,6 +60,9 @@ export type BusinessSubmissionFormState = {
   opening_hours_text: string;
   website_url: string;
   social_url: string;
+  service_area_type: SubmissionServiceAreaType;
+  service_mode: SubmissionServiceMode | "";
+  service_area_note: string;
 };
 
 export type BusinessSubmissionInsert = {
@@ -67,6 +84,9 @@ export type BusinessSubmissionInsert = {
   opening_hours_text: string | null;
   website_url: string | null;
   social_url: string | null;
+  service_area_type: SubmissionServiceAreaType | null;
+  service_mode: SubmissionServiceMode | null;
+  service_area_note: string | null;
 };
 
 export const initialBusinessSubmissionFormState: BusinessSubmissionFormState = {
@@ -85,6 +105,9 @@ export const initialBusinessSubmissionFormState: BusinessSubmissionFormState = {
   opening_hours_text: "",
   website_url: "",
   social_url: "",
+  service_area_type: "local",
+  service_mode: "",
+  service_area_note: "",
 };
 
 type InferSubmissionCategoryInput = {

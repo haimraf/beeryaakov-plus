@@ -24,8 +24,15 @@ import {
 import {
   AVAILABILITY_MODE_LABEL,
   getBusinessAvailability,
+  hasAnyStructuredHours,
 } from "@/lib/availability";
 import { buildBusinessLocationQuery } from "@/lib/navigation-links";
+import {
+  SERVICE_AREA_TYPE_LABEL,
+  SERVICE_MODE_LABEL,
+  normalizeServiceAreaType,
+  normalizeServiceMode,
+} from "@/lib/service-area";
 
 // אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
 export const dynamic = "force-dynamic";
@@ -78,6 +85,9 @@ type SubmissionRow = {
   // Step 1.11: optional business details (nullable, business-only).
   business_address: string | null;
   neighborhood: string | null;
+  service_area_type: string | null;
+  service_mode: string | null;
+  service_area_note: string | null;
   public_phone: string | null;
   public_whatsapp: string | null;
   opening_hours_text: string | null;
@@ -195,7 +205,7 @@ export default async function AdminSubmissionsPage({
   const submissionsQuery = supabase
     .from("business_submissions")
     .select(
-      "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
+      "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
     )
     .order("created_at", { ascending: false })
     .limit(100);
@@ -597,8 +607,26 @@ function SubmissionCard({
             פרטי עסק (אופציונלי)
           </summary>
           <dl className="space-y-2 border-t border-[rgba(99,108,200,0.18)] p-3 text-sm leading-7">
+            <div className="rounded-xl border border-[rgba(79,111,232,0.22)] bg-[rgba(79,111,232,0.08)] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
+              מידע שנשלח בטופס — לא מוצג לציבור עד אישור.
+            </div>
             <Field label="כתובת" value={submission.business_address} />
             <Field label="אזור / שכונה" value={submission.neighborhood} />
+            <Field
+              label="סוג מיקום / שירות"
+              value={formatSubmissionServiceAreaType(
+                submission.service_area_type
+              )}
+            />
+            <Field
+              label="אופן שירות"
+              value={formatSubmissionServiceMode(submission.service_mode)}
+            />
+            <Field
+              label="הערת שירות לאזור"
+              value={submission.service_area_note}
+              multiline
+            />
             <Field label="טלפון לפרסום" value={submission.public_phone} />
             <Field label="וואטסאפ לפרסום" value={submission.public_whatsapp} />
             <Field
@@ -786,6 +814,7 @@ function BusinessDraftSection({
         })()}
       </div>
 
+      <ServiceAreaAdminPreview business={business} />
       <AvailabilityAdminPreview business={business} />
 
       {showFounderBadges ? (
@@ -919,7 +948,7 @@ function AvailabilityAdminPreview({ business }: { business: BusinessRow }) {
   const modeLabel = AVAILABILITY_MODE_LABEL[business.availability_mode];
   const hasStructuredHours =
     business.availability_mode === "regular_hours" &&
-    business.opening_hours_structured !== null;
+    hasAnyStructuredHours(business.opening_hours_structured);
 
   return (
     <div className="space-y-1 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-xs leading-6">
@@ -932,7 +961,9 @@ function AvailabilityAdminPreview({ business }: { business: BusinessRow }) {
             לפי השעות המובנות כרגע: {availability.label}
           </p>
         ) : (
-          <p className="text-[#FBBF24]">חסר מידע לשעות פתיחה מובנות</p>
+          <p className="text-[#FBBF24]">
+            חסר מידע לשעות פתיחה מובנות — האתר לא יציג פתוח/סגור עד שיוגדר לפחות יום אחד.
+          </p>
         )
       ) : (
         <p className="text-[#9DA3C8]">
@@ -946,6 +977,48 @@ function AvailabilityAdminPreview({ business }: { business: BusinessRow }) {
       </p>
     </div>
   );
+}
+
+function ServiceAreaAdminPreview({ business }: { business: BusinessRow }) {
+  const serviceAreaType = normalizeServiceAreaType(business.service_area_type);
+  const serviceMode = normalizeServiceMode(business.service_mode);
+  const serviceTypeLabel =
+    serviceAreaType === "serves_beer_yaakov"
+      ? "זמין לתושבי באר יעקב"
+      : SERVICE_AREA_TYPE_LABEL[serviceAreaType];
+  const serviceNote = business.service_area_note?.trim() ?? "";
+
+  return (
+    <div className="space-y-1 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-xs leading-6">
+      <p className="font-semibold text-[#EEF0FF]">
+        סוג שירות: {serviceTypeLabel}
+      </p>
+      {serviceMode ? (
+        <p className="text-[#9DA3C8]">
+          אופן שירות: {SERVICE_MODE_LABEL[serviceMode]}
+        </p>
+      ) : null}
+      {serviceNote.length > 0 ? (
+        <p className="text-[#9DA3C8]">הערת שירות: {serviceNote}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function formatSubmissionServiceAreaType(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+  const normalized = normalizeServiceAreaType(value);
+  return SERVICE_AREA_TYPE_LABEL[normalized];
+}
+
+function formatSubmissionServiceMode(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+  const normalized = normalizeServiceMode(value);
+  return normalized ? SERVICE_MODE_LABEL[normalized] : null;
 }
 
 function getPublicationNotes(business: BusinessRow): string[] {

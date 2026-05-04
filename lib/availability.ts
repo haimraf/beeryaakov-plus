@@ -115,7 +115,7 @@ export function getBusinessAvailability(
   }
 
   const structured = normalizeStructuredHours(business.opening_hours_structured);
-  if (!structured) {
+  if (!structured || !hasAnyStructuredHours(structured)) {
     return {
       status: "unknown",
       label: "שעות פעילות",
@@ -233,7 +233,7 @@ export function formatStructuredHoursSummary(
   hours: StructuredOpeningHours | null | undefined
 ): string | null {
   const normalized = normalizeStructuredHours(hours);
-  if (!normalized) {
+  if (!normalized || !hasAnyStructuredHours(normalized)) {
     return null;
   }
 
@@ -246,10 +246,6 @@ export function formatStructuredHoursSummary(
     return [`${label}: ${first[0]}–${first[1]}`];
   });
 
-  if (openDays.length === 0) {
-    return "אין שעות פתיחה קבועות";
-  }
-
   return openDays.slice(0, 3).join(" · ");
 }
 
@@ -257,6 +253,9 @@ export function formatStructuredHoursRows(
   hours: StructuredOpeningHours | null | undefined
 ): Array<{ key: WeekdayKey; label: string; text: string }> {
   const normalized = normalizeStructuredHours(hours);
+  if (!normalized || !hasAnyStructuredHours(normalized)) {
+    return [];
+  }
   return WEEKDAYS.map(({ key, label }) => {
     const intervals = normalized?.[key] ?? [];
     const text =
@@ -296,6 +295,27 @@ export function normalizeStructuredHours(
   }
 
   return result;
+}
+
+export function hasAnyStructuredHours(
+  value: StructuredOpeningHours | null | undefined
+): boolean {
+  const normalized = normalizeStructuredHours(value);
+  if (!normalized) {
+    return false;
+  }
+
+  return DAY_ORDER.some((day) => {
+    const intervals = normalized[day] ?? [];
+    return intervals.some(
+      (interval) =>
+        Array.isArray(interval) &&
+        interval.length >= 2 &&
+        isTimeString(interval[0]) &&
+        isTimeString(interval[1]) &&
+        interval[0] !== interval[1]
+    );
+  });
 }
 
 export function normalizeAvailabilityMode(value: unknown): AvailabilityMode {

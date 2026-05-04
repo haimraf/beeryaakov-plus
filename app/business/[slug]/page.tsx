@@ -27,9 +27,15 @@ import {
 import {
   formatStructuredHoursRows,
   getAvailabilityBadge,
+  hasAnyStructuredHours,
   normalizeStructuredHours,
   WEEKDAYS,
 } from "@/lib/availability";
+import {
+  getPublicServiceAreaBadgeText,
+  getPublicServiceModeText,
+  shouldShowServiceAreaBadge,
+} from "@/lib/service-area";
 
 type BusinessPageProps = {
   params: Promise<{ slug: string }>;
@@ -93,16 +99,28 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const website = business.website_url?.trim() ?? "";
   const social = business.social_url?.trim() ?? "";
   const hours = business.opening_hours_text?.trim() ?? "";
+  const availabilityNote = business.availability_note?.trim() ?? "";
   const availabilityBadge = getAvailabilityBadge(business);
-  const shouldShowHours =
-    hours.length > 0 &&
-    !isSameAvailabilityText(hours, availabilityBadge?.label);
+  const serviceAreaBadge = getPublicServiceAreaBadgeText(business);
+  const isServiceAreaBusiness = shouldShowServiceAreaBadge(business);
+  const serviceModeText = getPublicServiceModeText(business);
   const structuredHoursRows =
-    business.opening_hours_structured !== null
+    hasAnyStructuredHours(business.opening_hours_structured)
       ? formatStructuredHoursRows(business.opening_hours_structured)
       : [];
+  const hasStructuredHours = structuredHoursRows.length > 0;
+  const shouldShowHours =
+    hours.length > 0 &&
+    !isSameAvailabilityText(hours, availabilityBadge?.label) &&
+    (!hasStructuredHours || isUsefulHoursContext(hours, availabilityBadge?.label));
+  const shouldShowAvailabilityNote =
+    availabilityNote.length > 0 && availabilityNote !== hours;
+  const isRegularHoursMissingStructured =
+    business.availability_mode === "regular_hours" &&
+    !hasStructuredHours;
   const benefit = business.launch_benefit_text?.trim() ?? "";
   const location = buildBusinessLocationQuery(business)?.query ?? "";
+  const locationLabel = isServiceAreaBusiness ? "מיקום העסק" : "כתובת / אזור";
   const wazeUrl = buildWazeUrl(business);
   const googleMapsUrl = buildGoogleMapsUrl(business);
   const lastUpdated = formatLastReviewedDate(
@@ -166,6 +184,11 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                       {availabilityBadge.label}
                     </span>
                   ) : null}
+                  {serviceAreaBadge ? (
+                    <span className="rounded-full border border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.12)] px-3 py-1 text-xs font-semibold text-[#9AA9FF]">
+                      {serviceAreaBadge}
+                    </span>
+                  ) : null}
                 </div>
 
                 <h1 className="text-3xl font-semibold leading-tight text-[#EEF0FF] sm:text-4xl">
@@ -186,7 +209,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
               <dl className="grid gap-3 text-sm text-[#9DA3C8]">
                 {location ? (
-                  <InfoRow label="כתובת / אזור" value={location} />
+                  <InfoRow label={locationLabel} value={location} />
                 ) : null}
                 {shouldShowHours ? (
                   <InfoRow label="שעות פעילות" value={hours} />
@@ -194,6 +217,32 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 {phone ? <InfoRow label="טלפון" value={phone} /> : null}
                 {lastUpdated ? <InfoRow label="עודכן לאחרונה" value={lastUpdated} /> : null}
               </dl>
+
+              {isServiceAreaBusiness ? (
+                <section className="rounded-2xl border border-[rgba(79,111,232,0.24)] bg-[rgba(79,111,232,0.08)] px-4 py-3">
+                  <h3 className="text-sm font-semibold text-[#EEF0FF]">
+                    שירות לתושבי באר יעקב
+                  </h3>
+                  <p className="mt-1 text-sm leading-7 text-[#C3C8E8]">
+                    העסק אינו בהכרח ממוקם בבאר יעקב, אך נותן שירות גם לתושבי העיר.
+                  </p>
+                  <dl className="mt-3 grid gap-2 text-sm text-[#9DA3C8]">
+                    {location ? (
+                      <InlineInfoRow label="מיקום העסק" value={location} />
+                    ) : null}
+                    <InlineInfoRow label="שירות לתושבי באר יעקב" value="כן" />
+                    {serviceModeText ? (
+                      <InlineInfoRow label="אופן שירות" value={serviceModeText} />
+                    ) : null}
+                    {business.service_area_note?.trim() ? (
+                      <InlineInfoRow
+                        label="הערת שירות"
+                        value={business.service_area_note.trim()}
+                      />
+                    ) : null}
+                  </dl>
+                </section>
+              ) : null}
 
               {structuredHoursRows.length > 0 ? (
                 <section
@@ -217,7 +266,17 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 </section>
               ) : null}
 
-              {shouldShowHours || structuredHoursRows.length > 0 ? (
+              {shouldShowAvailabilityNote ? (
+                <p className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-3 text-sm leading-7 text-[#9DA3C8]">
+                  {availabilityNote}
+                </p>
+              ) : null}
+
+              {isRegularHoursMissingStructured ? (
+                <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
+                  שעות מובנות טרם הוגדרו. יש לוודא זמינות מול העסק לפני הגעה.
+                </p>
+              ) : shouldShowHours || structuredHoursRows.length > 0 ? (
                 <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
                   יש לוודא זמינות מול העסק לפני הגעה.
                 </p>
@@ -378,6 +437,30 @@ function isSameAvailabilityText(
   );
 }
 
+function isUsefulHoursContext(
+  value: string,
+  availabilityLabel: string | undefined
+): boolean {
+  const trimmed = value.trim();
+  if (trimmed.length === 0 || isSameAvailabilityText(trimmed, availabilityLabel)) {
+    return false;
+  }
+
+  return !looksLikeScheduleOnly(trimmed);
+}
+
+function looksLikeScheduleOnly(value: string): boolean {
+  const withoutTimes = value
+    .replace(/\d{1,2}:\d{2}/g, "")
+    .replace(
+      /ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|יום|ימים|א|ב|ג|ד|ה|ו|ש|עד|סגור/g,
+      ""
+    )
+    .replace(/[0-9\s:.,;'"׳״/\\|()[\]{}+\-–—_]+/g, "");
+
+  return withoutTimes.trim().length === 0;
+}
+
 function getAvailabilityBadgeClass(tone: "open" | "closed" | "neutral" | "warning"): string {
   if (tone === "open") {
     return "border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] text-[#2DD4BF]";
@@ -398,6 +481,17 @@ function InfoRow({ label, value }: { label: string; value: string }) {
       <dd className="mt-1 whitespace-pre-line text-sm leading-7 text-[#EEF0FF]">
         {value}
       </dd>
+    </div>
+  );
+}
+
+function InlineInfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <dt className="min-w-[8rem] text-xs font-semibold text-[#8EA2FF]">
+        {label}
+      </dt>
+      <dd className="whitespace-pre-line text-[#EEF0FF]">{value}</dd>
     </div>
   );
 }

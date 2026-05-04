@@ -23,6 +23,10 @@ import {
   buildBusinessUpdateIntentPath,
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
+import {
+  getPublicServiceAreaBadgeText,
+  getPublicServiceModeText,
+} from "@/lib/service-area";
 
 type Props = {
   business: BusinessRow;
@@ -51,15 +55,20 @@ export default function PublishedBusinessCard({ business }: Props) {
   const locationQuery = buildBusinessLocationQuery(business);
   const location = locationQuery?.query ?? "";
   const hours = business.opening_hours_text?.trim() ?? "";
+  const availabilityNote = business.availability_note?.trim() ?? "";
   const structuredHoursSummary = formatStructuredHoursSummary(
     business.opening_hours_structured
   );
   const availabilityBadge = getAvailabilityBadge(business);
+  const serviceAreaBadge = getPublicServiceAreaBadgeText(business);
+  const serviceModeText = getPublicServiceModeText(business);
   const hoursDisplay = getNonDuplicateHoursDisplay(
     hours,
     structuredHoursSummary,
     availabilityBadge?.label
   );
+  const shouldShowAvailabilityNote =
+    availabilityNote.length > 0 && availabilityNote !== hoursDisplay;
   const phone = business.public_phone?.trim() ?? "";
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
@@ -127,6 +136,11 @@ export default function PublishedBusinessCard({ business }: Props) {
                   {availabilityBadge.label}
                 </span>
               ) : null}
+              {serviceAreaBadge ? (
+                <span className="rounded-full border border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#9AA9FF]">
+                  {serviceAreaBadge}
+                </span>
+              ) : null}
             </div>
             <Link
               href={detailPath}
@@ -165,9 +179,19 @@ export default function PublishedBusinessCard({ business }: Props) {
             ) : null}
           </dl>
         ) : null}
+        {serviceModeText ? (
+          <p className="text-xs leading-5 text-[#9DA3C8]">
+            שירות לתושבים: {serviceModeText}
+          </p>
+        ) : null}
         {hoursDisplay.length > 0 ? (
           <p className="text-xs leading-5 text-[#5B6080]">
             יש לוודא זמינות מול העסק לפני הגעה.
+          </p>
+        ) : null}
+        {shouldShowAvailabilityNote ? (
+          <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-xs leading-5 text-[#9DA3C8]">
+            {availabilityNote}
           </p>
         ) : null}
 
@@ -395,10 +419,15 @@ function getNonDuplicateHoursDisplay(
   structuredSummary: string | null,
   availabilityLabel: string | undefined
 ): string {
-  if (hours && !isSameAvailabilityText(hours, availabilityLabel)) {
+  if (structuredSummary) {
+    return isUsefulHoursContext(hours, availabilityLabel)
+      ? `${structuredSummary}\n${hours}`
+      : structuredSummary;
+  }
+  if (hours.length > 0 && !isSameAvailabilityText(hours, availabilityLabel)) {
     return hours;
   }
-  return structuredSummary ?? "";
+  return "";
 }
 
 function isSameAvailabilityText(
@@ -412,6 +441,30 @@ function isSameAvailabilityText(
     normalizedLabel.length > 0 &&
     normalizedValue === normalizedLabel
   );
+}
+
+function isUsefulHoursContext(
+  value: string,
+  availabilityLabel: string | undefined
+): boolean {
+  const trimmed = value.trim();
+  if (trimmed.length === 0 || isSameAvailabilityText(trimmed, availabilityLabel)) {
+    return false;
+  }
+
+  return !looksLikeScheduleOnly(trimmed);
+}
+
+function looksLikeScheduleOnly(value: string): boolean {
+  const withoutTimes = value
+    .replace(/\d{1,2}:\d{2}/g, "")
+    .replace(
+      /ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|יום|ימים|א|ב|ג|ד|ה|ו|ש|עד|סגור/g,
+      ""
+    )
+    .replace(/[0-9\s:.,;'"׳״/\\|()[\]{}+\-–—_]+/g, "");
+
+  return withoutTimes.trim().length === 0;
 }
 
 function getAvailabilityBadgeClass(tone: "open" | "closed" | "neutral" | "warning"): string {

@@ -15,6 +15,12 @@ import {
   type AvailabilityMode,
   type WeekdayKey,
 } from "@/lib/availability";
+import {
+  SERVICE_AREA_TYPE_LABEL,
+  SERVICE_MODE_LABEL,
+  normalizeServiceAreaType,
+  type ServiceAreaType,
+} from "@/lib/service-area";
 import { submissionCategories } from "@/lib/submissions";
 
 const FAILURE_LABEL: Record<
@@ -36,6 +42,9 @@ type Props = {
 export default function BusinessEditForm({ business, token }: Props) {
   const [availabilityMode, setAvailabilityMode] = useState<AvailabilityMode>(
     normalizeAvailabilityMode(business.availability_mode)
+  );
+  const [serviceAreaType, setServiceAreaType] = useState<ServiceAreaType>(
+    normalizeServiceAreaType(business.service_area_type)
   );
   const [state, formAction, isPending] = useActionState<
     UpdateBusinessResult | null,
@@ -85,6 +94,13 @@ export default function BusinessEditForm({ business, token }: Props) {
           placeholder="מרכז העיר / נווה דורון"
         />
       </div>
+
+      <ServiceAreaFields
+        business={business}
+        type={serviceAreaType}
+        disabled={isPending}
+        onTypeChange={setServiceAreaType}
+      />
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
@@ -270,6 +286,88 @@ function AvailabilityFields({
         defaultValue={business.availability_note ?? ""}
         disabled={disabled}
         placeholder="לדוגמה: מומלץ לתאם מראש לפני הגעה."
+      />
+    </section>
+  );
+}
+
+function ServiceAreaFields({
+  business,
+  type,
+  disabled,
+  onTypeChange,
+}: {
+  business: BusinessRow;
+  type: ServiceAreaType;
+  disabled?: boolean;
+  onTypeChange: (type: ServiceAreaType) => void;
+}) {
+  return (
+    <section className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3">
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold text-[#EEF0FF]">
+          אזור שירות
+        </h3>
+        <p className="text-xs leading-6 text-[#9DA3C8]">
+          כאן מסמנים אם העסק נמצא בבאר יעקב או שהוא עסק קרוב שנותן שירות לתושבי העיר.
+          זה מוצג לציבור כדי לשמור על שקיפות.
+        </p>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block space-y-1">
+          <span className="text-xs font-semibold text-[#9DA3C8]">
+            סוג מיקום / שירות
+          </span>
+          <select
+            name="service_area_type"
+            value={type}
+            disabled={disabled}
+            onChange={(event) =>
+              onTypeChange(normalizeServiceAreaType(event.target.value))
+            }
+            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+          >
+            <option value="local">{SERVICE_AREA_TYPE_LABEL.local}</option>
+            <option value="serves_beer_yaakov">
+              {SERVICE_AREA_TYPE_LABEL.serves_beer_yaakov}
+            </option>
+            <option value="unknown">{SERVICE_AREA_TYPE_LABEL.unknown}</option>
+          </select>
+        </label>
+
+        <label className="block space-y-1">
+          <span className="text-xs font-semibold text-[#9DA3C8]">
+            אופן שירות
+          </span>
+          <select
+            name="service_mode"
+            defaultValue={business.service_mode ?? ""}
+            disabled={disabled}
+            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+          >
+            <option value="">לא צוין</option>
+            <option value="by_appointment">
+              {SERVICE_MODE_LABEL.by_appointment}
+            </option>
+            <option value="delivery">{SERVICE_MODE_LABEL.delivery}</option>
+            <option value="home_visit">{SERVICE_MODE_LABEL.home_visit}</option>
+            <option value="online">{SERVICE_MODE_LABEL.online}</option>
+            <option value="pickup">{SERVICE_MODE_LABEL.pickup}</option>
+            <option value="nearby_location">
+              {SERVICE_MODE_LABEL.nearby_location}
+            </option>
+            <option value="other">{SERVICE_MODE_LABEL.other}</option>
+          </select>
+        </label>
+      </div>
+
+      <TextareaField
+        label="הערת שירות לאזור"
+        name="service_area_note"
+        defaultValue={business.service_area_note ?? ""}
+        disabled={disabled}
+        placeholder="לדוגמה: מקבלת לקוחות מבאר יעקב בתיאום מראש / משלוחים לבאר יעקב / מגיע עד בית הלקוח"
       />
     </section>
   );

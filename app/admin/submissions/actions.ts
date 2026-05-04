@@ -19,6 +19,12 @@ import {
   WEEKDAYS,
 } from "@/lib/availability";
 import {
+  normalizeServiceAreaType,
+  normalizeServiceMode,
+  type ServiceAreaType,
+  type ServiceMode,
+} from "@/lib/service-area";
+import {
   inferSubmissionCategory,
   isLikelyValidUrl,
   normalizeUrl,
@@ -267,6 +273,9 @@ type SubmissionLookup = {
   suggested_category: string | null;
   business_address: string | null;
   neighborhood: string | null;
+  service_area_type: string | null;
+  service_mode: string | null;
+  service_area_note: string | null;
   public_phone: string | null;
   public_whatsapp: string | null;
   opening_hours_text: string | null;
@@ -323,7 +332,7 @@ export async function createBusinessDraftFromSubmission(
   const { data: submissionRow, error: submissionError } = await supabase
     .from("business_submissions")
     .select(
-      "id,status,city,submitter_name,request_details,suggested_business_name,suggested_category,business_address,neighborhood,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
+      "id,status,city,submitter_name,request_details,suggested_business_name,suggested_category,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
     )
     .eq("id", submissionId)
     .maybeSingle<SubmissionLookup>();
@@ -392,6 +401,11 @@ export async function createBusinessDraftFromSubmission(
         city: submissionRow.city,
         address: submissionRow.business_address,
         neighborhood: submissionRow.neighborhood,
+        service_area_type: normalizeServiceAreaType(
+          submissionRow.service_area_type
+        ),
+        service_mode: normalizeServiceMode(submissionRow.service_mode),
+        service_area_note: submissionRow.service_area_note,
         public_phone: submissionRow.public_phone,
         public_whatsapp: submissionRow.public_whatsapp,
         opening_hours_text: submissionRow.opening_hours_text,
@@ -525,6 +539,9 @@ type BusinessEditableInput = {
   description: string;
   address: string;
   neighborhood: string;
+  service_area_type: ServiceAreaType;
+  service_mode: ServiceMode | null;
+  service_area_note: string;
   public_phone: string;
   public_whatsapp: string;
   opening_hours_text: string;
@@ -572,6 +589,11 @@ export async function updateBusiness(
     description: String(formData.get("description") ?? ""),
     address: String(formData.get("address") ?? ""),
     neighborhood: String(formData.get("neighborhood") ?? ""),
+    service_area_type: normalizeServiceAreaType(
+      String(formData.get("service_area_type") ?? "local")
+    ),
+    service_mode: normalizeServiceMode(formData.get("service_mode")),
+    service_area_note: String(formData.get("service_area_note") ?? ""),
     public_phone: String(formData.get("public_phone") ?? ""),
     public_whatsapp: String(formData.get("public_whatsapp") ?? ""),
     opening_hours_text: String(formData.get("opening_hours_text") ?? ""),
@@ -632,6 +654,9 @@ export async function updateBusiness(
     description: trimmedDescription,
     address: nullableText(input.address),
     neighborhood: nullableText(input.neighborhood),
+    service_area_type: input.service_area_type,
+    service_mode: input.service_mode,
+    service_area_note: nullableText(input.service_area_note),
     public_phone: nullableText(input.public_phone),
     public_whatsapp: nullableText(input.public_whatsapp),
     opening_hours_text: nullableText(input.opening_hours_text),

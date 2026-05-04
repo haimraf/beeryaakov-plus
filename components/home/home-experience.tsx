@@ -13,6 +13,8 @@ import {
   submissionCategories,
   type BusinessSubmissionFormState,
   type BusinessSubmissionInsert,
+  type SubmissionServiceAreaType,
+  type SubmissionServiceMode,
 } from "@/lib/submissions";
 import {
   countPublishedFounders,
@@ -22,6 +24,7 @@ import {
 import { compareBusinessesByAvailability } from "@/lib/availability";
 import { trackLaunchEvent } from "@/lib/launch-events";
 import { buildBusinessOwnerInviteShareUrl } from "@/lib/share-links";
+import { SERVICE_MODE_LABEL } from "@/lib/service-area";
 
 type Props = {
   publishedBusinesses: BusinessRow[];
@@ -155,6 +158,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
     [visibleCategories]
   );
   const isBusinessSubmission = formData.submitter_type === "business";
+  const showBusinessServiceModeFields =
+    isBusinessSubmission && formData.service_area_type === "serves_beer_yaakov";
   const submitterNameLabel = isBusinessSubmission ? "שם איש קשר" : "שם מלא";
   const submitterNamePlaceholder = isBusinessSubmission
     ? "שם האדם שנוכל לדבר איתו"
@@ -332,6 +337,19 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         social_url: isBusinessSubmission
           ? normalizeUrl(formData.social_url)
           : null,
+        service_area_type: isBusinessSubmission
+          ? formData.service_area_type
+          : null,
+        service_mode:
+          isBusinessSubmission &&
+          formData.service_area_type === "serves_beer_yaakov"
+            ? formData.service_mode || null
+            : null,
+        service_area_note:
+          isBusinessSubmission &&
+          formData.service_area_type === "serves_beer_yaakov"
+            ? nullableText(formData.service_area_note)
+            : null,
       };
 
       const supabase = createClient(cleanUrl, cleanKey);
@@ -968,6 +986,134 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                         הבדיקה. הפרטים לא מוצגים באתר עד אישור.
                       </p>
                     </div>
+
+                    <section
+                      aria-labelledby="join-service-area-title"
+                      className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-3"
+                    >
+                      <div className="space-y-1">
+                        <h4
+                          id="join-service-area-title"
+                          className="text-sm font-semibold text-[#EEF0FF]"
+                        >
+                          איפה העסק נותן שירות?
+                        </h4>
+                        <p className="text-xs leading-6 text-[#9DA3C8]">
+                          המידע יעבור לבדיקה לפני שיוצג באתר.
+                        </p>
+                      </div>
+
+                      <fieldset className="space-y-2">
+                        <legend className="sr-only">סוג מיקום / שירות</legend>
+                        {[
+                          {
+                            value: "local",
+                            label: "העסק נמצא בבאר יעקב",
+                          },
+                          {
+                            value: "serves_beer_yaakov",
+                            label:
+                              "העסק לא נמצא בבאר יעקב, אבל נותן שירות לתושבי באר יעקב",
+                          },
+                          {
+                            value: "unknown",
+                            label: "לא בטוח / נבדוק יחד",
+                          },
+                        ].map((option) => (
+                          <label
+                            key={option.value}
+                            className="flex items-start gap-3 rounded-xl border border-[rgba(99,108,200,0.2)] bg-[#111220] p-3 text-sm leading-6 text-[#C3C8E8]"
+                          >
+                            <input
+                              type="radio"
+                              name="service_area_type"
+                              value={option.value}
+                              checked={formData.service_area_type === option.value}
+                              onChange={(event) => {
+                                const nextType = event.target
+                                  .value as SubmissionServiceAreaType;
+                                updateFormData({
+                                  service_area_type: nextType,
+                                  service_mode:
+                                    nextType === "serves_beer_yaakov"
+                                      ? formData.service_mode
+                                      : "",
+                                  service_area_note:
+                                    nextType === "serves_beer_yaakov"
+                                      ? formData.service_area_note
+                                      : "",
+                                });
+                              }}
+                              className="mt-1 h-4 w-4 border-[rgba(99,108,200,0.45)] bg-[#1C1E33] accent-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            />
+                            <span>{option.label}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+
+                      {showBusinessServiceModeFields ? (
+                        <div className="space-y-3">
+                          <label className="block space-y-2">
+                            <span className="block text-sm font-medium text-[#EEF0FF]">
+                              איך השירות ניתן לתושבי באר יעקב?
+                            </span>
+                            <select
+                              value={formData.service_mode}
+                              onChange={(event) =>
+                                updateFormData({
+                                  service_mode: event.target
+                                    .value as SubmissionServiceMode | "",
+                                })
+                              }
+                              className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            >
+                              <option value="">בחרו אפשרות</option>
+                              <option value="by_appointment">
+                                {SERVICE_MODE_LABEL.by_appointment}
+                              </option>
+                              <option value="delivery">
+                                {SERVICE_MODE_LABEL.delivery}
+                              </option>
+                              <option value="home_visit">
+                                {SERVICE_MODE_LABEL.home_visit}
+                              </option>
+                              <option value="online">
+                                {SERVICE_MODE_LABEL.online}
+                              </option>
+                              <option value="pickup">
+                                {SERVICE_MODE_LABEL.pickup}
+                              </option>
+                              <option value="nearby_location">
+                                {SERVICE_MODE_LABEL.nearby_location}
+                              </option>
+                              <option value="other">
+                                {SERVICE_MODE_LABEL.other}
+                              </option>
+                            </select>
+                          </label>
+
+                          <div className="space-y-2">
+                            <label
+                              className="block text-sm font-medium text-[#EEF0FF]"
+                              htmlFor="join-service-area-note"
+                            >
+                              הערה קצרה על השירות לאזור
+                            </label>
+                            <textarea
+                              id="join-service-area-note"
+                              value={formData.service_area_note}
+                              onChange={(event) =>
+                                updateFormData({
+                                  service_area_note: event.target.value,
+                                })
+                              }
+                              placeholder="לדוגמה: מקבלת לקוחות מבאר יעקב בתיאום מראש / משלוחים לבאר יעקב / מגיע עד בית הלקוח"
+                              className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            />
+                          </div>
+                        </div>
+                      ) : null}
+                    </section>
 
                     <div className="space-y-2">
                       <label
