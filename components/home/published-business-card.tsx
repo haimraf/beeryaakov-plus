@@ -108,7 +108,7 @@ export default function PublishedBusinessCard({ business }: Props) {
           </div>
         </div>
 
-        <p className="line-clamp-3 text-sm leading-6 text-[#9DA3C8]">
+        <p className="whitespace-pre-line text-sm leading-6 text-[#9DA3C8]">
           {business.description}
         </p>
 
