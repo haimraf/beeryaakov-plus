@@ -58,12 +58,12 @@ export default function BusinessPreviewCard({
       <div className="mt-4 space-y-3">
         <div className="grid grid-cols-3 gap-2 text-sm font-medium">
           <a
-            href={`https://wa.me/${business.whatsapp}`}
+            href={buildWhatsappLink(business.whatsapp, business.name)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3 py-2.5 text-center text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
-            <span aria-hidden="true">💬</span>
+            <WhatsAppIcon className="h-4 w-4" />
             <span>וואטסאפ</span>
           </a>
           <a
@@ -95,5 +95,49 @@ export default function BusinessPreviewCard({
         </div>
       </div>
     </article>
+  );
+}
+
+function buildWhatsappLink(rawWhatsapp: string, businessName: string): string {
+  const digitsOnly = rawWhatsapp.replace(/\D/g, "");
+  const message = encodeURIComponent(
+    `היי, הגעתי אליכם דרך האתר BY+ באר יעקב פלוס. אשמח לקבל פרטים לגבי ${businessName}.`
+  );
+
+  if (
+    digitsOnly.startsWith("0") &&
+    digitsOnly.length >= 9 &&
+    digitsOnly.length <= 10
+  ) {
+    return `https://wa.me/972${digitsOnly.slice(1)}?text=${message}`;
+  }
+
+  return `https://wa.me/${digitsOnly}?text=${message}`;
+}
+
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+    >
+      <path
+        d="M5.2 18.8 6 15.7a7.3 7.3 0 1 1 2.8 2.6l-3.6.5Z"
+        className="fill-current opacity-20"
+      />
+      <path
+        d="M8.9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.3.1.5-.1.7l-.4.5c-.1.2-.2.3 0 .5.4.8 1.1 1.5 2 2 .2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.7-.1l1.8.8c.3.1.4.3.4.6 0 .6-.4 1.6-1.1 1.9-.7.4-2.1.3-3.8-.6-2.3-1.2-4.1-3.1-5.1-5.1-.6-1.2-.4-2.1-.1-2.7Z"
+        className="fill-current"
+      />
+      <path
+        d="M5.2 18.8 6 15.7a7.3 7.3 0 1 1 2.8 2.6l-3.6.5Z"
+        className="stroke-current"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
