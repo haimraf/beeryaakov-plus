@@ -580,28 +580,34 @@ function SubmissionCard({
       </section>
 
       {(() => {
-        // Step 1.12 cleanup: only business submitters with a name can produce
-        // a draft. Resident submissions never show "צור טיוטת עסק" — they
-        // get a manual-handling note instead.
+        // A real launch nuance: some business owners submit as "resident",
+        // and residents may recommend a business by writing its name in the
+        // name field. If the submission is approved, allow an internal draft
+        // from either type. Publishing still requires the readiness checklist.
         const isApproved = submission.status === "approved";
-        const isBusinessSubmitter = submission.submitter_type === "business";
-        const hasBusinessName =
-          (submission.suggested_business_name?.trim().length ?? 0) > 0;
+        const draftName =
+          submission.suggested_business_name?.trim() ||
+          submission.submitter_name.trim();
+        const hasDraftName = draftName.length > 0;
         const noExistingBusiness = business === null;
 
-        if (isApproved && noExistingBusiness && isBusinessSubmitter && hasBusinessName) {
+        if (isApproved && noExistingBusiness && hasDraftName) {
+          const isResidentRecommendation =
+            submission.submitter_type === "resident";
           return (
             <section
               aria-label="יצירת טיוטת עסק"
               className="space-y-2 border-t border-[rgba(99,108,200,0.18)] pt-3"
             >
               <h3 className="text-xs font-semibold text-[#9DA3C8]">
-                עסק חדש מתוך פנייה זו
+                {isResidentRecommendation
+                  ? "טיוטת עסק מתוך המלצה זו"
+                  : "עסק חדש מתוך פנייה זו"}
               </h3>
               <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
-                אין כרגע עסק מקושר לפנייה הזו. אם מחקת טיוטת ניסיון וסיימת איתה,
-                שנה את סטטוס הפנייה ל־“נדחה” ושמור. אם רוצים לבנות את העסק מחדש,
-                אפשר ליצור טיוטה חדשה מהפנייה.
+                {isResidentRecommendation
+                  ? "זו המלצה שנכנסה כתושב/ת. יצירת טיוטה לא מפרסמת את העסק; היא רק יוצרת כרטיס פנימי שתוכל לערוך, להשלים פרטי קשר/קטגוריה/כתובת/שעות, ורק אז לפרסם."
+                  : "אין כרגע עסק מקושר לפנייה הזו. אם מחקת טיוטת ניסיון וסיימת איתה, שנה את סטטוס הפנייה ל־“נדחה” ושמור. אם רוצים לבנות את העסק מחדש, אפשר ליצור טיוטה חדשה מהפנייה."}
               </p>
               <CreateBusinessDraftForm
                 submissionId={submission.id}

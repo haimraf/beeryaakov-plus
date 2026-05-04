@@ -41,6 +41,14 @@ export default function PublishedBusinessCard({ business }: Props) {
   const website = business.website_url?.trim() ?? "";
   const social = business.social_url?.trim() ?? "";
   const benefit = business.launch_benefit_text?.trim() ?? "";
+  const lastUpdatedLabel = formatLastReviewedDate(
+    business.last_reviewed_at ?? business.updated_at
+  );
+  const reportLink = `mailto:hello@beeryaakovplus.co.il?subject=${encodeURIComponent(
+    `דיווח על פרט לא מעודכן: ${business.name}`
+  )}&body=${encodeURIComponent(
+    `שלום, רציתי לדווח על פרט לא מעודכן בכרטיס של ${business.name}.\n\nמה צריך לתקן?\n`
+  )}`;
 
   // Step 1.15: navigation deep links built from address/neighborhood + city.
   // Both URLs return null when the business has no usable location, in which
@@ -184,6 +192,16 @@ export default function PublishedBusinessCard({ business }: Props) {
           ) : null}
         </div>
       ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
+        <span>{lastUpdatedLabel}</span>
+        <a
+          href={reportLink}
+          className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+        >
+          משהו השתנה? עדכנו אותנו
+        </a>
+      </div>
     </article>
   );
 }
@@ -206,4 +224,19 @@ function buildWhatsappLink(rawWhatsapp: string): string {
     return `https://wa.me/972${digitsOnly.slice(1)}`;
   }
   return `https://wa.me/${digitsOnly}`;
+}
+
+function formatLastReviewedDate(iso: string | null | undefined): string {
+  if (!iso) {
+    return "עודכן לאחרונה: לאחר בדיקה";
+  }
+  try {
+    const formatted = new Intl.DateTimeFormat("he-IL", {
+      month: "long",
+      year: "numeric",
+    }).format(new Date(iso));
+    return `עודכן לאחרונה: ${formatted}`;
+  } catch {
+    return "עודכן לאחרונה: לאחר בדיקה";
+  }
 }

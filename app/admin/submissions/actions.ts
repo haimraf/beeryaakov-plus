@@ -109,6 +109,7 @@ export async function updateSubmission(
 
   // טוען את הדף מחדש כדי שהאדמין יראה את הסטטוס/הערה החדשים.
   revalidatePath("/admin/submissions");
+  refresh();
 
   return { ok: true };
 }
@@ -395,6 +396,7 @@ export async function createBusinessDraftFromSubmission(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
+  refresh();
 
   return { ok: true, businessId: inserted.id as string };
 }
