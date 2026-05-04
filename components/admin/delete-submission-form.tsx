@@ -50,17 +50,6 @@ export default function DeleteSubmissionForm({ submissionId, token }: Props) {
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="submission_id" value={submissionId} />
 
-      <div className="space-y-1">
-        <p className="text-xs font-semibold text-[#FCA5A5]">
-          מחיקה מלאה מהלוח
-        </p>
-        <p className="text-xs leading-6 text-[#9DA3C8]">
-          מוחק את הפנייה הזו מלוח הבקרה לגמרי. מתאים לפניות בדיקה, כפילויות או
-          מידע שלא צריך לשמור. אם קיימת טיוטת עסק לא מפורסמת, היא תימחק יחד
-          איתה.
-        </p>
-      </div>
-
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="submit"
@@ -71,6 +60,16 @@ export default function DeleteSubmissionForm({ submissionId, token }: Props) {
         </button>
         <ActionStatus state={state} isPending={isPending} />
       </div>
+      <details className="group">
+        <summary className="cursor-pointer list-none text-xs font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#FCA5A5]">
+          מה מחיקה עושה?
+        </summary>
+        <p className="pt-2 text-xs leading-6 text-[#9DA3C8]">
+          מוחק את הפנייה הזו מלוח הבקרה לגמרי. מתאים לפניות בדיקה, כפילויות או
+          מידע שלא צריך לשמור. אם קיימת טיוטת עסק לא מפורסמת, היא תימחק יחד
+          איתה.
+        </p>
+      </details>
     </form>
   );
 }

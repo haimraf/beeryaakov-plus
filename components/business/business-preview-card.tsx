@@ -61,23 +61,26 @@ export default function BusinessPreviewCard({
             href={`https://wa.me/${business.whatsapp}`}
             target="_blank"
             rel="noreferrer"
-            className="rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3 py-2.5 text-center text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3 py-2.5 text-center text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
-            וואטסאפ
+            <span aria-hidden="true">💬</span>
+            <span>וואטסאפ</span>
           </a>
           <a
             href={business.wazeUrl}
             target="_blank"
             rel="noreferrer"
-            className="rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2.5 text-center text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2.5 text-center text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
-            וויז
+            <span aria-hidden="true">🧭</span>
+            <span>וויז</span>
           </a>
           <a
             href={`tel:${business.phone}`}
-            className="rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2.5 text-center text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2.5 text-center text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
-            חיוג מהיר
+            <span aria-hidden="true">📞</span>
+            <span>חיוג מהיר</span>
           </a>
         </div>
 

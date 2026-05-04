@@ -183,7 +183,12 @@ function AdminActionForm({
       <input type="hidden" name="business_id" value={businessId} />
       <div className="space-y-1">
         <p className="text-xs font-semibold text-[#EEF0FF]">{title}</p>
-        <p className="text-xs leading-6 text-[#9DA3C8]">{description}</p>
+        <details className="group text-xs leading-6 text-[#9DA3C8]">
+          <summary className="cursor-pointer list-none font-medium text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]">
+            מה זה עושה?
+          </summary>
+          <p className="mt-1">{description}</p>
+        </details>
       </div>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
     </form>

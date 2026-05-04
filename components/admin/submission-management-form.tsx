@@ -58,18 +58,23 @@ export default function SubmissionManagementForm({
   return (
     <form
       action={formAction}
-      className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4"
+      className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-3"
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="id" value={submissionId} />
 
-      <div className="rounded-xl border border-[rgba(79,111,232,0.25)] bg-[rgba(79,111,232,0.08)] p-3 text-xs leading-6 text-[#9DA3C8]">
-        <p className="font-semibold text-[#EEF0FF]">מה הסטטוס עושה?</p>
-        <p>
+      <details className="group rounded-xl border border-[rgba(79,111,232,0.25)] bg-[rgba(79,111,232,0.08)]">
+        <summary className="cursor-pointer list-none px-3 py-2 text-xs font-semibold text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+          <span className="mr-1 inline-block transition-transform group-open:rotate-90">
+            ▸
+          </span>
+          מה הסטטוס עושה?
+        </summary>
+        <p className="border-t border-[rgba(99,108,200,0.18)] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
           זה סימון פנימי בשבילך. שינוי סטטוס לא מפרסם עסק ולא מוחק עסק. רק
           סטטוס “אושר” מאפשר ליצור טיוטת עסק להמשך עבודה.
         </p>
-      </div>
+      </details>
 
       <div className="space-y-1">
         <label
@@ -91,14 +96,19 @@ export default function SubmissionManagementForm({
             </option>
           ))}
         </select>
-        <ul className="space-y-1 pt-2 text-xs leading-6 text-[#9DA3C8]">
-          {STATUS_OPTIONS.map((option) => (
-            <li key={option.value}>
-              <strong className="text-[#EEF0FF]">{option.label}:</strong>{" "}
-              {STATUS_HELP[option.value]}
-            </li>
-          ))}
-        </ul>
+        <details className="group pt-2">
+          <summary className="cursor-pointer list-none text-xs font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+            פירוט הסטטוסים
+          </summary>
+          <ul className="space-y-1 pt-2 text-xs leading-6 text-[#9DA3C8]">
+            {STATUS_OPTIONS.map((option) => (
+              <li key={option.value}>
+                <strong className="text-[#EEF0FF]">{option.label}:</strong>{" "}
+                {STATUS_HELP[option.value]}
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
 
       <div className="space-y-1">

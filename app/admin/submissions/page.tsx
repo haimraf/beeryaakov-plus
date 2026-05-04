@@ -246,7 +246,7 @@ export default async function AdminSubmissionsPage({
         <EmptyState filter={statusFilter} />
       ) : (
         <ul
-          className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3"
+          className="mx-auto max-w-4xl space-y-4"
           aria-label="פניות הצטרפות"
         >
           {submissions.map((submission) => (
@@ -498,9 +498,23 @@ function SubmissionCard({
   const statusBadge = STATUS_BADGE[statusKey] ?? STATUS_BADGE.pending;
   const submitterLabel =
     SUBMITTER_TYPE_LABEL[submitterKey] ?? submission.submitter_type;
+  const displayName =
+    business?.name ??
+    submission.suggested_business_name?.trim() ??
+    submission.submitter_name;
+  const businessStateLabel =
+    business === null
+      ? "אין עדיין כרטיס עסק"
+      : business.status === "published"
+        ? "פורסם באתר"
+        : business.status === "draft"
+          ? "טיוטה פנימית"
+          : business.status === "archived"
+            ? "בארכיון"
+            : business.status;
 
   return (
-    <article className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)]">
+    <article className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4 text-[15px] shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -520,33 +534,64 @@ function SubmissionCard({
         </time>
       </header>
 
-      <dl className="space-y-2 text-sm leading-7">
-        <Field label="שם" value={submission.submitter_name} />
-        <Field label="פרטי קשר" value={submission.contact_info} />
-        <Field
-          label="פירוט / המלצה"
-          value={submission.request_details}
-          multiline
-        />
-        <Field
-          label="שם עסק מוצע"
-          value={submission.suggested_business_name}
-        />
-        <Field label="קטגוריה" value={submission.suggested_category} />
-        <Field label="עיר" value={submission.city} />
-        <Field label="מקור" value={submission.source} />
-        <Field label="הסכמה" value={submission.consent_given ? "כן" : "לא"} />
-      </dl>
+      <section className="rounded-2xl border border-[rgba(79,111,232,0.22)] bg-[#111220] p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs font-semibold text-[#4F6FE8]">
+              כרטיס לטיפול
+            </p>
+            <h2 className="break-words text-xl font-semibold leading-8 text-[#EEF0FF]">
+              {displayName}
+            </h2>
+            <p className="text-sm leading-7 text-[#9DA3C8]">
+              {submission.suggested_category?.trim() || business?.category || "ללא קטגוריה"} ·{" "}
+              {submission.contact_info}
+            </p>
+          </div>
+          <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
+            {businessStateLabel}
+          </span>
+        </div>
+      </section>
+
+      <details className="group rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220]">
+        <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+          <span className="mr-1 inline-block transition-transform group-open:rotate-90">
+            ▸
+          </span>
+          פרטי הפנייה המקורית
+        </summary>
+        <dl className="space-y-2 border-t border-[rgba(99,108,200,0.18)] p-3 text-sm leading-7">
+          <Field label="שם" value={submission.submitter_name} />
+          <Field label="פרטי קשר" value={submission.contact_info} />
+          <Field
+            label="פירוט / המלצה"
+            value={submission.request_details}
+            multiline
+          />
+          <Field
+            label="שם עסק מוצע"
+            value={submission.suggested_business_name}
+          />
+          <Field label="קטגוריה" value={submission.suggested_category} />
+          <Field label="עיר" value={submission.city} />
+          <Field label="מקור" value={submission.source} />
+          <Field label="הסכמה" value={submission.consent_given ? "כן" : "לא"} />
+        </dl>
+      </details>
 
       {submission.submitter_type === "business" ? (
-        <section
+        <details
           aria-label="פרטי עסק (אופציונלי)"
-          className="space-y-2 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-3"
+          className="group rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220]"
         >
-          <h3 className="text-xs font-semibold text-[#9DA3C8]">
+          <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+            <span className="mr-1 inline-block transition-transform group-open:rotate-90">
+              ▸
+            </span>
             פרטי עסק (אופציונלי)
-          </h3>
-          <dl className="space-y-2 text-sm leading-7">
+          </summary>
+          <dl className="space-y-2 border-t border-[rgba(99,108,200,0.18)] p-3 text-sm leading-7">
             <Field label="כתובת" value={submission.business_address} />
             <Field label="אזור / שכונה" value={submission.neighborhood} />
             <Field label="טלפון לפרסום" value={submission.public_phone} />
@@ -563,22 +608,29 @@ function SubmissionCard({
               link
             />
           </dl>
-        </section>
+        </details>
       ) : null}
 
-      <section
+      <details
         aria-label="ניהול פנייה"
-        className="space-y-2 border-t border-[rgba(99,108,200,0.18)] pt-3"
+        className="group rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220]"
       >
-        <h3 className="text-xs font-semibold text-[#9DA3C8]">ניהול פנייה</h3>
-        <SubmissionManagementForm
-          submissionId={submission.id}
-          token={token}
-          initialStatus={submission.status}
-          initialNotes={submission.admin_notes}
-        />
-        <DeleteSubmissionForm submissionId={submission.id} token={token} />
-      </section>
+        <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+          <span className="mr-1 inline-block transition-transform group-open:rotate-90">
+            ▸
+          </span>
+          ניהול פנייה: סטטוס, הערות ומחיקה
+        </summary>
+        <div className="space-y-3 border-t border-[rgba(99,108,200,0.18)] p-3">
+          <SubmissionManagementForm
+            submissionId={submission.id}
+            token={token}
+            initialStatus={submission.status}
+            initialNotes={submission.admin_notes}
+          />
+          <DeleteSubmissionForm submissionId={submission.id} token={token} />
+        </div>
+      </details>
 
       {(() => {
         // A real launch nuance: some business owners submit as "resident",
