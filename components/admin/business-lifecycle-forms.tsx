@@ -177,20 +177,18 @@ function AdminActionForm({
     <form
       action={action}
       onSubmit={onSubmit}
+      aria-label={title}
       className="w-full space-y-2 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3"
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="business_id" value={businessId} />
-      <div className="space-y-1">
-        <p className="text-xs font-semibold text-[#EEF0FF]">{title}</p>
-        <details className="group text-xs leading-6 text-[#9DA3C8]">
-          <summary className="cursor-pointer list-none font-medium text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]">
-            מה זה עושה?
-          </summary>
-          <p className="mt-1">{description}</p>
-        </details>
-      </div>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
+      <details className="group text-xs leading-6 text-[#9DA3C8]">
+        <summary className="cursor-pointer list-none font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]">
+          מה זה עושה?
+        </summary>
+        <p className="mt-1">{description}</p>
+      </details>
     </form>
   );
 }

@@ -187,6 +187,13 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const requestDetailsPlaceholder = isBusinessSubmission
     ? "ספרו בקצרה על השירות, שעות פעילות או אזור השירות"
     : "לדוגמה: מספרה, טכנאי מזגנים, חוג ילדים, קפה שכונתי...";
+  const isOtherCategorySelected = formData.suggested_category === "אחר";
+  const customCategoryLabel = isBusinessSubmission
+    ? "כתבו קטגוריה מתאימה"
+    : "איזו קטגוריה מתאימה לדעתכם?";
+  const customCategoryPlaceholder = isBusinessSubmission
+    ? "לדוגמה: חנות משקאות, קיוסק, סטודיו לעיצוב..."
+    : "לדוגמה: חנות משקאות, קיוסק, שירות חדש בעיר...";
 
   function updateFormData(nextFormData: Partial<BusinessSubmissionFormState>) {
     setFormData((currentFormData) => ({
@@ -258,6 +265,15 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         const trimmed = value.trim();
         return trimmed.length > 0 ? trimmed : null;
       };
+      const selectedCategory =
+        formData.suggested_category === "אחר"
+          ? formData.custom_category.trim()
+          : formData.suggested_category;
+
+      if (isOtherCategorySelected && selectedCategory.length === 0) {
+        setJoinNotice("בחרתם “אחר” — כתבו לנו בקצרה איזו קטגוריה מתאימה.");
+        return;
+      }
 
       const submission: BusinessSubmissionInsert = {
         submitter_type: formData.submitter_type,
@@ -267,7 +283,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         suggested_business_name: isBusinessSubmission
           ? formData.suggested_business_name.trim() || null
           : null,
-        suggested_category: formData.suggested_category || null,
+        suggested_category: selectedCategory || null,
         city: "באר יעקב",
         status: "pending",
         source: "homepage",
@@ -768,6 +784,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                         updateFormData({
                           suggested_category: event.target
                             .value as BusinessSubmissionFormState["suggested_category"],
+                          custom_category:
+                            event.target.value === "אחר"
+                              ? formData.custom_category
+                              : "",
                         })
                       }
                     >
@@ -778,6 +798,29 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                         </option>
                       ))}
                     </select>
+                    {isOtherCategorySelected ? (
+                      <div className="space-y-2 rounded-2xl border border-[rgba(79,111,232,0.22)] bg-[#111220] p-3">
+                        <label
+                          className="block text-sm font-semibold text-[#EEF0FF]"
+                          htmlFor="join-custom-category"
+                        >
+                          {customCategoryLabel}
+                        </label>
+                        <input
+                          id="join-custom-category"
+                          required
+                          type="text"
+                          value={formData.custom_category}
+                          onChange={(event) =>
+                            updateFormData({
+                              custom_category: event.target.value,
+                            })
+                          }
+                          placeholder={customCategoryPlaceholder}
+                          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        />
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
 
@@ -816,6 +859,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                         updateFormData({
                           suggested_category: event.target
                             .value as BusinessSubmissionFormState["suggested_category"],
+                          custom_category:
+                            event.target.value === "אחר"
+                              ? formData.custom_category
+                              : "",
                         })
                       }
                     >
@@ -826,6 +873,29 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                         </option>
                       ))}
                     </select>
+                    {isOtherCategorySelected ? (
+                      <div className="space-y-2 rounded-2xl border border-[rgba(79,111,232,0.22)] bg-[#111220] p-3">
+                        <label
+                          className="block text-sm font-semibold text-[#EEF0FF]"
+                          htmlFor="join-custom-category"
+                        >
+                          {customCategoryLabel}
+                        </label>
+                        <input
+                          id="join-custom-category"
+                          required
+                          type="text"
+                          value={formData.custom_category}
+                          onChange={(event) =>
+                            updateFormData({
+                              custom_category: event.target.value,
+                            })
+                          }
+                          placeholder={customCategoryPlaceholder}
+                          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        />
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
 

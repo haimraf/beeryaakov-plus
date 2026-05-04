@@ -34,6 +34,7 @@ export type BusinessSubmissionFormState = {
   request_details: string;
   suggested_business_name: string;
   suggested_category: SubmissionCategory | "";
+  custom_category: string;
   consent_given: boolean;
   // Step 1.11: optional business details. Only filled by business submitters.
   // Resident submissions keep all of these as empty strings and they are sent
@@ -53,7 +54,7 @@ export type BusinessSubmissionInsert = {
   contact_info: string;
   request_details: string;
   suggested_business_name: string | null;
-  suggested_category: SubmissionCategory | null;
+  suggested_category: string | null;
   city: "באר יעקב";
   status: "pending";
   source: "homepage";
@@ -75,6 +76,7 @@ export const initialBusinessSubmissionFormState: BusinessSubmissionFormState = {
   request_details: "",
   suggested_business_name: "",
   suggested_category: "",
+  custom_category: "",
   consent_given: false,
   business_address: "",
   neighborhood: "",
@@ -104,13 +106,10 @@ export function inferSubmissionCategory({
   submitterName,
   businessName,
   details,
-}: InferSubmissionCategoryInput): SubmissionCategory {
+}: InferSubmissionCategoryInput): string {
   const explicitCategory = suggestedCategory?.trim();
-  if (
-    explicitCategory &&
-    (submissionCategories as readonly string[]).includes(explicitCategory)
-  ) {
-    return explicitCategory as SubmissionCategory;
+  if (explicitCategory && explicitCategory !== "אחר") {
+    return explicitCategory;
   }
 
   const text = [submitterName, businessName, details]
