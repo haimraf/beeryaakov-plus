@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 
 import {
   updateBusinessFromForm,
@@ -100,6 +100,8 @@ export default function BusinessEditForm({ business, token }: Props) {
         defaultValue={business.opening_hours_text ?? ""}
         disabled={isPending}
         placeholder="ראשון–חמישי 09:00–18:00, שישי 09:00–13:00"
+        quickFillLabel="הכנס בתיאום מראש"
+        quickFillValue="בתיאום מראש"
       />
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -197,6 +199,8 @@ function TextareaField({
   required,
   disabled,
   placeholder,
+  quickFillLabel,
+  quickFillValue,
 }: {
   label: string;
   name: string;
@@ -204,14 +208,35 @@ function TextareaField({
   required?: boolean;
   disabled?: boolean;
   placeholder?: string;
+  quickFillLabel?: string;
+  quickFillValue?: string;
 }) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-semibold text-[#9DA3C8]">
-        {label}
-        {required ? <span className="mr-1 text-[#FCA5A5]">*</span> : null}
+      <span className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-[#9DA3C8]">
+          {label}
+          {required ? <span className="mr-1 text-[#FCA5A5]">*</span> : null}
+        </span>
+        {quickFillLabel && quickFillValue ? (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => {
+              if (textareaRef.current) {
+                textareaRef.current.value = quickFillValue;
+              }
+            }}
+            className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-2.5 py-1 text-[11px] font-medium text-[#9DA3C8] transition hover:border-[#4F6FE8] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {quickFillLabel}
+          </button>
+        ) : null}
       </span>
       <textarea
+        ref={textareaRef}
         name={name}
         defaultValue={defaultValue}
         required={required}

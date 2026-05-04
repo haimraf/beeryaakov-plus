@@ -8,6 +8,7 @@ import {
   buildGoogleMapsUrl,
   buildWazeUrl,
 } from "@/lib/navigation-links";
+import { getBusinessAvailability } from "@/lib/opening-hours";
 
 type Props = {
   business: BusinessRow;
@@ -41,6 +42,7 @@ export default function PublishedBusinessCard({ business }: Props) {
   const website = business.website_url?.trim() ?? "";
   const social = business.social_url?.trim() ?? "";
   const benefit = business.launch_benefit_text?.trim() ?? "";
+  const availability = getBusinessAvailability(hours);
   const lastUpdatedLabel = formatLastReviewedDate(
     business.last_reviewed_at ?? business.updated_at
   );
@@ -83,6 +85,22 @@ export default function PublishedBusinessCard({ business }: Props) {
               {business.is_founder_business ? (
                 <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]">
                   מצטרף ראשון
+                </span>
+              ) : null}
+              <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
+                נבדק ידנית
+              </span>
+              {availability.status !== "unknown" ? (
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                    availability.status === "open"
+                      ? "border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] text-[#2DD4BF]"
+                      : availability.status === "appointment"
+                        ? "border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.12)] text-[#9AA9FF]"
+                        : "border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.1)] text-[#FBBF24]"
+                  }`}
+                >
+                  {availability.label}
                 </span>
               ) : null}
             </div>
@@ -199,7 +217,7 @@ export default function PublishedBusinessCard({ business }: Props) {
           href={reportLink}
           className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
         >
-          משהו השתנה? עדכנו אותנו
+          בעלי העסק? עדכנו פרטים
         </a>
       </div>
     </article>

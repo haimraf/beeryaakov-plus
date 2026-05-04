@@ -19,6 +19,7 @@ import {
   FOUNDER_QUOTA,
   type BusinessRow,
 } from "@/lib/businesses";
+import { getBusinessAvailability } from "@/lib/opening-hours";
 
 type Props = {
   publishedBusinesses: BusinessRow[];
@@ -79,10 +80,18 @@ function deriveCategories(items: BusinessRow[]): string[] {
 function applyFilters(
   items: BusinessRow[],
   query: string,
-  selectedCategory: string
+  selectedCategory: string,
+  openNowOnly: boolean
 ): BusinessRow[] {
   const q = normalize(query);
   return items.filter((business) => {
+    if (
+      openNowOnly &&
+      getBusinessAvailability(business.opening_hours_text).status !== "open"
+    ) {
+      return false;
+    }
+
     const matchesCategory =
       selectedCategory === "" || business.category === selectedCategory;
     if (!q) {
@@ -108,6 +117,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   );
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [openNowOnly, setOpenNowOnly] = useState(false);
   const [formData, setFormData] = useState<BusinessSubmissionFormState>(
     initialBusinessSubmissionFormState
   );
@@ -126,10 +136,31 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   );
   const hasPublishedBusinesses = publishedBusinesses.length > 0;
   const hasActiveFilters =
-    query.trim().length > 0 || selectedCategory !== "";
+    query.trim().length > 0 || selectedCategory !== "" || openNowOnly;
   const filteredBusinesses = useMemo(
-    () => applyFilters(publishedBusinesses, query, selectedCategory),
-    [publishedBusinesses, query, selectedCategory]
+    () =>
+      applyFilters(publishedBusinesses, query, selectedCategory, openNowOnly),
+    [publishedBusinesses, query, selectedCategory, openNowOnly]
+  );
+  const openNowBusinesses = useMemo(
+    () =>
+      publishedBusinesses
+        .filter(
+          (business) =>
+            getBusinessAvailability(business.opening_hours_text).status ===
+            "open"
+        )
+        .slice(0, 3),
+    [publishedBusinesses]
+  );
+  const hasOpenNowFilter = useMemo(
+    () =>
+      publishedBusinesses.some((business) =>
+        ["open", "closed"].includes(
+          getBusinessAvailability(business.opening_hours_text).status
+        )
+      ),
+    [publishedBusinesses]
   );
   const publishedFounderCount = useMemo(
     () => countPublishedFounders(publishedBusinesses),
@@ -346,14 +377,15 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             <SearchForm
               query={query}
               selectedCategoryLabel={selectedCategory || undefined}
-              openNowOnly={false}
+              openNowOnly={openNowOnly}
               resultCount={filteredBusinesses.length}
-              showOpenNowFilter={false}
+              showOpenNowFilter={hasOpenNowFilter}
               onQueryChange={setQuery}
-              onOpenNowOnlyChange={() => undefined}
+              onOpenNowOnlyChange={setOpenNowOnly}
               onClearFilters={() => {
                 setQuery("");
                 setSelectedCategory("");
+                setOpenNowOnly(false);
               }}
             />
 
@@ -432,6 +464,29 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
         {hasPublishedBusinesses && publishedFounderCount > 0 ? (
           <FounderProgressBanner count={publishedFounderCount} />
+        ) : null}
+
+        {!hasActiveFilters && openNowBusinesses.length > 0 ? (
+          <section className="space-y-3" aria-labelledby="open-now-title">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-[#2DD4BF]">
+                לפי שעות הפעילות שהעסקים מסרו
+              </p>
+              <h2
+                id="open-now-title"
+                className="text-xl font-semibold text-[#EEF0FF]"
+              >
+                פתוחים עכשיו
+              </h2>
+            </div>
+            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {openNowBusinesses.map((business) => (
+                <li key={business.id}>
+                  <PublishedBusinessCard business={business} />
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
 
         {hasActiveFilters ? (
@@ -1096,6 +1151,9 @@ function FounderProgressBanner({
         <div className="space-y-0.5">
           <p className="text-sm font-semibold text-[#FBBF24]">{headline}</p>
           <p className="text-xs text-[#9DA3C8]">{subline}</p>
+          <p className="text-xs text-[#5B6080]">
+            עסקים עולים בהדרגה רק אחרי בדיקה ידנית.
+          </p>
         </div>
         <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
           {percent}%

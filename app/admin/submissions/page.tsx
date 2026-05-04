@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import BusinessEditForm from "@/components/admin/business-edit-form";
+import CopyVerificationMessageButton from "@/components/admin/copy-verification-message-button";
 import {
   ArchiveBusinessForm,
   DeleteBusinessDraftForm,
@@ -694,6 +695,7 @@ function BusinessDraftSection({
   const missingLabels = READINESS_KEYS.filter((key) => !checks[key]).map(
     (key) => READINESS_LABELS[key]
   );
+  const publicationNotes = getPublicationNotes(business);
 
   return (
     <section
@@ -784,6 +786,21 @@ function BusinessDraftSection({
             ) : null}
           </div>
 
+          {!ready ? (
+            <CopyVerificationMessageButton businessName={business.name} />
+          ) : null}
+
+          {publicationNotes.length > 0 ? (
+            <div className="space-y-1 rounded-xl border border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)] p-3 text-xs leading-6 text-[#FBBF24]">
+              <p className="font-semibold">בדיקה לפני פרסום</p>
+              <ul className="space-y-1">
+                {publicationNotes.map((note) => (
+                  <li key={note}>• {note}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
           {ready ? (
             <PublishBusinessForm
               businessId={business.id}
@@ -836,6 +853,27 @@ function BusinessDraftSection({
       </div>
     </section>
   );
+}
+
+function getPublicationNotes(business: BusinessRow): string[] {
+  const notes: string[] = [];
+  const address = business.address?.trim() ?? "";
+  const neighborhood = business.neighborhood?.trim() ?? "";
+  const hours = business.opening_hours_text?.trim() ?? "";
+
+  if (address.length === 0 && neighborhood.length > 0) {
+    notes.push("יש אזור בלי כתובת מדויקת. זה בסדר לעסק שירות, אבל כדאי לוודא שזה מכוון.");
+  }
+
+  if (/בתיאום|תיאום|בתאום/.test(hours)) {
+    notes.push("השעות הן “בתיאום מראש”. ודא שזה מתאים לפני פרסום.");
+  }
+
+  if (/רמלה|לוד|ראשון|נס ציונה|רחובות/.test(address) && !/באר יעקב/.test(address)) {
+    notes.push("הכתובת נראית מחוץ לבאר יעקב. ודא שזה עסק רלוונטי לעיר או שירות לתושבי באר יעקב.");
+  }
+
+  return notes;
 }
 
 function Field({
