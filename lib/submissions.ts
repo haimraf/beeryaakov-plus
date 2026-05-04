@@ -1,7 +1,9 @@
 export const submissionCategories = [
   "קפה ואוכל",
+  "אפייה וקינוחים",
   "סופרים ומכולות",
   "בריאות וטיפוח",
+  "קוסמטיקה וטיפוח",
   "שירותים ומקצוענים",
   "בית ותיקונים",
   "משפחה וילדים",
@@ -10,6 +12,9 @@ export const submissionCategories = [
   "רכב ותחבורה",
   "חיות מחמד",
   "יופי וטיפוח",
+  "מיתוג ומתנות",
+  "צילום ומגנטים",
+  "עיצוב ובלונים",
   "אירועים ופנאי",
   "אחר",
 ] as const;
@@ -77,6 +82,68 @@ export const initialBusinessSubmissionFormState: BusinessSubmissionFormState = {
   website_url: "",
   social_url: "",
 };
+
+type InferSubmissionCategoryInput = {
+  suggestedCategory?: string | null;
+  submitterName?: string | null;
+  businessName?: string | null;
+  details?: string | null;
+};
+
+/**
+ * Best-effort category fallback for admin draft creation.
+ *
+ * This never publishes anything by itself. It only helps the admin avoid
+ * "אחר" when a resident/business left the category blank but the text clearly
+ * points to a common local category.
+ */
+export function inferSubmissionCategory({
+  suggestedCategory,
+  submitterName,
+  businessName,
+  details,
+}: InferSubmissionCategoryInput): SubmissionCategory {
+  const explicitCategory = suggestedCategory?.trim();
+  if (
+    explicitCategory &&
+    (submissionCategories as readonly string[]).includes(explicitCategory)
+  ) {
+    return explicitCategory as SubmissionCategory;
+  }
+
+  const text = [submitterName, businessName, details]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  if (
+    /אפ(י|י)יה|עוג|קינוח|בנטו|אלרג|מאפ/i.test(text)
+  ) {
+    return "אפייה וקינוחים";
+  }
+
+  if (
+    /קוסמט|טיפול פנים|אקנה|מיקרונידלינג|מזותרפיה|גבות|שפם|עור|אנטיאייג/i.test(text)
+  ) {
+    return "קוסמטיקה וטיפוח";
+  }
+
+  if (
+    /מיתוג|מזכר|מתנ|מדבק|בלונ|מגנט|פוטו|בלוק|מסגר|מארז/i.test(text)
+  ) {
+    return "מיתוג ומתנות";
+  }
+
+  if (/צילום|מגנט|פוטו/i.test(text)) {
+    return "צילום ומגנטים";
+  }
+
+  if (/בלונ|עיצוב אירוע|סידור אירוע/i.test(text)) {
+    return "עיצוב ובלונים";
+  }
+
+  return "אחר";
+}
 
 /**
  * Normalize a user-provided URL string.

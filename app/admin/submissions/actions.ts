@@ -9,7 +9,11 @@ import {
   makeUniqueSlug,
   type BusinessRow,
 } from "@/lib/businesses";
-import { isLikelyValidUrl, normalizeUrl } from "@/lib/submissions";
+import {
+  inferSubmissionCategory,
+  isLikelyValidUrl,
+  normalizeUrl,
+} from "@/lib/submissions";
 
 // רשימת סטטוסים מותרים — חייבת להיות זהה לסכמת ה-DB
 // (constraint business_submissions_status_check ב-001_create_business_submissions.sql).
@@ -356,8 +360,12 @@ export async function createBusinessDraftFromSubmission(
   const name =
     submissionRow.suggested_business_name?.trim() ||
     submissionRow.submitter_name.trim();
-  const category =
-    submissionRow.suggested_category?.trim() || "אחר";
+  const category = inferSubmissionCategory({
+    suggestedCategory: submissionRow.suggested_category,
+    submitterName: submissionRow.submitter_name,
+    businessName: submissionRow.suggested_business_name,
+    details: submissionRow.request_details,
+  });
   const description = submissionRow.request_details.trim();
   const slug = makeUniqueSlug(name, existingSlugs);
 
