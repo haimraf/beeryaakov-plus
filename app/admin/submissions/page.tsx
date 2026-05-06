@@ -26,6 +26,7 @@ import {
   getBusinessAvailability,
   hasAnyStructuredHours,
 } from "@/lib/availability";
+import { PUBLIC_CATEGORIES, getVisibleCategories } from "@/lib/categories";
 import { buildBusinessLocationQuery } from "@/lib/navigation-links";
 import {
   SERVICE_AREA_TYPE_LABEL,
@@ -33,6 +34,7 @@ import {
   normalizeServiceAreaType,
   normalizeServiceMode,
 } from "@/lib/service-area";
+import { buildBusinessUrl } from "@/lib/share-links";
 
 // אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
 export const dynamic = "force-dynamic";
@@ -93,6 +95,75 @@ type SubmissionRow = {
   opening_hours_text: string | null;
   website_url: string | null;
   social_url: string | null;
+};
+
+type DemandSourceRow = Pick<
+  SubmissionRow,
+  | "status"
+  | "created_at"
+  | "request_details"
+  | "suggested_business_name"
+  | "suggested_category"
+>;
+
+type DemandGroup = {
+  key: string;
+  label: string;
+  count: number;
+  latestCreatedAt: string;
+  category: string | null;
+  statusCounts: Record<string, number>;
+};
+
+type LaunchEventRow = {
+  id: string;
+  created_at: string;
+  event_name: string;
+  business_id: string | null;
+  business_slug: string | null;
+  category: string | null;
+  source: string | null;
+  ref: string | null;
+  metadata: Record<string, unknown> | null;
+};
+
+type SearchEventRow = {
+  id: string;
+  created_at: string;
+  query: string | null;
+  normalized_query: string | null;
+  selected_category: string | null;
+  result_count: number;
+  has_results: boolean;
+  source: string | null;
+  ref: string | null;
+  metadata: Record<string, unknown> | null;
+};
+
+type TopBusinessAction = {
+  key: string;
+  name: string;
+  slug: string | null;
+  category: string | null;
+  views: number;
+  actions: number;
+  whatsapp: number;
+  phone: number;
+  navigation: number;
+  shares: number;
+};
+
+type CategoryCoverage = {
+  name: string;
+  businessCount: number;
+  demandCount: number;
+  gap: "healthy" | "demand_gap" | "empty";
+};
+
+type BusinessHealthIssue = {
+  label: string;
+  count: number;
+  businesses: BusinessRow[];
 };
 
 const SUBMITTER_TYPE_LABEL: Record<SubmitterType, string> = {
@@ -182,23 +253,56 @@ export default async function AdminSubmissionsPage({
   // rather than just the 100 most recent submissions shown below.
   const { data: submissionStatusRows } = await supabase
     .from("business_submissions")
-    .select("status")
+    .select("status,created_at,request_details,suggested_business_name,suggested_category")
     .limit(2000);
   const submissionTotals = countByStatus(
     (submissionStatusRows ?? []) as Array<{ status: string }>
   );
   const totalSubmissions = (submissionStatusRows ?? []).length;
+  const demandGroups = buildDemandGroups(
+    (submissionStatusRows ?? []) as DemandSourceRow[]
+  );
 
   // Same idea for businesses. If SQL 003 hasn't run yet, this fails silently
   // and we fall back to zeros so the admin UI still works for submissions.
-  const { data: businessStatusRows } = await supabase
+  const { data: businessRows } = await supabase
     .from("businesses")
-    .select("status")
+    .select(PUBLIC_BUSINESS_SELECT)
     .limit(2000);
-  const businessTotals = countByStatus(
-    (businessStatusRows ?? []) as Array<{ status: string }>
+  const allBusinesses = (businessRows ?? []) as BusinessRow[];
+  const businessTotals = countByStatus(allBusinesses);
+  const totalBusinesses = allBusinesses.length;
+
+  const { data: launchEventRows } = await supabase
+    .from("launch_events")
+    .select("id,created_at,event_name,business_id,business_slug,category,source,ref,metadata")
+    .order("created_at", { ascending: false })
+    .limit(5000);
+  const launchEvents = ((launchEventRows ?? []) as LaunchEventRow[]).filter(
+    (event) => typeof event.event_name === "string"
   );
-  const totalBusinesses = (businessStatusRows ?? []).length;
+
+  const { data: searchEventRows } = await supabase
+    .from("search_events")
+    .select(
+      "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
+    )
+    .order("created_at", { ascending: false })
+    .limit(2000);
+  const searchEvents = ((searchEventRows ?? []) as SearchEventRow[]).filter(
+    (event) =>
+      typeof event.result_count === "number" &&
+      (Boolean(event.query?.trim()) || Boolean(event.selected_category?.trim()))
+  );
+
+  const latestSubmissionRows = await supabase
+    .from("business_submissions")
+    .select(
+      "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
+    )
+    .order("created_at", { ascending: false })
+    .limit(2000);
+  const allSubmissions = ((latestSubmissionRows.data ?? []) as SubmissionRow[]);
 
   // Apply status filter to the displayed submissions list. The full counts
   // above are unaffected so admins always see the dataset shape.
@@ -253,6 +357,16 @@ export default async function AdminSubmissionsPage({
         totalBusinesses={totalBusinesses}
       />
 
+      <ControlCenter
+        submissions={allSubmissions}
+        businesses={allBusinesses}
+        launchEvents={launchEvents}
+        searchEvents={searchEvents}
+        demandGroups={demandGroups}
+      />
+
+      <DemandCounterSection groups={demandGroups} />
+
       <FilterStrip token={tokenParam} active={statusFilter} />
 
       {submissions.length === 0 ? (
@@ -283,6 +397,935 @@ function countByStatus(rows: ReadonlyArray<{ status: string }>): Record<string, 
     counts[row.status] = (counts[row.status] ?? 0) + 1;
   }
   return counts;
+}
+
+function ControlCenter({
+  submissions,
+  businesses,
+  launchEvents,
+  searchEvents,
+  demandGroups,
+}: {
+  submissions: SubmissionRow[];
+  businesses: BusinessRow[];
+  launchEvents: LaunchEventRow[];
+  searchEvents: SearchEventRow[];
+  demandGroups: DemandGroup[];
+}) {
+  const recentSubmissions = submissions.slice(0, 5);
+  const draftRows = businesses.filter((business) => business.status === "draft");
+  const readyDrafts = draftRows.filter((business) => computeReadiness(business).ready);
+  const incompleteDrafts = draftRows.filter(
+    (business) => !computeReadiness(business).ready
+  );
+  const eventTotals = countEvents(launchEvents);
+  const topBusinesses = buildTopBusinessActions(launchEvents, businesses);
+  const topSearches = buildTopSearches(searchEvents);
+  const zeroResultSearches = buildZeroResultSearches(searchEvents);
+  const categoryCoverage = buildCategoryCoverage(businesses, demandGroups);
+  const healthIssues = buildBusinessHealthIssues(businesses);
+  const attentionItems = buildAttentionItems({
+    submissions,
+    businesses,
+    readyDrafts,
+    demandGroups,
+  });
+  const outreachTargets = demandGroups
+    .filter((group) => group.count >= 3)
+    .slice(0, 6);
+  const weeklyReport = buildWeeklyReport({
+    submissions,
+    businesses,
+    launchEvents,
+    searchEvents,
+    demandGroups,
+  });
+
+  return (
+    <section aria-labelledby="control-center-title" className="mb-6 space-y-4">
+      <div className="space-y-1">
+        <p className="text-sm font-semibold text-[#4F6FE8]">מרכז שליטה</p>
+        <h2 id="control-center-title" className="text-2xl font-semibold text-[#EEF0FF]">
+          מה קרה, מה חסר, ולמי לפנות עכשיו
+        </h2>
+      </div>
+
+      <section
+        aria-labelledby="attention-title"
+        className="overflow-hidden rounded-2xl border border-[rgba(251,191,36,0.35)] bg-[radial-gradient(circle_at_92%_18%,rgba(251,191,36,0.22),transparent_34%),linear-gradient(135deg,rgba(251,191,36,0.12),rgba(79,111,232,0.09))] p-4 shadow-[0_18px_50px_rgba(251,191,36,0.08)]"
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold text-[#FBBF24]">שים לב</p>
+            <h3 id="attention-title" className="text-lg font-semibold text-[#EEF0FF]">
+              דברים חדשים שדורשים מבט
+            </h3>
+          </div>
+          <span className="rounded-full border border-[rgba(251,191,36,0.45)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-bold text-[#FBBF24]">
+            {attentionItems.filter((item) => item.count > 0).length} פעילים
+          </span>
+        </div>
+        <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
+          {attentionItems.map((item) => (
+            <article
+              key={item.label}
+              className={`rounded-xl border p-3 backdrop-blur ${
+                item.count > 0
+                  ? "border-[rgba(238,240,255,0.12)] bg-[rgba(13,14,26,0.58)]"
+                  : "border-[rgba(99,108,200,0.12)] bg-[rgba(13,14,26,0.32)]"
+              }`}
+            >
+              <p
+                className={`text-2xl font-bold ${
+                  item.count > 0 ? item.toneClass : "text-[#5B6080]"
+                }`}
+              >
+                {item.count}
+              </p>
+              <h4 className="mt-1 text-sm font-semibold text-[#EEF0FF]">
+                {item.label}
+              </h4>
+              <p className="mt-1 text-xs leading-6 text-[#C3C8E8]">
+                {item.description}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <DashboardPanel title="פניות חדשות">
+          {recentSubmissions.length > 0 ? (
+            <ul className="space-y-2">
+              {recentSubmissions.map((submission) => (
+                <li
+                  key={submission.id}
+                  className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="break-words text-sm font-semibold text-[#EEF0FF]">
+                      {submission.suggested_business_name?.trim() ||
+                        submission.submitter_name}
+                    </p>
+                    <span className="shrink-0 text-xs text-[#5B6080]">
+                      {STATUS_LABEL[submission.status as SubmissionStatus] ??
+                        submission.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-[#9DA3C8]">
+                    {submission.suggested_category || "ללא קטגוריה"} ·{" "}
+                    {formatDate(submission.created_at)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyDashboardText text="אין פניות להצגה כרגע." />
+          )}
+        </DashboardPanel>
+
+        <DashboardPanel title="טיוטות מוכנות/חסרות">
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <MetricTile label="מוכנות לפרסום" value={readyDrafts.length} tone="teal" />
+            <MetricTile label="חסר מידע" value={incompleteDrafts.length} tone="amber" />
+          </div>
+          <ul className="mt-3 space-y-2">
+            {[...readyDrafts.slice(0, 3), ...incompleteDrafts.slice(0, 3)].slice(0, 5).map(
+              (business) => (
+                <li key={business.id} className="text-xs leading-6 text-[#9DA3C8]">
+                  <span className="font-semibold text-[#EEF0FF]">{business.name}</span>
+                  {" · "}
+                  {computeReadiness(business).ready ? "מוכן" : "חסר מידע"}
+                </li>
+              )
+            )}
+          </ul>
+        </DashboardPanel>
+
+        <DashboardPanel title="קליקים ושיתופים">
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <MetricTile label="צפיות כרטיס" value={eventTotals.business_detail_view ?? 0} tone="indigo" />
+            <MetricTile label="וואטסאפ" value={eventTotals.whatsapp_click ?? 0} tone="teal" />
+            <MetricTile label="חיוג" value={eventTotals.phone_click ?? 0} tone="muted" />
+            <MetricTile
+              label="ניווט"
+              value={(eventTotals.waze_click ?? 0) + (eventTotals.google_maps_click ?? 0)}
+              tone="amber"
+            />
+            <MetricTile label="שיתופים" value={eventTotals.share_business_click ?? 0} tone="indigo" />
+            <MetricTile label="לבעלי עסקים" value={eventTotals.send_to_business_owner_click ?? 0} tone="teal" />
+          </div>
+        </DashboardPanel>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <DashboardPanel title="עסקים מובילים לפי פעולה">
+          {topBusinesses.length > 0 ? (
+            <ol className="space-y-2">
+              {topBusinesses.slice(0, 6).map((business, index) => (
+                <li
+                  key={business.key}
+                  className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3 text-xs leading-6"
+                >
+                  <p className="font-semibold text-[#EEF0FF]">
+                    {index + 1}. {business.name}
+                  </p>
+                  <p className="text-[#9DA3C8]">
+                    פעולות: {business.actions} · צפיות: {business.views} · שיתופים: {business.shares}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <EmptyDashboardText text="אין עדיין מספיק אירועי שימוש." />
+          )}
+        </DashboardPanel>
+
+        <DashboardPanel title="כיסוי קטגוריות">
+          <ul className="space-y-2">
+            {categoryCoverage.slice(0, 8).map((category) => (
+              <li
+                key={category.name}
+                className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs"
+              >
+                <span className="font-semibold text-[#EEF0FF]">{category.name}</span>
+                <span className={category.gap === "demand_gap" ? "text-[#FBBF24]" : "text-[#9DA3C8]"}>
+                  {category.businessCount} עסקים · {category.demandCount} ביקושים
+                </span>
+              </li>
+            ))}
+          </ul>
+        </DashboardPanel>
+
+        <DashboardPanel title="בריאות SEO/תוכן">
+          <ul className="space-y-2">
+            {healthIssues.map((issue) => (
+              <li
+                key={issue.label}
+                className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3 text-xs leading-6"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[#EEF0FF]">{issue.label}</span>
+                  <span className={issue.count > 0 ? "text-[#FBBF24]" : "text-[#2DD4BF]"}>
+                    {issue.count}
+                  </span>
+                </div>
+                {issue.businesses.length > 0 ? (
+                  <p className="mt-1 text-[#9DA3C8]">
+                    {issue.businesses.slice(0, 3).map((business) => business.name).join(" · ")}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </DashboardPanel>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <DashboardPanel title="מקורות הגעה">
+          <TrafficSourcesList events={launchEvents} />
+        </DashboardPanel>
+
+        <DashboardPanel title="חיפושים באתר">
+          <SearchIntelligenceList
+            topSearches={topSearches}
+            zeroResultSearches={zeroResultSearches}
+          />
+        </DashboardPanel>
+
+        <DashboardPanel title="דוח שבועי מהיר">
+          <textarea
+            readOnly
+            value={weeklyReport}
+            className="min-h-48 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+          />
+        </DashboardPanel>
+
+        <DashboardPanel title="עסקים שכדאי לפנות אליהם עכשיו">
+          {outreachTargets.length > 0 ? (
+            <ul className="space-y-2">
+              {outreachTargets.map((group) => (
+                <li
+                  key={group.key}
+                  className="rounded-xl border border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.07)] p-3 text-xs leading-6"
+                >
+                  <p className="font-semibold text-[#EEF0FF]">{group.label}</p>
+                  <p className="text-[#FBBF24]">
+                    {group.count} ביקושים{group.category ? ` · ${group.category}` : ""}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyDashboardText text="אין כרגע ביקוש חוזר ברמת 3+." />
+          )}
+          <div className="mt-3 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3 text-xs leading-6 text-[#9DA3C8]">
+            <p className="font-semibold text-[#EEF0FF]">P2 בהמשך</p>
+            <p>QR להדפסה, דוחות אוטומטיים וערכות שיתוף מתקדמות יתווספו אחרי אישור שלב Business Toolkit.</p>
+          </div>
+        </DashboardPanel>
+      </div>
+    </section>
+  );
+}
+
+function DashboardPanel({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4">
+      <h3 className="mb-3 text-sm font-semibold text-[#EEF0FF]">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function EmptyDashboardText({ text }: { text: string }) {
+  return <p className="text-xs leading-6 text-[#9DA3C8]">{text}</p>;
+}
+
+function MetricTile({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: number;
+  tone: "amber" | "indigo" | "teal" | "muted";
+}) {
+  const toneClasses: Record<typeof tone, string> = {
+    amber: "text-[#FBBF24]",
+    indigo: "text-[#9AA9FF]",
+    teal: "text-[#2DD4BF]",
+    muted: "text-[#9DA3C8]",
+  };
+  return (
+    <div className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3">
+      <p className={`text-lg font-bold ${toneClasses[tone]}`}>{value}</p>
+      <p className="mt-1 leading-5 text-[#9DA3C8]">{label}</p>
+    </div>
+  );
+}
+
+function buildAttentionItems({
+  submissions,
+  businesses,
+  readyDrafts,
+  demandGroups,
+}: {
+  submissions: ReadonlyArray<SubmissionRow>;
+  businesses: ReadonlyArray<BusinessRow>;
+  readyDrafts: ReadonlyArray<BusinessRow>;
+  demandGroups: ReadonlyArray<DemandGroup>;
+}) {
+  const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const newPublishedBusinesses = businesses.filter(
+    (business) =>
+      business.status === "published" &&
+      (isAfterTimestamp(business.published_at, since) ||
+        isAfterTimestamp(business.updated_at, since))
+  );
+  const pendingSubmissions = submissions.filter(
+    (submission) => submission.status === "pending"
+  );
+  const hotDemandGroups = demandGroups.filter((group) => group.count >= 3);
+
+  return [
+    {
+      label: "עסקים חדשים/מעודכנים",
+      count: newPublishedBusinesses.length,
+      description: "כדאי לשתף, לבדוק נראות ולוודא שהכרטיס נראה חד.",
+      toneClass: "text-[#2DD4BF]",
+    },
+    {
+      label: "עסקים ממתינים",
+      count: pendingSubmissions.length,
+      description: "פניות במצב ממתין שדורשות סינון או חזרה לפונה.",
+      toneClass: "text-[#9AA9FF]",
+    },
+    {
+      label: "טיוטות מוכנות",
+      count: readyDrafts.length,
+      description: "אפשר לפרסם אחרי מבט אחרון על פרטי העסק.",
+      toneClass: "text-[#FBBF24]",
+    },
+    {
+      label: "ביקושים חמים",
+      count: hotDemandGroups.length,
+      description: "קבוצות ביקוש עם 3+ פניות, מתאים לפנייה יזומה.",
+      toneClass: "text-[#FCA5A5]",
+    },
+  ];
+}
+
+function countEvents(events: ReadonlyArray<LaunchEventRow>): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const event of events) {
+    counts[event.event_name] = (counts[event.event_name] ?? 0) + 1;
+  }
+  return counts;
+}
+
+function buildTopBusinessActions(
+  events: ReadonlyArray<LaunchEventRow>,
+  businesses: ReadonlyArray<BusinessRow>
+): TopBusinessAction[] {
+  const businessBySlug = new Map(businesses.map((business) => [business.slug, business]));
+  const businessById = new Map(businesses.map((business) => [business.id, business]));
+  const groups = new Map<string, TopBusinessAction>();
+
+  for (const event of events) {
+    const business =
+      (event.business_id ? businessById.get(event.business_id) : undefined) ??
+      (event.business_slug ? businessBySlug.get(event.business_slug) : undefined);
+    const key = business?.slug ?? event.business_slug ?? event.business_id;
+    if (!key) {
+      continue;
+    }
+    const row =
+      groups.get(key) ??
+      {
+        key,
+        name: business?.name ?? event.business_slug ?? "עסק ללא שם",
+        slug: business?.slug ?? event.business_slug,
+        category: business?.category ?? event.category,
+        views: 0,
+        actions: 0,
+        whatsapp: 0,
+        phone: 0,
+        navigation: 0,
+        shares: 0,
+      };
+
+    if (event.event_name === "business_detail_view" || event.event_name === "business_card_view") {
+      row.views += 1;
+    }
+    if (isActionEvent(event.event_name)) {
+      row.actions += 1;
+    }
+    if (event.event_name === "whatsapp_click") {
+      row.whatsapp += 1;
+    }
+    if (event.event_name === "phone_click") {
+      row.phone += 1;
+    }
+    if (event.event_name === "waze_click" || event.event_name === "google_maps_click") {
+      row.navigation += 1;
+    }
+    if (event.event_name === "share_business_click") {
+      row.shares += 1;
+    }
+    groups.set(key, row);
+  }
+
+  return [...groups.values()]
+    .filter((row) => row.actions > 0 || row.views > 0)
+    .sort((a, b) => b.actions - a.actions || b.views - a.views);
+}
+
+function isActionEvent(eventName: string): boolean {
+  return [
+    "whatsapp_click",
+    "phone_click",
+    "waze_click",
+    "google_maps_click",
+    "website_click",
+    "social_click",
+    "share_business_click",
+    "update_business_click",
+    "report_mistake_click",
+  ].includes(eventName);
+}
+
+function buildCategoryCoverage(
+  businesses: ReadonlyArray<BusinessRow>,
+  demandGroups: ReadonlyArray<DemandGroup>
+): CategoryCoverage[] {
+  const published = businesses.filter((business) => business.status === "published");
+  const visibleCategories = getVisibleCategories(published);
+  const businessCounts = new Map(
+    visibleCategories.map((category) => [category.name, category.count])
+  );
+  const demandCounts = new Map<string, number>();
+  for (const group of demandGroups) {
+    if (!group.category) {
+      continue;
+    }
+    demandCounts.set(group.category, (demandCounts.get(group.category) ?? 0) + group.count);
+  }
+
+  return PUBLIC_CATEGORIES.map((category) => {
+    const businessCount = businessCounts.get(category.name) ?? 0;
+    const demandCount = demandCounts.get(category.name) ?? 0;
+    const gap: CategoryCoverage["gap"] =
+      businessCount === 0 && demandCount > 0
+        ? "empty"
+        : demandCount > businessCount * 2
+          ? "demand_gap"
+          : "healthy";
+    return {
+      name: category.name,
+      businessCount,
+      demandCount,
+      gap,
+    };
+  }).sort((a, b) => b.demandCount - a.demandCount || a.businessCount - b.businessCount);
+}
+
+function buildBusinessHealthIssues(
+  businesses: ReadonlyArray<BusinessRow>
+): BusinessHealthIssue[] {
+  const published = businesses.filter((business) => business.status === "published");
+  const issues: BusinessHealthIssue[] = [
+    {
+      label: "בלי טלפון/וואטסאפ",
+      businesses: published.filter(
+        (business) =>
+          !business.public_phone?.trim() && !business.public_whatsapp?.trim()
+      ),
+      count: 0,
+    },
+    {
+      label: "תיאור קצר מדי",
+      businesses: published.filter((business) => business.description.trim().length < 80),
+      count: 0,
+    },
+    {
+      label: "בלי שעות מובנות",
+      businesses: published.filter(
+        (business) =>
+          business.availability_mode === "regular_hours" &&
+          !hasAnyStructuredHours(business.opening_hours_structured)
+      ),
+      count: 0,
+    },
+    {
+      label: "בלי כתובת/אזור",
+      businesses: published.filter(
+        (business) => !business.address?.trim() && !business.neighborhood?.trim()
+      ),
+      count: 0,
+    },
+  ];
+
+  return issues.map((issue) => ({
+    ...issue,
+    count: issue.businesses.length,
+  }));
+}
+
+function TrafficSourcesList({ events }: { events: ReadonlyArray<LaunchEventRow> }) {
+  const sources = countTrafficSources(events);
+  if (sources.length === 0) {
+    return <EmptyDashboardText text="אין עדיין אירועי מקור הגעה." />;
+  }
+
+  return (
+    <ul className="space-y-2">
+      {sources.slice(0, 8).map((source) => (
+        <li
+          key={source.label}
+          className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs"
+        >
+          <span className="font-semibold text-[#EEF0FF]">{source.label}</span>
+          <span className="text-[#9DA3C8]">{source.count}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SearchIntelligenceList({
+  topSearches,
+  zeroResultSearches,
+}: {
+  topSearches: Array<{ label: string; count: number; zeroCount: number }>;
+  zeroResultSearches: Array<{
+    label: string;
+    count: number;
+    category: string | null;
+  }>;
+}) {
+  if (topSearches.length === 0 && zeroResultSearches.length === 0) {
+    return (
+      <EmptyDashboardText text="עדיין אין חיפושים שמורים. אחרי הרצת קובץ SQL 008 יתחילו להופיע כאן נתונים." />
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <p className="text-xs font-semibold text-[#9DA3C8]">חיפושים מובילים</p>
+        {topSearches.length > 0 ? (
+          <ul className="space-y-2">
+            {topSearches.slice(0, 6).map((search) => (
+              <li
+                key={search.label}
+                className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs leading-6"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="break-words font-semibold text-[#EEF0FF]">
+                    {search.label}
+                  </span>
+                  <span className="shrink-0 text-[#9DA3C8]">{search.count}</span>
+                </div>
+                {search.zeroCount > 0 ? (
+                  <p className="text-[#FBBF24]">{search.zeroCount} בלי תוצאות</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyDashboardText text="אין עדיין חיפושים מובילים." />
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold text-[#FBBF24]">חיפושים בלי תוצאות</p>
+        {zeroResultSearches.length > 0 ? (
+          <ul className="space-y-2">
+            {zeroResultSearches.slice(0, 5).map((search) => (
+              <li
+                key={search.label}
+                className="rounded-xl border border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.07)] px-3 py-2 text-xs leading-6"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="break-words font-semibold text-[#EEF0FF]">
+                    {search.label}
+                  </span>
+                  <span className="shrink-0 text-[#FBBF24]">
+                    {search.count}
+                  </span>
+                </div>
+                {search.category ? (
+                  <p className="text-[#9DA3C8]">קטגוריה: {search.category}</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyDashboardText text="אין כרגע חיפושים בלי תוצאות." />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function countTrafficSources(events: ReadonlyArray<LaunchEventRow>) {
+  const counts = new Map<string, number>();
+  for (const event of events) {
+    const label = getTrafficSourceLabel(event);
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+function getTrafficSourceLabel(event: LaunchEventRow): string {
+  const ref = event.ref?.trim();
+  if (ref === "whatsapp_share") {
+    return "שיתוף וואטסאפ";
+  }
+  if (ref === "business_owner_share") {
+    return "שיתוף בעל עסק";
+  }
+  if (ref) {
+    return `ref: ${ref}`;
+  }
+  return event.source?.trim() || "כניסה ישירה/לא מזוהה";
+}
+
+function buildTopSearches(events: ReadonlyArray<SearchEventRow>) {
+  const groups = new Map<
+    string,
+    { label: string; count: number; zeroCount: number }
+  >();
+
+  for (const event of events) {
+    const label = getSearchEventLabel(event);
+    if (!label) {
+      continue;
+    }
+    const key = label.toLowerCase();
+    const current = groups.get(key) ?? {
+      label,
+      count: 0,
+      zeroCount: 0,
+    };
+    current.count += 1;
+    if (!event.has_results) {
+      current.zeroCount += 1;
+    }
+    groups.set(key, current);
+  }
+
+  return [...groups.values()].sort((a, b) => b.count - a.count);
+}
+
+function buildZeroResultSearches(events: ReadonlyArray<SearchEventRow>) {
+  const groups = new Map<
+    string,
+    { label: string; count: number; category: string | null; latest: string }
+  >();
+
+  for (const event of events) {
+    if (event.has_results) {
+      continue;
+    }
+    const label = getSearchEventLabel(event);
+    if (!label) {
+      continue;
+    }
+    const category = event.selected_category?.trim() || null;
+    const key = `${label.toLowerCase()}|${category ?? ""}`;
+    const current = groups.get(key) ?? {
+      label,
+      count: 0,
+      category,
+      latest: event.created_at,
+    };
+    current.count += 1;
+    if (new Date(event.created_at).getTime() > new Date(current.latest).getTime()) {
+      current.latest = event.created_at;
+    }
+    groups.set(key, current);
+  }
+
+  return [...groups.values()].sort((a, b) => {
+    if (b.count !== a.count) {
+      return b.count - a.count;
+    }
+    return new Date(b.latest).getTime() - new Date(a.latest).getTime();
+  });
+}
+
+function getSearchEventLabel(event: SearchEventRow): string {
+  const query = event.query?.trim();
+  if (query) {
+    return query;
+  }
+  const category = event.selected_category?.trim();
+  return category ? `קטגוריה: ${category}` : "";
+}
+
+function buildWeeklyReport({
+  submissions,
+  businesses,
+  launchEvents,
+  searchEvents,
+  demandGroups,
+}: {
+  submissions: ReadonlyArray<SubmissionRow>;
+  businesses: ReadonlyArray<BusinessRow>;
+  launchEvents: ReadonlyArray<LaunchEventRow>;
+  searchEvents: ReadonlyArray<SearchEventRow>;
+  demandGroups: ReadonlyArray<DemandGroup>;
+}): string {
+  const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const recentSubmissions = submissions.filter((submission) =>
+    isAfterTimestamp(submission.created_at, since)
+  );
+  const recentBusinesses = businesses.filter(
+    (business) =>
+      business.status === "published" &&
+      (isAfterTimestamp(business.published_at, since) ||
+        isAfterTimestamp(business.updated_at, since))
+  );
+  const recentEvents = launchEvents.filter((event) =>
+    isAfterTimestamp(event.created_at, since)
+  );
+  const recentSearches = searchEvents.filter((event) =>
+    isAfterTimestamp(event.created_at, since)
+  );
+  const eventTotals = countEvents(recentEvents);
+  const topZeroSearches = buildZeroResultSearches(recentSearches).slice(0, 3);
+  const hotDemand = demandGroups.slice(0, 3);
+  const searchSummary = `חיפושים באתר: ${recentSearches.length}
+חיפושים בלי תוצאות: ${recentSearches.filter((event) => !event.has_results).length}
+
+חיפושים בלי תוצאות שכדאי לבדוק:
+${topZeroSearches.length > 0 ? topZeroSearches.map((search) => `- ${search.label}: ${search.count}`).join("\n") : "- אין כרגע"}`;
+
+  return `${searchSummary}
+
+דוח שבועי BY+
+פניות חדשות: ${recentSubmissions.length}
+עסקים חדשים/מעודכנים: ${recentBusinesses.length}
+צפיות בכרטיסים: ${(eventTotals.business_detail_view ?? 0) + (eventTotals.business_card_view ?? 0)}
+קליקים לוואטסאפ: ${eventTotals.whatsapp_click ?? 0}
+חיוגים: ${eventTotals.phone_click ?? 0}
+ניווטים: ${(eventTotals.waze_click ?? 0) + (eventTotals.google_maps_click ?? 0)}
+שיתופים: ${eventTotals.share_business_click ?? 0}
+
+ביקושים חוזרים בולטים:
+${hotDemand.length > 0 ? hotDemand.map((group) => `- ${group.label}: ${group.count}`).join("\n") : "- אין כרגע"}
+
+פעולה מומלצת:
+לטפל בטיוטות מוכנות, ואז לפנות לעסקים עם 3+ ביקושים חוזרים.`;
+}
+
+function isAfterTimestamp(iso: string | null | undefined, timestamp: number): boolean {
+  if (!iso) {
+    return false;
+  }
+  const value = new Date(iso).getTime();
+  return Number.isFinite(value) && value >= timestamp;
+}
+
+function buildDemandGroups(rows: ReadonlyArray<DemandSourceRow>): DemandGroup[] {
+  const groups = new Map<string, DemandGroup>();
+
+  for (const row of rows) {
+    const businessName = row.suggested_business_name?.trim() ?? "";
+    const requestDetails = row.request_details?.trim() ?? "";
+    const label = businessName || requestDetails;
+    const normalizedLabel = normalizeDemandText(label);
+    if (!normalizedLabel) {
+      continue;
+    }
+
+    const category = row.suggested_category?.trim() || null;
+    const key = `${normalizedLabel}|${normalizeDemandText(category ?? "")}`;
+    const existing = groups.get(key);
+    if (!existing) {
+      groups.set(key, {
+        key,
+        label,
+        count: 1,
+        latestCreatedAt: row.created_at,
+        category,
+        statusCounts: { [row.status]: 1 },
+      });
+      continue;
+    }
+
+    existing.count += 1;
+    existing.statusCounts[row.status] = (existing.statusCounts[row.status] ?? 0) + 1;
+    if (new Date(row.created_at).getTime() > new Date(existing.latestCreatedAt).getTime()) {
+      existing.latestCreatedAt = row.created_at;
+    }
+    if (!existing.category && category) {
+      existing.category = category;
+    }
+  }
+
+  return [...groups.values()]
+    .filter((group) => group.count >= 2)
+    .sort((a, b) => {
+      if (b.count !== a.count) {
+        return b.count - a.count;
+      }
+      return (
+        new Date(b.latestCreatedAt).getTime() -
+        new Date(a.latestCreatedAt).getTime()
+      );
+    })
+    .slice(0, 12);
+}
+
+function normalizeDemandText(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[.,;:!?'"׳״()[\]{}\-–—_/\\]+/g, " ")
+    .replace(/\s+/g, " ")
+    .slice(0, 160);
+}
+
+function DemandCounterSection({ groups }: { groups: DemandGroup[] }) {
+  if (groups.length === 0) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-labelledby="repeat-demand-title"
+      className="mb-6 rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] p-4"
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="space-y-1">
+          <h2 id="repeat-demand-title" className="text-sm font-semibold text-[#EEF0FF]">
+            ביקושים חוזרים
+          </h2>
+          <p className="text-xs leading-6 text-[#9DA3C8]">
+            קבוצות מתוך פניות קיימות בלבד, לפי שם עסק מוצע או תוכן הבקשה.
+          </p>
+        </div>
+        <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
+          {groups.length} קבוצות
+        </span>
+      </div>
+
+      <div className="grid gap-2 md:grid-cols-2">
+        {groups.map((group) => (
+          <article
+            key={group.key}
+            className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <h3 className="break-words text-sm font-semibold text-[#EEF0FF]">
+                  {group.label}
+                </h3>
+                <p className="text-xs text-[#5B6080]">
+                  עדכון אחרון: {formatDate(group.latestCreatedAt)}
+                  {group.category ? ` · ${group.category}` : ""}
+                </p>
+              </div>
+              <span className="shrink-0 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-1 text-xs font-bold text-[#2DD4BF]">
+                {group.count}
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-6 text-[#9DA3C8]">
+              סטטוסים: {formatStatusMix(group.statusCounts)}
+            </p>
+            {group.count >= 3 ? (
+              <details className="mt-3 rounded-xl border border-[rgba(251,191,36,0.24)] bg-[rgba(251,191,36,0.07)]">
+                <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-xs font-semibold text-[#FBBF24] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+                  הודעת פנייה מוכנה
+                </summary>
+                <div className="border-t border-[rgba(251,191,36,0.16)] p-3">
+                  <textarea
+                    readOnly
+                    value={buildDemandOutreachCopy(group)}
+                    className="min-h-32 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                  />
+                </div>
+              </details>
+            ) : null}
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function formatStatusMix(statusCounts: Record<string, number>): string {
+  return Object.entries(statusCounts)
+    .sort(([, a], [, b]) => b - a)
+    .map(([status, count]) => {
+      const label = STATUS_LABEL[status as SubmissionStatus] ?? status;
+      return `${label} ${count}`;
+    })
+    .join(" · ");
+}
+
+function buildDemandOutreachCopy(group: DemandGroup): string {
+  const categoryLine = group.category ? `\nבקטגוריה: ${group.category}` : "";
+  const countLine =
+    group.count > 0
+      ? `${group.label} — ${group.count} תושבים בבאר יעקב כבר חיפשו אתכם ב־BY+.`
+      : `${group.label} — כמה תושבים בבאר יעקב כבר חיפשו אתכם ב־BY+.`;
+
+  return `${countLine}${categoryLine}
+רוצים להופיע במאגר המקומי?
+השאירו פרטים כאן:
+https://beeryaakovplus.co.il`;
 }
 
 function CountersStrip({
@@ -775,6 +1818,11 @@ function BusinessDraftSection({
 
   const showFounderBadges =
     business.is_founder_business || business.founder_position !== null;
+  const businessUrl = buildBusinessUrl(business.slug);
+  const partnerShareText = buildBusinessPartnerShareText(businessUrl);
+  const partnerWhatsappUrl = `https://wa.me/?text=${encodeURIComponent(
+    partnerShareText
+  )}`;
 
   const { checks, ready } = computeReadiness(business);
   const missingLabels = READINESS_KEYS.filter((key) => !checks[key]).map(
@@ -816,6 +1864,50 @@ function BusinessDraftSection({
 
       <ServiceAreaAdminPreview business={business} />
       <AvailabilityAdminPreview business={business} />
+
+      <section className="space-y-3 rounded-xl border border-[rgba(45,212,191,0.22)] bg-[#111220] p-3">
+        <div className="min-w-0 space-y-1">
+          <h4 className="text-sm font-semibold text-[#EEF0FF]">
+            ערכת שיתוף לעסק
+          </h4>
+          <h4 className="text-xs font-semibold text-[#EEF0FF]">
+            קישור ישיר לכרטיס העסק
+          </h4>
+          <a
+            href={businessUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-all text-xs font-medium text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+          >
+            {businessUrl}
+          </a>
+          <p className="text-xs leading-6 text-[#9DA3C8]">
+            QR להדפסה יתווסף בהמשך.
+          </p>
+        </div>
+        <div className="space-y-2">
+          <label
+            className="block text-xs font-semibold text-[#9DA3C8]"
+            htmlFor={`partner-share-text-${business.id}`}
+          >
+            טקסט שיתוף ללקוחות
+          </label>
+          <textarea
+            id={`partner-share-text-${business.id}`}
+            readOnly
+            value={partnerShareText}
+            className="min-h-28 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+          />
+        </div>
+        <a
+          href={partnerWhatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-2.5 text-xs font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+        >
+          שתף ללקוחות בוואטסאפ
+        </a>
+      </section>
 
       {showFounderBadges ? (
         <div className="flex flex-wrap gap-2">
@@ -1019,6 +2111,12 @@ function formatSubmissionServiceMode(value: string | null): string | null {
   }
   const normalized = normalizeServiceMode(value);
   return normalized ? SERVICE_MODE_LABEL[normalized] : null;
+}
+
+function buildBusinessPartnerShareText(businessUrl: string): string {
+  return `לקוחות יקרים! התחדשנו בכרטיס דיגיטלי ב־BY+ באר יעקב פלוס.
+כל הפרטים, שעות הפעילות והעדכונים שלנו מחכים לכם כאן:
+${businessUrl}`;
 }
 
 function getPublicationNotes(business: BusinessRow): string[] {

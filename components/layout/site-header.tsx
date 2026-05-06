@@ -34,13 +34,19 @@ export default function SiteHeader() {
 
         <nav
           aria-label="ניווט ראשי"
-          className="hidden justify-center text-sm sm:flex"
+          className="hidden justify-center gap-1 text-sm sm:flex"
         >
           <Link
             href="/#how-it-works"
             className="rounded-full px-3 py-2 font-medium text-[#9DA3C8] transition hover:bg-[#161728] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
           >
             איך זה עובד
+          </Link>
+          <Link
+            href="/partnerships"
+            className="rounded-full px-3 py-2 font-medium text-[#9DA3C8] transition hover:bg-[#161728] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+          >
+            שיתופי פעולה
           </Link>
         </nav>
 

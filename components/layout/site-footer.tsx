@@ -8,6 +8,7 @@ const CONTACT_WHATSAPP_URL = `https://wa.me/972505863776?text=${encodeURICompone
 
 const footerLinks = [
   { href: "/about", label: "מי אנחנו" },
+  { href: "/partnerships", label: "שיתופי פעולה" },
   { href: "/privacy", label: "מדיניות פרטיות" },
   { href: "/terms", label: "תנאי שימוש" },
   { href: "/accessibility", label: "הצהרת נגישות" },

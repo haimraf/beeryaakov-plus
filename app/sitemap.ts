@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
 
 import { fetchPublishedBusinesses } from "@/lib/businesses";
+import { getVisibleCategories } from "@/lib/categories";
 
 const SITE_URL = "https://beeryaakovplus.co.il";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const businesses = await fetchPublishedBusinesses();
+  const categories = getVisibleCategories(businesses);
 
   return [
     {
@@ -26,6 +28,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/partnerships`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.55,
     },
     {
       url: `${SITE_URL}/privacy`,
@@ -52,6 +60,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ),
       changeFrequency: "weekly" as const,
       priority: 0.8,
+    })),
+    ...categories.map((category) => ({
+      url: `${SITE_URL}/category/${category.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.65,
     })),
   ];
 }

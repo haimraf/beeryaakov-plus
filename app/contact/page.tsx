@@ -19,18 +19,20 @@ export default function ContactPage() {
       <main id="main-content" className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8">
         <article className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-8">
           <h1 className="text-3xl font-semibold leading-tight text-[#EEF0FF]">
-            יצירת קשר
+            דברו איתנו
           </h1>
 
           <div className="mt-6 space-y-6 text-base leading-8 text-[#9DA3C8]">
             <p>
-              רוצים להוסיף עסק, לדווח על פרט לא מעודכן או לשלוח הצעה לשיפור?
+              יש לכם עסק שחייב להיות פה? מצאתם פרט שדורש עדכון בכרטיס קיים?
+              או שסתם בא לכם לזרוק לנו רעיון לשיפור הפורטל? אנחנו כאן.
             </p>
             <p>
-              אפשר לפנות אלינו דרך הטופס באתר או להשאיר פרטים ונחזור אליכם.
+              תשאירו לנו פרטים בטופס למטה, ונחזור אליכם בהקדם.
             </p>
             <p>
-              BY+ הוא מיזם מקומי עצמאי, ואינו אתר רשמי של עיריית באר יעקב.
+              תזכורת: BY+ הוא מיזם מקומי עצמאי. פניות הנוגעות לשירותי העירייה
+              הרשמיים יש להפנות למוקד 106.
             </p>
 
             <section className="space-y-3" aria-labelledby="contact-topics">

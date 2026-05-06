@@ -15,6 +15,39 @@ export function buildBusinessUrl(
   return url.toString();
 }
 
+export function buildBusinessOgImagePath({
+  name,
+  category,
+  serviceAreaLabel,
+  badge,
+}: {
+  name: string;
+  category: string;
+  serviceAreaLabel?: string | null;
+  badge?: string | null;
+}): string | null {
+  const cleanName = name.trim();
+  const cleanCategory = category.trim();
+  if (!cleanName || !cleanCategory) {
+    return null;
+  }
+
+  const params = new URLSearchParams({
+    name: cleanName,
+    category: cleanCategory,
+  });
+  const cleanServiceAreaLabel = serviceAreaLabel?.trim();
+  const cleanBadge = badge?.trim();
+  if (cleanServiceAreaLabel) {
+    params.set("serviceAreaLabel", cleanServiceAreaLabel);
+  }
+  if (cleanBadge) {
+    params.set("badge", cleanBadge);
+  }
+
+  return `/api/og/business?${params.toString()}`;
+}
+
 export function buildWhatsappShareUrl(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }

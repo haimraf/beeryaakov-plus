@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@supabase/supabase-js";
+import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import PublishedBusinessCard from "@/components/home/published-business-card";
@@ -13,6 +14,7 @@ import {
   submissionCategories,
   type BusinessSubmissionFormState,
   type BusinessSubmissionInsert,
+  type SubmissionCategory,
   type SubmissionServiceAreaType,
   type SubmissionServiceMode,
 } from "@/lib/submissions";
@@ -22,8 +24,13 @@ import {
   type BusinessRow,
 } from "@/lib/businesses";
 import { compareBusinessesByAvailability } from "@/lib/availability";
+import { getVisibleCategories } from "@/lib/categories";
 import { trackLaunchEvent } from "@/lib/launch-events";
-import { buildBusinessOwnerInviteShareUrl } from "@/lib/share-links";
+import { trackSearchEvent } from "@/lib/search-events";
+import {
+  buildBusinessOwnerInviteShareUrl,
+  buildBusinessPath,
+} from "@/lib/share-links";
 import { SERVICE_MODE_LABEL } from "@/lib/service-area";
 
 type Props = {
@@ -42,8 +49,8 @@ const FALLBACK_QUICK_SUGGESTIONS = [
 
 const trustSignals = [
   "יוזמה פרטית ועצמאית",
-  "בדיקה ואישור לפני פרסום",
-  "המאגר נפתח בהדרגה",
+  "נבדק ומאושר לפני פרסום",
+  "נפתח בהדרגה לשמירה על איכות",
 ];
 
 const howItWorksSteps = [
@@ -63,23 +70,6 @@ const howItWorksSteps = [
 
 function normalize(value: string): string {
   return value.trim().toLowerCase();
-}
-
-/**
- * Compute distinct categories from real published businesses.
- * Hebrew strings are preserved; ordering follows first appearance.
- */
-function deriveCategories(items: BusinessRow[]): string[] {
-  const seen = new Set<string>();
-  const ordered: string[] = [];
-  for (const business of items) {
-    const category = business.category.trim();
-    if (category.length > 0 && !seen.has(category)) {
-      seen.add(category);
-      ordered.push(category);
-    }
-  }
-  return ordered;
 }
 
 function applyFilters(
@@ -107,6 +97,32 @@ function applyFilters(
   });
 }
 
+function getNewThisWeekBusinesses(items: BusinessRow[]): BusinessRow[] {
+  const now = Date.now();
+  const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
+
+  return items
+    .filter((business) => {
+      const timestamp = getBusinessFreshnessTimestamp(business);
+      return timestamp !== null && timestamp >= sevenDaysAgo && timestamp <= now;
+    })
+    .sort(
+      (a, b) =>
+        (getBusinessFreshnessTimestamp(b) ?? 0) -
+        (getBusinessFreshnessTimestamp(a) ?? 0)
+    )
+    .slice(0, 6);
+}
+
+function getBusinessFreshnessTimestamp(business: BusinessRow): number | null {
+  const raw = business.published_at ?? business.updated_at;
+  if (!raw) {
+    return null;
+  }
+  const timestamp = new Date(raw).getTime();
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
+
 export default function HomeExperience({ publishedBusinesses }: Props) {
   const hasLeadCaptureConfig = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
@@ -123,9 +139,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const [submitted, setSubmitted] = useState(false);
   const [joinNotice, setJoinNotice] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string>("");
+  const lastTrackedSearchRef = useRef("");
 
   const visibleCategories = useMemo(
-    () => deriveCategories(publishedBusinesses),
+    () => getVisibleCategories(publishedBusinesses),
     [publishedBusinesses]
   );
   const sortedPublishedBusinesses = useMemo(
@@ -134,6 +151,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   );
   const recentBusinesses = useMemo(
     () => sortedPublishedBusinesses.slice(0, 6),
+    [sortedPublishedBusinesses]
+  );
+  const newThisWeekBusinesses = useMemo(
+    () => getNewThisWeekBusinesses(sortedPublishedBusinesses),
     [sortedPublishedBusinesses]
   );
   const hasPublishedBusinesses = publishedBusinesses.length > 0;
@@ -153,7 +174,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const quickSuggestions = useMemo<string[]>(
     () =>
       visibleCategories.length > 0
-        ? visibleCategories.slice(0, 5)
+        ? visibleCategories.map((category) => category.name).slice(0, 5)
         : FALLBACK_QUICK_SUGGESTIONS,
     [visibleCategories]
   );
@@ -178,6 +199,30 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const customCategoryPlaceholder = isBusinessSubmission
     ? "לדוגמה: חנות משקאות, קיוסק, סטודיו לעיצוב..."
     : "לדוגמה: חנות משקאות, קיוסק, שירות חדש בעיר...";
+
+  useEffect(() => {
+    const trimmedQuery = query.trim();
+    const trimmedCategory = selectedCategory.trim();
+    if (trimmedQuery.length < 2 && trimmedCategory.length === 0) {
+      return;
+    }
+
+    const trackingKey = `${trimmedQuery}|${trimmedCategory}|${filteredBusinesses.length}`;
+    if (trackingKey === lastTrackedSearchRef.current) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      lastTrackedSearchRef.current = trackingKey;
+      trackSearchEvent({
+        query: trimmedQuery,
+        selectedCategory: trimmedCategory || null,
+        resultCount: filteredBusinesses.length,
+      });
+    }, 900);
+
+    return () => window.clearTimeout(timeout);
+  }, [filteredBusinesses.length, query, selectedCategory]);
 
   useEffect(() => {
     if (intentHandledRef.current) {
@@ -228,6 +273,33 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
       ...currentFormData,
       ...nextFormData,
     }));
+  }
+
+  function handleZeroSearchSuggestion() {
+    const searchTerm = getZeroStateSearchTerm(query, selectedCategory);
+    const suggestedCategory = findSuggestedCategoryForSearch(
+      searchTerm,
+      selectedCategory,
+      visibleCategories
+    );
+
+    setSubmitted(false);
+    setJoinNotice(null);
+    setSuccessMessage("");
+    setFormData((currentFormData) => ({
+      ...currentFormData,
+      submitter_type: "resident",
+      suggested_category: suggestedCategory,
+      custom_category: "",
+      request_details: `חיפשתי: ${searchTerm}. אשמח שתוסיפו עסק או שירות מתאים למאגר.`,
+    }));
+
+    window.setTimeout(() => {
+      document
+        .getElementById("join-byplus")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("join-request")?.focus({ preventScroll: true });
+    }, 80);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -399,19 +471,21 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           <div className="space-y-5">
             <div className="space-y-3">
               <p className="by-fade-up text-sm font-semibold text-[#4F6FE8]">
-                BY+ | באר יעקב פלוס
+                BY+ | המדריך המקומי של באר יעקב
               </p>
               <p className="by-fade-up text-sm font-medium text-[#9DA3C8]">
                 יוזמה פרטית ועצמאית, לא אתר עירייה רשמי
               </p>
               <h1 className="by-fade-up-2 max-w-2xl text-4xl font-semibold leading-tight text-[#EEF0FF] sm:text-5xl">
-                המדריך המקומי של באר יעקב.
+                התשובה שלכם ב-10 שניות. בלי חפירות, בלי קבוצות.
               </h1>
               <p className="by-fade-up-2 max-w-xl text-base leading-7 text-[#9DA3C8] sm:text-lg">
-                המטרה: למצוא עסק, שירות או בעל מקצוע בעיר תוך 10 שניות.
+                BY+ הוא הפורטל המקומי והעצמאי החדש של העיר. המטרה שלנו פשוטה:
+                לאפשר לכם למצוא כל עסק, שירות או בעל מקצוע בבאר יעקב במהירות שיא.
               </p>
               <p className="by-fade-up-3 max-w-xl rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
-                המאגר נפתח בהדרגה. עסקים יוצגו באתר רק לאחר בדיקה ואישור.
+                המאגר שלנו נבנה בקפידה ובהדרגה — כל עסק שמופיע כאן עבר בדיקה
+                ידנית כדי להבטיח מידע אמין, מעודכן ומדויק.
               </p>
             </div>
 
@@ -497,22 +571,20 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
             <div className="flex flex-wrap gap-2">
               {visibleCategories.map((category) => {
-                const isActive = selectedCategory === category;
+                const isActive = selectedCategory === category.name;
                 return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() =>
-                      setSelectedCategory(isActive ? "" : category)
-                    }
+                  <Link
+                    key={category.slug}
+                    href={`/category/${category.slug}`}
                     className={`rounded-full border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] ${
                       isActive
                         ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
                         : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
                     }`}
+                    aria-current={isActive ? "page" : undefined}
                   >
-                    {category}
-                  </button>
+                    {category.name}
+                  </Link>
                 );
               })}
             </div>
@@ -521,6 +593,34 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
         {hasPublishedBusinesses && publishedFounderCount > 0 ? (
           <FounderProgressBanner count={publishedFounderCount} />
+        ) : null}
+
+        {!hasActiveFilters && newThisWeekBusinesses.length > 0 ? (
+          <section
+            className="space-y-3"
+            aria-labelledby="new-this-week-title"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-[#4F6FE8]">
+                  עדכונים חיים
+                </p>
+                <h2
+                  id="new-this-week-title"
+                  className="text-xl font-semibold text-[#EEF0FF]"
+                >
+                  חדש השבוע ב־BY+
+                </h2>
+              </div>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {newThisWeekBusinesses.map((business) => (
+                <li key={business.id}>
+                  <NewThisWeekCard business={business} />
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
 
         <section
@@ -574,21 +674,22 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               </ul>
             </section>
           ) : (
-            <section className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] px-5 py-7 text-center shadow-[0_14px_40px_rgba(0,0,0,0.2)]">
+            <section className="rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[rgba(22,23,40,0.72)] px-5 py-7 text-center shadow-[0_18px_50px_rgba(0,0,0,0.24)] backdrop-blur">
               <div className="mx-auto max-w-xl space-y-3">
                 <p className="text-sm font-semibold text-[#4F6FE8]">המאגר נפתח בהדרגה</p>
                 <h2 className="text-xl font-semibold text-[#EEF0FF]">
-                  עוד לא מצאנו התאמה
+                  וואלה, עוד אין לנו {getZeroStateSearchTerm(query, selectedCategory)}
                 </h2>
                 <p className="text-base leading-7 text-[#9DA3C8]">
-                  לא מצאתם את העסק? שלחו לו קישור כדי שיופיע כאן
+                  איזה עסק או שירות בתחום הזה כדאי שנוסיף למאגר?
                 </p>
-                <a
-                  href="#join-byplus"
+                <button
+                  type="button"
+                  onClick={handleZeroSearchSuggestion}
                   className="inline-flex rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
                 >
-                  שלחו המלצה
-                </a>
+                  הציעו עסק
+                </button>
               </div>
             </section>
           )
@@ -703,18 +804,19 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 id="join-title"
                 className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
               >
-                בעלי עסק בבאר יעקב?
+                את מי כדאי לנו להוסיף למאגר?
               </h2>
               <p className="text-base leading-7 text-[#9DA3C8]">
-                השאירו פרטים והיכנסו לרשימת ההצטרפות המוקדמת של BY+.
+                חפשו את העסק או השירות שאתם צריכים — ואם הוא עדיין לא מופיע,
+                שלחו לנו המלצה. אנחנו כבר נדאג להכניס אותו.
               </p>
             </div>
 
             <div className="space-y-2 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 text-sm leading-7 text-[#9DA3C8]">
               <p className="font-semibold text-[#EEF0FF]">תושבים?</p>
               <p>
-                ספרו לנו איזה עסק, שירות או בעל מקצוע תרצו שנוסיף למאגר —
-                וננסה להכניס אותו למאגר.
+                שלחו לנו המלצה על עסק, שירות או בעל מקצוע שחסר בעיר. הכל עובר
+                בדיקה ידנית לפני פרסום.
               </p>
             </div>
           </div>
@@ -1371,6 +1473,65 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
       </section>
     </main>
   );
+}
+
+function NewThisWeekCard({ business }: { business: BusinessRow }) {
+  return (
+    <Link
+      href={buildBusinessPath(business.slug)}
+      className="group block h-full rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4 shadow-[0_12px_30px_rgba(0,0,0,0.18)] transition hover:-translate-y-0.5 hover:border-[rgba(45,212,191,0.35)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <p className="text-xs font-semibold text-[#9AA9FF]">
+            {business.category}
+          </p>
+          <h3 className="break-words text-base font-semibold leading-7 text-[#EEF0FF] transition group-hover:text-[#2DD4BF]">
+            {business.name}
+          </h3>
+        </div>
+        <span className="shrink-0 rounded-full border border-[rgba(45,212,191,0.35)] bg-[radial-gradient(circle_at_30%_20%,rgba(45,212,191,0.22),rgba(79,111,232,0.12))] px-2.5 py-1 text-xs font-semibold text-[#2DD4BF]">
+          חדש
+        </span>
+      </div>
+      <p className="mt-2 line-clamp-2 text-xs leading-6 text-[#9DA3C8]">
+        {business.description}
+      </p>
+    </Link>
+  );
+}
+
+function getZeroStateSearchTerm(query: string, selectedCategory: string): string {
+  return query.trim() || selectedCategory || "החיפוש הזה";
+}
+
+function findSuggestedCategoryForSearch(
+  searchTerm: string,
+  selectedCategory: string,
+  visibleCategories: ReturnType<typeof getVisibleCategories>
+): SubmissionCategory | "" {
+  const normalizedTerm = normalize(searchTerm);
+  const candidates = selectedCategory
+    ? visibleCategories.filter((category) => category.name === selectedCategory)
+    : visibleCategories;
+
+  const match = candidates.find((category) => {
+    const normalizedCategory = normalize(category.name);
+    return (
+      normalizedCategory === normalizedTerm ||
+      normalizedCategory.includes(normalizedTerm) ||
+      normalizedTerm.includes(normalizedCategory)
+    );
+  });
+
+  if (
+    match &&
+    (submissionCategories as readonly string[]).includes(match.name)
+  ) {
+    return match.name as SubmissionCategory;
+  }
+
+  return "";
 }
 
 /**

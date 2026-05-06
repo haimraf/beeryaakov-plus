@@ -19,6 +19,7 @@ import {
   buildWazeUrl,
 } from "@/lib/navigation-links";
 import {
+  buildBusinessOgImagePath,
   buildBusinessReportIntentPath,
   buildBusinessUpdateIntentPath,
   buildBusinessUrl,
@@ -56,32 +57,48 @@ export async function generateMetadata({
     };
   }
 
-  const description = `${business.description} ${business.category}, ${business.city}.`;
+  const category = business.category.trim();
+  const isServiceAreaBusiness =
+    business.service_area_type === "serves_beer_yaakov";
+  const title = isServiceAreaBusiness
+    ? `${business.name} לתושבי באר יעקב | ${category} | BY+`
+    : `${business.name} בבאר יעקב | ${category} | BY+`;
+  const description = isServiceAreaBusiness
+    ? `${business.name} נותן שירות לתושבי באר יעקב. פרטי קשר, ניווט וזמינות ב־BY+ באר יעקב פלוס.`
+    : `${business.name} בקטגוריית ${category}. פרטי קשר, ניווט, וואטסאפ וזמינות ב־BY+ באר יעקב פלוס.`;
+  const serviceAreaLabel = getPublicServiceAreaBadgeText(business);
+  const ogImage =
+    buildBusinessOgImagePath({
+      name: business.name,
+      category,
+      serviceAreaLabel,
+      badge: business.is_founder_business ? "מצטרף ראשון" : "נבדק ידנית",
+    }) ?? "/og.jpg";
 
   return {
-    title: `${business.name} · באר יעקב פלוס`,
+    title,
     description,
     alternates: {
       canonical: buildBusinessUrl(business.slug),
     },
     openGraph: {
-      title: `${business.name} · באר יעקב פלוס`,
+      title,
       description,
       url: buildBusinessUrl(business.slug),
       images: [
         {
-          url: "/og.jpg",
+          url: ogImage,
           width: 1200,
           height: 630,
-          alt: "BY+ באר יעקב פלוס",
+          alt: `${business.name} | BY+ באר יעקב פלוס`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${business.name} · באר יעקב פלוס`,
+      title,
       description,
-      images: ["/og.jpg"],
+      images: [ogImage],
     },
   };
 }
@@ -134,7 +151,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
       <main id="main-content" className="mx-auto w-full max-w-5xl px-4 py-7 sm:px-8 lg:py-10">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
         <LaunchEventOnView
           eventName="business_detail_view"
@@ -537,11 +556,7 @@ function buildBusinessJsonLd(business: BusinessRow) {
           addressLocality: business.city,
           addressCountry: "IL",
         }
-      : {
-          "@type": "PostalAddress",
-          addressLocality: business.city,
-          addressCountry: "IL",
-        },
+      : undefined,
     areaServed: "באר יעקב",
     sameAs: sameAs.length > 0 ? sameAs : undefined,
     openingHoursSpecification:

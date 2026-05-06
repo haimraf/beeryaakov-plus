@@ -28,6 +28,9 @@ BY+ / באר יעקב פלוס הוא מיזם מקומי פרטי ועצמאי 
 
 - דף הבית: ${SITE_URL}
 - מי אנחנו: ${SITE_URL}/about
+- שיתופי פעולה: ${SITE_URL}/partnerships
+- עמודי קטגוריה פעילים: ${SITE_URL}/category/[slug]
+- כרטיסי עסקים שפורסמו: ${SITE_URL}/business/[slug]
 - מדיניות פרטיות: ${SITE_URL}/privacy
 - תנאי שימוש: ${SITE_URL}/terms
 - הצהרת נגישות: ${SITE_URL}/accessibility
