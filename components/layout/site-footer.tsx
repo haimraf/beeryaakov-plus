@@ -45,6 +45,7 @@ export default function SiteFooter() {
                 width={120}
                 height={32}
                 className="h-8 w-auto opacity-90"
+                style={{ width: "auto" }}
               />
               <span className="text-sm font-semibold text-[#EEF0FF]">
                 התשובה שלכם ב־10 שניות.

@@ -26,6 +26,7 @@ export default function SiteHeader() {
             height={40}
             priority
             className="h-9 w-auto sm:h-10"
+            style={{ width: "auto" }}
           />
           <span className="hidden text-sm font-medium text-[#9DA3C8] md:inline">
             באר יעקב פלוס
