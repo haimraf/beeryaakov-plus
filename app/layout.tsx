@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+
+import ConsoleBranding from "@/components/shared/console-branding";
+
 import "./globals.css";
 
 const SITE_NAME = "BY+ באר יעקב פלוס";
@@ -65,7 +68,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="he" dir="rtl">
-      <body>{children}</body>
+      <body>
+        <ConsoleBranding />
+        {children}
+      </body>
     </html>
   );
 }
