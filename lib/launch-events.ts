@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { getBrowserSupabaseClient } from "@/lib/supabase-browser";
 
 export type LaunchEventName =
   | "business_card_view"
@@ -23,9 +23,8 @@ export type LaunchEventInput = {
 };
 
 export function trackLaunchEvent(input: LaunchEventInput): void {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  if (!url || !anonKey) {
+  const supabase = getBrowserSupabaseClient();
+  if (!supabase) {
     return;
   }
 
@@ -49,9 +48,6 @@ export function trackLaunchEvent(input: LaunchEventInput): void {
 
   const send = async () => {
     try {
-      const supabase = createClient(url, anonKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
       const { error } = await supabase.from("launch_events").insert([payload]);
       if (error && process.env.NODE_ENV === "development") {
         console.warn("Launch event was not saved:", error.message);

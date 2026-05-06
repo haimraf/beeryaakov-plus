@@ -25,9 +25,9 @@ export default function SiteFooter() {
         target="_blank"
         rel="noreferrer noopener"
         aria-label="יצירת קשר עם BY+ בוואטסאפ"
-        className="fixed bottom-24 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-[rgba(45,212,191,0.45)] bg-[#0F2F2A] px-4 py-3 text-sm font-semibold text-[#EFFFFB] shadow-[0_18px_45px_rgba(45,212,191,0.22)] transition hover:-translate-y-0.5 hover:bg-[#123A34] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:bottom-6"
+        className="by-wave-trigger fixed bottom-24 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-[rgba(45,212,191,0.45)] bg-[#0F2F2A] px-4 py-3 text-sm font-semibold text-[#EFFFFB] shadow-[0_18px_45px_rgba(45,212,191,0.22)] transition hover:-translate-y-0.5 hover:bg-[#123A34] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:bottom-6"
       >
-        <WhatsAppIcon className="h-5 w-5 text-[#2DD4BF]" />
+        <WhatsAppIcon className="by-wave-icon h-5 w-5 text-[#2DD4BF]" />
         <span>צור קשר</span>
       </a>
 

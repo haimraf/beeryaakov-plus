@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "@supabase/supabase-js";
+import { getBrowserSupabaseClient } from "@/lib/supabase-browser";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
@@ -349,15 +349,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         return;
       }
 
-      const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-      const rawKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-
-      const cleanUrl =
-        rawUrl.match(/https:\/\/[a-zA-Z0-9-]+\.supabase\.co/)?.[0] ||
-        rawUrl.trim();
-      const cleanKey = rawKey.trim();
-
-      if (!cleanUrl || !cleanKey) {
+      const supabase = getBrowserSupabaseClient();
+      if (!supabase) {
         throw new Error("Missing Supabase public configuration.");
       }
 
@@ -424,7 +417,6 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             : null,
       };
 
-      const supabase = createClient(cleanUrl, cleanKey);
       const { error } = await supabase
         .from("business_submissions")
         .insert([submission]);

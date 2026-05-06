@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { getBrowserSupabaseClient } from "@/lib/supabase-browser";
 
 type SearchEventInput = {
   query: string;
@@ -11,9 +11,8 @@ function normalizeSearchValue(value: string): string {
 }
 
 export function trackSearchEvent(input: SearchEventInput): void {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  if (!url || !anonKey || typeof window === "undefined") {
+  const supabase = getBrowserSupabaseClient();
+  if (!supabase) {
     return;
   }
 
@@ -42,9 +41,6 @@ export function trackSearchEvent(input: SearchEventInput): void {
 
   const send = async () => {
     try {
-      const supabase = createClient(url, anonKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
       const { error } = await supabase.from("search_events").insert([payload]);
       if (error && process.env.NODE_ENV === "development") {
         console.warn("Search event was not saved:", error.message);

@@ -133,3 +133,30 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .by-livedot { animation: none; }
 }
+
+/* Highlight selected text in BY+ teal instead of the default browser blue. */
+::selection {
+  background-color: rgba(45, 212, 191, 0.4);
+  color: #FFFFFF;
+}
+
+/* Friendly hand-wave on the floating WhatsApp button. Triggers on hover
+   (and focus, for keyboard users), plays once. */
+@keyframes byWave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(12deg); }
+  60% { transform: rotate(-10deg); }
+  80% { transform: rotate(8deg); }
+}
+.by-wave-trigger:hover .by-wave-icon,
+.by-wave-trigger:focus-visible .by-wave-icon {
+  animation: byWave 0.7s ease-in-out;
+  transform-origin: 50% 70%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .by-wave-trigger:hover .by-wave-icon,
+  .by-wave-trigger:focus-visible .by-wave-icon {
+    animation: none;
+  }
+}
