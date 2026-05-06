@@ -140,8 +140,9 @@ html {
   color: #FFFFFF;
 }
 
-/* Friendly hand-wave on the floating WhatsApp button. Triggers on hover
-   (and focus, for keyboard users), plays once. */
+/* Friendly hand-wave on the floating WhatsApp button. Loops once every
+   ~6 seconds so mobile users (no hover) still notice it. Hover and
+   keyboard focus interrupt with a fresh wave. */
 @keyframes byWave {
   0%, 100% { transform: rotate(0deg); }
   20% { transform: rotate(-14deg); }
@@ -149,14 +150,34 @@ html {
   60% { transform: rotate(-10deg); }
   80% { transform: rotate(8deg); }
 }
+@keyframes byWaveLoop {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  90% { transform: rotate(-14deg); }
+  92% { transform: rotate(12deg); }
+  94% { transform: rotate(-10deg); }
+  96% { transform: rotate(8deg); }
+}
+.by-wave-icon {
+  animation: byWaveLoop 6s ease-in-out infinite;
+  transform-origin: 50% 70%;
+  transform-box: fill-box;
+}
 .by-wave-trigger:hover .by-wave-icon,
 .by-wave-trigger:focus-visible .by-wave-icon {
   animation: byWave 0.7s ease-in-out;
-  transform-origin: 50% 70%;
 }
 @media (prefers-reduced-motion: reduce) {
+  .by-wave-icon,
   .by-wave-trigger:hover .by-wave-icon,
   .by-wave-trigger:focus-visible .by-wave-icon {
     animation: none;
   }
+}
+
+/* Mobile-first quality-of-life: kill the blue tap flash on touch
+   devices and disable iOS text-size adjustment that hurts Hebrew. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
