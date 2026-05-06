@@ -111,3 +111,25 @@ html {
 .by-fade-up   { animation: byFadeUp 0.45s ease both; }
 .by-fade-up-2 { animation: byFadeUp 0.45s 0.08s ease both; }
 .by-fade-up-3 { animation: byFadeUp 0.45s 0.16s ease both; }
+
+/* "live" pulsing dot used inside the open-now availability badge.
+   Halo expands and fades while the core dot stays solid. */
+@keyframes byLivedot {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.55);
+  }
+  60% {
+    box-shadow: 0 0 0 5px rgba(45, 212, 191, 0);
+  }
+}
+.by-livedot {
+  display: inline-block;
+  height: 0.5rem;
+  width: 0.5rem;
+  border-radius: 9999px;
+  background-color: #2DD4BF;
+  animation: byLivedot 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .by-livedot { animation: none; }
+}

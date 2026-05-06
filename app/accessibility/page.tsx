@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
+
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
+
+export const metadata: Metadata = {
+  title: "הצהרת נגישות",
+  description:
+    "הצהרת נגישות BY+ באר יעקב פלוס. עקרונות הנגשת האתר, הפעולות שבוצעו וערוצי דיווח על תקלות נגישות.",
+  alternates: { canonical: "/accessibility" },
+};
 
 export default function AccessibilityPage() {
   return (

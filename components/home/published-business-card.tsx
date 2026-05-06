@@ -129,10 +129,13 @@ export default function PublishedBusinessCard({ business }: Props) {
               </span>
               {availabilityBadge ? (
                 <span
-                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getAvailabilityBadgeClass(
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getAvailabilityBadgeClass(
                     availabilityBadge.tone
                   )}`}
                 >
+                  {availabilityBadge.tone === "open" ? (
+                    <span aria-hidden="true" className="by-livedot" />
+                  ) : null}
                   {availabilityBadge.label}
                 </span>
               ) : null}

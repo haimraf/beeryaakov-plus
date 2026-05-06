@@ -177,10 +177,13 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   </span>
                   {availabilityBadge ? (
                     <span
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold ${getAvailabilityBadgeClass(
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${getAvailabilityBadgeClass(
                         availabilityBadge.tone
                       )}`}
                     >
+                      {availabilityBadge.tone === "open" ? (
+                        <span aria-hidden="true" className="by-livedot" />
+                      ) : null}
                       {availabilityBadge.label}
                     </span>
                   ) : null}

@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "מי אנחנו",
   description:
     "BY+ הוא מיזם פרטי ועצמאי שנולד כדי לאפשר לתושבים ולעובדים בבאר יעקב למצוא עסק, שירות או בעל מקצוע מקומי במהירות ובאחריות.",
+  alternates: { canonical: "/about" },
 };
 
 const howItWorksSteps = [

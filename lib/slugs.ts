@@ -8,6 +8,9 @@ const HEBREW_WORD_OVERRIDES: Record<string, string | null> = {
   לקוסמטיקה: "cosmetics",
   קוסמטי: "cosmetics",
   קוסמטית: "cosmetics",
+  קלאסיק: "classic",
+  קלאסי: "classic",
+  קלאסית: "classic",
   מתקדמת: null,
   מתקדם: null,
   בעמ: null,
@@ -43,15 +46,35 @@ const HEBREW_LETTERS: Record<string, string> = {
   ת: "t",
 };
 
+const HEBREW_RANGE = /[֐-׿]/;
+
 export function transliterateHebrewToLatin(input: string): string {
-  return Array.from(input)
-    .map((char) => HEBREW_LETTERS[char] ?? char)
+  const chars = Array.from(input);
+  return chars
+    .map((char, i) => {
+      if (char === "ו") {
+        const prev = chars[i - 1];
+        const next = chars[i + 1];
+        const prevIsHebrew = prev !== undefined && HEBREW_RANGE.test(prev);
+        const nextIsHebrew = next !== undefined && HEBREW_RANGE.test(next);
+        if (prevIsHebrew && nextIsHebrew && prev !== "ו" && next !== "ו") {
+          return "o";
+        }
+      }
+      return HEBREW_LETTERS[char] ?? char;
+    })
     .join("");
 }
 
+function preprocessBusinessName(name: string): string {
+  return name
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .split(/\s[-–—]\s/)[0]
+    .trim();
+}
+
 export function createBusinessSlug(name: string): string {
-  const words = name
-    .trim()
+  const words = preprocessBusinessName(name)
     .toLowerCase()
     .split(/[\s\-_/.,:;()[\]{}"'“”׳״]+/)
     .map((word) => word.trim())

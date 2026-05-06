@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
+
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
+
+export const metadata: Metadata = {
+  title: "תנאי שימוש",
+  description:
+    "תנאי השימוש של BY+ באר יעקב פלוס. כללי שימוש באתר, גבולות אחריות, התנהלות עם בעלי עסקים ותושבים, וזכויות שימוש במידע.",
+  alternates: { canonical: "/terms" },
+};
 
 export default function TermsPage() {
   return (

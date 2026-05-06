@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
+
+export const metadata: Metadata = {
+  title: "יצירת קשר",
+  description:
+    "צרו קשר עם BY+ באר יעקב פלוס – הצטרפות עסקים, עדכון פרטים, דיווח על טעות, נגישות ושיתופי פעולה מקומיים.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function ContactPage() {
   return (
