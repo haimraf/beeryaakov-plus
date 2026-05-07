@@ -5,13 +5,13 @@ import ThemeToggle from "@/components/shared/theme-toggle";
 const LOGO_SRC = "/logo.png";
 
 const navLinks = [
-  { href: "/#how-it-works", label: "איך זה עובד" },
+  { href: "/#how-it-works", label: "איך זה עובד?" },
   { href: "/partnerships", label: "שיתופי פעולה" },
 ];
 
 export default function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 shadow-[0_12px_35px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-colors duration-300 dark:border-[rgba(99,108,200,0.18)] dark:bg-[#090A16]/88 dark:shadow-[0_18px_55px_rgba(0,0,0,0.28)] supports-[backdrop-filter]:bg-white/72 dark:supports-[backdrop-filter]:bg-[#090A16]/72">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/86 shadow-[0_12px_35px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-colors duration-300 dark:border-[rgba(99,108,200,0.18)] dark:bg-[#090A16]/90 dark:shadow-[0_18px_55px_rgba(0,0,0,0.28)] supports-[backdrop-filter]:bg-white/74 dark:supports-[backdrop-filter]:bg-[#090A16]/76">
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-l from-transparent via-[#2DD4BF]/45 to-transparent" />
 
       <a
@@ -27,7 +27,7 @@ export default function SiteHeader() {
           className="group flex min-w-0 items-center gap-3 rounded-2xl px-1 py-1 transition hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-[#0D0E1A]"
           aria-label="BY+ באר יעקב פלוס - מעבר לעמוד הבית"
         >
-          <span className="relative flex h-11 items-center rounded-2xl border border-slate-200/80 bg-white px-3 shadow-sm transition group-hover:-translate-y-0.5 dark:border-[rgba(99,108,200,0.22)] dark:bg-[#111220] dark:shadow-[0_12px_30px_rgba(0,0,0,0.22)]">
+          <span className="relative flex h-11 items-center rounded-2xl border border-slate-200/80 bg-white px-3 shadow-sm transition group-hover:-translate-y-0.5 dark:border-[rgba(99,108,200,0.24)] dark:bg-[#111220] dark:shadow-[0_12px_30px_rgba(0,0,0,0.22)]">
             <Image
               src={LOGO_SRC}
               alt=""
@@ -51,13 +51,13 @@ export default function SiteHeader() {
 
         <nav
           aria-label="ניווט ראשי"
-          className="hidden justify-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/75 p-1 text-sm shadow-inner dark:border-[rgba(99,108,200,0.16)] dark:bg-[#111220]/80 sm:flex"
+          className="hidden justify-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/75 p-1 text-sm shadow-inner dark:border-[rgba(99,108,200,0.18)] dark:bg-[#111220]/82 sm:flex"
         >
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-full px-4 py-2 font-semibold text-slate-600 transition hover:bg-white hover:text-[#4F6FE8] hover:shadow-sm dark:text-[#9DA3C8] dark:hover:bg-[#181A2E] dark:hover:text-[#EEF0FF]"
+              className="rounded-full px-4 py-2 font-semibold text-slate-600 transition hover:bg-[#EEF2FF] hover:text-[#4F6FE8] hover:shadow-sm dark:text-[#9DA3C8] dark:hover:bg-[rgba(79,111,232,0.14)] dark:hover:text-[#EEF0FF] dark:hover:shadow-none"
             >
               {link.label}
             </Link>

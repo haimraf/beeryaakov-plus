@@ -29,19 +29,23 @@ export default function SiteFooter() {
         target="_blank"
         rel="noreferrer noopener"
         aria-label="יצירת קשר עם BY+ בוואטסאפ"
-        className="by-wave-trigger fixed bottom-24 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-[rgba(45,212,191,0.45)] bg-[#0F2F2A] px-4 py-3 text-sm font-semibold text-[#EFFFFB] shadow-[0_18px_45px_rgba(45,212,191,0.22)] transition hover:-translate-y-0.5 hover:bg-[#123A34] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:bottom-6"
+        className="by-wave-trigger fixed bottom-24 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-teal-400/45 bg-[#0F2F2A] px-4 py-3 text-sm font-semibold text-[#EFFFFB] shadow-[0_18px_45px_rgba(45,212,191,0.22)] transition hover:-translate-y-0.5 hover:bg-[#123A34] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-[#0D0E1A] sm:bottom-6"
       >
         <WhatsAppIcon className="by-wave-icon h-5 w-5 text-[#2DD4BF]" />
         <span>צור קשר</span>
       </a>
 
-      <footer className="border-t border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-12 text-sm text-[#9DA3C8]">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 sm:px-4">
-          <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr] md:gap-12">
+      <footer className="relative overflow-hidden border-t border-slate-200 bg-white px-4 py-12 text-sm text-slate-600 transition-colors dark:border-[rgba(99,108,200,0.18)] dark:bg-[#111220] dark:text-[#9DA3C8]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#2DD4BF]/40 to-transparent" />
+        <div className="pointer-events-none absolute -right-32 -top-32 h-72 w-72 rounded-full bg-[#4F6FE8]/10 blur-3xl dark:bg-[#4F6FE8]/12" />
+        <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-[#2DD4BF]/10 blur-3xl dark:bg-[#2DD4BF]/8" />
+
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 sm:px-4">
+          <div className="grid gap-10 md:grid-cols-[1.45fr_1fr_1fr] md:gap-12">
             <div className="flex flex-col gap-4">
               <Link
                 href="/"
-                className="flex w-fit items-center rounded-2xl px-1 py-1 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                className="flex w-fit items-center rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition hover:-translate-y-0.5 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(99,108,200,0.2)] dark:bg-[#15162A] dark:focus:ring-offset-[#111220]"
                 aria-label="BY+ - חזרה לעמוד הבית"
               >
                 <Image
@@ -49,30 +53,44 @@ export default function SiteFooter() {
                   alt=""
                   width={120}
                   height={32}
-                  className="h-9 w-auto opacity-90"
+                  className="h-8 w-auto opacity-95 dark:opacity-90"
                   style={{ width: "auto" }}
                 />
               </Link>
-              <p className="text-base font-semibold text-[#EEF0FF]">
-                התשובה שלכם ב־10 שניות.
+
+              <div>
+                <p className="text-base font-black text-slate-950 dark:text-[#EEF0FF]">
+                  התשובה שלכם ב־10 שניות.
+                </p>
+                <p className="mt-1 text-xs font-medium text-slate-500 dark:text-[#7F86B3]">
+                  באר יעקב פלוס — מאגר מקומי שנבנה בזהירות, לאט ונכון.
+                </p>
+              </div>
+
+              <p className="max-w-sm text-xs leading-6 text-slate-500 dark:text-[#5B6080]">
+                BY+ הוא מיזם פרטי ועצמאי, לא אתר רשמי של עיריית באר יעקב.
+                המאגר נבנה בהדרגה, ועסקים יוצגו רק לאחר בדיקה ואישור.
               </p>
-              <p className="max-w-sm text-xs leading-6 text-[#5B6080]">
-                BY+ הוא מיזם פרטי ועצמאי, לא אתר רשמי של עיריית באר יעקב. המאגר
-                נבנה בהדרגה, ועסקים יוצגו רק לאחר בדיקה ואישור.
-              </p>
-              <a
-                href={FACEBOOK_URL}
-                target="_blank"
-                rel="noreferrer noopener"
-                aria-label="עמוד הפייסבוק של באר יעקב פלוס"
-                className="mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(157,163,200,0.16)] text-[#5B6080] transition hover:border-[rgba(24,119,242,0.55)] hover:bg-[rgba(24,119,242,0.10)] hover:text-[#1877F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
-              >
-                <FacebookIcon className="h-4 w-4" />
-              </a>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={FACEBOOK_URL}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label="עמוד הפייסבוק של באר יעקב פלוס"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:-translate-y-0.5 hover:border-[rgba(24,119,242,0.45)] hover:bg-[rgba(24,119,242,0.08)] hover:text-[#1877F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(157,163,200,0.16)] dark:bg-[#15162A] dark:text-[#5B6080] dark:hover:border-[rgba(24,119,242,0.55)] dark:hover:bg-[rgba(24,119,242,0.10)] dark:hover:text-[#1877F2] dark:focus:ring-offset-[#111220]"
+                >
+                  <FacebookIcon className="h-4 w-4" />
+                </a>
+
+                <span className="text-xs text-slate-400 dark:text-[#5B6080]">
+                  עקבו אחרי העדכונים המקומיים
+                </span>
+              </div>
             </div>
 
             <nav aria-label="ניווט מהיר" className="flex flex-col gap-4">
-              <h2 className="text-[11px] font-semibold tracking-[0.22em] text-[#5B6080]">
+              <h2 className="text-[11px] font-black tracking-[0.22em] text-slate-400 dark:text-[#5B6080]">
                 ניווט מהיר
               </h2>
               <ul className="space-y-2.5">
@@ -80,7 +98,7 @@ export default function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="rounded text-sm transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                      className="inline-flex rounded-lg px-0 py-1 text-sm font-medium text-slate-600 transition hover:translate-x-[-2px] hover:text-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
                     >
                       {link.label}
                     </Link>
@@ -90,7 +108,7 @@ export default function SiteFooter() {
             </nav>
 
             <nav aria-label="מידע משפטי" className="flex flex-col gap-4">
-              <h2 className="text-[11px] font-semibold tracking-[0.22em] text-[#5B6080]">
+              <h2 className="text-[11px] font-black tracking-[0.22em] text-slate-400 dark:text-[#5B6080]">
                 משפטי
               </h2>
               <ul className="space-y-2.5">
@@ -98,7 +116,7 @@ export default function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="rounded text-sm transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                      className="inline-flex rounded-lg px-0 py-1 text-sm font-medium text-slate-600 transition hover:translate-x-[-2px] hover:text-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
                     >
                       {link.label}
                     </Link>
@@ -108,7 +126,7 @@ export default function SiteFooter() {
             </nav>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-[rgba(99,108,200,0.12)] pt-5 text-xs text-[#5B6080] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 border-t border-slate-200 pt-5 text-xs text-slate-400 dark:border-[rgba(99,108,200,0.12)] dark:text-[#5B6080] sm:flex-row sm:items-center sm:justify-between">
             <p>© {year} BY+ — באר יעקב פלוס</p>
             <p>
               נבנה באהבה על ידי{" "}
@@ -116,7 +134,7 @@ export default function SiteFooter() {
                 href="https://studio-haim.com/"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="font-semibold text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                className="font-semibold text-slate-500 underline decoration-slate-300 underline-offset-4 transition hover:text-slate-950 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:decoration-[rgba(99,108,200,0.45)] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
               >
                 Studio Haim
               </a>
