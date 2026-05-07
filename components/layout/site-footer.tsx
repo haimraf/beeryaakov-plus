@@ -2,17 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 
 const LOGO_SRC = "/logo.png";
+const FACEBOOK_URL = "https://www.facebook.com/BeerYaakovPlus/";
 const CONTACT_WHATSAPP_URL = `https://wa.me/972505863776?text=${encodeURIComponent(
   "היי, אשמח לדבר על BY+ באר יעקב פלוס."
 )}`;
 
-const footerLinks = [
+const navLinks = [
   { href: "/about", label: "מי אנחנו" },
   { href: "/partnerships", label: "שיתופי פעולה" },
-  { href: "/privacy", label: "מדיניות פרטיות" },
-  { href: "/terms", label: "תנאי שימוש" },
-  { href: "/accessibility", label: "הצהרת נגישות" },
   { href: "/contact", label: "יצירת קשר" },
+];
+
+const legalLinks = [
+  { href: "/terms", label: "תנאי שימוש" },
+  { href: "/privacy", label: "מדיניות פרטיות" },
+  { href: "/accessibility", label: "הצהרת נגישות" },
 ];
 
 export default function SiteFooter() {
@@ -31,75 +35,92 @@ export default function SiteFooter() {
         <span>צור קשר</span>
       </a>
 
-      <footer className="border-t border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-8 text-sm text-[#9DA3C8]">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 sm:px-4">
-          <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
-            <Link
-              href="/"
-              className="flex w-fit items-center gap-3 rounded-2xl px-1 py-1 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
-              aria-label="BY+ - חזרה לעמוד הבית"
-            >
-              <Image
-                src={LOGO_SRC}
-                alt=""
-                width={120}
-                height={32}
-                className="h-8 w-auto opacity-90"
-                style={{ width: "auto" }}
-              />
-              <span className="text-sm font-semibold text-[#EEF0FF]">
+      <footer className="border-t border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-12 text-sm text-[#9DA3C8]">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 sm:px-4">
+          <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr] md:gap-12">
+            <div className="flex flex-col gap-4">
+              <Link
+                href="/"
+                className="flex w-fit items-center rounded-2xl px-1 py-1 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                aria-label="BY+ - חזרה לעמוד הבית"
+              >
+                <Image
+                  src={LOGO_SRC}
+                  alt=""
+                  width={120}
+                  height={32}
+                  className="h-9 w-auto opacity-90"
+                  style={{ width: "auto" }}
+                />
+              </Link>
+              <p className="text-base font-semibold text-[#EEF0FF]">
                 התשובה שלכם ב־10 שניות.
-              </span>
-            </Link>
+              </p>
+              <p className="max-w-sm text-xs leading-6 text-[#5B6080]">
+                BY+ הוא מיזם פרטי ועצמאי, לא אתר רשמי של עיריית באר יעקב. המאגר
+                נבנה בהדרגה, ועסקים יוצגו רק לאחר בדיקה ואישור.
+              </p>
+              <a
+                href={FACEBOOK_URL}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="עמוד הפייסבוק של באר יעקב פלוס"
+                className="mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(157,163,200,0.16)] text-[#5B6080] transition hover:border-[rgba(157,163,200,0.35)] hover:bg-[rgba(157,163,200,0.06)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+              >
+                <FacebookIcon className="h-4 w-4" />
+              </a>
+            </div>
 
-            <nav
-              aria-label="קישורי מידע"
-              className="flex flex-wrap items-center gap-1 md:justify-end"
-            >
-              {footerLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-full px-3 py-1.5 transition hover:bg-[#161728] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
-                >
-                  {link.label}
-                </Link>
-              ))}
+            <nav aria-label="ניווט מהיר" className="flex flex-col gap-4">
+              <h2 className="text-[11px] font-semibold tracking-[0.22em] text-[#5B6080]">
+                ניווט מהיר
+              </h2>
+              <ul className="space-y-2.5">
+                {navLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="rounded text-sm transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="מידע משפטי" className="flex flex-col gap-4">
+              <h2 className="text-[11px] font-semibold tracking-[0.22em] text-[#5B6080]">
+                משפטי
+              </h2>
+              <ul className="space-y-2.5">
+                {legalLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="rounded text-sm transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </nav>
           </div>
 
-          <div className="flex justify-center border-t border-[rgba(99,108,200,0.12)] pt-5">
-            <a
-              href="https://www.facebook.com/BeerYaakovPlus/"
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="עמוד הפייסבוק של באר יעקב פלוס"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#1877F2] px-5 py-2.5 text-sm font-bold text-white shadow-[0_14px_34px_rgba(24,119,242,0.35)] transition hover:-translate-y-0.5 hover:bg-[#1668d6] focus:outline-none focus:ring-2 focus:ring-[#1877F2] focus:ring-offset-2 focus:ring-offset-[#111220]"
-            >
-              <FacebookIcon className="h-5 w-5" />
-              <span>עקבו אחרינו בפייסבוק</span>
-            </a>
-          </div>
-
-          <div className="grid gap-3 border-t border-[rgba(99,108,200,0.12)] pt-4 text-xs leading-6 text-[#5B6080] md:grid-cols-[1fr_auto] md:items-end">
-            <p className="max-w-3xl">
-              BY+ הוא מיזם פרטי ועצמאי, לא אתר רשמי של עיריית באר יעקב. המאגר
-              נבנה בהדרגה, ועסקים יוצגו באתר רק לאחר בדיקה ואישור.
+          <div className="flex flex-col gap-2 border-t border-[rgba(99,108,200,0.12)] pt-5 text-xs text-[#5B6080] sm:flex-row sm:items-center sm:justify-between">
+            <p>© {year} BY+ — באר יעקב פלוס</p>
+            <p>
+              נבנה באהבה על ידי{" "}
+              <a
+                href="https://studio-haim.com/"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="font-semibold text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+              >
+                Studio Haim
+              </a>
             </p>
-            <div className="space-y-1 md:text-left">
-              <p className="whitespace-nowrap">© {year} BY+</p>
-              <p>
-                נבנה באהבה על ידי{" "}
-                <a
-                  href="https://studio-haim.com/"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="font-semibold text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
-                >
-                  Studio Haim
-                </a>
-              </p>
-            </div>
           </div>
         </div>
       </footer>
