@@ -70,15 +70,17 @@ export default function RootLayout({
     <html
       lang="he"
       dir="rtl"
+      className="dark"
       data-theme="dark"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
+
       <body>
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('byplus-theme');if(t==='light'){document.documentElement.dataset.theme='light';document.documentElement.style.colorScheme='light'}else{document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark'}}catch(e){}",
+              "try{localStorage.setItem('byplus-theme','dark');document.documentElement.dataset.theme='dark';document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark'}catch(e){}",
           }}
         />
         <ConsoleBranding />
