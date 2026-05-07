@@ -6,6 +6,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import PublishedBusinessCard from "@/components/home/published-business-card";
 import SearchForm from "@/components/home/search-form";
+import SpotlightBusinessCard from "@/components/home/spotlight-business-card";
 import {
   buildSubmissionSuccessMessage,
   initialBusinessSubmissionFormState,
@@ -720,10 +721,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             </h2>
             {featuredBusiness ? (
               <div className="space-y-4">
-                <div className="rounded-3xl border border-[rgba(99,102,241,0.26)] bg-[linear-gradient(150deg,rgba(13,22,43,0.55),rgba(18,30,58,0.45))] p-3 shadow-[0_20px_60px_rgba(2,6,20,0.3)]">
-                  <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-[#C7D2FE]">SPOTLIGHT מקומי</p>
-                  <PublishedBusinessCard business={featuredBusiness} featured />
-                </div>
+                <SpotlightBusinessCard business={featuredBusiness} />
                 {supportingBusinesses.length > 0 ? (
                   <div className="space-y-2">
                     <p className="text-xs font-semibold tracking-[0.14em] text-[#94A3B8]">עוד עסקים שאושרו</p>
