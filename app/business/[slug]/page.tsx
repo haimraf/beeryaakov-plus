@@ -72,7 +72,7 @@ export async function generateMetadata({
       name: business.name,
       category,
       serviceAreaLabel,
-      badge: business.is_founder_business ? "עסק מייסד" : "חותמת איכות BY+",
+      badge: business.is_founder_business ? "מייסדי BY+ · נבחרת ההשקה" : "חותמת איכות BY+",
     }) ?? "/og.jpg";
 
   return {
@@ -136,7 +136,10 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     business.availability_mode === "regular_hours" &&
     !hasStructuredHours;
   const benefit = business.launch_benefit_text?.trim() ?? "";
-  const location = buildBusinessLocationQuery(business)?.query ?? "";
+  const location = getSafeLocationLabel(
+    buildBusinessLocationQuery(business)?.query ?? "",
+    isServiceAreaBusiness
+  );
   const locationLabel = isServiceAreaBusiness ? "מיקום העסק" : "כתובת / אזור";
   const wazeUrl = buildWazeUrl(business);
   const googleMapsUrl = buildGoogleMapsUrl(business);
@@ -185,10 +188,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   </span>
                   {business.is_founder_business ? (
                     <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-                      עסק מייסד
-                      {business.founder_position
-                        ? ` · מקום #${business.founder_position}`
-                        : ""}
+                      מייסדי BY+ · נבחרת ההשקה
                     </span>
                   ) : null}
                   <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
@@ -217,7 +217,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   {business.name}
                 </h1>
                 <p className="whitespace-pre-line text-base leading-8 text-[#C3C8E8]">
-                  {business.description}
+                  {sanitizeDisplayText(business.description)}
                 </p>
               </div>
             </div>
@@ -317,7 +317,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
             <aside className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4">
               <h2 className="text-lg font-semibold text-[#EEF0FF]">
-                פעולה מהירה
+                פעולות
               </h2>
               <div className="grid gap-2 text-sm font-semibold">
                 {whatsapp ? (
@@ -331,7 +331,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
-                    וואטסאפ
+                    WhatsApp
                   </TrackedLink>
                 ) : null}
                 {phone ? (
@@ -343,7 +343,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     category={business.category}
                     className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
-                    חיוג מהיר
+                    חיוג
                   </TrackedLink>
                 ) : null}
                 {wazeUrl ? (
@@ -357,10 +357,10 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
-                    וויז
+                    ניווט
                   </TrackedLink>
                 ) : null}
-                {googleMapsUrl ? (
+                {googleMapsUrl && !wazeUrl ? (
                   <TrackedLink
                     href={googleMapsUrl}
                     eventName="google_maps_click"
@@ -371,7 +371,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
-                    גוגל מפות
+                    ניווט
                   </TrackedLink>
                 ) : null}
                 {website ? (
@@ -585,6 +585,21 @@ function buildOpeningHoursSpecification(value: unknown) {
   return rows.length > 0 ? rows : undefined;
 }
 
+
+
+function getSafeLocationLabel(location: string, isServiceAreaBusiness: boolean): string {
+  const cleaned = sanitizeDisplayText(location).replace(/^[,\-\s]+/, "");
+  const withoutPunctuation = cleaned.replace(/[\s,\-]/g, "");
+  const cityOnly = withoutPunctuation === "באריעקב";
+  if (!cleaned || cleaned === "-" || cityOnly) {
+    return isServiceAreaBusiness ? "שירות באזור באר יעקב" : "בתיאום מראש";
+  }
+  return cleaned;
+}
+
+function sanitizeDisplayText(value: string): string {
+  return value.replace(/�/g, "").replace(/\s+/g, " ").trim();
+}
 function getSchemaDayName(hebrewDay: string): string {
   const map: Record<string, string> = {
     ראשון: "Sunday",

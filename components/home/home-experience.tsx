@@ -49,8 +49,8 @@ const FALLBACK_QUICK_SUGGESTIONS = [
 
 const trustSignals = [
   "יוזמה פרטית ועצמאית",
-  "סינון ידני קפדני",
-  "חותמת איכות BY+ לעסקים מאושרים",
+  "נבדק ידנית",
+  "לא אתר עירייה רשמי",
 ];
 
 const howItWorksSteps = [
@@ -437,7 +437,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   }
 
   return (
-    <main id="main-content" className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-[#0D0E1A] dark:text-[#EEF0FF]">
+    <main id="main-content" className="min-h-screen bg-[#050914] text-[#EEF0FF] transition-colors">
       <section className="relative overflow-hidden border-b border-slate-200 bg-white transition-colors dark:border-[rgba(99,108,200,0.15)] dark:bg-[#111220]">
         {/*
           Decorative animated blobs in the hero background. Sit behind content
@@ -793,7 +793,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           <div className="space-y-5">
             <div className="space-y-3">
               <p className="text-sm font-semibold text-[#4F6FE8]">
-                נבחרת המייסדים נסגרת
+                נבחרת המייסדים נפתחה
               </p>
               <h2
                 id="join-title"
@@ -802,7 +802,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 מי ראוי להיכנס לנבחרת של באר יעקב?
               </h2>
               <p className="text-base leading-7 text-[#9DA3C8]">
-                העסקים באתר עוברים סינון ידני קפדני לפני פרסום. מכירים עסק
+                המידע על העסקים נבדק ידנית לפני הפרסום. מכירים עסק
                 שחייב להיות פה? הגישו מועמדות או המליצו עליו.
               </p>
             </div>
@@ -1589,7 +1589,7 @@ function FounderProgressBanner({
   const headline =
     safeCount === 0
       ? `נבחרת המייסדים נפתחה: ${FOUNDER_QUOTA} מקומות בלבד`
-      : `נבחרת המייסדים נסגרת. ${safeCount}/${FOUNDER_QUOTA} מקומות נתפסו`;
+      : `נבחרת המייסדים נפתחה. ${safeCount}/${FOUNDER_QUOTA} מקומות נתפסו`;
   const subline =
     safeCount === 0
       ? "העסקים הראשונים שיאושרו יקבלו חותמת איכות BY+ ונראות מייסדים."
