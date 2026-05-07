@@ -94,7 +94,7 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
   const locationPrecision = locationQuery?.precision ?? null;
 
   return (
-    <article className={`by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,102,241,0.32)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(7,11,26,0.96))] p-5 shadow-[0_22px_58px_rgba(2,6,20,0.6)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(34,230,210,0.45)] hover:shadow-[0_30px_72px_rgba(99,102,241,0.24)] ${featured ? "lg:p-6" : ""}`}>
+    <article className={`by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,102,241,0.32)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(7,11,26,0.96))] p-5 shadow-[0_14px_36px_rgba(2,6,20,0.45)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(34,230,210,0.4)] hover:shadow-[0_18px_44px_rgba(99,102,241,0.18)] ${featured ? "lg:p-6" : ""}`}>
       <LaunchEventOnView
         eventName="business_card_view"
         businessId={business.id}
@@ -171,20 +171,20 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
 
         {location.length > 0 || hoursDisplay.length > 0 ? (
           <div className="rounded-xl border border-[rgba(99,108,200,0.2)] bg-[rgba(8,17,34,0.35)] p-3">
-          <dl className="by-business-card__meta space-y-1.5 text-sm text-[#9DA3C8]">
-            {location.length > 0 ? (
-              <div className="flex items-start gap-2">
-                <dt className="shrink-0 font-medium text-[#EEF0FF]">כתובת / אזור:</dt>
-                <dd>{getSafeLocationLabel(location, serviceAreaBadge)}</dd>
-              </div>
-            ) : null}
-            {hoursDisplay.length > 0 ? (
-              <div className="flex items-start gap-2">
-                <dt className="shrink-0 font-medium text-[#EEF0FF]">שעות:</dt>
-                <dd className="whitespace-pre-line">{hoursDisplay}</dd>
-              </div>
-            ) : null}
-          </dl>
+            <dl className="by-business-card__meta space-y-1.5 text-sm text-[#9DA3C8]">
+              {location.length > 0 ? (
+                <div className="flex items-start gap-2">
+                  <dt className="shrink-0 font-medium text-[#EEF0FF]">כתובת / אזור:</dt>
+                  <dd>{getSafeLocationLabel(location, serviceAreaBadge)}</dd>
+                </div>
+              ) : null}
+              {hoursDisplay.length > 0 ? (
+                <div className="flex items-start gap-2">
+                  <dt className="shrink-0 font-medium text-[#EEF0FF]">שעות:</dt>
+                  <dd className="whitespace-pre-line">{hoursDisplay}</dd>
+                </div>
+              ) : null}
+            </dl>
           </div>
         ) : null}
         {serviceModeText ? (
@@ -211,11 +211,11 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
       </div>
 
       {phone.length > 0 ||
-      whatsapp.length > 0 ||
-      website.length > 0 ||
-      social.length > 0 ||
-      wazeUrl !== null ||
-      googleMapsUrl !== null ? (
+        whatsapp.length > 0 ||
+        website.length > 0 ||
+        social.length > 0 ||
+        wazeUrl !== null ||
+        googleMapsUrl !== null ? (
         <div className="space-y-3 border-t border-[rgba(99,108,200,0.2)] pt-3">
           <p className="text-[11px] font-semibold tracking-[0.15em] text-[#94A3B8]">פעולות מהירות</p>
           <div className="by-business-card__actions grid grid-cols-2 gap-2 text-sm font-medium sm:grid-cols-3">
@@ -314,46 +314,52 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
         </div>
       ) : null}
 
-      <div className="by-business-card__footer flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
-        <span>{lastUpdatedLabel}</span>
-        <div className="w-full space-y-2 sm:w-auto">
-          <div className="rounded-xl border border-[rgba(34,230,210,0.35)] bg-[linear-gradient(135deg,rgba(20,184,166,0.12),rgba(99,102,241,0.14))] px-2.5 py-1.5 text-[11px] text-[#CCFFFA]"><span className="font-semibold text-[#22E6D2]">כרטיס ה־BY+ מוכן לשיתוף</span> · שלחו ללקוחות, לסטטוס או לקבוצות.</div>
-          <div className="flex flex-wrap items-center gap-2">
-            <WhatsAppShareButton
-              businessName={business.name}
-              slug={business.slug}
-              businessId={business.id}
-              category={business.category}
-              label="שתפו את הכרטיס"
-              className="font-medium text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-            />
-            <Link
-              href={detailPath}
-              className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-            >
-              הצגת פרטים מלאים
-            </Link>
-            <TrackedLink
-              href={reportMistakePath}
-              eventName="report_mistake_click"
-              businessId={business.id}
-              businessSlug={business.slug}
-              category={business.category}
-              className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-            >
-              דיווח על מידע שגוי
-            </TrackedLink>
-            <TrackedLink
-              href={updateDetailsPath}
-              eventName="update_business_click"
-              businessId={business.id}
-              businessSlug={business.slug}
-              category={business.category}
-              className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-            >
-              עדכון פרטי העסק
-            </TrackedLink>
-          </div>
+      <div className="border-t border-[rgba(99,108,200,0.16)] pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5B6080]">
+          <span>{lastUpdatedLabel}</span>
+          <span className="rounded-full border border-[rgba(45,212,191,0.18)] bg-[rgba(45,212,191,0.06)] px-2.5 py-1 font-medium text-[#8FEFE4]">
+            מוכן לשיתוף כששואלים בקבוצה
+          </span>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Link
+            href={detailPath}
+            className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-3 py-2 text-sm font-semibold text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          >
+            צפייה בכרטיס
+          </Link>
+          <WhatsAppShareButton
+            businessName={business.name}
+            slug={business.slug}
+            businessId={business.id}
+            category={business.category}
+            label="שתפו ב־WhatsApp"
+            className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-2 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] hover:text-[#CCFFFA] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          />
+        </div>
+
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+          <TrackedLink
+            href={reportMistakePath}
+            eventName="report_mistake_click"
+            businessId={business.id}
+            businessSlug={business.slug}
+            category={business.category}
+            className="font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          >
+            דיווח על מידע שגוי
+          </TrackedLink>
+          <TrackedLink
+            href={updateDetailsPath}
+            eventName="update_business_click"
+            businessId={business.id}
+            businessSlug={business.slug}
+            category={business.category}
+            className="font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          >
+            עדכון פרטי העסק
+          </TrackedLink>
         </div>
       </div>
     </article>
