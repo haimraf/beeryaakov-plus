@@ -30,6 +30,7 @@ import {
 
 type Props = {
   business: BusinessRow;
+  featured?: boolean;
 };
 
 /**
@@ -48,7 +49,7 @@ type Props = {
  * launch_benefit_text shows only when the business is published AND the
  * field is non-empty, so we never produce fake offers.
  */
-export default function PublishedBusinessCard({ business }: Props) {
+export default function PublishedBusinessCard({ business, featured = false }: Props) {
   const accent = getCategoryAccent(business.category);
   const initial = getBusinessInitial(business.name);
 
@@ -93,7 +94,7 @@ export default function PublishedBusinessCard({ business }: Props) {
   const locationPrecision = locationQuery?.precision ?? null;
 
   return (
-    <article className="by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,102,241,0.32)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(7,11,26,0.96))] p-5 shadow-[0_22px_58px_rgba(2,6,20,0.6)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(34,230,210,0.45)] hover:shadow-[0_30px_72px_rgba(99,102,241,0.24)]">
+    <article className={`by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,102,241,0.32)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(7,11,26,0.96))] p-5 shadow-[0_22px_58px_rgba(2,6,20,0.6)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(34,230,210,0.45)] hover:shadow-[0_30px_72px_rgba(99,102,241,0.24)] ${featured ? "lg:p-6" : ""}`}>
       <LaunchEventOnView
         eventName="business_card_view"
         businessId={business.id}
@@ -149,14 +150,14 @@ export default function PublishedBusinessCard({ business }: Props) {
             </div>
             <Link
               href={detailPath}
-              className="by-business-card__title block break-words text-lg font-semibold text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              className={`by-business-card__title block break-words font-semibold text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] ${featured ? "text-xl sm:text-2xl" : "text-lg"}`}
             >
               {business.name}
             </Link>
           </div>
         </div>
 
-        <p className="by-business-card__description whitespace-pre-line text-sm leading-6 text-[#9DA3C8]">
+        <p className={`by-business-card__description whitespace-pre-line leading-6 text-[#9DA3C8] ${featured ? "text-base" : "text-sm"}`}>
           {compactDescription}
         </p>
         {hasLongDescription ? (

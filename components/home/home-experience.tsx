@@ -153,6 +153,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
     () => sortedPublishedBusinesses.slice(0, 6),
     [sortedPublishedBusinesses]
   );
+  const featuredBusiness = recentBusinesses[0] ?? null;
+  const supportingBusinesses = recentBusinesses.slice(1);
   const newThisWeekBusinesses = useMemo(
     () => getNewThisWeekBusinesses(sortedPublishedBusinesses),
     [sortedPublishedBusinesses]
@@ -706,7 +708,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
         {!hasActiveFilters && hasPublishedBusinesses ? (
           <section
-            className="space-y-3"
+            className="space-y-4"
             aria-labelledby="recent-businesses-title"
           >
             <p className="text-sm font-semibold text-[#4F6FE8]">נבחרת המייסדים</p>
@@ -716,13 +718,26 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             >
               העסקים המקומיים שכבר קיבלו חותמת BY+
             </h2>
-            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-              {recentBusinesses.map((business) => (
-                <li key={business.id}>
-                  <PublishedBusinessCard business={business} />
-                </li>
-              ))}
-            </ul>
+            {featuredBusiness ? (
+              <div className="space-y-4">
+                <div className="rounded-3xl border border-[rgba(99,102,241,0.26)] bg-[linear-gradient(150deg,rgba(13,22,43,0.55),rgba(18,30,58,0.45))] p-3 shadow-[0_20px_60px_rgba(2,6,20,0.3)]">
+                  <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-[#C7D2FE]">SPOTLIGHT מקומי</p>
+                  <PublishedBusinessCard business={featuredBusiness} featured />
+                </div>
+                {supportingBusinesses.length > 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold tracking-[0.14em] text-[#94A3B8]">עוד עסקים שאושרו</p>
+                    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      {supportingBusinesses.map((business) => (
+                        <li key={business.id}>
+                          <PublishedBusinessCard business={business} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </section>
         ) : null}
 
