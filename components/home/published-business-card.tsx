@@ -92,7 +92,7 @@ export default function PublishedBusinessCard({ business }: Props) {
   const locationPrecision = locationQuery?.precision ?? null;
 
   return (
-    <article className="by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(79,111,232,0.5)] hover:shadow-[0_24px_60px_rgba(79,111,232,0.18)]">
+    <article className="by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(79,111,232,0.5)] hover:shadow-[0_24px_60px_rgba(79,111,232,0.18)]">
       <LaunchEventOnView
         eventName="business_card_view"
         businessId={business.id}
@@ -102,30 +102,31 @@ export default function PublishedBusinessCard({ business }: Props) {
       {/* Category-colored gradient stripe across the top edge. */}
       <div
         aria-hidden="true"
-        className={`absolute inset-x-0 top-0 h-[3px] ${accent.gradientStripe}`}
+        className={`by-business-card__stripe absolute inset-x-0 top-0 h-[3px] ${accent.gradientStripe}`}
       />
 
       <div className="space-y-3">
         <div className="flex items-start gap-3">
           <div
             aria-hidden="true"
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-bold shadow-sm ${accent.avatarBg} ${accent.avatarText}`}
+            className={`by-business-card__avatar flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-bold shadow-sm ${accent.avatarBg} ${accent.avatarText}`}
           >
             {initial}
           </div>
 
           <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="by-business-card__tags flex flex-wrap items-center gap-1.5">
               <span className="rounded-full bg-[rgba(79,111,232,0.12)] px-2.5 py-0.5 text-xs font-medium text-[#4F6FE8]">
                 {business.category}
               </span>
               {business.is_founder_business ? (
                 <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]">
-                  מצטרף ראשון
+                  עסק מייסד
                 </span>
               ) : null}
-              <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
-                נבדק ידנית
+              <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
+                <QualitySealIcon className="h-3.5 w-3.5" />
+                חותמת איכות BY+
               </span>
               {availabilityBadge ? (
                 <span
@@ -147,14 +148,14 @@ export default function PublishedBusinessCard({ business }: Props) {
             </div>
             <Link
               href={detailPath}
-              className="block break-words text-lg font-semibold text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              className="by-business-card__title block break-words text-lg font-semibold text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
             >
               {business.name}
             </Link>
           </div>
         </div>
 
-        <p className="whitespace-pre-line text-sm leading-6 text-[#9DA3C8]">
+        <p className="by-business-card__description whitespace-pre-line text-sm leading-6 text-[#9DA3C8]">
           {compactDescription}
         </p>
         {hasLongDescription ? (
@@ -167,7 +168,7 @@ export default function PublishedBusinessCard({ business }: Props) {
         ) : null}
 
         {location.length > 0 || hoursDisplay.length > 0 ? (
-          <dl className="space-y-1.5 text-sm text-[#9DA3C8]">
+          <dl className="by-business-card__meta space-y-1.5 text-sm text-[#9DA3C8]">
             {location.length > 0 ? (
               <div className="flex items-start gap-2">
                 <dt className="shrink-0 font-medium text-[#EEF0FF]">כתובת / אזור:</dt>
@@ -212,7 +213,7 @@ export default function PublishedBusinessCard({ business }: Props) {
       wazeUrl !== null ||
       googleMapsUrl !== null ? (
         <div className="space-y-2">
-          <div className="flex flex-wrap gap-2 text-sm font-medium">
+          <div className="by-business-card__actions flex flex-wrap gap-2 text-sm font-medium">
             {whatsapp.length > 0 ? (
               <TrackedLink
                 href={buildWhatsappLink(whatsapp, business.name)}
@@ -308,7 +309,7 @@ export default function PublishedBusinessCard({ business }: Props) {
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
+      <div className="by-business-card__footer flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
         <span>{lastUpdatedLabel}</span>
         <div className="flex flex-wrap items-center gap-2">
           <Link
@@ -380,6 +381,35 @@ function WhatsAppIcon({ className }: { className?: string }) {
         className="stroke-current"
         strokeWidth="1.5"
         strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function QualitySealIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      className={className}
+      fill="none"
+    >
+      <path
+        d="M10 1.8 12 3l2.3-.2 1.1 2 2 1.1-.2 2.3 1 1.8-1 1.8.2 2.3-2 1.1-1.1 2-2.3-.2-2 1.2L8 17l-2.3.2-1.1-2-2-1.1.2-2.3-1-1.8 1-1.8-.2-2.3 2-1.1 1.1-2L8 3l2-1.2Z"
+        className="fill-current opacity-20"
+      />
+      <path
+        d="m6.8 10.2 2 2 4.5-4.7"
+        className="stroke-current"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10 1.8 12 3l2.3-.2 1.1 2 2 1.1-.2 2.3 1 1.8-1 1.8.2 2.3-2 1.1-1.1 2-2.3-.2-2 1.2L8 17l-2.3.2-1.1-2-2-1.1.2-2.3-1-1.8 1-1.8-.2-2.3 2-1.1 1.1-2L8 3l2-1.2Z"
+        className="stroke-current"
+        strokeWidth="1.2"
         strokeLinejoin="round"
       />
     </svg>

@@ -81,7 +81,7 @@ export function buildBusinessReportIntentPath(slug: string): string {
 
 export function buildBusinessOwnerInviteShareUrl(): string {
   return buildWhatsappShareUrl(
-    `היי, ראיתי שפתחו מאגר עסקים חדש ומסודר לבאר יעקב (BY+).
+    `היי, ראיתי שפתחו נבחרת עסקים חדשה ומסודרת לבאר יעקב (BY+).
 הם נותנים ל-50 העסקים הראשונים חשיפה בחינם ותג של מייסדים.
 חשבתי עליך, כדאי לך להירשם שיופיע גם העסק שלך:
 ${SITE_URL}`

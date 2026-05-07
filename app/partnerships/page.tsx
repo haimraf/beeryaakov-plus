@@ -64,7 +64,7 @@ const municipalityFit = [
 
 const technologyHighlights = [
   {
-    title: "אינדקס חכם ומכוון-המרה",
+    title: "נבחרת חכמה ומכוונת-המרה",
     text: "כרטיסי עסק יוקרתיים וברורים עם קישורים ישירים לפתיחת וואטסאפ, חיוג מהיר וניווט בווייז.",
   },
   {
@@ -96,7 +96,7 @@ const collaborationIdeas = [
   },
   {
     title: "מרכזים מסחריים וקניונים",
-    text: "יצירת אינדקס פנימי אקסקלוסיבי המקל על לקוחות למצוא חנויות ומבצעים במתחם.",
+    text: "יצירת נבחרת פנימית אקסקלוסיבית המקלת על לקוחות למצוא חנויות ומבצעים במתחם.",
   },
   {
     title: "עמותות סוחרים ופורומים עסקיים",
@@ -151,7 +151,7 @@ export default function PartnershipsPage() {
 
             <section
               aria-labelledby="municipality-offer"
-              className="relative overflow-hidden rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[radial-gradient(circle_at_top_left,rgba(45,212,191,0.2),transparent_34%),linear-gradient(135deg,rgba(79,111,232,0.2),rgba(22,23,40,0.88))] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.28)] sm:p-7"
+              className="by-partnership-offer relative overflow-hidden rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[radial-gradient(circle_at_top_left,rgba(45,212,191,0.2),transparent_34%),linear-gradient(135deg,rgba(79,111,232,0.2),rgba(22,23,40,0.88))] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.28)] sm:p-7"
             >
               <div className="absolute left-0 top-0 h-24 w-24 rounded-full bg-[#2DD4BF]/20 blur-3xl" />
               <div className="relative space-y-4">

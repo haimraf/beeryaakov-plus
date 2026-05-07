@@ -6,7 +6,7 @@ import "./globals.css";
 
 const SITE_NAME = "BY+ באר יעקב פלוס";
 const SITE_DESCRIPTION =
-  "המדריך המקומי של באר יעקב למציאת עסקים, שירותים ובעלי מקצוע. מיזם פרטי ועצמאי, בשלב השקה רכה ובניית מאגר מאושר.";
+  "המדריך המקומי של באר יעקב למציאת עסקים, שירותים ובעלי מקצוע. מיזם פרטי ועצמאי, בשלב השקה רכה ובניית נבחרת עסקים מאושרת.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://beeryaakovplus.co.il"),
@@ -67,8 +67,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="he" dir="rtl" data-scroll-behavior="smooth">
+    <html
+      lang="he"
+      dir="rtl"
+      data-theme="dark"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('byplus-theme');if(t==='light'){document.documentElement.dataset.theme='light';document.documentElement.style.colorScheme='light'}else{document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark'}}catch(e){}",
+          }}
+        />
         <ConsoleBranding />
         {children}
       </body>

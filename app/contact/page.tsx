@@ -40,9 +40,9 @@ export default function ContactPage() {
                 נושאים שאפשר לפנות לגביהם:
               </h2>
               <ul className="list-disc space-y-1 pr-5">
-                <li>הוספת עסק למאגר</li>
+                <li>הגשת מועמדות לעסק</li>
                 <li>תיקון פרטי עסק</li>
-                <li>המלצה על עסק שכדאי להוסיף למאגר</li>
+                <li>המלצה על עסק שראוי להיכנס לנבחרת</li>
                 <li>שאלה בנושא פרטיות</li>
                 <li>דיווח על בעיית נגישות</li>
                 <li>שיתוף פעולה מקומי</li>
@@ -51,7 +51,7 @@ export default function ContactPage() {
 
             <section className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4" aria-labelledby="contact-cta">
               <h2 id="contact-cta" className="text-xl font-semibold text-[#EEF0FF]">
-                רוצים להופיע במאגר?
+                רוצים להיכנס לנבחרת?
               </h2>
               <p>
                 השאירו פרטים בעמוד הראשי ונחזור אליכם לקראת ההשקה ההדרגתית.

@@ -1323,7 +1323,7 @@ function buildDemandOutreachCopy(group: DemandGroup): string {
       : `${group.label} — כמה תושבים בבאר יעקב כבר חיפשו אתכם ב־BY+.`;
 
   return `${countLine}${categoryLine}
-רוצים להופיע במאגר המקומי?
+רוצים להיכנס לנבחרת המקומית?
 השאירו פרטים כאן:
 https://beeryaakovplus.co.il`;
 }
@@ -1375,7 +1375,7 @@ function CountersStrip({
 
       <div className="space-y-2 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#EEF0FF]">עסקים במאגר</h2>
+          <h2 className="text-sm font-semibold text-[#EEF0FF]">עסקים בנבחרת</h2>
           <span className="text-xs text-[#5B6080]">סה״כ {totalBusinesses}</span>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
@@ -1913,12 +1913,12 @@ function BusinessDraftSection({
         <div className="flex flex-wrap gap-2">
           {business.is_founder_business ? (
             <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-              מצטרף ראשון
+              עסק מייסד
             </span>
           ) : null}
           {business.founder_position !== null ? (
             <span className="rounded-full border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.06)] px-3 py-1 text-xs font-medium text-[#FBBF24]">
-              מיקום בין 50 הראשונים: #{business.founder_position}
+              מיקום בנבחרת המייסדים: #{business.founder_position}
             </span>
           ) : null}
         </div>

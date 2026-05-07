@@ -17,9 +17,9 @@ export default function BusinessPreviewCard({
   )}&body=${encodeURIComponent(`שלום, רציתי לדווח על טעות בכרטיס של ${business.name}.`)}`;
 
   return (
-    <article className="flex h-full flex-col justify-between rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition hover:-translate-y-0.5 hover:border-[rgba(99,108,200,0.45)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.28)]">
+    <article className="by-business-card by-business-card--preview flex h-full flex-col justify-between rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition hover:-translate-y-0.5 hover:border-[rgba(99,108,200,0.45)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.28)]">
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="by-business-card__tags flex flex-wrap items-center gap-1.5">
           {categoryLabel ? (
             <span className="rounded-full bg-[rgba(79,111,232,0.12)] px-2.5 py-1 text-xs font-medium text-[#4F6FE8]">
               {categoryLabel}
@@ -36,7 +36,7 @@ export default function BusinessPreviewCard({
           <p className="line-clamp-2 text-sm leading-6 text-[#9DA3C8]">{business.description}</p>
         </div>
 
-        <dl className="space-y-1.5 text-sm text-[#9DA3C8]">
+        <dl className="by-business-card__meta space-y-1.5 text-sm text-[#9DA3C8]">
           <div className="flex items-start gap-2">
             <dt className="shrink-0 font-medium text-[#EEF0FF]">אזור:</dt>
             <dd>{business.neighborhood || business.address}</dd>
@@ -49,7 +49,7 @@ export default function BusinessPreviewCard({
       </div>
 
       <div className="mt-4 space-y-3">
-        <div className="grid grid-cols-3 gap-2 text-sm font-medium">
+        <div className="by-business-card__actions grid grid-cols-3 gap-2 text-sm font-medium">
           <a
             href={buildWhatsappLink(business.whatsapp, business.name)}
             target="_blank"
@@ -77,7 +77,7 @@ export default function BusinessPreviewCard({
           </a>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B6080]">
+        <div className="by-business-card__footer flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B6080]">
           <span>{business.lastUpdated}</span>
           <a
             href={reportLink}

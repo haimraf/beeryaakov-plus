@@ -227,7 +227,7 @@ export function buildSubmissionSuccessMessage(
   submission: BusinessSubmissionInsert
 ): string {
   if (submission.submitter_type === "resident") {
-    return "תודה על ההמלצה! נבדוק ונעדכן את המאגר.";
+    return "תודה על ההמלצה! נבדוק אם העסק מתאים לנבחרת.";
   }
 
   const optionalFields: Array<string | null> = [

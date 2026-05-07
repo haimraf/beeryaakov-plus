@@ -31,15 +31,15 @@ export default function SearchForm({
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
           <label className="block text-base font-semibold text-[#EEF0FF]" htmlFor="byplus-search">
-            את מי כדאי להוסיף למאגר?
+            מי ראוי להיכנס לנבחרת של באר יעקב?
           </label>
           <span className="rounded-full bg-[rgba(45,212,191,0.1)] px-2.5 py-1 text-xs font-medium text-[#2DD4BF]">
-            {hasFilters ? `${resultCount} תוצאות` : "שלב הצטרפות מוקדמת"}
+            {hasFilters ? `${resultCount} תוצאות` : "נבחרת המייסדים"}
           </span>
         </div>
         <p className="text-sm leading-6 text-[#9DA3C8]">
-          חפשו עסק, שירות או בעל מקצוע — ואם הוא עדיין לא מופיע, תוכלו לשלוח לנו
-          המלצה.
+          חפשו עסק, שירות או בעל מקצוע — ואם הוא עדיין לא מופיע, המליצו עליו
+          כמועמד לנבחרת.
         </p>
       </div>
 

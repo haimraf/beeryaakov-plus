@@ -8,7 +8,7 @@ import PrivacyBanner from "@/components/privacy/privacy-banner";
 export const metadata: Metadata = {
   title: "אופס, הקישור הזה יצא מהקווים",
   description:
-    "העמוד שחיפשת לא נמצא ב-BY+, אבל אל דאגה – אנחנו כאן כדי להחזיר אותך למסלול בתוך 10 שניות. חפש עסק במאגר או שלח לנו המלצה לעסק חדש.",
+    "העמוד שחיפשת לא נמצא ב-BY+, אבל אל דאגה – אנחנו כאן כדי להחזיר אותך למסלול בתוך 10 שניות. חפש עסק בנבחרת או שלח לנו המלצה לעסק חדש.",
   robots: {
     index: false,
     follow: true,

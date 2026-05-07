@@ -49,22 +49,22 @@ const FALLBACK_QUICK_SUGGESTIONS = [
 
 const trustSignals = [
   "יוזמה פרטית ועצמאית",
-  "נבדק ומאושר לפני פרסום",
-  "נפתח בהדרגה לשמירה על איכות",
+  "סינון ידני קפדני",
+  "חותמת איכות BY+ לעסקים מאושרים",
 ];
 
 const howItWorksSteps = [
   {
-    title: "משאירים פרטים",
-    text: "עסק או תושב שולחים פרטים דרך הטופס.",
+    title: "מגישים מועמדות",
+    text: "עסק או תושב ממליצים על עסק מקומי שראוי להופיע בנבחרת.",
   },
   {
-    title: "בודקים ידנית",
-    text: "מוודאים שהמידע אמיתי, ברור ורלוונטי לבאר יעקב.",
+    title: "מסננים בקפידה",
+    text: "מוודאים שהמידע אמיתי, ברור ורלוונטי לתושבי באר יעקב.",
   },
   {
-    title: "עולים בהדרגה",
-    text: "עסקים מאושרים יופיעו באתר לפי קטגוריות, שעות פעילות ופרטי קשר.",
+    title: "מקבלים חותמת BY+",
+    text: "עסקים שעברו בדיקה מקבלים נראות, פרטי קשר ונוכחות מקומית שאפשר לסמוך עליה.",
   },
 ];
 
@@ -188,7 +188,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const categoryLabel = isBusinessSubmission ? "קטגוריה" : "קטגוריה משוערת";
   const requestDetailsLabel = isBusinessSubmission
     ? "מה העסק עושה?"
-    : "איזה עסק, שירות או בעל מקצוע תרצו שנוסיף למאגר?";
+    : "על איזה עסק, שירות או בעל מקצוע תרצו להמליץ?";
   const requestDetailsPlaceholder = isBusinessSubmission
     ? "ספרו בקצרה על השירות, שעות פעילות או אזור השירות"
     : "לדוגמה: מספרה, טכנאי מזגנים, חוג ילדים, קפה שכונתי...";
@@ -291,7 +291,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
       submitter_type: "resident",
       suggested_category: suggestedCategory,
       custom_category: "",
-      request_details: `חיפשתי: ${searchTerm}. אשמח שתוסיפו עסק או שירות מתאים למאגר.`,
+      request_details: `חיפשתי: ${searchTerm}. אשמח להמליץ על עסק או שירות מתאים לנבחרת.`,
     }));
 
     window.setTimeout(() => {
@@ -476,8 +476,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 לאפשר לכם למצוא כל עסק, שירות או בעל מקצוע בבאר יעקב במהירות שיא.
               </p>
               <p className="by-fade-up-3 max-w-xl rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
-                המאגר שלנו נבנה בקפידה ובהדרגה — כל עסק שמופיע כאן עבר בדיקה
-                ידנית כדי להבטיח מידע אמין, מעודכן ומדויק.
+                נבחרת העסקים של BY+ נבנית בקפידה — כל עסק שמופיע כאן עבר
+                סינון ידני וקיבל חותמת איכות מקומית לפני הפרסום.
               </p>
             </div>
 
@@ -535,6 +535,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           </div>
         </div>
       </section>
+
+      <CityPulseSection />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
         {visibleCategories.length > 0 ? (
@@ -624,10 +626,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               id="send-owner-title"
               className="text-lg font-semibold text-[#EEF0FF]"
             >
-              מכירים בעל עסק שצריך להיות כאן?
+              מכירים עסק שחייב להיות בנבחרת?
             </h2>
             <p className="text-sm leading-6 text-[#9DA3C8]">
-              שלחו לו את BY+ כדי שייכנס לרשימת ההצטרפות המוקדמת.
+              שלחו לו את BY+ כדי שיוכל להגיש מועמדות לנבחרת המייסדים של באר יעקב.
             </p>
           </div>
           <a
@@ -641,7 +643,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             }
             className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
           >
-            שלחו לבעל העסק
+            שלחו מועמדות לעסק
           </a>
         </section>
 
@@ -668,19 +670,19 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           ) : (
             <section className="rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[rgba(22,23,40,0.72)] px-5 py-7 text-center shadow-[0_18px_50px_rgba(0,0,0,0.24)] backdrop-blur">
               <div className="mx-auto max-w-xl space-y-3">
-                <p className="text-sm font-semibold text-[#4F6FE8]">המאגר נפתח בהדרגה</p>
+                <p className="text-sm font-semibold text-[#4F6FE8]">הנבחרת נפתחת בהדרגה</p>
                 <h2 className="text-xl font-semibold text-[#EEF0FF]">
                   וואלה, עוד אין לנו {getZeroStateSearchTerm(query, selectedCategory)}
                 </h2>
                 <p className="text-base leading-7 text-[#9DA3C8]">
-                  איזה עסק או שירות בתחום הזה כדאי שנוסיף למאגר?
+                  איזה עסק או שירות בתחום הזה ראוי להיכנס לנבחרת של באר יעקב?
                 </p>
                 <button
                   type="button"
                   onClick={handleZeroSearchSuggestion}
                   className="inline-flex rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
                 >
-                  הציעו עסק
+                  המליצו על עסק
                 </button>
               </div>
             </section>
@@ -692,12 +694,12 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             className="space-y-3"
             aria-labelledby="recent-businesses-title"
           >
-            <p className="text-sm font-semibold text-[#4F6FE8]">חדש במאגר</p>
+            <p className="text-sm font-semibold text-[#4F6FE8]">נבחרת המייסדים</p>
             <h2
               id="recent-businesses-title"
               className="text-xl font-semibold text-[#EEF0FF]"
             >
-              עסקים ראשונים במאגר
+              העסקים המקומיים שכבר קיבלו חותמת BY+
             </h2>
             <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
               {recentBusinesses.map((business) => (
@@ -724,14 +726,14 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                     id="founder-offer-title"
                     className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
                   >
-                    50 העסקים הראשונים נכנסים לפני כולם 🚀
+                    50 עסקים בלבד יפתחו את נבחרת המייסדים
                   </h2>
                 </div>
                 <div className="space-y-3 text-base leading-7 text-[#9DA3C8]">
                   <p>
-                    בשלב ההצטרפות המוקדמת, 50 העסקים הראשונים מבאר יעקב יקבלו
-                    תג “מצטרף ראשון”, עדיפות בהופעה בתקופת ההשקה, ואפשרות
-                    להוסיף הטבת פתיחה לתושבים.
+                    בתקופת ההשקה, 50 עסקים מקומיים שיעברו סינון ידני יקבלו
+                    חותמת איכות BY+, עדיפות בהופעה ואפשרות להציע הטבת פתיחה
+                    לתושבים.
                   </p>
                   <FounderProgressBanner
                     count={publishedFounderCount}
@@ -790,25 +792,25 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           <div className="space-y-5">
             <div className="space-y-3">
               <p className="text-sm font-semibold text-[#4F6FE8]">
-                שלב הצטרפות מוקדמת
+                נבחרת המייסדים נסגרת
               </p>
               <h2
                 id="join-title"
                 className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
               >
-                את מי כדאי לנו להוסיף למאגר?
+                מי ראוי להיכנס לנבחרת של באר יעקב?
               </h2>
               <p className="text-base leading-7 text-[#9DA3C8]">
-                חפשו את העסק או השירות שאתם צריכים — ואם הוא עדיין לא מופיע,
-                שלחו לנו המלצה. אנחנו כבר נדאג להכניס אותו.
+                העסקים באתר עוברים סינון ידני קפדני לפני פרסום. מכירים עסק
+                שחייב להיות פה? הגישו מועמדות או המליצו עליו.
               </p>
             </div>
 
             <div className="space-y-2 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 text-sm leading-7 text-[#9DA3C8]">
               <p className="font-semibold text-[#EEF0FF]">תושבים?</p>
               <p>
-                שלחו לנו המלצה על עסק, שירות או בעל מקצוע שחסר בעיר. הכל עובר
-                בדיקה ידנית לפני פרסום.
+                המליצו על עסק, שירות או בעל מקצוע שמגיע לו מקום בנבחרת המקומית.
+                כל מועמדות עוברת בדיקה ידנית לפני שהיא מקבלת חותמת BY+.
               </p>
             </div>
           </div>
@@ -1397,7 +1399,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="mx-auto w-fit rounded-full bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-70"
+                  className="w-full rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-5 py-3 text-base font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {loading ? "שולחים פרטים..." : "שלחו פרטים"}
                 </button>
@@ -1445,7 +1447,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             </p>
             <p className="text-base leading-8 text-[#9DA3C8]">
               המיזם אינו אתר רשמי של העירייה. עסקים מוצגים רק לאחר בדיקה
-              ואישור, כדי לשמור על מאגר שימושי ואמין.
+              ואישור, כדי לשמור על נבחרת מקומית שימושית ואמינה.
             </p>
             <p className="text-base leading-8 text-[#9DA3C8]">
               המטרה פשוטה: לחזק את הכלכלה המקומית ולחסוך לתושבים את החיפוש
@@ -1464,6 +1466,39 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         </section>
       </section>
     </main>
+  );
+}
+
+function CityPulseSection() {
+  return (
+    <section
+      className="border-b border-[rgba(99,108,200,0.14)] bg-[#0D0E1A] px-4 py-6 sm:px-8"
+      aria-labelledby="city-pulse-title"
+    >
+      <div className="by-city-pulse mx-auto grid w-full max-w-6xl gap-4 rounded-2xl border border-[rgba(79,111,232,0.24)] bg-gradient-to-l from-[rgba(79,111,232,0.24)] via-[#161728] to-[rgba(45,212,191,0.14)] p-5 shadow-[0_18px_50px_rgba(0,0,0,0.22)] md:grid-cols-[1fr_auto] md:items-center">
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-[#2DD4BF]">
+            הדופק של באר יעקב
+          </p>
+          <h2
+            id="city-pulse-title"
+            className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+          >
+            חמישי הגיע: 3 מקומות שווים לברוח אליהם בסוף השבוע
+          </h2>
+          <p className="max-w-2xl text-sm leading-7 text-[#C3C8E8]">
+            בקרוב: המלצות שבועיות, קופונים מקומיים ורעיונות לתושבים שרוצים לדעת
+            מה באמת קורה בעיר, לא רק למצוא בעל מקצוע ברגע האחרון.
+          </p>
+        </div>
+        <Link
+          href="#join-byplus"
+          className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.12)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+        >
+          המליצו על עסק לשבוע בעיר
+        </Link>
+      </div>
+    </section>
   );
 }
 
@@ -1533,7 +1568,7 @@ function findSuggestedCategoryForSearch(
  *   recently-published list once at least one founder business is live.
  * - "inline" variant renders a slim element used inside the pre-launch
  *   founder offer panel; in that state count is usually 0 and we frame
- *   it as "X מקומות פתוחים" rather than a tense "0 / 50".
+ *   it as an invitation to the founder cohort rather than a tense "0 / 50".
  */
 function FounderProgressBanner({
   count,
@@ -1548,20 +1583,20 @@ function FounderProgressBanner({
 
   const headline =
     safeCount === 0
-      ? `${FOUNDER_QUOTA} מקומות פתוחים למצטרפים ראשונים`
-      : `${safeCount} / ${FOUNDER_QUOTA} מצטרפים ראשונים כבר עלו`;
+      ? `נבחרת המייסדים נפתחה: ${FOUNDER_QUOTA} מקומות בלבד`
+      : `נבחרת המייסדים נסגרת. ${safeCount}/${FOUNDER_QUOTA} מקומות נתפסו`;
   const subline =
     safeCount === 0
-      ? "אתם יכולים להיות הראשונים לקבל תג “מצטרף ראשון”."
+      ? "העסקים הראשונים שיאושרו יקבלו חותמת איכות BY+ ונראות מייסדים."
       : remaining > 0
-        ? `נשארו ${remaining} מקומות.`
-        : "כל המקומות נסגרו.";
+        ? `נשארו ${remaining} מקומות לנבחרת העוגן.`
+        : "נבחרת המייסדים נסגרה.";
 
   if (variant === "inline") {
     return (
       <div
-        className="space-y-2 rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.06)] px-4 py-3"
-        aria-label="התקדמות מצטרפים ראשונים"
+        className="by-founder-progress space-y-2 rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.06)] px-4 py-3"
+        aria-label="התקדמות נבחרת המייסדים"
       >
         <div className="flex items-center justify-between gap-3 text-sm">
           <span className="font-semibold text-[#FBBF24]">{headline}</span>
@@ -1582,15 +1617,15 @@ function FounderProgressBanner({
 
   return (
     <section
-      className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.06)] p-4 shadow-[0_14px_30px_rgba(251,191,36,0.05)]"
-      aria-label="התקדמות מצטרפים ראשונים"
+      className="by-founder-progress rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.06)] p-4 shadow-[0_14px_30px_rgba(251,191,36,0.05)]"
+      aria-label="התקדמות נבחרת המייסדים"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <p className="text-sm font-semibold text-[#FBBF24]">{headline}</p>
           <p className="text-xs text-[#9DA3C8]">{subline}</p>
           <p className="text-xs text-[#5B6080]">
-            עסקים עולים בהדרגה רק אחרי בדיקה ידנית.
+            רק עסקים שעוברים סינון ידני מקבלים מקום בנבחרת.
           </p>
         </div>
         <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">

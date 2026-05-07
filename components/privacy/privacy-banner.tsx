@@ -41,7 +41,7 @@ export default function PrivacyBanner() {
       className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-2xl border border-[rgba(99,108,200,0.35)] bg-[#161728]/95 p-4 text-right shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:bottom-5 sm:flex sm:items-center sm:justify-between sm:gap-4"
     >
       <p className="text-sm leading-7 text-[#D7DBFF]">
-        אנחנו משתמשים במידע שתשלחו בטפסים כדי לחזור אליכם ולבנות את המאגר המקומי
+        אנחנו משתמשים במידע שתשלחו בטפסים כדי לחזור אליכם ולבנות את הנבחרת המקומית
         של BY+. האתר הוא יוזמה פרטית ועצמאית, לא אתר רשמי של העירייה.{" "}
         <Link
           href="/privacy"

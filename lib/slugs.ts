@@ -16,6 +16,13 @@ const HEBREW_WORD_OVERRIDES: Record<string, string | null> = {
   בעמ: null,
 };
 
+const MAX_SLUG_WORDS = 4;
+const MAX_SLUG_LENGTH = 56;
+const SLUG_FIXUPS: Record<string, string> = {
+  kvbi: "kobi",
+  klasik: "classic",
+};
+
 const HEBREW_LETTERS: Record<string, string> = {
   א: "a",
   ב: "b",
@@ -69,7 +76,7 @@ export function transliterateHebrewToLatin(input: string): string {
 function preprocessBusinessName(name: string): string {
   return name
     .replace(/\p{Extended_Pictographic}/gu, "")
-    .split(/\s[-–—]\s/)[0]
+    .split(/\s(?:-|–|—|\||\/)\s/)[0]
     .trim();
 }
 
@@ -79,6 +86,7 @@ export function createBusinessSlug(name: string): string {
     .split(/[\s\-_/.,:;()[\]{}"'“”׳״]+/)
     .map((word) => word.trim())
     .filter(Boolean)
+    .slice(0, MAX_SLUG_WORDS)
     .map((word) => {
       if (Object.prototype.hasOwnProperty.call(HEBREW_WORD_OVERRIDES, word)) {
         return HEBREW_WORD_OVERRIDES[word];
@@ -95,7 +103,14 @@ export function createBusinessSlug(name: string): string {
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
 
-  return base.length > 0 ? base : "business";
+  const fixedBase = base
+    .split("-")
+    .map((part) => SLUG_FIXUPS[part] ?? part)
+    .join("-")
+    .slice(0, MAX_SLUG_LENGTH)
+    .replace(/-+$/g, "");
+
+  return fixedBase.length > 0 ? fixedBase : "business";
 }
 
 export function ensureUniqueBusinessSlug(

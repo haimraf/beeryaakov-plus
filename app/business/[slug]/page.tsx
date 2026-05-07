@@ -72,7 +72,7 @@ export async function generateMetadata({
       name: business.name,
       category,
       serviceAreaLabel,
-      badge: business.is_founder_business ? "מצטרף ראשון" : "נבדק ידנית",
+      badge: business.is_founder_business ? "עסק מייסד" : "חותמת איכות BY+",
     }) ?? "/og.jpg";
 
   return {
@@ -185,14 +185,14 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   </span>
                   {business.is_founder_business ? (
                     <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-                      מצטרף ראשון
+                      עסק מייסד
                       {business.founder_position
                         ? ` · מקום #${business.founder_position}`
                         : ""}
                     </span>
                   ) : null}
                   <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
-                    נבדק ידנית
+                    חותמת איכות BY+
                   </span>
                   {availabilityBadge ? (
                     <span
