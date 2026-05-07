@@ -77,9 +77,10 @@ export default function PublishedBusinessCard({ business }: Props) {
   const detailPath = buildBusinessPath(business.slug);
   const updateDetailsPath = buildBusinessUpdateIntentPath(business.slug);
   const reportMistakePath = buildBusinessReportIntentPath(business.slug);
-  const compactDescription = getCompactDescription(business.description);
+  const sanitizedDescription = sanitizeDisplayText(business.description);
+  const compactDescription = getCompactDescription(sanitizedDescription);
   const hasLongDescription =
-    compactDescription.trim() !== business.description.trim();
+    compactDescription.trim() !== sanitizedDescription.trim();
   const lastUpdatedLabel = formatLastReviewedDate(
     business.last_reviewed_at ?? business.updated_at
   );
@@ -121,7 +122,7 @@ export default function PublishedBusinessCard({ business }: Props) {
               </span>
               {business.is_founder_business ? (
                 <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]">
-                  מייסדי BY+ · מקום #8 מתוך 50
+                  מייסדי BY+ · נבחרת ההשקה
                 </span>
               ) : null}
               <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
@@ -254,10 +255,10 @@ export default function PublishedBusinessCard({ business }: Props) {
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-3 py-2 text-[#2DD4BF] shadow-sm transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">🧭</span>
-                <span>ניווט</span>
+                <span>וויז</span>
               </TrackedLink>
             ) : null}
-            {googleMapsUrl !== null ? (
+            {googleMapsUrl !== null && wazeUrl === null ? (
               <TrackedLink
                 href={googleMapsUrl}
                 eventName="google_maps_click"
@@ -432,6 +433,13 @@ function formatLastReviewedDate(iso: string | null | undefined): string {
   }
 }
 
+function sanitizeDisplayText(value: string): string {
+  return value
+    .replace(/�/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function getCompactDescription(description: string): string {
   const normalized = description.trim();
   if (normalized.length <= 220) {
@@ -516,8 +524,10 @@ function getAvailabilityBadgeClass(tone: "open" | "closed" | "neutral" | "warnin
 
 
 function getSafeLocationLabel(location: string, serviceAreaBadge: string | null): string {
-  const cleaned = location.trim().replace(/�/g, "");
-  if (!cleaned || cleaned === "-") {
+  const cleaned = sanitizeDisplayText(location).replace(/^[,\-\s]+/, "");
+  const withoutPunctuation = cleaned.replace(/[\s,\-]/g, "");
+  const cityOnly = withoutPunctuation === "באריעקב";
+  if (!cleaned || cleaned === "-" || cityOnly) {
     return serviceAreaBadge ? "שירות באזור באר יעקב" : "בתיאום מראש";
   }
   return cleaned;
