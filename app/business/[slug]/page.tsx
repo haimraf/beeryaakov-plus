@@ -247,10 +247,13 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   BY+ Curated
                 </p>
                 <p className="mt-3 text-2xl font-black leading-tight text-white">
-                  כרטיס מקומי שנראה טוב כששולחים אותו.
+                  כרטיס מקומי, ייצוגי ונוח לשיתוף.
                 </p>
                 <p className="mt-3 text-sm leading-7 text-[#C8D0F2]">
-                  פרטי העסק נשמרים נקיים, מהירים ונוחים לשיתוף עם לקוחות ותושבים.
+                  כל פרטי העסק במקום אחד — נקי, מהיר ונגיש ללקוחות ולתושבי באר יעקב.
+                </p>
+                <p className="mt-4 text-xs font-semibold text-[#9EA8D3]">
+                  נבדק ידנית ב־BY+ · מיועד לשיתוף בקהילה המקומית
                 </p>
               </div>
             </div>
@@ -446,23 +449,24 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   <IconMark name="share" />
                 </div>
                 <h2 className="mt-4 text-2xl font-black leading-tight text-white">
-                  כרטיס BY+ מוכן לשיתוף
+                  הכרטיס מוכן לשיתוף
                 </h2>
                 <p className="mt-2 text-sm leading-7 text-[#D7FFF8]">
-                  שלחו ללקוחות, לסטטוס או לקבוצות.
+                  שלחו ללקוחות, העלו לסטטוס או שתפו בקבוצות כשמישהו מחפש המלצה.
                 </p>
                 <WhatsAppShareButton
                   businessName={business.name}
                   slug={business.slug}
                   businessId={business.id}
                   category={business.category}
+                  label="שתפו את הכרטיס"
                   className="mt-5 inline-flex w-full items-center justify-center rounded-2xl border border-[rgba(45,212,191,0.35)] bg-[#2DD4BF] px-5 py-3.5 text-sm font-black text-[#071018] transition hover:bg-[#5EEAD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18]"
                 />
               </section>
 
               <section className="rounded-3xl border border-[rgba(126,139,230,0.16)] bg-white/[0.035] p-4">
                 <h2 className="px-1 text-xs font-black uppercase tracking-[0.18em] text-[#7F89B5]">
-                  פעולות שקטות
+                  אפשרויות נוספות
                 </h2>
                 <div className="mt-3 grid gap-2">
                   <TrackedLink
@@ -473,7 +477,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     category={business.category}
                     className="rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 px-4 py-3 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
-                    דווחו על טעות
+                    דיווח על מידע שגוי
                   </TrackedLink>
                   <TrackedLink
                     href={buildBusinessUpdateIntentPath(business.slug)}
@@ -483,13 +487,13 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     category={business.category}
                     className="rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 px-4 py-3 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
-                    עדכון פרטים
+                    עדכון פרטי העסק
                   </TrackedLink>
                   <Link
                     href="#business-full-details"
                     className="rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 px-4 py-3 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   >
-                    פרטים מלאים
+                    הצגת פרטים מלאים
                   </Link>
                 </div>
               </section>
