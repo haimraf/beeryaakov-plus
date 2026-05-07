@@ -1,0 +1,188 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import PublishedBusinessCard from "@/components/home/published-business-card";
+import SiteFooter from "@/components/layout/site-footer";
+import SiteHeader from "@/components/layout/site-header";
+import PrivacyBanner from "@/components/privacy/privacy-banner";
+import { compareBusinessesByAvailability } from "@/lib/availability";
+import { fetchPublishedBusinesses } from "@/lib/businesses";
+import { getVisibleCategories } from "@/lib/categories";
+import { SITE_URL } from "@/lib/share-links";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const PAGE_PATH = "/businesses";
+const PAGE_TITLE = "עסקים בבאר יעקב | BY+ באר יעקב פלוס";
+const PAGE_DESCRIPTION =
+  "מדריך מקומי קצר ומעודכן לעסקים בבאר יעקב — שירותים מקומיים, כרטיסי עסק עם וואטסאפ, חיוג וניווט. כל עסק נבדק ידנית לפני פרסום.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    alternates: {
+      canonical: `${SITE_URL}${PAGE_PATH}`,
+    },
+    openGraph: {
+      title: PAGE_TITLE,
+      description: PAGE_DESCRIPTION,
+      url: PAGE_PATH,
+      images: [
+        {
+          url: "/og.jpg",
+          width: 1200,
+          height: 630,
+          alt: "BY+ באר יעקב פלוס",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: PAGE_TITLE,
+      description: PAGE_DESCRIPTION,
+      images: ["/og.jpg"],
+    },
+  };
+}
+
+export default async function BusinessesIndexPage() {
+  const businesses = (await fetchPublishedBusinesses())
+    .slice()
+    .sort(compareBusinessesByAvailability);
+  const categories = getVisibleCategories(businesses);
+  const hasBusinesses = businesses.length > 0;
+
+  return (
+    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+      <SiteHeader />
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-8 lg:py-10"
+      >
+        <nav
+          aria-label="פירורי לחם"
+          className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#9EA8D3]"
+        >
+          <Link
+            href="/"
+            className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5 transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+          >
+            BY+
+          </Link>
+          <span aria-hidden="true" className="text-[#626B96]">
+            /
+          </span>
+          <span className="rounded-full border border-[rgba(126,139,230,0.18)] bg-white/[0.035] px-3 py-1.5">
+            כל העסקים
+          </span>
+        </nav>
+
+        <section className="mb-7 space-y-4 rounded-3xl border border-[rgba(99,108,200,0.2)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] px-5 py-7 shadow-[0_22px_70px_rgba(0,0,0,0.32)] sm:px-8">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+            המדריך המקומי
+          </p>
+          <h1 className="text-3xl font-black leading-[1.08] text-white sm:text-4xl lg:text-5xl">
+            כל העסקים בבאר יעקב
+          </h1>
+          <p className="max-w-3xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
+            מדריך מקומי קצר, נקי ומעודכן לעסקים ושירותים בבאר יעקב — עם וואטסאפ,
+            חיוג, ניווט וכרטיסים נוחים לשיתוף.
+          </p>
+          <p className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-4 py-2 text-sm font-bold text-[#5EEAD4]">
+            כששואלים בקבוצה — שולחים כרטיס BY+.
+          </p>
+        </section>
+
+        {categories.length > 0 ? (
+          <section
+            aria-labelledby="businesses-categories-title"
+            className="mb-7 rounded-3xl border border-[rgba(126,139,230,0.18)] bg-white/[0.035] px-5 py-5 sm:px-7"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2
+                id="businesses-categories-title"
+                className="text-lg font-black text-white"
+              >
+                קטגוריות
+              </h2>
+              <p className="text-xs font-semibold text-[#9EA8D3]">
+                כל קטגוריה מובילה לעמוד ייעודי עם העסקים שבה.
+              </p>
+            </div>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {categories.map((category) => (
+                <li key={category.slug}>
+                  <Link
+                    href={`/category/${category.slug}`}
+                    className="inline-flex items-center gap-2 rounded-full border border-[rgba(126,139,230,0.24)] bg-[#0B1020]/64 px-3.5 py-2 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                  >
+                    <span>{category.name}</span>
+                    <span className="rounded-full bg-[rgba(79,111,232,0.18)] px-2 py-0.5 text-[11px] font-black text-[#AFC0FF]">
+                      {category.count}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {hasBusinesses ? (
+          <section aria-labelledby="businesses-list-title">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h2
+                id="businesses-list-title"
+                className="text-xl font-black text-white"
+              >
+                עסקים שעלו ל־BY+
+              </h2>
+              <p className="text-xs font-semibold text-[#9EA8D3]">
+                {businesses.length} עסקים פעילים · נבדקו ידנית לפני פרסום
+              </p>
+            </div>
+            <ul
+              aria-label="רשימת עסקים"
+              className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+            >
+              {businesses.map((business) => (
+                <li key={business.id}>
+                  <PublishedBusinessCard business={business} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <section className="rounded-3xl border border-[rgba(126,139,230,0.2)] bg-[#0B1020]/72 px-5 py-10 text-center">
+            <p className="text-lg font-bold text-[#EEF0FF]">
+              עסקים חדשים יעלו בקרוב.
+            </p>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-[#9EA8D3]">
+              אנחנו בונים את המדריך לאט וביד — כל עסק עובר בדיקה לפני שמתפרסם.
+            </p>
+          </section>
+        )}
+
+        <section
+          aria-labelledby="businesses-about-title"
+          className="mt-10 rounded-3xl border border-[rgba(126,139,230,0.18)] bg-white/[0.03] px-5 py-6 sm:px-7"
+        >
+          <h2
+            id="businesses-about-title"
+            className="text-lg font-black text-white"
+          >
+            למה BY+?
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-[#C8D0F2]">
+            BY+ נבנה כדי לעזור לתושבי באר יעקב למצוא מהר עסקים, נותני שירותים
+            ומקומות מקומיים — בלי רעש, בלי דירוגים מזויפים ובלי עומס מיותר. כל
+            כרטיס עסק מרכז את פרטי הקשר, הניווט והשיתוף במקום אחד.
+          </p>
+        </section>
+      </main>
+      <SiteFooter />
+      <PrivacyBanner />
+    </div>
+  );
+}
