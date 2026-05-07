@@ -317,20 +317,21 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
       <div className="by-business-card__footer flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
         <span>{lastUpdatedLabel}</span>
         <div className="w-full space-y-2 sm:w-auto">
-          <div className="rounded-xl border border-[rgba(34,230,210,0.35)] bg-[linear-gradient(135deg,rgba(20,184,166,0.12),rgba(99,102,241,0.14))] px-2.5 py-1.5 text-[11px] text-[#CCFFFA]"><span className="font-semibold text-[#22E6D2]">כרטיס BY+ מוכן לשיתוף</span> · שלחו ללקוחות, לסטטוס או לקבוצות.</div>
+          <div className="rounded-xl border border-[rgba(34,230,210,0.35)] bg-[linear-gradient(135deg,rgba(20,184,166,0.12),rgba(99,102,241,0.14))] px-2.5 py-1.5 text-[11px] text-[#CCFFFA]"><span className="font-semibold text-[#22E6D2]">כרטיס ה־BY+ מוכן לשיתוף</span> · שלחו ללקוחות, לסטטוס או לקבוצות.</div>
           <div className="flex flex-wrap items-center gap-2">
             <WhatsAppShareButton
               businessName={business.name}
               slug={business.slug}
               businessId={business.id}
               category={business.category}
+              label="שתפו את הכרטיס"
               className="font-medium text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
             />
             <Link
               href={detailPath}
               className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
             >
-              פרטים מלאים
+              הצגת פרטים מלאים
             </Link>
             <TrackedLink
               href={reportMistakePath}
@@ -340,7 +341,7 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
               category={business.category}
               className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
             >
-              דווחו על טעות
+              דיווח על מידע שגוי
             </TrackedLink>
             <TrackedLink
               href={updateDetailsPath}
@@ -350,7 +351,7 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
               category={business.category}
               className="font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
             >
-              עדכון פרטים
+              עדכון פרטי העסק
             </TrackedLink>
           </div>
         </div>

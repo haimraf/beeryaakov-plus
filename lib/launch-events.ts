@@ -10,6 +10,9 @@ export type LaunchEventName =
   | "website_click"
   | "social_click"
   | "share_business_click"
+  | "share_native_click"
+  | "copy_business_link_click"
+  | "copy_business_text_click"
   | "update_business_click"
   | "report_mistake_click"
   | "send_to_business_owner_click";
