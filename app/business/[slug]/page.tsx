@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import BusinessShareKit from "@/components/shared/business-share-kit";
 import WhatsAppShareButton from "@/components/shared/whatsapp-share-button";
 import LaunchEventOnView from "@/components/shared/launch-event-on-view";
 import TrackedLink from "@/components/shared/tracked-link";
@@ -454,13 +455,11 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 <p className="mt-2 text-sm leading-7 text-[#D7FFF8]">
                   שלחו ללקוחות, העלו לסטטוס או שתפו בקבוצות כשמישהו מחפש המלצה.
                 </p>
-                <WhatsAppShareButton
+                <BusinessShareKit
                   businessName={business.name}
                   slug={business.slug}
                   businessId={business.id}
                   category={business.category}
-                  label="שתפו את הכרטיס"
-                  className="mt-5 inline-flex w-full items-center justify-center rounded-2xl border border-[rgba(45,212,191,0.35)] bg-[#2DD4BF] px-5 py-3.5 text-sm font-black text-[#071018] transition hover:bg-[#5EEAD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18]"
                 />
               </section>
 
