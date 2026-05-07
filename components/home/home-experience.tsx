@@ -496,6 +496,15 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 ))}
               </ul>
             </div>
+            <div className="by-fade-up-3 grid grid-cols-[auto_1fr] items-center gap-3 rounded-2xl border border-[rgba(245,196,81,0.36)] bg-[linear-gradient(140deg,rgba(38,27,6,0.5),rgba(17,24,39,0.66))] px-4 py-3">
+              <div className="rounded-xl border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-3 py-2 text-center">
+                <p className="text-xl font-black text-[#F5C451]">{publishedFounderCount}/{FOUNDER_QUOTA}</p>
+                <p className="text-[11px] text-[#D8C187]">נבחרת המייסדים</p>
+              </div>
+              <p className="text-sm leading-6 text-[#C8CEDA]">
+                התקדמות אמיתית של עסקים שאושרו ידנית. בלי נתונים מנופחים ובלי רעש.
+              </p>
+            </div>
           </div>
 
           <div className="by-fade-up-2 space-y-5 rounded-3xl border border-[rgba(99,102,241,0.42)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(9,13,31,0.92))] p-5 shadow-[0_30px_80px_rgba(5,9,20,0.62)] backdrop-blur-2xl">

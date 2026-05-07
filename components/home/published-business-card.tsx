@@ -106,7 +106,7 @@ export default function PublishedBusinessCard({ business }: Props) {
         className={`by-business-card__stripe absolute inset-x-0 top-0 h-[3px] ${accent.gradientStripe}`}
       />
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         <div className="flex items-start gap-3">
           <div
             aria-hidden="true"
@@ -169,6 +169,7 @@ export default function PublishedBusinessCard({ business }: Props) {
         ) : null}
 
         {location.length > 0 || hoursDisplay.length > 0 ? (
+          <div className="rounded-xl border border-[rgba(99,108,200,0.2)] bg-[rgba(8,17,34,0.35)] p-3">
           <dl className="by-business-card__meta space-y-1.5 text-sm text-[#9DA3C8]">
             {location.length > 0 ? (
               <div className="flex items-start gap-2">
@@ -183,6 +184,7 @@ export default function PublishedBusinessCard({ business }: Props) {
               </div>
             ) : null}
           </dl>
+          </div>
         ) : null}
         {serviceModeText ? (
           <p className="text-xs leading-5 text-[#9DA3C8]">
@@ -213,7 +215,7 @@ export default function PublishedBusinessCard({ business }: Props) {
       social.length > 0 ||
       wazeUrl !== null ||
       googleMapsUrl !== null ? (
-        <div className="space-y-3">
+        <div className="space-y-3 border-t border-[rgba(99,108,200,0.2)] pt-3">
           <p className="text-[11px] font-semibold tracking-[0.15em] text-[#94A3B8]">פעולות מהירות</p>
           <div className="by-business-card__actions grid grid-cols-2 gap-2 text-sm font-medium sm:grid-cols-3">
             {whatsapp.length > 0 ? (
