@@ -65,7 +65,7 @@ export default function SiteFooter() {
                 target="_blank"
                 rel="noreferrer noopener"
                 aria-label="עמוד הפייסבוק של באר יעקב פלוס"
-                className="mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(157,163,200,0.16)] text-[#5B6080] transition hover:border-[rgba(157,163,200,0.35)] hover:bg-[rgba(157,163,200,0.06)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                className="mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(157,163,200,0.16)] text-[#5B6080] transition hover:border-[rgba(24,119,242,0.55)] hover:bg-[rgba(24,119,242,0.10)] hover:text-[#1877F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
               >
                 <FacebookIcon className="h-4 w-4" />
               </a>

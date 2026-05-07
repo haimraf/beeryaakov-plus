@@ -1397,7 +1397,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-5 py-3 text-base font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-70"
+                  className="mx-auto w-fit rounded-full bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-6 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {loading ? "שולחים פרטים..." : "שלחו פרטים"}
                 </button>
