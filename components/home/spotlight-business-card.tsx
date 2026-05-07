@@ -137,7 +137,7 @@ export default function SpotlightBusinessCard({ business }: Props) {
             href="/businesses"
             className="ms-auto text-xs font-medium text-[#94A3B8] underline decoration-[rgba(148,163,184,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
-            כל העסקים ←
+            לכל העסקים
           </Link>
         </div>
       </div>
