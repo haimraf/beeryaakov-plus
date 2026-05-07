@@ -7,7 +7,10 @@ import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import { compareBusinessesByAvailability } from "@/lib/availability";
 import { fetchPublishedBusinesses } from "@/lib/businesses";
-import { getVisibleCategories } from "@/lib/categories";
+import {
+  getAdditionalBusinessCategories,
+  getVisibleCategories,
+} from "@/lib/categories";
 import { SITE_URL } from "@/lib/share-links";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +55,8 @@ export default async function BusinessesIndexPage() {
     .slice()
     .sort(compareBusinessesByAvailability);
   const categories = getVisibleCategories(businesses);
+  const additionalCategories = getAdditionalBusinessCategories(businesses);
+  const totalCategoryCount = categories.length + additionalCategories.length;
   const hasBusinesses = businesses.length > 0;
 
   return (
@@ -95,7 +100,7 @@ export default async function BusinessesIndexPage() {
           </p>
         </section>
 
-        {categories.length > 0 ? (
+        {categories.length > 0 || additionalCategories.length > 0 ? (
           <section
             aria-labelledby="businesses-categories-title"
             className="mb-7 rounded-3xl border border-[rgba(126,139,230,0.18)] bg-white/[0.035] px-5 py-5 sm:px-7"
@@ -111,21 +116,45 @@ export default async function BusinessesIndexPage() {
                 כל קטגוריה מובילה לעמוד ייעודי עם העסקים שבה.
               </p>
             </div>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {categories.map((category) => (
-                <li key={category.slug}>
-                  <Link
-                    href={`/category/${category.slug}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-[rgba(126,139,230,0.24)] bg-[#0B1020]/64 px-3.5 py-2 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                  >
-                    <span>{category.name}</span>
-                    <span className="rounded-full bg-[rgba(79,111,232,0.18)] px-2 py-0.5 text-[11px] font-black text-[#AFC0FF]">
-                      {category.count}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {categories.length > 0 ? (
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {categories.map((category) => (
+                  <li key={category.slug}>
+                    <Link
+                      href={`/category/${category.slug}`}
+                      className="inline-flex items-center gap-2 rounded-full border border-[rgba(126,139,230,0.24)] bg-[#0B1020]/64 px-3.5 py-2 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    >
+                      <span>{category.name}</span>
+                      <span className="rounded-full bg-[rgba(79,111,232,0.18)] px-2 py-0.5 text-[11px] font-black text-[#AFC0FF]">
+                        {category.count}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {additionalCategories.length > 0 ? (
+              <div className="mt-5 border-t border-[rgba(126,139,230,0.14)] pt-4">
+                <p className="text-xs font-semibold text-[#9EA8D3]">
+                  קטגוריות נוספות שעלו מהעסקים במאגר
+                </p>
+                <ul
+                  aria-label="קטגוריות נוספות"
+                  className="mt-3 flex flex-wrap gap-2"
+                >
+                  {additionalCategories.map((category) => (
+                    <li key={category.name}>
+                      <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-[rgba(126,139,230,0.28)] bg-white/[0.025] px-3.5 py-2 text-sm font-semibold text-[#9EA8D3]">
+                        <span>{category.name}</span>
+                        <span className="rounded-full bg-[rgba(79,111,232,0.14)] px-2 py-0.5 text-[11px] font-black text-[#AFC0FF]">
+                          {category.count}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </section>
         ) : null}
 
@@ -139,7 +168,8 @@ export default async function BusinessesIndexPage() {
                 עסקים שעלו ל־BY+
               </h2>
               <p className="text-xs font-semibold text-[#9EA8D3]">
-                {businesses.length} עסקים פעילים · נבדקו ידנית לפני פרסום
+                {businesses.length} עסקים פעילים · {totalCategoryCount} תחומים
+                במאגר · נבדקו ידנית לפני פרסום
               </p>
             </div>
             <ul
