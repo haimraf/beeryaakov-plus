@@ -27,10 +27,10 @@ export default function SearchForm({
     Boolean(selectedCategoryLabel);
 
   return (
-    <form className="space-y-5" onSubmit={(event) => event.preventDefault()} role="search">
+    <form className="space-y-6" onSubmit={(event) => event.preventDefault()} role="search">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
-          <label className="block text-base font-semibold text-[#EEF0FF]" htmlFor="byplus-search">
+          <label className="block text-lg font-black text-[#F8FAFC]" htmlFor="byplus-search">
             מי ראוי להיכנס לנבחרת של באר יעקב?
           </label>
           <span className="rounded-full border border-[rgba(34,230,210,0.38)] bg-[linear-gradient(135deg,rgba(20,184,166,0.24),rgba(99,102,241,0.2))] px-3 py-1 text-xs font-semibold text-[#CCFFFA] shadow-[0_10px_30px_rgba(20,184,166,0.2)]">
@@ -43,14 +43,15 @@ export default function SearchForm({
         </p>
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-[rgba(99,102,241,0.38)] bg-[linear-gradient(150deg,rgba(13,22,43,0.92),rgba(18,30,58,0.82))] px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_45px_rgba(5,9,20,0.45)] backdrop-blur-xl transition focus-within:-translate-y-0.5 focus-within:border-[#22E6D2] focus-within:ring-2 focus-within:ring-[rgba(34,230,210,0.3)]">
+      <div className="group relative flex items-center gap-3 rounded-2xl border border-[rgba(99,102,241,0.38)] bg-[linear-gradient(150deg,rgba(13,22,43,0.92),rgba(18,30,58,0.82))] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_45px_rgba(5,9,20,0.45)] backdrop-blur-xl transition focus-within:-translate-y-0.5 focus-within:border-[#22E6D2] focus-within:ring-2 focus-within:ring-[rgba(34,230,210,0.3)]">
+        <span className="pointer-events-none absolute inset-y-2 right-3 w-px bg-gradient-to-b from-transparent via-[rgba(99,102,241,0.45)] to-transparent" />
         <input
           id="byplus-search"
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="לדוגמה: קפה, טכנאי מזגנים, אופטיקה, פילאטיס..."
-          className="min-w-0 flex-1 bg-transparent text-base text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-lg text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none"
         />
 
         {query ? (
