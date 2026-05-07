@@ -45,7 +45,7 @@ export default function SiteFooter() {
             <div className="flex flex-col gap-4">
               <Link
                 href="/"
-                className="flex w-fit items-center rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition hover:-translate-y-0.5 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(99,108,200,0.2)] dark:bg-[#15162A] dark:focus:ring-offset-[#111220]"
+                className="flex w-fit items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition hover:-translate-y-0.5 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(99,108,200,0.2)] dark:bg-[#15162A] dark:focus:ring-offset-[#111220]"
                 aria-label="BY+ - חזרה לעמוד הבית"
               >
                 <Image
@@ -56,6 +56,10 @@ export default function SiteFooter() {
                   className="h-8 w-auto opacity-95 dark:opacity-90"
                   style={{ width: "auto" }}
                 />
+
+                <span className="hidden text-sm font-black text-slate-900 dark:text-[#EEF0FF] sm:inline">
+                  באר יעקב פלוס
+                </span>
               </Link>
 
               <div>
@@ -63,30 +67,25 @@ export default function SiteFooter() {
                   התשובה שלכם ב־10 שניות.
                 </p>
                 <p className="mt-1 text-xs font-medium text-slate-500 dark:text-[#7F86B3]">
-                  באר יעקב פלוס — מאגר מקומי שנבנה בזהירות, לאט ונכון.
+                  מאגר מקומי שנבנה בזהירות, לאט ונכון.
                 </p>
               </div>
 
               <p className="max-w-sm text-xs leading-6 text-slate-500 dark:text-[#5B6080]">
-                BY+ הוא מיזם פרטי ועצמאי, לא אתר רשמי של עיריית באר יעקב.
-                המאגר נבנה בהדרגה, ועסקים יוצגו רק לאחר בדיקה ואישור.
+                BY+ הוא מיזם פרטי ועצמאי, לא אתר רשמי של עיריית באר יעקב. המאגר נבנה
+                בהדרגה, ועסקים יוצגו רק לאחר בדיקה ואישור.
               </p>
 
-              <div className="flex items-center gap-2">
-                <a
-                  href={FACEBOOK_URL}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  aria-label="עמוד הפייסבוק של באר יעקב פלוס"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:-translate-y-0.5 hover:border-[rgba(24,119,242,0.45)] hover:bg-[rgba(24,119,242,0.08)] hover:text-[#1877F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(157,163,200,0.16)] dark:bg-[#15162A] dark:text-[#5B6080] dark:hover:border-[rgba(24,119,242,0.55)] dark:hover:bg-[rgba(24,119,242,0.10)] dark:hover:text-[#1877F2] dark:focus:ring-offset-[#111220]"
-                >
-                  <FacebookIcon className="h-4 w-4" />
-                </a>
-
-                <span className="text-xs text-slate-400 dark:text-[#5B6080]">
-                  עקבו אחרי העדכונים המקומיים
-                </span>
-              </div>
+              <a
+                href={FACEBOOK_URL}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="עמוד הפייסבוק של באר יעקב פלוס"
+                className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:border-[rgba(24,119,242,0.45)] hover:bg-[rgba(24,119,242,0.08)] hover:text-[#1877F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(157,163,200,0.16)] dark:bg-[#15162A] dark:text-[#9DA3C8] dark:hover:border-[rgba(24,119,242,0.55)] dark:hover:bg-[rgba(24,119,242,0.10)] dark:hover:text-[#1877F2] dark:focus:ring-offset-[#111220]"
+              >
+                <FacebookIcon className="h-4 w-4" />
+                <span>עקבו בפייסבוק</span>
+              </a>
             </div>
 
             <nav aria-label="ניווט מהיר" className="flex flex-col gap-4">

@@ -57,7 +57,7 @@ export default function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-full px-4 py-2 font-semibold text-slate-600 transition hover:bg-[#EEF2FF] hover:text-[#4F6FE8] hover:shadow-sm dark:text-[#9DA3C8] dark:hover:bg-[rgba(79,111,232,0.14)] dark:hover:text-[#EEF0FF] dark:hover:shadow-none"
+              className="rounded-full px-4 py-2 font-semibold text-slate-600 transition hover:bg-[rgba(79,111,232,0.10)] hover:text-[#4F6FE8] hover:shadow-sm dark:text-[#9DA3C8] dark:hover:bg-[rgba(79,111,232,0.16)] dark:hover:text-[#EEF0FF] dark:hover:shadow-none"
             >
               {link.label}
             </Link>

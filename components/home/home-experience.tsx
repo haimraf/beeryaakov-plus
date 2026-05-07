@@ -475,10 +475,12 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 BY+ הוא הפורטל המקומי והעצמאי החדש של העיר. המטרה שלנו פשוטה:
                 לאפשר לכם למצוא כל עסק, שירות או בעל מקצוע בבאר יעקב במהירות שיא.
               </p>
-              <p className="by-fade-up-3 max-w-xl rounded-2xl border border-amber-300/45 bg-amber-50 px-4 py-3 text-sm font-medium leading-7 text-amber-700 shadow-sm dark:border-[rgba(251,191,36,0.25)] dark:bg-[rgba(251,191,36,0.08)] dark:text-[#FBBF24]">
-                נבחרת העסקים של BY+ נבנית בקפידה — כל עסק שמופיע כאן עבר
-                סינון ידני וקיבל חותמת איכות מקומית לפני הפרסום.
-              </p>
+              <div className="by-fade-up-3 max-w-xl rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-sm leading-7 text-slate-600 shadow-sm backdrop-blur dark:border-[rgba(45,212,191,0.22)] dark:bg-[rgba(45,212,191,0.07)] dark:text-[#C3C8E8]">
+                <span className="font-semibold text-slate-900 dark:text-[#2DD4BF]">
+                  נפתח בהדרגה:
+                </span>{" "}
+                קודם איכות, אחר כך כמות. עסקים מוצגים באתר רק לאחר בדיקה ואישור.
+              </div>
             </div>
 
             <ul
@@ -571,8 +573,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                     key={category.slug}
                     href={`/category/${category.slug}`}
                     className={`rounded-full border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] ${isActive
-                        ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
-                        : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
+                      ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
+                      : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
                       }`}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -1395,13 +1397,15 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                   </span>
                 </label>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="mx-auto flex w-fit items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-6 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-70 dark:focus:ring-offset-[#1C1E33]"
-                >
-                  {loading ? "שולחים פרטים..." : "שלחו פרטים"}
-                </button>
+                <div className="flex justify-center pt-1">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="inline-flex w-fit items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-7 py-2.5 text-sm font-black text-white shadow-[0_12px_30px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 dark:focus:ring-offset-[#1C1E33]"
+                  >
+                    {loading ? "שולחים פרטים..." : "שלחו פרטים"}
+                  </button>
+                </div>
 
                 {joinNotice ? (
                   <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
@@ -1471,36 +1475,38 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 function CityPulseSection() {
   return (
     <section
-      className="border-y border-slate-200 bg-white px-4 py-6 transition-colors dark:border-[rgba(99,108,200,0.14)] dark:bg-[#0D0E1A] sm:px-8"
+      className="border-b border-slate-200 bg-slate-50 px-4 py-6 transition-colors dark:border-[rgba(99,108,200,0.14)] dark:bg-[#0D0E1A] sm:px-8"
       aria-labelledby="city-pulse-title"
     >
-      <div className="by-city-pulse mx-auto grid w-full max-w-6xl gap-4 rounded-3xl border border-indigo-100 bg-gradient-to-l from-indigo-50 via-white to-teal-50 p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] transition-colors dark:border-[rgba(79,111,232,0.24)] dark:bg-gradient-to-l dark:from-[rgba(79,111,232,0.24)] dark:via-[#161728] dark:to-[rgba(45,212,191,0.14)] dark:shadow-[0_18px_50px_rgba(0,0,0,0.22)] md:grid-cols-[1fr_auto] md:items-center">
+      <div className="mx-auto grid w-full max-w-6xl gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_50px_rgba(15,23,42,0.06)] transition-colors dark:border-[rgba(79,111,232,0.24)] dark:bg-gradient-to-l dark:from-[rgba(79,111,232,0.24)] dark:via-[#161728] dark:to-[rgba(45,212,191,0.14)] dark:shadow-[0_18px_50px_rgba(0,0,0,0.22)] md:grid-cols-[1fr_auto] md:items-center">
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-[#2DD4BF]">
+          <p className="text-sm font-black text-[#4F6FE8] dark:text-[#2DD4BF]">
             הדופק של באר יעקב
           </p>
+
           <h2
             id="city-pulse-title"
-            className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+            className="text-2xl font-black leading-tight text-slate-950 dark:text-[#EEF0FF]"
           >
-            חמישי הגיע: 3 מקומות שווים לברוח אליהם בסוף השבוע
+            בקרוב: עדכונים, המלצות והזדמנויות מקומיות במקום אחד
           </h2>
+
           <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-[#C3C8E8]">
-            בקרוב: המלצות שבועיות, קופונים מקומיים ורעיונות לתושבים שרוצים לדעת
-            מה באמת קורה בעיר, לא רק למצוא בעל מקצוע ברגע האחרון.
+            BY+ נבנה לא רק כדי למצוא עסק ברגע האחרון, אלא גם כדי לעזור לתושבים
+            לגלות מה קורה בעיר — עסקים חדשים, הטבות, המלצות ועדכונים מקומיים.
           </p>
         </div>
+
         <Link
           href="#join-byplus"
-          className="inline-flex justify-center rounded-2xl border border-teal-300/60 bg-teal-50 px-4 py-2.5 text-sm font-black text-teal-700 transition hover:-translate-y-0.5 hover:bg-teal-100 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(45,212,191,0.35)] dark:bg-[rgba(45,212,191,0.12)] dark:text-[#2DD4BF] dark:hover:bg-[rgba(45,212,191,0.18)] dark:focus:ring-offset-[#161728]"
+          className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-2.5 text-sm font-semibold text-[#0F766E] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#2DD4BF] dark:focus:ring-offset-[#161728]"
         >
-          המליצו על עסק לשבוע בעיר
+          המליצו על עסק מקומי
         </Link>
       </div>
     </section>
   );
 }
-
 function NewThisWeekCard({ business }: { business: BusinessRow }) {
   return (
     <Link
