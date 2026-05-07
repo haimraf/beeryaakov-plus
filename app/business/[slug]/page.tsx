@@ -147,11 +147,24 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     business.last_reviewed_at ?? business.updated_at
   );
   const jsonLd = buildBusinessJsonLd(business);
+  const description =
+    sanitizeDisplayText(business.description) ||
+    "פרטים נוספים יעודכנו לאחר בדיקה נוספת.";
+  const navigateUrl = wazeUrl ?? googleMapsUrl;
+  const navigateEventName = wazeUrl ? "waze_click" : "google_maps_click";
+  const statusLabel =
+    availabilityBadge?.label ??
+    (shouldShowHours ? hours : "זמינות תתעדכן לאחר בדיקה נוספת");
+  const serviceMethod =
+    serviceModeText ||
+    (isServiceAreaBusiness ? "שירות לתושבי באר יעקב" : "שירות מקומי");
+  const phoneInfo = phone || (whatsapp ? "זמין בוואטסאפ" : "לא פורסם");
+  const showLegacyDetailLayout = false;
 
   return (
-    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+    <div className="min-h-screen bg-[#070A14] text-right text-[#F7F8FF]">
       <SiteHeader />
-      <main id="main-content" className="mx-auto w-full max-w-5xl px-4 py-7 sm:px-8 lg:py-10">
+      <main id="main-content" className="relative mx-auto w-full max-w-6xl overflow-hidden px-4 py-7 sm:px-8 lg:py-10">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -165,7 +178,328 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
           category={business.category}
         />
 
-        <div className="mb-5">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(circle_at_22%_18%,rgba(139,92,246,0.2),transparent_18rem),radial-gradient(circle_at_84%_4%,rgba(45,212,191,0.14),transparent_20rem)]" />
+
+        <article className="by-fade-up overflow-hidden rounded-[2rem] border border-[rgba(126,139,230,0.22)] bg-[linear-gradient(145deg,rgba(20,24,43,0.94),rgba(9,12,25,0.98)_62%,rgba(15,18,36,0.96))] shadow-[0_28px_90px_rgba(0,0,0,0.42)] backdrop-blur-xl">
+          <section className="relative overflow-hidden px-5 pb-6 pt-5 sm:px-8 sm:pb-8 lg:px-10 lg:pt-8">
+            <div aria-hidden="true" className="absolute left-[-8rem] top-[-9rem] h-72 w-72 rounded-full bg-[rgba(139,92,246,0.24)] blur-3xl" />
+            <div aria-hidden="true" className="absolute bottom-[-10rem] right-[-8rem] h-72 w-72 rounded-full bg-[rgba(45,212,191,0.12)] blur-3xl" />
+
+            <div className="relative z-10 flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+              <div className="min-w-0">
+                <nav aria-label="פירורי לחם" className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#9EA8D3]">
+                  <Link
+                    href="/"
+                    className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5 transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                  >
+                    BY+
+                  </Link>
+                  <span aria-hidden="true" className="text-[#626B96]">/</span>
+                  <span className="rounded-full border border-[rgba(126,139,230,0.18)] bg-white/[0.035] px-3 py-1.5">
+                    {business.category}
+                  </span>
+                </nav>
+
+                <div className="mb-5 flex flex-wrap gap-2">
+                  {business.is_founder_business ? (
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(251,191,36,0.38)] bg-[rgba(251,191,36,0.11)] px-3 py-1.5 text-xs font-bold text-[#F8C95A] shadow-[0_0_22px_rgba(251,191,36,0.12)]">
+                      <IconMark name="spark" />
+                      מייסדי BY+ · נבחרת ההשקה
+                    </span>
+                  ) : null}
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(45,212,191,0.34)] bg-[rgba(45,212,191,0.09)] px-3 py-1.5 text-xs font-bold text-[#5EEAD4]">
+                    <IconMark name="seal" />
+                    חותמת איכות BY+
+                  </span>
+                  {serviceAreaBadge ? (
+                    <span className="inline-flex items-center rounded-full border border-[rgba(126,139,230,0.3)] bg-white/[0.04] px-3 py-1.5 text-xs font-bold text-[#AFC0FF]">
+                      {serviceAreaBadge}
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-[#516CF0] via-[#8B5CF6] to-[#2DD4BF] text-3xl font-black text-white shadow-[0_18px_34px_rgba(79,111,232,0.28)] sm:h-20 sm:w-20 sm:text-4xl">
+                    {getBusinessInitial(business.name)}
+                  </div>
+                  <div className="min-w-0">
+                    <h1 className="text-4xl font-black leading-[1.08] text-white sm:text-5xl lg:text-6xl">
+                      {business.name}
+                    </h1>
+                    <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-8 text-[#C8D0F2] sm:text-lg">
+                      {description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 inline-flex max-w-full items-center gap-2 rounded-2xl border border-[rgba(126,139,230,0.2)] bg-[#0B1020]/70 px-4 py-3 text-sm font-bold text-[#DDE3FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+                  {availabilityBadge?.tone === "open" ? (
+                    <span aria-hidden="true" className="by-livedot" />
+                  ) : (
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#F8C95A]" />
+                  )}
+                  <span className="truncate">{statusLabel}</span>
+                </div>
+              </div>
+
+              <div className="rounded-3xl border border-[rgba(251,191,36,0.22)] bg-[linear-gradient(155deg,rgba(251,191,36,0.12),rgba(255,255,255,0.035)_42%,rgba(139,92,246,0.09))] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F8C95A]">
+                  BY+ Curated
+                </p>
+                <p className="mt-3 text-2xl font-black leading-tight text-white">
+                  כרטיס מקומי שנראה טוב כששולחים אותו.
+                </p>
+                <p className="mt-3 text-sm leading-7 text-[#C8D0F2]">
+                  פרטי העסק נשמרים נקיים, מהירים ונוחים לשיתוף עם לקוחות ותושבים.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="grid gap-3 border-y border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 p-4 sm:grid-cols-3 sm:p-5">
+            {whatsapp ? (
+              <TrackedLink
+                href={buildBusinessWhatsappContactUrl(whatsapp, business.name)}
+                eventName="whatsapp_click"
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex min-h-24 items-center gap-3 rounded-2xl border border-[rgba(45,212,191,0.36)] bg-[linear-gradient(135deg,rgba(45,212,191,0.22),rgba(45,212,191,0.08))] px-4 py-4 text-right text-white shadow-[0_16px_34px_rgba(45,212,191,0.12)] transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.78)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#2DD4BF] text-[#071018]">
+                  <IconMark name="whatsapp" />
+                </span>
+                <span>
+                  <span className="block text-lg font-black">WhatsApp</span>
+                  <span className="block text-sm font-semibold text-[#D7FFF8]">שליחת הודעה מהירה</span>
+                </span>
+              </TrackedLink>
+            ) : (
+              <PremiumUnavailableAction icon="whatsapp" title="WhatsApp" note="לא פורסם וואטסאפ" />
+            )}
+
+            {phone ? (
+              <TrackedLink
+                href={`tel:${phone}`}
+                eventName="phone_click"
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
+                className="group flex min-h-24 items-center gap-3 rounded-2xl border border-[rgba(126,139,230,0.34)] bg-white/[0.055] px-4 py-4 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(175,192,255,0.72)] hover:bg-white/[0.075] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#0A1021]">
+                  <IconMark name="phone" />
+                </span>
+                <span>
+                  <span className="block text-lg font-black">חיוג</span>
+                  <span className="block text-sm font-semibold text-[#C8D0F2]">שיחה ישירה לעסק</span>
+                </span>
+              </TrackedLink>
+            ) : (
+              <PremiumUnavailableAction icon="phone" title="חיוג" note="לא פורסם טלפון" />
+            )}
+
+            {navigateUrl ? (
+              <TrackedLink
+                href={navigateUrl}
+                eventName={navigateEventName}
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex min-h-24 items-center gap-3 rounded-2xl border border-[rgba(139,92,246,0.38)] bg-[linear-gradient(135deg,rgba(139,92,246,0.2),rgba(79,111,232,0.08))] px-4 py-4 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(196,181,253,0.74)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#8B5CF6] text-white">
+                  <IconMark name="navigate" />
+                </span>
+                <span>
+                  <span className="block text-lg font-black">ניווט</span>
+                  <span className="block text-sm font-semibold text-[#DED7FF]">פתיחה במפה</span>
+                </span>
+              </TrackedLink>
+            ) : (
+              <PremiumUnavailableAction icon="navigate" title="ניווט" note="כתובת תתעדכן בהמשך" />
+            )}
+          </section>
+
+          <section className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="space-y-5">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <PremiumInfoTile icon="pin" label={locationLabel} value={location || "בתיאום מראש"} />
+                <PremiumInfoTile icon="phone" label="טלפון" value={phoneInfo} />
+                <PremiumInfoTile icon="clock" label="עודכן לאחרונה" value={lastUpdated} />
+                <PremiumInfoTile icon="service" label="אופן שירות" value={serviceMethod} />
+              </div>
+
+              <section
+                id="business-full-details"
+                className="rounded-3xl border border-[rgba(126,139,230,0.18)] bg-white/[0.035] p-5"
+                aria-labelledby="business-full-details-title"
+              >
+                <h2 id="business-full-details-title" className="text-xl font-black text-white">
+                  פרטים מלאים
+                </h2>
+                <div className="mt-4 grid gap-4">
+                  {isServiceAreaBusiness ? (
+                    <div className="rounded-2xl border border-[rgba(79,111,232,0.24)] bg-[rgba(79,111,232,0.08)] px-4 py-3">
+                      <h3 className="text-sm font-bold text-white">שירות לתושבי באר יעקב</h3>
+                      <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
+                        העסק אינו בהכרח ממוקם בבאר יעקב, אך נותן שירות גם לתושבי העיר.
+                      </p>
+                      {business.service_area_note?.trim() ? (
+                        <p className="mt-2 text-sm leading-7 text-[#AEB7DA]">
+                          {business.service_area_note.trim()}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  {structuredHoursRows.length > 0 ? (
+                    <section
+                      className="rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 px-4 py-3"
+                      aria-labelledby="weekly-hours-title"
+                    >
+                      <h3 id="weekly-hours-title" className="text-sm font-bold text-white">
+                        שעות שבועיות
+                      </h3>
+                      <dl className="mt-2 grid gap-1 text-sm leading-7 text-[#AEB7DA]">
+                        {structuredHoursRows.map((row) => (
+                          <div key={row.key} className="flex justify-between gap-3">
+                            <dt className="font-bold text-[#EEF0FF]">{row.label}</dt>
+                            <dd>{row.text}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </section>
+                  ) : null}
+
+                  {shouldShowHours ? (
+                    <p className="rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
+                      {hours}
+                    </p>
+                  ) : null}
+
+                  {shouldShowAvailabilityNote ? (
+                    <p className="rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
+                      {availabilityNote}
+                    </p>
+                  ) : null}
+
+                  {isRegularHoursMissingStructured ? (
+                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
+                      שעות מובנות טרם הוגדרו. יש לוודא זמינות מול העסק לפני ההגעה.
+                    </p>
+                  ) : shouldShowHours || structuredHoursRows.length > 0 ? (
+                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
+                      יש לוודא זמינות מול העסק לפני ההגעה.
+                    </p>
+                  ) : null}
+
+                  {benefit ? (
+                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
+                      הטבת השקה: {benefit}
+                    </p>
+                  ) : null}
+
+                  {(website || social) ? (
+                    <div className="flex flex-wrap gap-2">
+                      {website ? (
+                        <TrackedLink
+                          href={website}
+                          eventName="website_click"
+                          businessId={business.id}
+                          businessSlug={business.slug}
+                          category={business.category}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-full border border-[rgba(126,139,230,0.24)] bg-white/[0.04] px-4 py-2 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        >
+                          אתר העסק
+                        </TrackedLink>
+                      ) : null}
+                      {social ? (
+                        <TrackedLink
+                          href={social}
+                          eventName="social_click"
+                          businessId={business.id}
+                          businessSlug={business.slug}
+                          category={business.category}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-full border border-[rgba(126,139,230,0.24)] bg-white/[0.04] px-4 py-2 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        >
+                          רשת חברתית
+                        </TrackedLink>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              </section>
+            </div>
+
+            <aside className="space-y-4">
+              <section className="rounded-3xl border border-[rgba(45,212,191,0.28)] bg-[linear-gradient(155deg,rgba(45,212,191,0.13),rgba(255,255,255,0.04)_48%,rgba(79,111,232,0.1))] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2DD4BF] text-[#071018]">
+                  <IconMark name="share" />
+                </div>
+                <h2 className="mt-4 text-2xl font-black leading-tight text-white">
+                  כרטיס BY+ מוכן לשיתוף
+                </h2>
+                <p className="mt-2 text-sm leading-7 text-[#D7FFF8]">
+                  שלחו ללקוחות, לסטטוס או לקבוצות.
+                </p>
+                <WhatsAppShareButton
+                  businessName={business.name}
+                  slug={business.slug}
+                  businessId={business.id}
+                  category={business.category}
+                  className="mt-5 inline-flex w-full items-center justify-center rounded-2xl border border-[rgba(45,212,191,0.35)] bg-[#2DD4BF] px-5 py-3.5 text-sm font-black text-[#071018] transition hover:bg-[#5EEAD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18]"
+                />
+              </section>
+
+              <section className="rounded-3xl border border-[rgba(126,139,230,0.16)] bg-white/[0.035] p-4">
+                <h2 className="px-1 text-xs font-black uppercase tracking-[0.18em] text-[#7F89B5]">
+                  פעולות שקטות
+                </h2>
+                <div className="mt-3 grid gap-2">
+                  <TrackedLink
+                    href={buildBusinessReportIntentPath(business.slug)}
+                    eventName="report_mistake_click"
+                    businessId={business.id}
+                    businessSlug={business.slug}
+                    category={business.category}
+                    className="rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 px-4 py-3 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                  >
+                    דווחו על טעות
+                  </TrackedLink>
+                  <TrackedLink
+                    href={buildBusinessUpdateIntentPath(business.slug)}
+                    eventName="update_business_click"
+                    businessId={business.id}
+                    businessSlug={business.slug}
+                    category={business.category}
+                    className="rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 px-4 py-3 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                  >
+                    עדכון פרטים
+                  </TrackedLink>
+                  <Link
+                    href="#business-full-details"
+                    className="rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 px-4 py-3 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                  >
+                    פרטים מלאים
+                  </Link>
+                </div>
+              </section>
+            </aside>
+          </section>
+        </article>
+
+        {showLegacyDetailLayout ? (
+        <>
+        <div className="hidden">
           <Link
             href="/"
             className="inline-flex rounded-full border border-[rgba(99,108,200,0.25)] bg-[#161728] px-3 py-1.5 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
@@ -174,7 +508,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
           </Link>
         </div>
 
-        <article className="overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.2)] bg-[#161728] shadow-[0_24px_70px_rgba(0,0,0,0.32)]">
+        <article className="hidden overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.2)] bg-[#161728] shadow-[0_24px_70px_rgba(0,0,0,0.32)]">
           <div className="border-b border-[rgba(99,108,200,0.18)] bg-[#111220] p-5 sm:p-7">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4F6FE8] to-[#8B5CF6] text-3xl font-bold text-white">
@@ -439,6 +773,8 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
             </aside>
           </div>
         </article>
+        </>
+        ) : null}
       </main>
       <SiteFooter />
       <PrivacyBanner />
@@ -515,6 +851,168 @@ function InlineInfoRow({ label, value }: { label: string; value: string }) {
       </dt>
       <dd className="whitespace-pre-line text-[#EEF0FF]">{value}</dd>
     </div>
+  );
+}
+
+type IconName =
+  | "clock"
+  | "navigate"
+  | "phone"
+  | "pin"
+  | "seal"
+  | "service"
+  | "share"
+  | "spark"
+  | "whatsapp";
+
+function PremiumUnavailableAction({
+  icon,
+  title,
+  note,
+}: {
+  icon: IconName;
+  title: string;
+  note: string;
+}) {
+  return (
+    <div
+      aria-disabled="true"
+      className="flex min-h-24 items-center gap-3 rounded-2xl border border-[rgba(126,139,230,0.14)] bg-white/[0.025] px-4 py-4 text-right text-[#8089B8]"
+    >
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/[0.055] text-[#A8B0D8]">
+        <IconMark name={icon} />
+      </span>
+      <span>
+        <span className="block text-lg font-black text-[#A8B0D8]">{title}</span>
+        <span className="block text-sm font-semibold">{note}</span>
+      </span>
+    </div>
+  );
+}
+
+function PremiumInfoTile({
+  icon,
+  label,
+  value,
+}: {
+  icon: IconName;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="min-h-28 rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+      <div className="flex items-center gap-2 text-xs font-black text-[#7F89B5]">
+        <span className="text-[#5EEAD4]">
+          <IconMark name={icon} />
+        </span>
+        <p>{label}</p>
+      </div>
+      <p className="mt-3 whitespace-pre-line text-base font-bold leading-7 text-[#F7F8FF]">
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function IconMark({ name }: { name: IconName }) {
+  const sharedProps = {
+    "aria-hidden": true,
+    className: "h-5 w-5",
+    fill: "none",
+    stroke: "currentColor",
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    strokeWidth: 2,
+    viewBox: "0 0 24 24",
+  };
+
+  if (name === "whatsapp") {
+    return (
+      <svg {...sharedProps}>
+        <path d="M6.8 19.2 3.8 20l.8-2.9a8 8 0 1 1 2.2 2.1Z" />
+        <path d="M8.8 8.6c.2-.5.4-.6.7-.6h.6c.2 0 .4.1.5.4l.7 1.7c.1.3.1.5-.1.7l-.4.5c.7 1.2 1.6 2.1 2.9 2.7l.5-.5c.2-.2.5-.3.8-.1l1.6.7c.3.1.4.3.4.6v.6c0 .4-.2.6-.6.8-.7.3-2 .4-3.7-.4-2-.9-3.6-2.5-4.5-4.5-.7-1.6-.5-2.8-.2-3.6Z" />
+      </svg>
+    );
+  }
+
+  if (name === "phone") {
+    return (
+      <svg {...sharedProps}>
+        <path d="M22 16.9v2.2a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.3 19.3 0 0 1-6-6A19.8 19.8 0 0 1 2.1 3.4 2 2 0 0 1 4.1 1.2h2.2a2 2 0 0 1 2 1.7l.4 2.7a2 2 0 0 1-.6 1.8L7.2 8.3a16 16 0 0 0 6.5 6.5l.9-.9a2 2 0 0 1 1.8-.6l2.7.4a2 2 0 0 1 1.7 2Z" />
+      </svg>
+    );
+  }
+
+  if (name === "navigate") {
+    return (
+      <svg {...sharedProps}>
+        <path d="m3 11 18-8-8 18-2-8-8-2Z" />
+        <path d="m13 11 8-8" />
+      </svg>
+    );
+  }
+
+  if (name === "pin") {
+    return (
+      <svg {...sharedProps}>
+        <path d="M12 21s7-4.4 7-11a7 7 0 1 0-14 0c0 6.6 7 11 7 11Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </svg>
+    );
+  }
+
+  if (name === "clock") {
+    return (
+      <svg {...sharedProps}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3.2 2" />
+      </svg>
+    );
+  }
+
+  if (name === "service") {
+    return (
+      <svg {...sharedProps}>
+        <path d="M4 12h16" />
+        <path d="M6 8h12" />
+        <path d="M8 16h8" />
+        <path d="M12 4v16" />
+      </svg>
+    );
+  }
+
+  if (name === "share") {
+    return (
+      <svg {...sharedProps}>
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <path d="m8.6 10.5 6.8-4" />
+        <path d="m8.6 13.5 6.8 4" />
+      </svg>
+    );
+  }
+
+  if (name === "spark") {
+    return (
+      <svg {...sharedProps}>
+        <path d="M12 2v5" />
+        <path d="M12 17v5" />
+        <path d="M4.2 4.2 7.8 7.8" />
+        <path d="m16.2 16.2 3.6 3.6" />
+        <path d="M2 12h5" />
+        <path d="M17 12h5" />
+        <path d="m4.2 19.8 3.6-3.6" />
+        <path d="m16.2 7.8 3.6-3.6" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...sharedProps}>
+      <path d="M12 3 19 6v5c0 4.6-2.8 8.1-7 10-4.2-1.9-7-5.4-7-10V6l7-3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
   );
 }
 
