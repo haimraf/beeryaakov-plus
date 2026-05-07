@@ -9,6 +9,11 @@ export type VisibleCategory = PublicCategory & {
   count: number;
 };
 
+export type AdditionalCategory = {
+  name: string;
+  count: number;
+};
+
 export const PUBLIC_CATEGORIES: readonly PublicCategory[] = [
   { name: "קפה ואוכל", slug: "food" },
   { name: "יופי וטיפוח", slug: "beauty" },
@@ -55,6 +60,32 @@ export function getVisibleCategories(
     const count = counts.get(category.slug) ?? 0;
     return count > 0 ? [{ ...category, count }] : [];
   });
+}
+
+/**
+ * Categories present on published businesses that don't match any known
+ * `PUBLIC_CATEGORIES` entry. Used to surface coverage gaps on /businesses
+ * without inventing broken /category/[slug] links for unknown labels.
+ */
+export function getAdditionalBusinessCategories(
+  businesses: ReadonlyArray<BusinessRow>
+): AdditionalCategory[] {
+  const counts = new Map<string, number>();
+  for (const business of businesses) {
+    const trimmed = business.category.trim();
+    if (trimmed.length === 0) {
+      continue;
+    }
+    if (CATEGORY_BY_NAME.has(trimmed)) {
+      continue;
+    }
+    counts.set(trimmed, (counts.get(trimmed) ?? 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([name, count]) => ({ name, count }))
+    .sort(
+      (a, b) => b.count - a.count || a.name.localeCompare(b.name, "he")
+    );
 }
 
 export function filterBusinessesByCategorySlug(
