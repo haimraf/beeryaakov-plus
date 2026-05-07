@@ -93,7 +93,7 @@ export default function PublishedBusinessCard({ business }: Props) {
   const locationPrecision = locationQuery?.precision ?? null;
 
   return (
-    <article className="by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(79,111,232,0.5)] hover:shadow-[0_24px_60px_rgba(79,111,232,0.18)]">
+    <article className="by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.24)] bg-[linear-gradient(150deg,rgba(22,23,40,0.92),rgba(15,18,38,0.86))] p-5 shadow-[0_18px_48px_rgba(2,6,20,0.52)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(79,111,232,0.5)] hover:shadow-[0_26px_68px_rgba(79,111,232,0.22)]">
       <LaunchEventOnView
         eventName="business_card_view"
         businessId={business.id}
@@ -195,13 +195,13 @@ export default function PublishedBusinessCard({ business }: Props) {
           </p>
         ) : null}
         {shouldShowAvailabilityNote ? (
-          <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-xs leading-5 text-[#9DA3C8]">
+          <p className="rounded-xl border border-[rgba(99,108,200,0.24)] bg-[rgba(17,18,32,0.7)] px-3 py-2 text-xs leading-5 text-[#9DA3C8]">
             {availabilityNote}
           </p>
         ) : null}
 
         {benefit.length > 0 ? (
-          <p className="rounded-xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-3 py-2 text-xs leading-6 text-[#FBBF24]">
+          <p className="rounded-xl border border-[rgba(251,191,36,0.32)] bg-[rgba(251,191,36,0.10)] px-3 py-2 text-xs leading-6 text-[#FBBF24]">
             הטבת השקה: {benefit}
           </p>
         ) : null}

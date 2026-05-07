@@ -437,8 +437,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   }
 
   return (
-    <main id="main-content" className="min-h-screen bg-[#050914] text-[#EEF0FF] transition-colors">
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white transition-colors dark:border-[rgba(99,108,200,0.15)] dark:bg-[#111220]">
+    <main id="main-content" className="min-h-screen bg-[radial-gradient(120%_120%_at_80%_0%,#18254b_0%,#0b1024_40%,#050914_100%)] text-[#EEF0FF] transition-colors">
+      <section className="relative overflow-hidden border-b border-[rgba(99,108,200,0.2)] bg-[rgba(10,14,32,0.92)] transition-colors">
         {/*
           Decorative animated blobs in the hero background. Sit behind content
           (z-0) and use mix-blend-screen so they brighten without overpowering.
@@ -465,18 +465,18 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               <p className="by-fade-up text-sm font-black text-[#4F6FE8]">
                 BY+ | המדריך המקומי של באר יעקב
               </p>
-              <p className="by-fade-up text-sm font-medium text-slate-500 dark:text-[#9DA3C8]">
+              <p className="by-fade-up text-sm font-medium text-[#9DA3C8]">
                 יוזמה פרטית ועצמאית, לא אתר עירייה רשמי
               </p>
-              <h1 className="by-fade-up-2 max-w-2xl text-4xl font-black leading-tight tracking-tight text-slate-950 dark:text-[#EEF0FF] sm:text-5xl">
+              <h1 className="by-fade-up-2 max-w-2xl text-4xl font-black leading-tight tracking-tight text-[#EEF0FF] sm:text-5xl">
                 התשובה שלכם ב-10 שניות. בלי חפירות, בלי קבוצות.
               </h1>
-              <p className="by-fade-up-2 max-w-xl text-base leading-7 text-slate-600 dark:text-[#9DA3C8] sm:text-lg">
+              <p className="by-fade-up-2 max-w-xl text-base leading-7 text-[#9DA3C8] sm:text-lg">
                 BY+ הוא הפורטל המקומי והעצמאי החדש של העיר. המטרה שלנו פשוטה:
                 לאפשר לכם למצוא כל עסק, שירות או בעל מקצוע בבאר יעקב במהירות שיא.
               </p>
-              <div className="by-fade-up-3 max-w-xl rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-sm leading-7 text-slate-600 shadow-sm backdrop-blur dark:border-[rgba(45,212,191,0.22)] dark:bg-[rgba(45,212,191,0.07)] dark:text-[#C3C8E8]">
-                <span className="font-semibold text-slate-900 dark:text-[#2DD4BF]">
+              <div className="by-fade-up-3 max-w-xl rounded-2xl border border-[rgba(45,212,191,0.24)] bg-[linear-gradient(130deg,rgba(45,212,191,0.10),rgba(79,111,232,0.08))] px-4 py-3 text-sm leading-7 text-[#C3C8E8] shadow-[0_18px_40px_rgba(13,17,42,0.38)] backdrop-blur">
+                <span className="font-semibold text-[#2DD4BF]">
                   נפתח בהדרגה:
                 </span>{" "}
                 קודם איכות, אחר כך כמות. עסקים מוצגים באתר רק לאחר בדיקה ואישור.
@@ -484,13 +484,13 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             </div>
 
             <ul
-              className="by-fade-up-3 flex flex-wrap gap-2 text-sm text-slate-600 dark:text-[#9DA3C8]"
+              className="by-fade-up-3 flex flex-wrap gap-2 text-sm text-[#9DA3C8]"
               aria-label="עקרונות BY+"
             >
               {trustSignals.map((signal) => (
                 <li
                   key={signal}
-                  className="rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm dark:border-[rgba(99,108,200,0.2)] dark:bg-[#161728]"
+                  className="rounded-full border border-[rgba(99,108,200,0.26)] bg-[rgba(22,23,40,0.78)] px-3 py-1.5 shadow-[0_6px_20px_rgba(8,12,30,0.35)]"
                 >
                   {signal}
                 </li>
@@ -498,7 +498,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             </ul>
           </div>
 
-          <div className="by-fade-up-2 space-y-3 rounded-3xl border border-slate-200 bg-white/90 p-4 shadow-[0_24px_60px_rgba(15,23,42,0.10)] backdrop-blur dark:border-[rgba(99,108,200,0.25)] dark:bg-[#161728] dark:shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
+          <div className="by-fade-up-2 space-y-3 rounded-3xl border border-[rgba(99,108,200,0.34)] bg-[linear-gradient(145deg,rgba(22,23,40,0.88),rgba(13,17,38,0.86))] p-4 shadow-[0_24px_70px_rgba(6,10,26,0.55)] backdrop-blur-xl">
             <SearchForm
               query={query}
               selectedCategoryLabel={selectedCategory || undefined}
@@ -516,10 +516,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
             {quickSuggestions.length > 0 ? (
               <div
-                className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 dark:border-[rgba(99,108,200,0.18)]"
+                className="flex flex-wrap items-center gap-2 border-t border-[rgba(99,108,200,0.22)] pt-3"
                 aria-label="חיפושים מהירים"
               >
-                <span className="text-xs font-medium text-slate-400 dark:text-[#5B6080]">
+                <span className="text-xs font-medium text-[#5B6080]">
                   חיפושים מהירים:
                 </span>
                 {quickSuggestions.map((suggestion) => (
@@ -527,7 +527,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                     key={suggestion}
                     type="button"
                     onClick={() => setQuery(suggestion)}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-[#4F6FE8] hover:bg-[#EEF2FF] hover:text-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(99,108,200,0.25)] dark:bg-[#1C1E33] dark:text-[#9DA3C8] dark:hover:border-[#4F6FE8] dark:hover:bg-[rgba(79,111,232,0.14)] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#161728]"
+                    className="rounded-full border border-[rgba(99,108,200,0.3)] bg-[rgba(28,30,51,0.78)] px-3 py-1.5 text-xs font-semibold text-[#9DA3C8] transition hover:-translate-y-0.5 hover:border-[#4F6FE8] hover:bg-[rgba(79,111,232,0.14)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
                   >
                     {suggestion}
                   </button>
@@ -542,7 +542,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
         {visibleCategories.length > 0 ? (
-          <section className="space-y-3" aria-labelledby="categories-title">
+          <section className="space-y-4 rounded-3xl border border-[rgba(99,108,200,0.2)] bg-[rgba(13,17,38,0.62)] p-4 shadow-[0_16px_50px_rgba(4,8,24,0.38)] backdrop-blur" aria-labelledby="categories-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-2">
                 <p className="text-sm font-semibold text-[#4F6FE8]">קטגוריות בעיר</p>
@@ -565,7 +565,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               ) : null}
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {visibleCategories.map((category) => {
                 const isActive = selectedCategory === category.name;
                 return (
