@@ -72,7 +72,7 @@ export async function generateMetadata({
       name: business.name,
       category,
       serviceAreaLabel,
-      badge: business.is_founder_business ? "עסק מייסד" : "חותמת איכות BY+",
+      badge: business.is_founder_business ? "מייסדי BY+ · נבחרת ההשקה" : "חותמת איכות BY+",
     }) ?? "/og.jpg";
 
   return {
@@ -136,7 +136,10 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     business.availability_mode === "regular_hours" &&
     !hasStructuredHours;
   const benefit = business.launch_benefit_text?.trim() ?? "";
-  const location = buildBusinessLocationQuery(business)?.query ?? "";
+  const location = getSafeLocationLabel(
+    buildBusinessLocationQuery(business)?.query ?? "",
+    isServiceAreaBusiness
+  );
   const locationLabel = isServiceAreaBusiness ? "מיקום העסק" : "כתובת / אזור";
   const wazeUrl = buildWazeUrl(business);
   const googleMapsUrl = buildGoogleMapsUrl(business);
@@ -185,10 +188,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   </span>
                   {business.is_founder_business ? (
                     <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-                      עסק מייסד
-                      {business.founder_position
-                        ? ` · מקום #${business.founder_position}`
-                        : ""}
+                      מייסדי BY+ · נבחרת ההשקה
                     </span>
                   ) : null}
                   <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
@@ -585,6 +585,17 @@ function buildOpeningHoursSpecification(value: unknown) {
   return rows.length > 0 ? rows : undefined;
 }
 
+
+
+function getSafeLocationLabel(location: string, isServiceAreaBusiness: boolean): string {
+  const cleaned = sanitizeDisplayText(location).replace(/^[,\-\s]+/, "");
+  const withoutPunctuation = cleaned.replace(/[\s,\-]/g, "");
+  const cityOnly = withoutPunctuation === "באריעקב";
+  if (!cleaned || cleaned === "-" || cityOnly) {
+    return isServiceAreaBusiness ? "שירות באזור באר יעקב" : "בתיאום מראש";
+  }
+  return cleaned;
+}
 
 function sanitizeDisplayText(value: string): string {
   return value.replace(/�/g, "").replace(/\s+/g, " ").trim();
