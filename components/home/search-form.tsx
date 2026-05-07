@@ -27,13 +27,13 @@ export default function SearchForm({
     Boolean(selectedCategoryLabel);
 
   return (
-    <form className="space-y-4" onSubmit={(event) => event.preventDefault()} role="search">
+    <form className="space-y-6" onSubmit={(event) => event.preventDefault()} role="search">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
-          <label className="block text-base font-semibold text-[#EEF0FF]" htmlFor="byplus-search">
+          <label className="block text-lg font-black text-[#F8FAFC]" htmlFor="byplus-search">
             מי ראוי להיכנס לנבחרת של באר יעקב?
           </label>
-          <span className="rounded-full bg-[rgba(45,212,191,0.1)] px-2.5 py-1 text-xs font-medium text-[#2DD4BF]">
+          <span className="rounded-full border border-[rgba(34,230,210,0.38)] bg-[linear-gradient(135deg,rgba(20,184,166,0.24),rgba(99,102,241,0.2))] px-3 py-1 text-xs font-semibold text-[#CCFFFA] shadow-[0_10px_30px_rgba(20,184,166,0.2)]">
             {hasFilters ? `${resultCount} תוצאות` : "נבחרת המייסדים"}
           </span>
         </div>
@@ -43,21 +43,22 @@ export default function SearchForm({
         </p>
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 transition focus-within:border-[#4F6FE8] focus-within:ring-2 focus-within:ring-[rgba(79,111,232,0.2)]">
+      <div className="group relative flex items-center gap-3 rounded-2xl border border-[rgba(99,102,241,0.38)] bg-[linear-gradient(150deg,rgba(13,22,43,0.92),rgba(18,30,58,0.82))] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_45px_rgba(5,9,20,0.45)] backdrop-blur-xl transition focus-within:-translate-y-0.5 focus-within:border-[#22E6D2] focus-within:ring-2 focus-within:ring-[rgba(34,230,210,0.3)]">
+        <span className="pointer-events-none absolute inset-y-2 right-3 w-px bg-gradient-to-b from-transparent via-[rgba(99,102,241,0.45)] to-transparent" />
         <input
           id="byplus-search"
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="לדוגמה: קפה, טכנאי מזגנים, אופטיקה, פילאטיס..."
-          className="min-w-0 flex-1 bg-transparent text-base text-[#EEF0FF] placeholder:text-[#5B6080] focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-lg text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none"
         />
 
         {query ? (
           <button
             type="button"
             onClick={() => onQueryChange("")}
-            className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1 text-sm text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.45)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33]"
+            className="rounded-full border border-[rgba(99,102,241,0.45)] bg-[rgba(8,17,34,0.88)] px-3 py-1 text-sm text-[#C7D2FE] transition hover:border-[#22E6D2] hover:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#22E6D2] focus:ring-offset-2 focus:ring-offset-[#081122]"
             aria-label="ניקוי שדה החיפוש"
           >
             נקה

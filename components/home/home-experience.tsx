@@ -153,6 +153,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
     () => sortedPublishedBusinesses.slice(0, 6),
     [sortedPublishedBusinesses]
   );
+  const featuredBusiness = recentBusinesses[0] ?? null;
+  const supportingBusinesses = recentBusinesses.slice(1);
   const newThisWeekBusinesses = useMemo(
     () => getNewThisWeekBusinesses(sortedPublishedBusinesses),
     [sortedPublishedBusinesses]
@@ -437,8 +439,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   }
 
   return (
-    <main id="main-content" className="min-h-screen bg-[#050914] text-[#EEF0FF] transition-colors">
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white transition-colors dark:border-[rgba(99,108,200,0.15)] dark:bg-[#111220]">
+    <main id="main-content" className="min-h-screen bg-[radial-gradient(140%_130%_at_80%_0%,#142347_0%,#081122_48%,#050914_100%)] text-[#EEF0FF] transition-colors">
+      <section className="relative overflow-hidden border-b border-[rgba(99,102,241,0.22)] bg-[linear-gradient(170deg,rgba(8,17,34,0.98),rgba(5,9,20,0.96))] transition-colors">
         {/*
           Decorative animated blobs in the hero background. Sit behind content
           (z-0) and use mix-blend-screen so they brighten without overpowering.
@@ -459,46 +461,59 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           />
         </div>
 
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-7 px-4 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-12">
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-8 lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:py-14">
           <div className="space-y-5">
             <div className="space-y-3">
               <p className="by-fade-up text-sm font-black text-[#4F6FE8]">
                 BY+ | המדריך המקומי של באר יעקב
               </p>
-              <p className="by-fade-up text-sm font-medium text-slate-500 dark:text-[#9DA3C8]">
+              <p className="by-fade-up text-sm font-medium text-[#9DA3C8]">
                 יוזמה פרטית ועצמאית, לא אתר עירייה רשמי
               </p>
-              <h1 className="by-fade-up-2 max-w-2xl text-4xl font-black leading-tight tracking-tight text-slate-950 dark:text-[#EEF0FF] sm:text-5xl">
+              <h1 className="by-fade-up-2 max-w-2xl text-4xl font-black leading-tight tracking-tight text-[#EEF0FF] sm:text-5xl">
                 התשובה שלכם ב-10 שניות. בלי חפירות, בלי קבוצות.
               </h1>
-              <p className="by-fade-up-2 max-w-xl text-base leading-7 text-slate-600 dark:text-[#9DA3C8] sm:text-lg">
+              <p className="by-fade-up-2 max-w-xl text-base leading-7 text-[#9DA3C8] sm:text-lg">
                 BY+ הוא הפורטל המקומי והעצמאי החדש של העיר. המטרה שלנו פשוטה:
                 לאפשר לכם למצוא כל עסק, שירות או בעל מקצוע בבאר יעקב במהירות שיא.
               </p>
-              <div className="by-fade-up-3 max-w-xl rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-sm leading-7 text-slate-600 shadow-sm backdrop-blur dark:border-[rgba(45,212,191,0.22)] dark:bg-[rgba(45,212,191,0.07)] dark:text-[#C3C8E8]">
-                <span className="font-semibold text-slate-900 dark:text-[#2DD4BF]">
+              <div className="by-fade-up-3 max-w-xl rounded-2xl border border-[rgba(45,212,191,0.24)] bg-[linear-gradient(130deg,rgba(45,212,191,0.10),rgba(79,111,232,0.08))] px-4 py-3 text-sm leading-7 text-[#C3C8E8] shadow-[0_18px_40px_rgba(13,17,42,0.38)] backdrop-blur">
+                <span className="font-semibold text-[#2DD4BF]">
                   נפתח בהדרגה:
                 </span>{" "}
                 קודם איכות, אחר כך כמות. עסקים מוצגים באתר רק לאחר בדיקה ואישור.
               </div>
             </div>
 
-            <ul
-              className="by-fade-up-3 flex flex-wrap gap-2 text-sm text-slate-600 dark:text-[#9DA3C8]"
-              aria-label="עקרונות BY+"
-            >
-              {trustSignals.map((signal) => (
-                <li
-                  key={signal}
-                  className="rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm dark:border-[rgba(99,108,200,0.2)] dark:bg-[#161728]"
-                >
-                  {signal}
-                </li>
-              ))}
-            </ul>
+            <div className="by-fade-up-3 space-y-3 rounded-2xl border border-[rgba(99,102,241,0.22)] bg-[rgba(8,17,34,0.42)] p-3 backdrop-blur">
+              <p className="text-xs font-semibold tracking-[0.2em] text-[#94A3B8]">עקרונות המערכת</p>
+              <ul className="flex flex-wrap gap-2 text-sm text-[#9DA3C8]" aria-label="עקרונות BY+">
+                {trustSignals.map((signal) => (
+                  <li
+                    key={signal}
+                    className="rounded-full border border-[rgba(99,108,200,0.26)] bg-[rgba(22,23,40,0.78)] px-3 py-1.5 shadow-[0_6px_20px_rgba(8,12,30,0.35)]"
+                  >
+                    {signal}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="by-fade-up-3 grid grid-cols-[auto_1fr] items-center gap-3 rounded-2xl border border-[rgba(245,196,81,0.36)] bg-[linear-gradient(140deg,rgba(38,27,6,0.5),rgba(17,24,39,0.66))] px-4 py-3">
+              <div className="rounded-xl border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-3 py-2 text-center">
+                <p className="text-xl font-black text-[#F5C451]">{publishedFounderCount}/{FOUNDER_QUOTA}</p>
+                <p className="text-[11px] text-[#D8C187]">נבחרת המייסדים</p>
+              </div>
+              <p className="text-sm leading-6 text-[#C8CEDA]">
+                התקדמות אמיתית של עסקים שאושרו ידנית. בלי נתונים מנופחים ובלי רעש.
+              </p>
+            </div>
           </div>
 
-          <div className="by-fade-up-2 space-y-3 rounded-3xl border border-slate-200 bg-white/90 p-4 shadow-[0_24px_60px_rgba(15,23,42,0.10)] backdrop-blur dark:border-[rgba(99,108,200,0.25)] dark:bg-[#161728] dark:shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
+          <div className="by-fade-up-2 space-y-5 rounded-3xl border border-[rgba(99,102,241,0.42)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(9,13,31,0.92))] p-5 shadow-[0_30px_80px_rgba(5,9,20,0.62)] backdrop-blur-2xl">
+            <div className="rounded-2xl border border-[rgba(34,230,210,0.26)] bg-[linear-gradient(140deg,rgba(20,184,166,0.1),rgba(99,102,241,0.1))] px-4 py-3">
+              <p className="text-xs font-semibold tracking-[0.16em] text-[#CCFFFA]">חיפוש מקומי חכם</p>
+              <p className="mt-1 text-sm text-[#94A3B8]">התחילו מחיפוש — זו הדרך המהירה ביותר להגיע לעסק מתאים.</p>
+            </div>
             <SearchForm
               query={query}
               selectedCategoryLabel={selectedCategory || undefined}
@@ -516,10 +531,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
             {quickSuggestions.length > 0 ? (
               <div
-                className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 dark:border-[rgba(99,108,200,0.18)]"
+                className="flex flex-wrap items-center gap-2.5 border-t border-[rgba(99,102,241,0.28)] pt-4"
                 aria-label="חיפושים מהירים"
               >
-                <span className="text-xs font-medium text-slate-400 dark:text-[#5B6080]">
+                <span className="text-xs font-medium text-[#5B6080]">
                   חיפושים מהירים:
                 </span>
                 {quickSuggestions.map((suggestion) => (
@@ -527,7 +542,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                     key={suggestion}
                     type="button"
                     onClick={() => setQuery(suggestion)}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-[#4F6FE8] hover:bg-[#EEF2FF] hover:text-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(99,108,200,0.25)] dark:bg-[#1C1E33] dark:text-[#9DA3C8] dark:hover:border-[#4F6FE8] dark:hover:bg-[rgba(79,111,232,0.14)] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#161728]"
+                    className="rounded-full border border-[rgba(99,108,200,0.3)] bg-[rgba(28,30,51,0.78)] px-3 py-1.5 text-xs font-semibold text-[#9DA3C8] transition hover:-translate-y-0.5 hover:border-[#4F6FE8] hover:bg-[rgba(79,111,232,0.14)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
                   >
                     {suggestion}
                   </button>
@@ -542,7 +557,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
         {visibleCategories.length > 0 ? (
-          <section className="space-y-3" aria-labelledby="categories-title">
+          <section className="space-y-5 rounded-3xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(150deg,rgba(13,22,43,0.78),rgba(18,30,58,0.64))] p-5 shadow-[0_18px_55px_rgba(4,8,24,0.42)] backdrop-blur-xl" aria-labelledby="categories-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-2">
                 <p className="text-sm font-semibold text-[#4F6FE8]">קטגוריות בעיר</p>
@@ -565,20 +580,21 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               ) : null}
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {visibleCategories.map((category) => {
                 const isActive = selectedCategory === category.name;
                 return (
                   <Link
                     key={category.slug}
                     href={`/category/${category.slug}`}
-                    className={`rounded-full border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] ${isActive
-                      ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
-                      : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
+                    className={`group rounded-2xl border px-3 py-3 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] ${isActive
+                      ? "border-[#4F6FE8] bg-[linear-gradient(140deg,rgba(79,111,232,0.25),rgba(99,102,241,0.14))] text-[#EEF0FF]"
+                      : "border-[rgba(99,108,200,0.25)] bg-[rgba(17,24,39,0.76)] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
                       }`}
                     aria-current={isActive ? "page" : undefined}
                   >
-                    {category.name}
+                    <span className="block text-[11px] text-[#94A3B8] transition group-hover:text-[#C7D2FE]">קטגוריה</span>
+                    <span className="mt-0.5 block text-base">{category.name}</span>
                   </Link>
                 );
               })}
@@ -619,7 +635,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         ) : null}
 
         <section
-          className="grid gap-3 rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] p-4 sm:grid-cols-[1fr_auto] sm:items-center"
+          className="grid gap-4 rounded-2xl border border-[rgba(34,230,210,0.3)] bg-[linear-gradient(140deg,rgba(20,184,166,0.12),rgba(99,102,241,0.1))] p-5 shadow-[0_16px_40px_rgba(8,17,34,0.35)] sm:grid-cols-[1fr_auto] sm:items-center"
           aria-labelledby="send-owner-title"
         >
           <div className="space-y-1">
@@ -669,7 +685,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               </ul>
             </section>
           ) : (
-            <section className="rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[rgba(22,23,40,0.72)] px-5 py-7 text-center shadow-[0_18px_50px_rgba(0,0,0,0.24)] backdrop-blur">
+            <section className="rounded-2xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(145deg,rgba(13,22,43,0.82),rgba(18,30,58,0.72))] px-5 py-8 text-center shadow-[0_22px_56px_rgba(2,6,20,0.35)] backdrop-blur-xl">
               <div className="mx-auto max-w-xl space-y-3">
                 <p className="text-sm font-semibold text-[#4F6FE8]">הנבחרת נפתחת בהדרגה</p>
                 <h2 className="text-xl font-semibold text-[#EEF0FF]">
@@ -692,7 +708,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
         {!hasActiveFilters && hasPublishedBusinesses ? (
           <section
-            className="space-y-3"
+            className="space-y-4"
             aria-labelledby="recent-businesses-title"
           >
             <p className="text-sm font-semibold text-[#4F6FE8]">נבחרת המייסדים</p>
@@ -702,13 +718,26 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             >
               העסקים המקומיים שכבר קיבלו חותמת BY+
             </h2>
-            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-              {recentBusinesses.map((business) => (
-                <li key={business.id}>
-                  <PublishedBusinessCard business={business} />
-                </li>
-              ))}
-            </ul>
+            {featuredBusiness ? (
+              <div className="space-y-4">
+                <div className="rounded-3xl border border-[rgba(99,102,241,0.26)] bg-[linear-gradient(150deg,rgba(13,22,43,0.55),rgba(18,30,58,0.45))] p-3 shadow-[0_20px_60px_rgba(2,6,20,0.3)]">
+                  <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-[#C7D2FE]">SPOTLIGHT מקומי</p>
+                  <PublishedBusinessCard business={featuredBusiness} featured />
+                </div>
+                {supportingBusinesses.length > 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold tracking-[0.14em] text-[#94A3B8]">עוד עסקים שאושרו</p>
+                    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      {supportingBusinesses.map((business) => (
+                        <li key={business.id}>
+                          <PublishedBusinessCard business={business} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </section>
         ) : null}
 
@@ -1622,20 +1651,21 @@ function FounderProgressBanner({
 
   return (
     <section
-      className="by-founder-progress rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-[0_14px_30px_rgba(251,191,36,0.10)] dark:border-[rgba(251,191,36,0.25)] dark:bg-[rgba(251,191,36,0.06)] dark:shadow-[0_14px_30px_rgba(251,191,36,0.05)]"
+      className="by-founder-progress rounded-3xl border border-[rgba(245,196,81,0.35)] bg-[linear-gradient(145deg,rgba(38,27,6,0.55),rgba(99,69,8,0.22),rgba(17,24,39,0.72))] p-5 shadow-[0_18px_42px_rgba(251,191,36,0.08)] backdrop-blur"
       aria-label="התקדמות נבחרת המייסדים"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-0.5">
-          <p className="text-sm font-semibold text-[#FBBF24]">{headline}</p>
+          <p className="text-sm font-semibold text-[#F5C451]">{headline}</p>
           <p className="text-xs text-[#9DA3C8]">{subline}</p>
           <p className="text-xs text-[#5B6080]">
             רק עסקים שעוברים סינון ידני מקבלים מקום בנבחרת.
           </p>
         </div>
-        <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-          {percent}%
-        </span>
+        <div className="min-w-[84px] rounded-2xl border border-[rgba(245,196,81,0.45)] bg-[rgba(245,196,81,0.12)] px-3 py-2 text-center">
+          <p className="text-xl font-black text-[#F5C451]">{safeCount}/50</p>
+          <p className="text-[11px] text-[#D8C187]">מקומות נתפסו</p>
+        </div>
       </div>
       <div
         aria-hidden="true"

@@ -35,13 +35,13 @@ export default function SiteFooter() {
         <span>צור קשר</span>
       </a>
 
-      <footer className="relative overflow-hidden border-t border-[rgba(99,108,200,0.18)] bg-[#0b1328] px-4 py-12 text-sm text-[#9DA3C8] transition-colors">
+      <footer className="relative overflow-hidden border-t border-[rgba(99,102,241,0.24)] bg-[linear-gradient(180deg,#081122_0%,#050914_100%)] px-4 py-12 text-sm text-[#9DA3C8] transition-colors">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#2DD4BF]/40 to-transparent" />
         <div className="pointer-events-none absolute -right-32 -top-32 h-72 w-72 rounded-full bg-[#4F6FE8]/10 blur-3xl dark:bg-[#4F6FE8]/12" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-[#2DD4BF]/10 blur-3xl dark:bg-[#2DD4BF]/8" />
 
         <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 sm:px-4">
-          <div className="grid gap-10 md:grid-cols-[1.45fr_1fr_1fr] md:gap-12">
+          <div className="grid gap-10 rounded-3xl border border-[rgba(99,102,241,0.2)] bg-[rgba(13,22,43,0.48)] p-6 shadow-[0_18px_50px_rgba(0,0,0,0.25)] backdrop-blur md:grid-cols-[1.45fr_1fr_1fr] md:gap-12">
             <div className="flex flex-col gap-4">
               <Link
                 href="/"
