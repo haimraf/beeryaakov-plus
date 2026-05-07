@@ -68,6 +68,19 @@ export default function SiteFooter() {
             </nav>
           </div>
 
+          <div className="flex justify-center border-t border-[rgba(99,108,200,0.12)] pt-5">
+            <a
+              href="https://www.facebook.com/BeerYaakovPlus/"
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="עמוד הפייסבוק של באר יעקב פלוס"
+              className="inline-flex items-center gap-2.5 rounded-full bg-[#1877F2] px-5 py-2.5 text-sm font-bold text-white shadow-[0_14px_34px_rgba(24,119,242,0.35)] transition hover:-translate-y-0.5 hover:bg-[#1668d6] focus:outline-none focus:ring-2 focus:ring-[#1877F2] focus:ring-offset-2 focus:ring-offset-[#111220]"
+            >
+              <FacebookIcon className="h-5 w-5" />
+              <span>עקבו אחרינו בפייסבוק</span>
+            </a>
+          </div>
+
           <div className="grid gap-3 border-t border-[rgba(99,108,200,0.12)] pt-4 text-xs leading-6 text-[#5B6080] md:grid-cols-[1fr_auto] md:items-end">
             <p className="max-w-3xl">
               BY+ הוא מיזם פרטי ועצמאי, לא אתר רשמי של עיריית באר יעקב. המאגר
@@ -91,6 +104,19 @@ export default function SiteFooter() {
         </div>
       </footer>
     </>
+  );
+}
+
+function FacebookIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={className}
+      fill="currentColor"
+    >
+      <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.49-3.92 3.78-3.92 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94Z" />
+    </svg>
   );
 }
 
