@@ -437,8 +437,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   }
 
   return (
-    <main id="main-content" className="min-h-screen bg-[radial-gradient(120%_120%_at_80%_0%,#18254b_0%,#0b1024_40%,#050914_100%)] text-[#EEF0FF] transition-colors">
-      <section className="relative overflow-hidden border-b border-[rgba(99,108,200,0.2)] bg-[rgba(10,14,32,0.92)] transition-colors">
+    <main id="main-content" className="min-h-screen bg-[radial-gradient(140%_130%_at_80%_0%,#142347_0%,#081122_48%,#050914_100%)] text-[#EEF0FF] transition-colors">
+      <section className="relative overflow-hidden border-b border-[rgba(99,102,241,0.22)] bg-[linear-gradient(170deg,rgba(8,17,34,0.98),rgba(5,9,20,0.96))] transition-colors">
         {/*
           Decorative animated blobs in the hero background. Sit behind content
           (z-0) and use mix-blend-screen so they brighten without overpowering.
@@ -459,7 +459,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           />
         </div>
 
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-7 px-4 py-8 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-12">
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:py-14">
           <div className="space-y-5">
             <div className="space-y-3">
               <p className="by-fade-up text-sm font-black text-[#4F6FE8]">
@@ -498,7 +498,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             </ul>
           </div>
 
-          <div className="by-fade-up-2 space-y-3 rounded-3xl border border-[rgba(99,108,200,0.34)] bg-[linear-gradient(145deg,rgba(22,23,40,0.88),rgba(13,17,38,0.86))] p-4 shadow-[0_24px_70px_rgba(6,10,26,0.55)] backdrop-blur-xl">
+          <div className="by-fade-up-2 space-y-4 rounded-3xl border border-[rgba(99,102,241,0.42)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(9,13,31,0.92))] p-5 shadow-[0_30px_80px_rgba(5,9,20,0.62)] backdrop-blur-2xl">
             <SearchForm
               query={query}
               selectedCategoryLabel={selectedCategory || undefined}
@@ -516,7 +516,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
             {quickSuggestions.length > 0 ? (
               <div
-                className="flex flex-wrap items-center gap-2 border-t border-[rgba(99,108,200,0.22)] pt-3"
+                className="flex flex-wrap items-center gap-2.5 border-t border-[rgba(99,102,241,0.28)] pt-4"
                 aria-label="חיפושים מהירים"
               >
                 <span className="text-xs font-medium text-[#5B6080]">
@@ -542,7 +542,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
         {visibleCategories.length > 0 ? (
-          <section className="space-y-4 rounded-3xl border border-[rgba(99,108,200,0.2)] bg-[rgba(13,17,38,0.62)] p-4 shadow-[0_16px_50px_rgba(4,8,24,0.38)] backdrop-blur" aria-labelledby="categories-title">
+          <section className="space-y-5 rounded-3xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(150deg,rgba(13,22,43,0.78),rgba(18,30,58,0.64))] p-5 shadow-[0_18px_55px_rgba(4,8,24,0.42)] backdrop-blur-xl" aria-labelledby="categories-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-2">
                 <p className="text-sm font-semibold text-[#4F6FE8]">קטגוריות בעיר</p>
@@ -565,7 +565,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               ) : null}
             </div>
 
-            <div className="flex flex-wrap gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
               {visibleCategories.map((category) => {
                 const isActive = selectedCategory === category.name;
                 return (
@@ -619,7 +619,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         ) : null}
 
         <section
-          className="grid gap-3 rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] p-4 sm:grid-cols-[1fr_auto] sm:items-center"
+          className="grid gap-4 rounded-2xl border border-[rgba(34,230,210,0.3)] bg-[linear-gradient(140deg,rgba(20,184,166,0.12),rgba(99,102,241,0.1))] p-5 shadow-[0_16px_40px_rgba(8,17,34,0.35)] sm:grid-cols-[1fr_auto] sm:items-center"
           aria-labelledby="send-owner-title"
         >
           <div className="space-y-1">
@@ -669,7 +669,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               </ul>
             </section>
           ) : (
-            <section className="rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[rgba(22,23,40,0.72)] px-5 py-7 text-center shadow-[0_18px_50px_rgba(0,0,0,0.24)] backdrop-blur">
+            <section className="rounded-2xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(145deg,rgba(13,22,43,0.82),rgba(18,30,58,0.72))] px-5 py-8 text-center shadow-[0_22px_56px_rgba(2,6,20,0.35)] backdrop-blur-xl">
               <div className="mx-auto max-w-xl space-y-3">
                 <p className="text-sm font-semibold text-[#4F6FE8]">הנבחרת נפתחת בהדרגה</p>
                 <h2 className="text-xl font-semibold text-[#EEF0FF]">

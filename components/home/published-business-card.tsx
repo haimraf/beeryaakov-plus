@@ -93,7 +93,7 @@ export default function PublishedBusinessCard({ business }: Props) {
   const locationPrecision = locationQuery?.precision ?? null;
 
   return (
-    <article className="by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.24)] bg-[linear-gradient(150deg,rgba(22,23,40,0.92),rgba(15,18,38,0.86))] p-5 shadow-[0_18px_48px_rgba(2,6,20,0.52)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(79,111,232,0.5)] hover:shadow-[0_26px_68px_rgba(79,111,232,0.22)]">
+    <article className="by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,102,241,0.32)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(7,11,26,0.96))] p-5 shadow-[0_22px_58px_rgba(2,6,20,0.6)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(34,230,210,0.45)] hover:shadow-[0_30px_72px_rgba(99,102,241,0.24)]">
       <LaunchEventOnView
         eventName="business_card_view"
         businessId={business.id}
@@ -122,7 +122,7 @@ export default function PublishedBusinessCard({ business }: Props) {
               </span>
               {business.is_founder_business ? (
                 <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]">
-                  מייסדי BY+ · נבחרת ההשקה
+                  מייסדי BY+ · נבחרת עוגן
                 </span>
               ) : null}
               <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
@@ -319,7 +319,7 @@ export default function PublishedBusinessCard({ business }: Props) {
           >
             פרטים מלאים
           </Link>
-          <div className="rounded-xl border border-[rgba(45,212,191,0.25)] bg-[rgba(45,212,191,0.08)] px-2 py-1 text-[11px] text-[#9ddbf4]">כרטיס BY+ מוכן לשיתוף · שלחו ללקוחות, לסטטוס או לקבוצות.</div>
+          <div className="rounded-xl border border-[rgba(34,230,210,0.35)] bg-[linear-gradient(135deg,rgba(20,184,166,0.12),rgba(99,102,241,0.14))] px-2.5 py-1.5 text-[11px] text-[#CCFFFA]"><span className="font-semibold text-[#22E6D2]">כרטיס BY+ מוכן לשיתוף</span> · שלחו ללקוחות, לסטטוס או לקבוצות.</div>
           <WhatsAppShareButton
             businessName={business.name}
             slug={business.slug}
