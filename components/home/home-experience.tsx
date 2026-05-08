@@ -685,24 +685,26 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               id="send-owner-title"
               className="text-lg font-semibold text-[#EEF0FF]"
             >
-              מכירים עסק שחייב להיות בנבחרת?
+              מכירים עסק שחייב להופיע כאן?
             </h2>
             <p className="text-sm leading-6 text-[#9DA3C8]">
-              שלחו לו את BY+ כדי שיוכל להגיש מועמדות לנבחרת המייסדים של באר יעקב.
+              שלחו לו את BY+ — ההופעה הבסיסית בחינם ונבדקת ידנית.
+            </p>
+            <p className="text-xs leading-6 text-[#7C8499]">
+              המאגר המקומי נבנה עכשיו — עסק שחסר כאן היום יכול להיות העסק שתושב יחפש מחר.
             </p>
           </div>
           <a
             href={buildBusinessOwnerInviteShareUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() =>
-              trackLaunchEvent({
-                eventName: "send_to_business_owner_click",
-              })
-            }
+            onClick={() => {
+              trackLaunchEvent({ eventName: "invite_business_click" });
+              trackLaunchEvent({ eventName: "send_to_business_owner_click" });
+            }}
             className="inline-flex w-full justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:w-auto sm:py-2.5"
           >
-            שלחו מועמדות לעסק
+            שלחו את BY+ לעסק
           </a>
         </section>
 
@@ -1703,10 +1705,10 @@ function ZeroSearchLoop({
 }) {
   const trimmedQuery = query.trim();
   const headline = trimmedQuery
-    ? `עוד אין לנו תוצאה עבור "${trimmedQuery}".`
+    ? `לא מצאנו עדיין עסק שמתאים ל"${trimmedQuery}".`
     : selectedCategory
-      ? `עוד אין לנו עסק בקטגוריה "${selectedCategory}".`
-      : "עוד אין לנו תוצאה תואמת.";
+      ? `לא מצאנו עדיין עסק בקטגוריה "${selectedCategory}".`
+      : "לא מצאנו עדיין עסק שמתאים לחיפוש הזה.";
 
   return (
     <section
@@ -1724,27 +1726,46 @@ function ZeroSearchLoop({
           {headline}
         </h2>
         <p className="text-sm leading-7 text-[#C8D0F2] sm:text-base">
-          מכירים עסק שצריך להופיע כאן? שלחו לנו המלצה ונבדוק אותו ידנית.
+          מכירים עסק כזה בבאר יעקב? שלחו לו את BY+ או המליצו עליו — נבדוק ידנית.
         </p>
         <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
           <span className="font-semibold text-[#5EEAD4]">בעל עסק?</span>{" "}
           ההופעה הבסיסית ב־BY+ היא בחינם. כל כרטיס עובר בדיקה ידנית לפני פרסום.
         </p>
         <p className="text-xs leading-6 text-[#5B6080]">
-          המאגר נבנה בהדרגה — עדיף עסק אחד מדויק מעשרות כרטיסים שלא נבדקו.
+          המאגר המקומי נבנה עכשיו — עסק שחסר כאן היום יכול להיות העסק שתושב יחפש מחר.
         </p>
-        <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:items-center sm:flex-wrap sm:justify-center">
           <button
             type="button"
-            onClick={onRecommend}
+            onClick={() => {
+              trackLaunchEvent({ eventName: "zero_search_invite_click" });
+              onRecommend();
+            }}
             className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
           >
-            שלחו המלצה
+            המליצו על עסק
           </button>
+          <a
+            href={buildBusinessOwnerInviteShareUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              trackLaunchEvent({ eventName: "zero_search_invite_click" });
+              trackLaunchEvent({ eventName: "invite_business_click" });
+              trackLaunchEvent({ eventName: "send_to_business_owner_click" });
+            }}
+            className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
+          >
+            שלחו את BY+ לעסק
+          </a>
           <button
             type="button"
-            onClick={onBusinessOwner}
-            className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
+            onClick={() => {
+              trackLaunchEvent({ eventName: "zero_search_invite_click" });
+              onBusinessOwner();
+            }}
+            className="inline-flex justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-3 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
           >
             הצטרפות עסק בחינם
           </button>

@@ -11,11 +11,14 @@ export type LaunchEventName =
   | "social_click"
   | "share_business_click"
   | "share_native_click"
+  | "share_cta_click"
   | "copy_business_link_click"
   | "copy_business_text_click"
   | "update_business_click"
   | "report_mistake_click"
-  | "send_to_business_owner_click";
+  | "send_to_business_owner_click"
+  | "invite_business_click"
+  | "zero_search_invite_click";
 
 export type LaunchEventInput = {
   eventName: LaunchEventName;
