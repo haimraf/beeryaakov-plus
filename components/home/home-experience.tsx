@@ -133,6 +133,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [openNowOnly, setOpenNowOnly] = useState(false);
   const intentHandledRef = useRef(false);
+  const resultsRef = useRef<HTMLElement | null>(null);
   const [formData, setFormData] = useState<BusinessSubmissionFormState>(
     initialBusinessSubmissionFormState
   );
@@ -181,6 +182,17 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         : FALLBACK_QUICK_SUGGESTIONS,
     [visibleCategories]
   );
+  const handleQuickSuggestionClick = (suggestion: string) => {
+    setQuery(suggestion);
+    requestAnimationFrame(() => {
+      const node = resultsRef.current;
+      if (!node) return;
+      const headerOffset = 80;
+      const top =
+        node.getBoundingClientRect().top + window.scrollY - headerOffset;
+      window.scrollTo({ top, behavior: "smooth" });
+    });
+  };
   const isBusinessSubmission = formData.submitter_type === "business";
   const showBusinessServiceModeFields =
     isBusinessSubmission && formData.service_area_type === "serves_beer_yaakov";
@@ -568,7 +580,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                   <button
                     key={suggestion}
                     type="button"
-                    onClick={() => setQuery(suggestion)}
+                    onClick={() => handleQuickSuggestionClick(suggestion)}
                     className="rounded-full border border-[rgba(99,108,200,0.3)] bg-[rgba(28,30,51,0.78)] px-3.5 py-2 text-xs font-semibold text-[#9DA3C8] transition hover:-translate-y-0.5 hover:border-[#4F6FE8] hover:bg-[rgba(79,111,232,0.14)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
                   >
                     {suggestion}
@@ -582,7 +594,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
       <CityPulseSection />
 
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
+      <section
+        ref={resultsRef}
+        className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10"
+      >
         {visibleCategories.length > 0 ? (
           <section className="space-y-5 rounded-3xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(150deg,rgba(13,22,43,0.78),rgba(18,30,58,0.64))] p-5 shadow-[0_18px_55px_rgba(4,8,24,0.42)] backdrop-blur-xl" aria-labelledby="categories-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
