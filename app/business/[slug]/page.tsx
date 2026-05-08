@@ -119,6 +119,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
   const social = business.social_url?.trim() ?? "";
+  const socialMeta = getSocialLinkMeta(social);
   const hours = business.opening_hours_text?.trim() ?? "";
   const availabilityNote = business.availability_note?.trim() ?? "";
   const availabilityBadge = getAvailabilityBadge(business);
@@ -157,11 +158,11 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     { name: "כל העסקים", url: "/businesses" },
     ...(knownCategory
       ? [
-          {
-            name: knownCategory.name,
-            url: `/category/${knownCategory.slug}`,
-          },
-        ]
+        {
+          name: knownCategory.name,
+          url: `/category/${knownCategory.slug}`,
+        },
+      ]
       : []),
     { name: business.name, url: buildBusinessUrl(business.slug) },
   ]);
@@ -449,9 +450,10 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                           category={business.category}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded-full border border-[rgba(126,139,230,0.24)] bg-white/[0.04] px-4 py-2 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                          className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-bold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${socialMeta.buttonClassName}`}
                         >
-                          רשת חברתית
+                          <span aria-hidden="true">{socialMeta.icon}</span>
+                          {socialMeta.label}
                         </TrackedLink>
                       ) : null}
                     </div>
@@ -517,282 +519,282 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         </article>
 
         {showLegacyDetailLayout ? (
-        <>
-        <div className="hidden">
-          <Link
-            href="/"
-            className="inline-flex rounded-full border border-[rgba(99,108,200,0.25)] bg-[#161728] px-3 py-1.5 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-          >
-            חזרה למדריך
-          </Link>
-        </div>
-
-        <article className="hidden overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.2)] bg-[#161728] shadow-[0_24px_70px_rgba(0,0,0,0.32)]">
-          <div className="border-b border-[rgba(99,108,200,0.18)] bg-[#111220] p-5 sm:p-7">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4F6FE8] to-[#8B5CF6] text-3xl font-bold text-white">
-                {getBusinessInitial(business.name)}
-              </div>
-
-              <div className="min-w-0 flex-1 space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[rgba(79,111,232,0.12)] px-3 py-1 text-xs font-semibold text-[#8EA2FF]">
-                    {business.category}
-                  </span>
-                  {business.is_founder_business ? (
-                    <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-                      מייסדי BY+ · נבחרת ההשקה
-                    </span>
-                  ) : null}
-                  <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
-                    חותמת איכות BY+
-                  </span>
-                  {availabilityBadge ? (
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${getAvailabilityBadgeClass(
-                        availabilityBadge.tone
-                      )}`}
-                    >
-                      {availabilityBadge.tone === "open" ? (
-                        <span aria-hidden="true" className="by-livedot" />
-                      ) : null}
-                      {availabilityBadge.label}
-                    </span>
-                  ) : null}
-                  {serviceAreaBadge ? (
-                    <span className="rounded-full border border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.12)] px-3 py-1 text-xs font-semibold text-[#9AA9FF]">
-                      {serviceAreaBadge}
-                    </span>
-                  ) : null}
-                </div>
-
-                <h1 className="text-3xl font-semibold leading-tight text-[#EEF0FF] sm:text-4xl">
-                  {business.name}
-                </h1>
-                <p className="whitespace-pre-line text-base leading-8 text-[#C3C8E8]">
-                  {sanitizeDisplayText(business.description)}
-                </p>
-              </div>
+          <>
+            <div className="hidden">
+              <Link
+                href="/"
+                className="inline-flex rounded-full border border-[rgba(99,108,200,0.25)] bg-[#161728] px-3 py-1.5 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              >
+                חזרה למדריך
+              </Link>
             </div>
-          </div>
 
-          <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[1fr_0.85fr]">
-            <section className="space-y-4" aria-labelledby="business-details-title">
-              <h2 id="business-details-title" className="text-xl font-semibold">
-                פרטי העסק
-              </h2>
+            <article className="hidden overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.2)] bg-[#161728] shadow-[0_24px_70px_rgba(0,0,0,0.32)]">
+              <div className="border-b border-[rgba(99,108,200,0.18)] bg-[#111220] p-5 sm:p-7">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4F6FE8] to-[#8B5CF6] text-3xl font-bold text-white">
+                    {getBusinessInitial(business.name)}
+                  </div>
 
-              <dl className="grid gap-3 text-sm text-[#9DA3C8]">
-                {location ? (
-                  <InfoRow label={locationLabel} value={location} />
-                ) : null}
-                {shouldShowHours ? (
-                  <InfoRow label="שעות פעילות" value={hours} />
-                ) : null}
-                {phone ? <InfoRow label="טלפון" value={phone} /> : null}
-                {lastUpdated ? <InfoRow label="עודכן לאחרונה" value={lastUpdated} /> : null}
-              </dl>
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[rgba(79,111,232,0.12)] px-3 py-1 text-xs font-semibold text-[#8EA2FF]">
+                        {business.category}
+                      </span>
+                      {business.is_founder_business ? (
+                        <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
+                          מייסדי BY+ · נבחרת ההשקה
+                        </span>
+                      ) : null}
+                      <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
+                        חותמת איכות BY+
+                      </span>
+                      {availabilityBadge ? (
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${getAvailabilityBadgeClass(
+                            availabilityBadge.tone
+                          )}`}
+                        >
+                          {availabilityBadge.tone === "open" ? (
+                            <span aria-hidden="true" className="by-livedot" />
+                          ) : null}
+                          {availabilityBadge.label}
+                        </span>
+                      ) : null}
+                      {serviceAreaBadge ? (
+                        <span className="rounded-full border border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.12)] px-3 py-1 text-xs font-semibold text-[#9AA9FF]">
+                          {serviceAreaBadge}
+                        </span>
+                      ) : null}
+                    </div>
 
-              {isServiceAreaBusiness ? (
-                <section className="rounded-2xl border border-[rgba(79,111,232,0.24)] bg-[rgba(79,111,232,0.08)] px-4 py-3">
-                  <h3 className="text-sm font-semibold text-[#EEF0FF]">
-                    שירות לתושבי באר יעקב
-                  </h3>
-                  <p className="mt-1 text-sm leading-7 text-[#C3C8E8]">
-                    העסק אינו בהכרח ממוקם בבאר יעקב, אך נותן שירות גם לתושבי העיר.
-                  </p>
-                  <dl className="mt-3 grid gap-2 text-sm text-[#9DA3C8]">
+                    <h1 className="text-3xl font-semibold leading-tight text-[#EEF0FF] sm:text-4xl">
+                      {business.name}
+                    </h1>
+                    <p className="whitespace-pre-line text-base leading-8 text-[#C3C8E8]">
+                      {sanitizeDisplayText(business.description)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[1fr_0.85fr]">
+                <section className="space-y-4" aria-labelledby="business-details-title">
+                  <h2 id="business-details-title" className="text-xl font-semibold">
+                    פרטי העסק
+                  </h2>
+
+                  <dl className="grid gap-3 text-sm text-[#9DA3C8]">
                     {location ? (
-                      <InlineInfoRow label="מיקום העסק" value={location} />
+                      <InfoRow label={locationLabel} value={location} />
                     ) : null}
-                    <InlineInfoRow label="שירות לתושבי באר יעקב" value="כן" />
-                    {serviceModeText ? (
-                      <InlineInfoRow label="אופן שירות" value={serviceModeText} />
+                    {shouldShowHours ? (
+                      <InfoRow label="שעות פעילות" value={hours} />
                     ) : null}
-                    {business.service_area_note?.trim() ? (
-                      <InlineInfoRow
-                        label="הערת שירות"
-                        value={business.service_area_note.trim()}
-                      />
-                    ) : null}
+                    {phone ? <InfoRow label="טלפון" value={phone} /> : null}
+                    {lastUpdated ? <InfoRow label="עודכן לאחרונה" value={lastUpdated} /> : null}
                   </dl>
+
+                  {isServiceAreaBusiness ? (
+                    <section className="rounded-2xl border border-[rgba(79,111,232,0.24)] bg-[rgba(79,111,232,0.08)] px-4 py-3">
+                      <h3 className="text-sm font-semibold text-[#EEF0FF]">
+                        שירות לתושבי באר יעקב
+                      </h3>
+                      <p className="mt-1 text-sm leading-7 text-[#C3C8E8]">
+                        העסק אינו בהכרח ממוקם בבאר יעקב, אך נותן שירות גם לתושבי העיר.
+                      </p>
+                      <dl className="mt-3 grid gap-2 text-sm text-[#9DA3C8]">
+                        {location ? (
+                          <InlineInfoRow label="מיקום העסק" value={location} />
+                        ) : null}
+                        <InlineInfoRow label="שירות לתושבי באר יעקב" value="כן" />
+                        {serviceModeText ? (
+                          <InlineInfoRow label="אופן שירות" value={serviceModeText} />
+                        ) : null}
+                        {business.service_area_note?.trim() ? (
+                          <InlineInfoRow
+                            label="הערת שירות"
+                            value={business.service_area_note.trim()}
+                          />
+                        ) : null}
+                      </dl>
+                    </section>
+                  ) : null}
+
+                  {structuredHoursRows.length > 0 ? (
+                    <section
+                      className="rounded-2xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-4 py-3"
+                      aria-labelledby="weekly-hours-title"
+                    >
+                      <h3
+                        id="weekly-hours-title"
+                        className="text-sm font-semibold text-[#EEF0FF]"
+                      >
+                        שעות שבועיות
+                      </h3>
+                      <dl className="mt-2 grid gap-1 text-sm leading-7 text-[#9DA3C8]">
+                        {structuredHoursRows.map((row) => (
+                          <div key={row.key} className="flex justify-between gap-3">
+                            <dt className="font-medium text-[#EEF0FF]">{row.label}</dt>
+                            <dd>{row.text}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </section>
+                  ) : null}
+
+                  {shouldShowAvailabilityNote ? (
+                    <p className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-3 text-sm leading-7 text-[#9DA3C8]">
+                      {availabilityNote}
+                    </p>
+                  ) : null}
+
+                  {isRegularHoursMissingStructured ? (
+                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
+                      שעות מובנות טרם הוגדרו. יש לוודא זמינות מול העסק לפני הגעה.
+                    </p>
+                  ) : shouldShowHours || structuredHoursRows.length > 0 ? (
+                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
+                      יש לוודא זמינות מול העסק לפני הגעה.
+                    </p>
+                  ) : (
+                    <p className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-3 text-sm leading-7 text-[#9DA3C8]">
+                      זמינות ושעות פעילות יתעדכנו לאחר בדיקה נוספת מול העסק.
+                    </p>
+                  )}
+
+                  {benefit ? (
+                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
+                      הטבת השקה: {benefit}
+                    </p>
+                  ) : null}
                 </section>
-              ) : null}
 
-              {structuredHoursRows.length > 0 ? (
-                <section
-                  className="rounded-2xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-4 py-3"
-                  aria-labelledby="weekly-hours-title"
-                >
-                  <h3
-                    id="weekly-hours-title"
-                    className="text-sm font-semibold text-[#EEF0FF]"
-                  >
-                    שעות שבועיות
-                  </h3>
-                  <dl className="mt-2 grid gap-1 text-sm leading-7 text-[#9DA3C8]">
-                    {structuredHoursRows.map((row) => (
-                      <div key={row.key} className="flex justify-between gap-3">
-                        <dt className="font-medium text-[#EEF0FF]">{row.label}</dt>
-                        <dd>{row.text}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-              ) : null}
+                <aside className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4">
+                  <h2 className="text-lg font-semibold text-[#EEF0FF]">
+                    פעולות
+                  </h2>
+                  <div className="grid gap-2 text-sm font-semibold">
+                    {whatsapp ? (
+                      <TrackedLink
+                        href={buildBusinessWhatsappContactUrl(whatsapp, business.name)}
+                        eventName="whatsapp_click"
+                        businessId={business.id}
+                        businessSlug={business.slug}
+                        category={business.category}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      >
+                        WhatsApp
+                      </TrackedLink>
+                    ) : null}
+                    {phone ? (
+                      <TrackedLink
+                        href={`tel:${phone}`}
+                        eventName="phone_click"
+                        businessId={business.id}
+                        businessSlug={business.slug}
+                        category={business.category}
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      >
+                        חיוג
+                      </TrackedLink>
+                    ) : null}
+                    {wazeUrl ? (
+                      <TrackedLink
+                        href={wazeUrl}
+                        eventName="waze_click"
+                        businessId={business.id}
+                        businessSlug={business.slug}
+                        category={business.category}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      >
+                        ניווט
+                      </TrackedLink>
+                    ) : null}
+                    {googleMapsUrl && !wazeUrl ? (
+                      <TrackedLink
+                        href={googleMapsUrl}
+                        eventName="google_maps_click"
+                        businessId={business.id}
+                        businessSlug={business.slug}
+                        category={business.category}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      >
+                        ניווט
+                      </TrackedLink>
+                    ) : null}
+                    {website ? (
+                      <TrackedLink
+                        href={website}
+                        eventName="website_click"
+                        businessId={business.id}
+                        businessSlug={business.slug}
+                        category={business.category}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      >
+                        אתר העסק
+                      </TrackedLink>
+                    ) : null}
+                    {social ? (
+                      <TrackedLink
+                        href={social}
+                        eventName="social_click"
+                        businessId={business.id}
+                        businessSlug={business.slug}
+                        category={business.category}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      >
+                        רשת חברתית
+                      </TrackedLink>
+                    ) : null}
+                  </div>
 
-              {shouldShowAvailabilityNote ? (
-                <p className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-3 text-sm leading-7 text-[#9DA3C8]">
-                  {availabilityNote}
-                </p>
-              ) : null}
-
-              {isRegularHoursMissingStructured ? (
-                <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
-                  שעות מובנות טרם הוגדרו. יש לוודא זמינות מול העסק לפני הגעה.
-                </p>
-              ) : shouldShowHours || structuredHoursRows.length > 0 ? (
-                <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
-                  יש לוודא זמינות מול העסק לפני הגעה.
-                </p>
-              ) : (
-                <p className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-3 text-sm leading-7 text-[#9DA3C8]">
-                  זמינות ושעות פעילות יתעדכנו לאחר בדיקה נוספת מול העסק.
-                </p>
-              )}
-
-              {benefit ? (
-                <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
-                  הטבת השקה: {benefit}
-                </p>
-              ) : null}
-            </section>
-
-            <aside className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4">
-              <h2 className="text-lg font-semibold text-[#EEF0FF]">
-                פעולות
-              </h2>
-              <div className="grid gap-2 text-sm font-semibold">
-                {whatsapp ? (
-                  <TrackedLink
-                    href={buildBusinessWhatsappContactUrl(whatsapp, business.name)}
-                    eventName="whatsapp_click"
-                    businessId={business.id}
-                    businessSlug={business.slug}
-                    category={business.category}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                  >
-                    WhatsApp
-                  </TrackedLink>
-                ) : null}
-                {phone ? (
-                  <TrackedLink
-                    href={`tel:${phone}`}
-                    eventName="phone_click"
-                    businessId={business.id}
-                    businessSlug={business.slug}
-                    category={business.category}
-                    className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                  >
-                    חיוג
-                  </TrackedLink>
-                ) : null}
-                {wazeUrl ? (
-                  <TrackedLink
-                    href={wazeUrl}
-                    eventName="waze_click"
-                    businessId={business.id}
-                    businessSlug={business.slug}
-                    category={business.category}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                  >
-                    ניווט
-                  </TrackedLink>
-                ) : null}
-                {googleMapsUrl && !wazeUrl ? (
-                  <TrackedLink
-                    href={googleMapsUrl}
-                    eventName="google_maps_click"
-                    businessId={business.id}
-                    businessSlug={business.slug}
-                    category={business.category}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                  >
-                    ניווט
-                  </TrackedLink>
-                ) : null}
-                {website ? (
-                  <TrackedLink
-                    href={website}
-                    eventName="website_click"
-                    businessId={business.id}
-                    businessSlug={business.slug}
-                    category={business.category}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                  >
-                    אתר העסק
-                  </TrackedLink>
-                ) : null}
-                {social ? (
-                  <TrackedLink
-                    href={social}
-                    eventName="social_click"
-                    businessId={business.id}
-                    businessSlug={business.slug}
-                    category={business.category}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                  >
-                    רשת חברתית
-                  </TrackedLink>
-                ) : null}
+                  <div className="grid gap-2 border-t border-[rgba(99,108,200,0.18)] pt-4">
+                    <p className="text-xs font-semibold text-[#5B6080]">
+                      עזרה ועדכונים
+                    </p>
+                    <WhatsAppShareButton
+                      businessName={business.name}
+                      slug={business.slug}
+                      businessId={business.id}
+                      category={business.category}
+                      className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    />
+                    <TrackedLink
+                      href={buildBusinessReportIntentPath(business.slug)}
+                      eventName="report_mistake_click"
+                      businessId={business.id}
+                      businessSlug={business.slug}
+                      category={business.category}
+                      className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] px-4 py-3 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    >
+                      דווחו על טעות
+                    </TrackedLink>
+                    <TrackedLink
+                      href={buildBusinessUpdateIntentPath(business.slug)}
+                      eventName="update_business_click"
+                      businessId={business.id}
+                      businessSlug={business.slug}
+                      category={business.category}
+                      className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] px-4 py-3 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    >
+                      עדכון פרטים
+                    </TrackedLink>
+                  </div>
+                </aside>
               </div>
-
-              <div className="grid gap-2 border-t border-[rgba(99,108,200,0.18)] pt-4">
-                <p className="text-xs font-semibold text-[#5B6080]">
-                  עזרה ועדכונים
-                </p>
-                <WhatsAppShareButton
-                  businessName={business.name}
-                  slug={business.slug}
-                  businessId={business.id}
-                  category={business.category}
-                  className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                />
-                <TrackedLink
-                  href={buildBusinessReportIntentPath(business.slug)}
-                  eventName="report_mistake_click"
-                  businessId={business.id}
-                  businessSlug={business.slug}
-                  category={business.category}
-                  className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] px-4 py-3 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                >
-                  דווחו על טעות
-                </TrackedLink>
-                <TrackedLink
-                  href={buildBusinessUpdateIntentPath(business.slug)}
-                  eventName="update_business_click"
-                  businessId={business.id}
-                  businessSlug={business.slug}
-                  category={business.category}
-                  className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] px-4 py-3 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                >
-                  עדכון פרטים
-                </TrackedLink>
-              </div>
-            </aside>
-          </div>
-        </article>
-        </>
+            </article>
+          </>
         ) : null}
       </main>
       <SiteFooter />
@@ -1033,6 +1035,48 @@ function IconMark({ name }: { name: IconName }) {
       <path d="m9 12 2 2 4-4" />
     </svg>
   );
+}
+
+function getSocialLinkMeta(url: string): {
+  label: string;
+  icon: string;
+  buttonClassName: string;
+} {
+  const normalized = url.toLowerCase();
+
+  if (normalized.includes("instagram.com")) {
+    return {
+      label: "Instagram",
+      icon: "📸",
+      buttonClassName:
+        "border border-white/10 bg-gradient-to-r from-[#E1306C] via-[#C13584] to-[#F77737] text-white shadow-[0_18px_40px_rgba(225,48,108,0.24)] hover:opacity-95",
+    };
+  }
+
+  if (normalized.includes("facebook.com") || normalized.includes("fb.com")) {
+    return {
+      label: "Facebook",
+      icon: "f",
+      buttonClassName:
+        "border border-[#1877F2]/40 bg-[#1877F2]/15 text-[#9DCAFF] hover:bg-[#1877F2]/22",
+    };
+  }
+
+  if (normalized.includes("tiktok.com")) {
+    return {
+      label: "TikTok",
+      icon: "♪",
+      buttonClassName:
+        "border border-[#25F4EE]/35 bg-[linear-gradient(135deg,rgba(37,244,238,0.13),rgba(254,44,85,0.12))] text-[#DFFBFF] hover:border-[#FE2C55]/45",
+    };
+  }
+
+  return {
+    label: "רשת חברתית",
+    icon: "↗",
+    buttonClassName:
+      "border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] text-[#C8D0F2] hover:text-[#EEF0FF]",
+  };
 }
 
 function formatLastReviewedDate(iso: string | null | undefined): string {
