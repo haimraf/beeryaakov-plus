@@ -5,7 +5,11 @@ import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import { fetchPublishedBusinesses } from "@/lib/businesses";
-import { SITE_URL } from "@/lib/share-links";
+import {
+  buildOrganizationJsonLd,
+  buildWebSiteJsonLd,
+  safeJsonLd,
+} from "@/lib/seo/json-ld";
 
 // Always render fresh on each request so newly published businesses appear
 // without waiting for an ISR window. The actual list is small (≤200) and
@@ -44,35 +48,14 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const publishedBusinesses = await fetchPublishedBusinesses();
-  const homepageJsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: "באר יעקב פלוס",
-      alternateName: "BY+",
-      url: SITE_URL,
-      description:
-        "מדריך מקומי פרטי ועצמאי לבאר יעקב, עם עסקים ושירותים שנבדקים לפני פרסום.",
-      inLanguage: "he-IL",
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "באר יעקב פלוס",
-      alternateName: "BY+",
-      url: SITE_URL,
-      logo: `${SITE_URL}/logo.png`,
-      description:
-        "מיזם טכנולוגי מקומי ועצמאי שמרכז עסקים, שירותים ובעלי מקצוע בבאר יעקב לאחר בדיקה ואישור.",
-    },
-  ];
+  const homepageJsonLd = [buildOrganizationJsonLd(), buildWebSiteJsonLd()];
 
   return (
     <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
       <SiteHeader />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(homepageJsonLd) }}
       />
       <HomeExperience publishedBusinesses={publishedBusinesses} />
       <SiteFooter />

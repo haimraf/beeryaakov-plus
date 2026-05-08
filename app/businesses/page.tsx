@@ -11,6 +11,7 @@ import {
   getAdditionalBusinessCategories,
   getVisibleCategories,
 } from "@/lib/categories";
+import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 import { SITE_URL } from "@/lib/share-links";
 
 export const dynamic = "force-dynamic";
@@ -58,10 +59,18 @@ export default async function BusinessesIndexPage() {
   const additionalCategories = getAdditionalBusinessCategories(businesses);
   const totalCategoryCount = categories.length + additionalCategories.length;
   const hasBusinesses = businesses.length > 0;
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "בית", url: "/" },
+    { name: "כל העסקים", url: PAGE_PATH },
+  ]);
 
   return (
     <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
       <SiteHeader />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
       <main
         id="main-content"
         className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-8 lg:py-10"
