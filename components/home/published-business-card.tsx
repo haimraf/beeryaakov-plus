@@ -322,10 +322,10 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
           </span>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <Link
             href={detailPath}
-            className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-3 py-2 text-sm font-semibold text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-3 py-2.5 text-sm font-semibold text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
             צפייה בכרטיס
           </Link>
@@ -335,18 +335,18 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
             businessId={business.id}
             category={business.category}
             label="שתפו ב־WhatsApp"
-            className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-2 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] hover:text-[#CCFFFA] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] hover:text-[#CCFFFA] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           />
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
           <TrackedLink
             href={reportMistakePath}
             eventName="report_mistake_click"
             businessId={business.id}
             businessSlug={business.slug}
             category={business.category}
-            className="font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="inline-flex py-1 font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
             דיווח על מידע שגוי
           </TrackedLink>
@@ -356,7 +356,7 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
             businessId={business.id}
             businessSlug={business.slug}
             category={business.category}
-            className="font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="inline-flex py-1 font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
             עדכון פרטי העסק
           </TrackedLink>

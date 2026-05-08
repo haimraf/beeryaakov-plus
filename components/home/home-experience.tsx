@@ -518,7 +518,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 {trustSignals.map((signal) => (
                   <li
                     key={signal}
-                    className="rounded-full border border-[rgba(99,108,200,0.26)] bg-[rgba(22,23,40,0.78)] px-3 py-1.5 shadow-[0_6px_20px_rgba(8,12,30,0.35)]"
+                    className="rounded-full border border-[rgba(99,108,200,0.26)] bg-[rgba(22,23,40,0.78)] px-3.5 py-2 shadow-[0_6px_20px_rgba(8,12,30,0.35)]"
                   >
                     {signal}
                   </li>
@@ -569,7 +569,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                     key={suggestion}
                     type="button"
                     onClick={() => setQuery(suggestion)}
-                    className="rounded-full border border-[rgba(99,108,200,0.3)] bg-[rgba(28,30,51,0.78)] px-3 py-1.5 text-xs font-semibold text-[#9DA3C8] transition hover:-translate-y-0.5 hover:border-[#4F6FE8] hover:bg-[rgba(79,111,232,0.14)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                    className="rounded-full border border-[rgba(99,108,200,0.3)] bg-[rgba(28,30,51,0.78)] px-3.5 py-2 text-xs font-semibold text-[#9DA3C8] transition hover:-translate-y-0.5 hover:border-[#4F6FE8] hover:bg-[rgba(79,111,232,0.14)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
                   >
                     {suggestion}
                   </button>
@@ -685,7 +685,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 eventName: "send_to_business_owner_click",
               })
             }
-            className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            className="inline-flex w-full justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:w-auto sm:py-2.5"
           >
             שלחו מועמדות לעסק
           </a>
@@ -1568,7 +1568,7 @@ function CityPulseSection() {
 
         <Link
           href="#join-byplus"
-          className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-2.5 text-sm font-semibold text-[#0F766E] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#2DD4BF] dark:focus:ring-offset-[#161728]"
+          className="inline-flex w-full justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#0F766E] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#2DD4BF] dark:focus:ring-offset-[#161728] md:w-auto md:py-2.5"
         >
           המליצו על עסק מקומי
         </Link>
@@ -1603,17 +1603,17 @@ function LaunchTrustStrip({ count }: { count: number }) {
             className="flex flex-wrap gap-2 pt-1"
           >
             <li>
-              <span className="inline-flex items-center rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.10)] px-3 py-1.5 text-xs font-bold text-[#5EEAD4] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+              <span className="inline-flex items-center rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.10)] px-3 py-2 text-xs font-bold text-[#5EEAD4] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
                 {safeCount} מתוך {FOUNDER_QUOTA} עסקים ראשונים
               </span>
             </li>
             <li>
-              <span className="inline-flex items-center rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-3 py-1.5 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+              <span className="inline-flex items-center rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-3 py-2 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
                 נבדקו ידנית
               </span>
             </li>
             <li>
-              <span className="inline-flex items-center rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-3 py-1.5 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+              <span className="inline-flex items-center rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-3 py-2 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
                 מוכנים לשיתוף
               </span>
             </li>
@@ -1621,7 +1621,7 @@ function LaunchTrustStrip({ count }: { count: number }) {
         </div>
         <Link
           href="/businesses"
-          className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:w-auto"
+          className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:w-auto sm:py-2.5"
         >
           לכל העסקים
         </Link>
@@ -1707,14 +1707,14 @@ function ZeroSearchLoop({
           <button
             type="button"
             onClick={onRecommend}
-            className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
           >
             שלחו המלצה
           </button>
           <button
             type="button"
             onClick={onBusinessOwner}
-            className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
           >
             הצטרפות עסק בחינם
           </button>
@@ -1790,7 +1790,7 @@ function FounderProgressBanner({
         className="by-founder-progress space-y-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 dark:border-[rgba(251,191,36,0.25)] dark:bg-[rgba(251,191,36,0.06)]"
         aria-label="התקדמות נבחרת המייסדים"
       >
-        <div className="flex items-center justify-between gap-3 text-sm">
+        <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <span className="font-semibold text-[#FBBF24]">{headline}</span>
           <span className="text-xs text-slate-500 dark:text-[#9DA3C8]">{subline}</span>
         </div>

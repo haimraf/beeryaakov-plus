@@ -111,34 +111,36 @@ export default function SpotlightBusinessCard({ business }: Props) {
           נבדק ידנית · כרטיס מוכן לשיתוף
         </p>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {whatsappHref ? (
-            <TrackedLink
-              href={whatsappHref}
-              eventName="whatsapp_click"
-              businessId={business.id}
-              businessSlug={business.slug}
-              category={business.category}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+        <div className="space-y-2 pt-1">
+          <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
+            {whatsappHref ? (
+              <TrackedLink
+                href={whatsappHref}
+                eventName="whatsapp_click"
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>WhatsApp</span>
+              </TrackedLink>
+            ) : null}
+            <Link
+              href={detailPath}
+              className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-2.5 text-sm font-medium text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
             >
-              <WhatsAppIcon className="h-4 w-4" />
-              <span>WhatsApp</span>
-            </TrackedLink>
-          ) : null}
-          <Link
-            href={detailPath}
-            className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-2 text-sm font-medium text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-          >
-            צפייה בכרטיס
-          </Link>
-          <Link
-            href="/businesses"
-            className="ms-auto text-xs font-medium text-[#94A3B8] underline decoration-[rgba(148,163,184,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-          >
-            לכל העסקים
-          </Link>
+              צפייה בכרטיס
+            </Link>
+            <Link
+              href="/businesses"
+              className="inline-flex py-1 text-xs font-medium text-[#94A3B8] underline decoration-[rgba(148,163,184,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:ms-auto"
+            >
+              לכל העסקים
+            </Link>
+          </div>
         </div>
       </div>
     </article>

@@ -143,7 +143,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             </div>
             <Link
               href="/#join-byplus"
-              className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+              className="inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:w-auto"
             >
               שליחת פרטים
             </Link>

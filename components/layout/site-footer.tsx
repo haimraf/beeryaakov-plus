@@ -94,12 +94,12 @@ export default function SiteFooter() {
               <h2 className="text-[11px] font-black tracking-[0.22em] text-slate-400 dark:text-[#5B6080]">
                 ניווט מהיר
               </h2>
-              <ul className="space-y-2.5">
+              <ul className="space-y-1.5">
                 {navLinks.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex rounded-lg px-0 py-1 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
+                      className="inline-flex rounded-lg px-0 py-2 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
                     >
                       {link.label}
                     </Link>
@@ -112,12 +112,12 @@ export default function SiteFooter() {
               <h2 className="text-[11px] font-black tracking-[0.22em] text-slate-400 dark:text-[#5B6080]">
                 משפטי
               </h2>
-              <ul className="space-y-2.5">
+              <ul className="space-y-1.5">
                 {legalLinks.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex rounded-lg px-0 py-1 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
+                      className="inline-flex rounded-lg px-0 py-2 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
                     >
                       {link.label}
                     </Link>
