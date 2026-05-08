@@ -56,6 +56,12 @@ export default function BusinessShareKit({
   const track = useCallback(
     (eventName: ShareKitEvent | "share_business_click") => {
       trackLaunchEvent({
+        eventName: "share_cta_click",
+        businessId,
+        businessSlug: slug,
+        category,
+      });
+      trackLaunchEvent({
         eventName,
         businessId,
         businessSlug: slug,
@@ -143,10 +149,10 @@ export default function BusinessShareKit({
   return (
     <div className="mt-5 rounded-2xl border border-[rgba(126,139,230,0.22)] bg-[#080C18]/72 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
       <h3 className="text-base font-black leading-tight text-white">
-        אפשר לשתף את הכרטיס בכל מקום
+        שתפו את הכרטיס בקבוצת וואטסאפ
       </h3>
       <p className="mt-1.5 text-sm leading-7 text-[#C8D0F2]">
-        קישור, טקסט מוכן לקבוצה או שיתוף מהיר דרך הטלפון — בלי להסתבך.
+        שלחו את הכרטיס למי שמחפש את העסק הזה — קישור, טקסט מוכן לקבוצה או שיתוף מהטלפון.
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
