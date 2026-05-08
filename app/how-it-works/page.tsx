@@ -65,13 +65,13 @@ const tenSecondHighlights = [
   "הופעה בסיסית בחינם",
   "בדיקה ידנית לפני פרסום",
   "כרטיס עם וואטסאפ, ניווט ושיתוף",
-  "BY+ הוא מיזם עצמאי, לא אתר עירייה רשמי",
+  "BY+ הוא מיזם עצמאי, לא אתר רשמי של העירייה",
 ];
 
 const notInDirectory = [
   "עסקים שלא נבדקו או לא אישרו את הפרטים שלהם",
   "פרסומות ממומנות מוסוות כתוכן",
-  "דירוגים, ביקורות או דאטה שלא אומת",
+  "דירוגים, ביקורות או נתונים שלא אומתו",
   "תוכן שאינו רלוונטי לתושבי באר יעקב והסביבה",
 ];
 
@@ -96,12 +96,10 @@ export default function HowItWorksPage() {
               <strong className="font-semibold text-[#EEF0FF]">
                 הופעה בסיסית בחינם
               </strong>{" "}
-              ל
               <strong className="font-semibold text-[#EEF0FF]">
-                עסקים מקומיים בבאר יעקב
+                לעסקים מקומיים, נותני שירותים ובעלי מקצוע בבאר יעקב
               </strong>
-              , נותני שירותים ומקומות. אין דמי הצטרפות, אין דמי מנוי, ואין
-              הפתעות.
+              . אין דמי הצטרפות, אין דמי מנוי, ואין הפתעות.
             </p>
           </header>
 
@@ -163,9 +161,9 @@ export default function HowItWorksPage() {
                 שלושה שלבים פשוטים
               </h2>
               <p className="text-base leading-7 text-[#9DA3C8]">
-                כל עסק יכול להגיש פרטים ל
+                כל עסק יכול להגיש פרטים{" "}
                 <strong className="font-semibold text-[#EEF0FF]">
-                  בדיקה ידנית
+                  לבדיקה ידנית
                 </strong>
                 . אם העסק מתאים למאגר, יעלה לו כרטיס בסיסי עם{" "}
                 <strong className="font-semibold text-[#EEF0FF]">
@@ -270,6 +268,7 @@ export default function HowItWorksPage() {
                   <span aria-hidden="true" className="ml-2 text-[#94A3B8]">
                     ×
                   </span>
+                  {" "}
                   {item}
                 </li>
               ))}
@@ -324,9 +323,8 @@ export default function HowItWorksPage() {
               ושירותים משלימים?
             </h2>
             <p>
-              ההופעה הבסיסית ב־BY+ נשארת חינמית. עסקים שירצו נראות מתקדמת יותר —
-              אתר, דף נחיתה, אפליקציה, אוטומציה, AI או נכסי שיתוף — יוכלו לפנות
-              ל־
+              עסקים שירצו נראות מתקדמת יותר — אתר, דף נחיתה, אפליקציה,
+              אוטומציה, AI או נכסי שיתוף — יוכלו לפנות ל־
               <a
                 href="https://studio-haim.com/"
                 target="_blank"
@@ -335,7 +333,8 @@ export default function HowItWorksPage() {
               >
                 Studio Haim
               </a>
-              {" "}לשירותים משלימים. זה מסלול נפרד ולא תנאי להופעה ב־BY+.
+              {" "}לשירותים משלימים. זה מסלול נפרד, אופציונלי, ואינו תנאי
+              להופעה ב־BY+.
             </p>
           </section>
 

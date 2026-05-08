@@ -4,7 +4,7 @@ import Link from "next/link";
 const LOGO_SRC = "/logo.png";
 
 const navLinks = [
-  { href: "/#how-it-works", label: "איך זה עובד?" },
+  { href: "/how-it-works", label: "איך זה עובד" },
   { href: "/partnerships", label: "שיתופי פעולה" },
 ];
 
