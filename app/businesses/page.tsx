@@ -184,13 +184,46 @@ export default async function BusinessesIndexPage() {
             </ul>
           </section>
         ) : (
-          <section className="rounded-3xl border border-[rgba(126,139,230,0.2)] bg-[#0B1020]/72 px-5 py-10 text-center">
-            <p className="text-lg font-bold text-[#EEF0FF]">
-              עסקים חדשים יעלו בקרוב.
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-[#9EA8D3]">
-              אנחנו בונים את המדריך לאט וביד — כל עסק עובר בדיקה לפני שמתפרסם.
-            </p>
+          <section
+            aria-labelledby="businesses-empty-title"
+            className="rounded-3xl border border-[rgba(126,139,230,0.2)] bg-[#0B1020]/72 px-5 py-9 text-center sm:px-8"
+          >
+            <div className="mx-auto max-w-xl space-y-4">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+                המאגר עוד נבנה
+              </p>
+              <h2
+                id="businesses-empty-title"
+                className="text-xl font-semibold text-[#EEF0FF] sm:text-2xl"
+              >
+                עוד אין לנו עסקים שאושרו לפרסום.
+              </h2>
+              <p className="text-sm leading-7 text-[#C8D0F2]">
+                מכירים עסק שצריך להופיע כאן? שלחו לנו המלצה ונבדוק אותו ידנית.
+              </p>
+              <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
+                <span className="font-semibold text-[#5EEAD4]">בעל עסק?</span>{" "}
+                ההופעה הבסיסית ב־BY+ היא בחינם. כל כרטיס עובר בדיקה ידנית לפני
+                פרסום.
+              </p>
+              <p className="text-xs leading-6 text-[#5B6080]">
+                המאגר נבנה בהדרגה — עדיף עסק אחד מדויק מעשרות כרטיסים שלא נבדקו.
+              </p>
+              <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:items-center">
+                <Link
+                  href="/#join-byplus"
+                  className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                >
+                  שלחו המלצה
+                </Link>
+                <Link
+                  href="/#join-byplus"
+                  className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                >
+                  הצטרפות עסק בחינם
+                </Link>
+              </div>
+            </div>
           </section>
         )}
 

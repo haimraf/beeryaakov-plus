@@ -305,6 +305,32 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
     }, 80);
   }
 
+  function handleZeroSearchBusinessOwner() {
+    const searchTerm = getZeroStateSearchTerm(query, selectedCategory);
+    const suggestedCategory = findSuggestedCategoryForSearch(
+      searchTerm,
+      selectedCategory,
+      visibleCategories
+    );
+
+    setSubmitted(false);
+    setJoinNotice(null);
+    setSuccessMessage("");
+    setFormData((currentFormData) => ({
+      ...currentFormData,
+      submitter_type: "business",
+      suggested_category: suggestedCategory,
+      custom_category: "",
+    }));
+
+    window.setTimeout(() => {
+      document
+        .getElementById("join-byplus")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("join-name")?.focus({ preventScroll: true });
+    }, 80);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setJoinNotice(null);
@@ -686,24 +712,12 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               </ul>
             </section>
           ) : (
-            <section className="rounded-2xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(145deg,rgba(13,22,43,0.82),rgba(18,30,58,0.72))] px-5 py-8 text-center shadow-[0_22px_56px_rgba(2,6,20,0.35)] backdrop-blur-xl">
-              <div className="mx-auto max-w-xl space-y-3">
-                <p className="text-sm font-semibold text-[#4F6FE8]">הנבחרת נפתחת בהדרגה</p>
-                <h2 className="text-xl font-semibold text-[#EEF0FF]">
-                  וואלה, עוד אין לנו {getZeroStateSearchTerm(query, selectedCategory)}
-                </h2>
-                <p className="text-base leading-7 text-[#9DA3C8]">
-                  איזה עסק או שירות בתחום הזה ראוי להיכנס לנבחרת של באר יעקב?
-                </p>
-                <button
-                  type="button"
-                  onClick={handleZeroSearchSuggestion}
-                  className="inline-flex rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-                >
-                  המליצו על עסק
-                </button>
-              </div>
-            </section>
+            <ZeroSearchLoop
+              query={query}
+              selectedCategory={selectedCategory}
+              onRecommend={handleZeroSearchSuggestion}
+              onBusinessOwner={handleZeroSearchBusinessOwner}
+            />
           )
         ) : null}
 
@@ -1644,6 +1658,70 @@ function NewThisWeekCard({ business }: { business: BusinessRow }) {
 
 function getZeroStateSearchTerm(query: string, selectedCategory: string): string {
   return query.trim() || selectedCategory || "החיפוש הזה";
+}
+
+function ZeroSearchLoop({
+  query,
+  selectedCategory,
+  onRecommend,
+  onBusinessOwner,
+}: {
+  query: string;
+  selectedCategory: string;
+  onRecommend: () => void;
+  onBusinessOwner: () => void;
+}) {
+  const trimmedQuery = query.trim();
+  const headline = trimmedQuery
+    ? `עוד אין לנו תוצאה עבור "${trimmedQuery}".`
+    : selectedCategory
+      ? `עוד אין לנו עסק בקטגוריה "${selectedCategory}".`
+      : "עוד אין לנו תוצאה תואמת.";
+
+  return (
+    <section
+      aria-labelledby="zero-search-loop-title"
+      className="rounded-2xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(145deg,rgba(13,22,43,0.82),rgba(18,30,58,0.72))] px-5 py-7 shadow-[0_22px_56px_rgba(2,6,20,0.35)] backdrop-blur-xl sm:px-7"
+    >
+      <div className="mx-auto max-w-xl space-y-4 text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+          המאגר עוד נבנה
+        </p>
+        <h2
+          id="zero-search-loop-title"
+          className="text-xl font-semibold leading-tight text-[#EEF0FF] sm:text-2xl"
+        >
+          {headline}
+        </h2>
+        <p className="text-sm leading-7 text-[#C8D0F2] sm:text-base">
+          מכירים עסק שצריך להופיע כאן? שלחו לנו המלצה ונבדוק אותו ידנית.
+        </p>
+        <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
+          <span className="font-semibold text-[#5EEAD4]">בעל עסק?</span>{" "}
+          ההופעה הבסיסית ב־BY+ היא בחינם. כל כרטיס עובר בדיקה ידנית לפני פרסום.
+        </p>
+        <p className="text-xs leading-6 text-[#5B6080]">
+          המאגר נבנה בהדרגה — עדיף עסק אחד מדויק מעשרות כרטיסים שלא נבדקו.
+        </p>
+        <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:items-center">
+          <button
+            type="button"
+            onClick={onRecommend}
+            className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+          >
+            שלחו המלצה
+          </button>
+          <button
+            type="button"
+            onClick={onBusinessOwner}
+            className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+          >
+            הצטרפות עסק בחינם
+          </button>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function findSuggestedCategoryForSearch(
