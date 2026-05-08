@@ -12,7 +12,6 @@ import PrivacyBanner from "@/components/privacy/privacy-banner";
 import {
   fetchPublishedBusinessBySlug,
   getBusinessInitial,
-  type BusinessRow,
 } from "@/lib/businesses";
 import {
   buildBusinessLocationQuery,
@@ -30,9 +29,13 @@ import {
   formatStructuredHoursRows,
   getAvailabilityBadge,
   hasAnyStructuredHours,
-  normalizeStructuredHours,
-  WEEKDAYS,
 } from "@/lib/availability";
+import { getCategoryByName } from "@/lib/categories";
+import {
+  buildBreadcrumbJsonLd,
+  buildBusinessJsonLd,
+  safeJsonLd,
+} from "@/lib/seo/json-ld";
 import {
   getPublicServiceAreaBadgeText,
   getPublicServiceModeText,
@@ -147,7 +150,22 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const lastUpdated = formatLastReviewedDate(
     business.last_reviewed_at ?? business.updated_at
   );
-  const jsonLd = buildBusinessJsonLd(business);
+  const localBusinessJsonLd = buildBusinessJsonLd(business);
+  const knownCategory = getCategoryByName(business.category);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "בית", url: "/" },
+    { name: "כל העסקים", url: "/businesses" },
+    ...(knownCategory
+      ? [
+          {
+            name: knownCategory.name,
+            url: `/category/${knownCategory.slug}`,
+          },
+        ]
+      : []),
+    { name: business.name, url: buildBusinessUrl(business.slug) },
+  ]);
+  const businessPageJsonLd = [localBusinessJsonLd, breadcrumbJsonLd];
   const description =
     sanitizeDisplayText(business.description) ||
     "פרטים נוספים יעודכנו לאחר בדיקה נוספת.";
@@ -168,9 +186,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
       <main id="main-content" className="relative mx-auto w-full max-w-6xl overflow-hidden px-4 py-7 sm:px-8 lg:py-10">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-          }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(businessPageJsonLd) }}
         />
         <LaunchEventOnView
           eventName="business_detail_view"
@@ -1034,60 +1050,6 @@ function formatLastReviewedDate(iso: string | null | undefined): string {
   }
 }
 
-function buildBusinessJsonLd(business: BusinessRow) {
-  const sameAs = [business.website_url, business.social_url]
-    .map((value) => value?.trim())
-    .filter((value): value is string => Boolean(value));
-  const addressText = [business.address, business.neighborhood]
-    .map((value) => value?.trim())
-    .filter(Boolean)
-    .join(", ");
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: business.name,
-    description: business.description,
-    url: buildBusinessUrl(business.slug),
-    telephone: business.public_phone?.trim() || undefined,
-    address: addressText
-      ? {
-          "@type": "PostalAddress",
-          streetAddress: addressText,
-          addressLocality: business.city,
-          addressCountry: "IL",
-        }
-      : undefined,
-    areaServed: "באר יעקב",
-    sameAs: sameAs.length > 0 ? sameAs : undefined,
-    openingHoursSpecification:
-      business.availability_mode === "regular_hours"
-        ? buildOpeningHoursSpecification(business.opening_hours_structured)
-        : undefined,
-  };
-}
-
-function buildOpeningHoursSpecification(value: unknown) {
-  const structured = normalizeStructuredHours(value);
-  if (!structured) {
-    return undefined;
-  }
-
-  const rows = WEEKDAYS.flatMap(({ key, label }) => {
-    const intervals = structured[key] ?? [];
-    return intervals.map(([open, close]) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: `https://schema.org/${getSchemaDayName(label)}`,
-      opens: open,
-      closes: close,
-    }));
-  });
-
-  return rows.length > 0 ? rows : undefined;
-}
-
-
-
 function getSafeLocationLabel(location: string, isServiceAreaBusiness: boolean): string {
   const cleaned = sanitizeDisplayText(location).replace(/^[,\-\s]+/, "");
   const withoutPunctuation = cleaned.replace(/[\s,\-]/g, "");
@@ -1100,16 +1062,4 @@ function getSafeLocationLabel(location: string, isServiceAreaBusiness: boolean):
 
 function sanitizeDisplayText(value: string): string {
   return value.replace(/�/g, "").replace(/\s+/g, " ").trim();
-}
-function getSchemaDayName(hebrewDay: string): string {
-  const map: Record<string, string> = {
-    ראשון: "Sunday",
-    שני: "Monday",
-    שלישי: "Tuesday",
-    רביעי: "Wednesday",
-    חמישי: "Thursday",
-    שישי: "Friday",
-    שבת: "Saturday",
-  };
-  return map[hebrewDay] ?? "Sunday";
 }

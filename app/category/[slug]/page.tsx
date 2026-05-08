@@ -13,6 +13,7 @@ import {
   getCategoryBySlug,
   getVisibleCategories,
 } from "@/lib/categories";
+import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 import { SITE_URL } from "@/lib/share-links";
 
 type CategoryPageProps = {
@@ -98,9 +99,19 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     notFound();
   }
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "בית", url: "/" },
+    { name: "כל העסקים", url: "/businesses" },
+    { name: category.name, url: `/category/${category.slug}` },
+  ]);
+
   return (
     <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
       <SiteHeader />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
       <main id="main-content" className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-8 lg:py-10">
         <div className="mb-5">
           <Link
