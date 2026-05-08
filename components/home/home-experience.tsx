@@ -134,6 +134,9 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const [openNowOnly, setOpenNowOnly] = useState(false);
   const intentHandledRef = useRef(false);
   const resultsRef = useRef<HTMLElement | null>(null);
+  const assignResultsRef = (node: HTMLElement | null) => {
+    resultsRef.current = node;
+  };
   const [formData, setFormData] = useState<BusinessSubmissionFormState>(
     initialBusinessSubmissionFormState
   );
@@ -594,10 +597,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
       <CityPulseSection />
 
-      <section
-        ref={resultsRef}
-        className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10"
-      >
+      <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
         {visibleCategories.length > 0 ? (
           <section className="space-y-5 rounded-3xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(150deg,rgba(13,22,43,0.78),rgba(18,30,58,0.64))] p-5 shadow-[0_18px_55px_rgba(4,8,24,0.42)] backdrop-blur-xl" aria-labelledby="categories-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -709,6 +709,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         {hasActiveFilters ? (
           filteredBusinesses.length > 0 ? (
             <section
+              ref={assignResultsRef}
               className="space-y-3"
               aria-labelledby="filtered-results-title"
             >
@@ -727,12 +728,14 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               </ul>
             </section>
           ) : (
-            <ZeroSearchLoop
-              query={query}
-              selectedCategory={selectedCategory}
-              onRecommend={handleZeroSearchSuggestion}
-              onBusinessOwner={handleZeroSearchBusinessOwner}
-            />
+            <div ref={assignResultsRef}>
+              <ZeroSearchLoop
+                query={query}
+                selectedCategory={selectedCategory}
+                onRecommend={handleZeroSearchSuggestion}
+                onBusinessOwner={handleZeroSearchBusinessOwner}
+              />
+            </div>
           )
         ) : null}
 
