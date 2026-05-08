@@ -86,7 +86,13 @@ body {
   background: var(--by-bg);
   color: var(--by-text);
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+body {
+  position: relative;
 }
 
 /* גלילה חלקה לקישורי anchor (#how-it-works, #join-byplus, #main-content). */

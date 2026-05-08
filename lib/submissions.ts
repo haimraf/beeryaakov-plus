@@ -219,30 +219,15 @@ export function isLikelyValidUrl(value: string): boolean {
 
 /**
  * Builds the success message shown after a submission is saved.
- * - Residents always get the simple thank-you.
- * - Business submitters get a richer message when they filled at least two
- *   optional details, otherwise a softer "we got your basics" message.
+ * The wording is tailored to the flow so the success state feels human:
+ * residents see a thank-you for helping curate the local index; business
+ * submitters see a reassuring note that we'll review manually and follow up.
  */
 export function buildSubmissionSuccessMessage(
   submission: BusinessSubmissionInsert
 ): string {
   if (submission.submitter_type === "resident") {
-    return "תודה על ההמלצה! נבדוק אם העסק מתאים לנבחרת.";
+    return "ההמלצה נשלחה לבדיקה. תודה שעוזרים לנו לבנות מאגר מקומי מדויק יותר.";
   }
-
-  const optionalFields: Array<string | null> = [
-    submission.business_address,
-    submission.neighborhood,
-    submission.public_phone,
-    submission.public_whatsapp,
-    submission.opening_hours_text,
-    submission.website_url,
-    submission.social_url,
-  ];
-  const filledCount = optionalFields.filter((value) => value !== null).length;
-
-  if (filledCount >= 2) {
-    return "תודה! מילאתם פרטים שיעזרו לנו לאשר את העסק מהר יותר.";
-  }
-  return "תודה! קיבלנו את הפרטים. אם נצטרך מידע נוסף, נחזור אליכם.";
+  return "הפנייה נשלחה לבדיקה. נבדוק את הפרטים ידנית ונחזור אליכם אם נצטרך השלמות.";
 }

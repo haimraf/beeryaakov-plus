@@ -193,7 +193,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
     ? "מה העסק עושה?"
     : "על איזה עסק, שירות או בעל מקצוע תרצו להמליץ?";
   const requestDetailsPlaceholder = isBusinessSubmission
-    ? "ספרו בקצרה על השירות, שעות פעילות או אזור השירות"
+    ? "ספרו בקצרה מה העסק מציע, למי השירות מתאים, ואיפה הוא ניתן."
     : "לדוגמה: מספרה, טכנאי מזגנים, חוג ילדים, קפה שכונתי...";
   const isOtherCategorySelected = formData.suggested_category === "אחר";
   const customCategoryLabel = isBusinessSubmission
@@ -1145,11 +1145,11 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                         id="business-optional-title"
                         className="text-sm font-semibold text-[#EEF0FF]"
                       >
-                        פרטים שיעזרו לנו לאשר את העסק מהר יותר
+                        פרטים שיעזרו לנו לאשר מהר יותר
                       </h3>
                       <p className="text-xs leading-6 text-[#9DA3C8]">
-                        כל השדות אופציונליים. כל פרט שתמלאו יקצר לנו את זמן
-                        הבדיקה. הפרטים לא מוצגים באתר עד אישור.
+                        לא חובה למלא הכול עכשיו. כל פרט שתוסיפו יקצר את זמן
+                        הבדיקה.
                       </p>
                     </div>
 
@@ -1286,7 +1286,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                         className="block text-sm font-medium text-[#EEF0FF]"
                         htmlFor="join-business-address"
                       >
-                        כתובת העסק בעיר
+                        כתובת העסק, אם יש
                       </label>
                       <input
                         id="join-business-address"
@@ -1316,7 +1316,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                         onChange={(event) =>
                           updateFormData({ neighborhood: event.target.value })
                         }
-                        placeholder="מרכז העיר / נווה דורון / פארק המושבה"
+                        placeholder="לדוגמה: באר יעקב, נווה דורון, פארק המושבה, באר יעקב והסביבה"
                         className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       />
                     </div>
@@ -1466,13 +1466,22 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                   </span>
                 </label>
 
+                <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-xs leading-6 text-[#9DA3C8]">
+                  ההופעה הבסיסית ב־BY+ היא בחינם. הפרטים נבדקים ידנית לפני
+                  פרסום, ולא יוצגו באתר בלי בדיקה ואישור.
+                </p>
+
                 <div className="flex justify-center pt-1">
                   <button
                     type="submit"
                     disabled={loading}
-                    className="inline-flex w-fit items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-7 py-2.5 text-sm font-black text-white shadow-[0_12px_30px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 dark:focus:ring-offset-[#1C1E33]"
+                    className="inline-flex w-full min-h-12 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-7 py-3 text-sm font-black text-white shadow-[0_12px_30px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:py-2.5 dark:focus:ring-offset-[#1C1E33]"
                   >
-                    {loading ? "שולחים פרטים..." : "שלחו פרטים"}
+                    {loading
+                      ? "שולחים..."
+                      : isBusinessSubmission
+                        ? "שלחו עסק לבדיקה"
+                        : "שלחו המלצה לבדיקה"}
                   </button>
                 </div>
 
@@ -1483,15 +1492,18 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 ) : null}
               </form>
             ) : (
-              <div className="space-y-4 py-6 text-center">
+              <div className="space-y-3 py-6 text-center">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#2DD4BF] bg-[rgba(45,212,191,0.12)] text-3xl text-[#2DD4BF]">
                   ✓
                 </div>
                 <p
                   aria-live="polite"
-                  className="mx-auto max-w-md text-lg font-semibold leading-8 text-[#EEF0FF]"
+                  className="mx-auto max-w-md text-base font-semibold leading-7 text-[#EEF0FF] sm:text-lg sm:leading-8"
                 >
                   {successMessage}
+                </p>
+                <p className="mx-auto max-w-md text-xs leading-6 text-[#9DA3C8]">
+                  הפרטים לא יפורסמו באתר לפני בדיקה ואישור.
                 </p>
               </div>
             )}
