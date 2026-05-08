@@ -58,7 +58,14 @@ const includedInFreeListing = [
   "פרטי קשר וכפתור וואטסאפ ישיר",
   "ניווט מהיר בווייז או בגוגל מפות",
   "קישור לשיתוף הכרטיס בקבוצות וואטסאפ",
-  "אינדוקס בגוגל לחיפוש מקומי",
+  "עמוד ציבורי שיכול להופיע בחיפושים מקומיים בגוגל.",
+];
+
+const tenSecondHighlights = [
+  "הופעה בסיסית בחינם",
+  "בדיקה ידנית לפני פרסום",
+  "כרטיס עם וואטסאפ, ניווט ושיתוף",
+  "BY+ הוא מיזם עצמאי, לא אתר עירייה רשמי",
 ];
 
 const notInDirectory = [
@@ -86,10 +93,42 @@ export default function HowItWorksPage() {
               איך BY+ עובד?
             </h1>
             <p className="text-base leading-7 text-[#9DA3C8] sm:text-lg">
-              ההופעה הבסיסית ב־BY+ היא בחינם — לעסקים מקומיים, נותני שירותים
-              ומקומות בבאר יעקב. אין דמי הצטרפות, אין דמי מנוי, ואין הפתעות.
+              <strong className="font-semibold text-[#EEF0FF]">
+                הופעה בסיסית בחינם
+              </strong>{" "}
+              ל
+              <strong className="font-semibold text-[#EEF0FF]">
+                עסקים מקומיים בבאר יעקב
+              </strong>
+              , נותני שירותים ומקומות. אין דמי הצטרפות, אין דמי מנוי, ואין
+              הפתעות.
             </p>
           </header>
+
+          <section
+            aria-labelledby="ten-second-summary"
+            className="rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[linear-gradient(135deg,rgba(45,212,191,0.10),rgba(22,23,40,0.85))] p-4 shadow-[0_14px_40px_rgba(0,0,0,0.22)] sm:p-5"
+          >
+            <h2
+              id="ten-second-summary"
+              className="text-sm font-semibold tracking-[0.18em] text-[#2DD4BF]"
+            >
+              ב־10 שניות:
+            </h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {tenSecondHighlights.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2 text-sm leading-6 text-[#E8EBFF]"
+                >
+                  <span aria-hidden="true" className="mt-0.5 text-[#2DD4BF]">
+                    ✓
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
 
           <section
             aria-labelledby="what-is-byplus"
@@ -124,8 +163,15 @@ export default function HowItWorksPage() {
                 שלושה שלבים פשוטים
               </h2>
               <p className="text-base leading-7 text-[#9DA3C8]">
-                כל עסק יכול להגיש פרטים לבדיקה ידנית. אם העסק מתאים למאגר, יעלה
-                לו כרטיס בסיסי עם פרטי קשר, ניווט, וואטסאפ וקישור לשיתוף.
+                כל עסק יכול להגיש פרטים ל
+                <strong className="font-semibold text-[#EEF0FF]">
+                  בדיקה ידנית
+                </strong>
+                . אם העסק מתאים למאגר, יעלה לו כרטיס בסיסי עם{" "}
+                <strong className="font-semibold text-[#EEF0FF]">
+                  פרטי קשר, וואטסאפ, ניווט ושיתוף
+                </strong>
+                .
               </p>
             </div>
             <ol className="grid gap-3 md:grid-cols-3">
@@ -258,9 +304,12 @@ export default function HowItWorksPage() {
               BY+ הוא מיזם עצמאי
             </h2>
             <p className="leading-7 text-[#9DA3C8]">
-              BY+ אינו אתר רשמי של עיריית באר יעקב ואינו קשור אליה. זהו מיזם
-              פרטי ועצמאי שנבנה על ידי תושבים, עבור תושבים, עם דגש על איכות
-              המידע ועל אמון מקומי.
+              BY+ הוא{" "}
+              <strong className="font-semibold text-[#EEF0FF]">
+                לא אתר רשמי של עיריית באר יעקב
+              </strong>
+              {" "}ואינו קשור אליה. זהו מיזם פרטי ועצמאי שנבנה על ידי תושבים,
+              עבור תושבים, עם דגש על איכות המידע ועל אמון מקומי.
             </p>
           </section>
 
@@ -291,7 +340,11 @@ export default function HowItWorksPage() {
           </section>
 
           <p className="border-t border-[rgba(99,108,200,0.18)] pt-6 text-center text-sm font-medium text-[#9DA3C8]">
-            BY+ | התשובה שלכם ב־10 שניות.
+            BY+ |{" "}
+            <strong className="font-semibold text-[#EEF0FF]">
+              התשובה שלכם ב־10 שניות
+            </strong>
+            .
           </p>
         </article>
       </main>
