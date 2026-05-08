@@ -184,7 +184,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
           eventName="business_detail_view"
           businessId={business.id}
           businessSlug={business.slug}
+          businessName={business.name}
           category={business.category}
+          source="business_detail"
         />
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(circle_at_22%_18%,rgba(139,92,246,0.2),transparent_18rem),radial-gradient(circle_at_84%_4%,rgba(45,212,191,0.14),transparent_20rem)]" />
@@ -469,6 +471,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   slug={business.slug}
                   businessId={business.id}
                   category={business.category}
+                  source="business_detail"
                 />
               </section>
 
@@ -759,6 +762,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                       slug={business.slug}
                       businessId={business.id}
                       category={business.category}
+                      source="business_detail"
                       className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                     />
                     <TrackedLink

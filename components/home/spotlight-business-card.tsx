@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import BusinessCardClickTracker from "@/components/shared/business-card-click-tracker";
 import LaunchEventOnView from "@/components/shared/launch-event-on-view";
 import TrackedLink from "@/components/shared/tracked-link";
 import { getAvailabilityBadge } from "@/lib/availability";
@@ -92,12 +93,16 @@ export default function SpotlightBusinessCard({ business }: Props) {
                 </span>
               ) : null}
             </div>
-            <Link
+            <BusinessCardClickTracker
               href={detailPath}
+              businessSlug={business.slug}
+              businessName={business.name}
+              category={business.category}
+              source="homepage"
               className="block break-words text-xl font-semibold text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:text-2xl"
             >
               {business.name}
-            </Link>
+            </BusinessCardClickTracker>
           </div>
         </div>
 
@@ -119,7 +124,9 @@ export default function SpotlightBusinessCard({ business }: Props) {
                 eventName="whatsapp_click"
                 businessId={business.id}
                 businessSlug={business.slug}
+                businessName={business.name}
                 category={business.category}
+                source="homepage"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
@@ -128,12 +135,16 @@ export default function SpotlightBusinessCard({ business }: Props) {
                 <span>WhatsApp</span>
               </TrackedLink>
             ) : null}
-            <Link
+            <BusinessCardClickTracker
               href={detailPath}
+              businessSlug={business.slug}
+              businessName={business.name}
+              category={business.category}
+              source="homepage"
               className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-2.5 text-sm font-medium text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
             >
               צפייה בכרטיס
-            </Link>
+            </BusinessCardClickTracker>
             <Link
               href="/businesses"
               className="inline-flex py-1 text-xs font-medium text-[#94A3B8] underline decoration-[rgba(148,163,184,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:ms-auto"
