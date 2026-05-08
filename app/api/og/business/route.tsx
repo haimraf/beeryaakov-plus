@@ -271,5 +271,5 @@ function cleanParam(value: string | null): string | null {
 }
 
 function toRtlText(value: string): string {
-  return value;
+  return Array.from(value).reverse().join("");
 }
