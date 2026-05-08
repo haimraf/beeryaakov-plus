@@ -21,6 +21,11 @@ import {
   normalizeServiceAreaType,
   type ServiceAreaType,
 } from "@/lib/service-area";
+import {
+  ALL_NEIGHBORHOOD_VALUES,
+  NEIGHBORHOOD_FIELD_HELPER,
+  NEIGHBORHOOD_FIELD_LABEL,
+} from "@/lib/neighborhoods";
 import { submissionCategories } from "@/lib/submissions";
 
 const FAILURE_LABEL: Record<
@@ -86,12 +91,9 @@ export default function BusinessEditForm({ business, token }: Props) {
           disabled={isPending}
           placeholder="הרצל 12, באר יעקב"
         />
-        <Field
-          label="אזור / שכונה"
-          name="neighborhood"
+        <NeighborhoodField
           defaultValue={business.neighborhood ?? ""}
           disabled={isPending}
-          placeholder="מרכז העיר / נווה דורון"
         />
       </div>
 
@@ -479,6 +481,51 @@ function TextareaField({
         placeholder={placeholder}
         className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
       />
+    </label>
+  );
+}
+
+function NeighborhoodField({
+  defaultValue,
+  disabled,
+}: {
+  defaultValue: string;
+  disabled?: boolean;
+}) {
+  // Use the canonical list as a <select> so the admin can only persist
+  // values that match the form. The current value (from the DB) may be
+  // legacy free text — show it as a disabled "(ערך נוכחי)" option so the
+  // admin can see what was there before picking a canonical replacement.
+  const isCanonical = ALL_NEIGHBORHOOD_VALUES.includes(
+    defaultValue as (typeof ALL_NEIGHBORHOOD_VALUES)[number]
+  );
+  const showLegacy = !isCanonical && defaultValue.trim().length > 0;
+  return (
+    <label className="block space-y-1">
+      <span className="text-xs font-semibold text-[#9DA3C8]">
+        {NEIGHBORHOOD_FIELD_LABEL}
+      </span>
+      <span className="block text-[11px] leading-5 text-[#5B6080]">
+        {NEIGHBORHOOD_FIELD_HELPER}
+      </span>
+      <select
+        name="neighborhood"
+        defaultValue={isCanonical ? defaultValue : ""}
+        disabled={disabled}
+        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+      >
+        <option value="">— ללא —</option>
+        {ALL_NEIGHBORHOOD_VALUES.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+      {showLegacy ? (
+        <span className="block text-[11px] leading-5 text-[#FBBF24]">
+          ערך קודם בשדה: {defaultValue} — בחרו ערך מהרשימה כדי לעדכן.
+        </span>
+      ) : null}
     </label>
   );
 }

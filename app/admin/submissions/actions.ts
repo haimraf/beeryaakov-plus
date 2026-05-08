@@ -24,6 +24,7 @@ import {
   type ServiceAreaType,
   type ServiceMode,
 } from "@/lib/service-area";
+import { normalizeNeighborhood } from "@/lib/neighborhoods";
 import {
   inferSubmissionCategory,
   isLikelyValidUrl,
@@ -400,7 +401,10 @@ export async function createBusinessDraftFromSubmission(
         description,
         city: submissionRow.city,
         address: submissionRow.business_address,
-        neighborhood: submissionRow.neighborhood,
+        // Map any legacy free-text neighborhood value to a canonical name
+        // (or null) so drafts created from older submissions don't keep
+        // bad data. The submission row itself is left untouched.
+        neighborhood: normalizeNeighborhood(submissionRow.neighborhood),
         service_area_type: normalizeServiceAreaType(
           submissionRow.service_area_type
         ),
@@ -653,7 +657,7 @@ export async function updateBusiness(
     category: trimmedCategory,
     description: trimmedDescription,
     address: nullableText(input.address),
-    neighborhood: nullableText(input.neighborhood),
+    neighborhood: normalizeNeighborhood(input.neighborhood),
     service_area_type: input.service_area_type,
     service_mode: input.service_mode,
     service_area_note: nullableText(input.service_area_note),
