@@ -96,9 +96,8 @@ export default function HowItWorksPage() {
               <strong className="font-semibold text-[#EEF0FF]">
                 הופעה בסיסית בחינם
               </strong>{" "}
-              ל
               <strong className="font-semibold text-[#EEF0FF]">
-                עסקים מקומיים בבאר יעקב
+                לעסקים מקומיים בבאר יעקב
               </strong>
               , נותני שירותים ומקומות. אין דמי הצטרפות, אין דמי מנוי, ואין
               הפתעות.
@@ -163,9 +162,9 @@ export default function HowItWorksPage() {
                 שלושה שלבים פשוטים
               </h2>
               <p className="text-base leading-7 text-[#9DA3C8]">
-                כל עסק יכול להגיש פרטים ל
+                כל עסק יכול להגיש פרטים{" "}
                 <strong className="font-semibold text-[#EEF0FF]">
-                  בדיקה ידנית
+                  לבדיקה ידנית
                 </strong>
                 . אם העסק מתאים למאגר, יעלה לו כרטיס בסיסי עם{" "}
                 <strong className="font-semibold text-[#EEF0FF]">
