@@ -1312,8 +1312,12 @@ function buildBusinessHealthIssues(
       count: 0,
     },
     {
-      label: "ללא אימות (verified_at)",
-      businesses: published.filter((business) => !business.verified_at),
+      // verified_at is auto-stamped on draft creation, so every published
+      // business has it — no signal there. Neighborhood, on the other hand,
+      // is admin-editable and missing on many rows, which actually matters
+      // for local SEO. Surface that instead.
+      label: "בלי שכונה",
+      businesses: published.filter((business) => !business.neighborhood?.trim()),
       count: 0,
     },
   ];
