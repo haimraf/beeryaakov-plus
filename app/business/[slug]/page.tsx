@@ -19,7 +19,6 @@ import {
   buildWazeUrl,
 } from "@/lib/navigation-links";
 import {
-  buildBusinessOgImagePath,
   buildBusinessReportIntentPath,
   buildBusinessUpdateIntentPath,
   buildBusinessUrl,
@@ -70,15 +69,7 @@ export async function generateMetadata({
   const description = isServiceAreaBusiness
     ? `${business.name} נותן שירות לתושבי באר יעקב. פרטי קשר, ניווט וזמינות ב־BY+ באר יעקב פלוס.`
     : `${business.name} בקטגוריית ${category}. פרטי קשר, ניווט, וואטסאפ וזמינות ב־BY+ באר יעקב פלוס.`;
-  const serviceAreaLabel = getPublicServiceAreaBadgeText(business);
-  const ogImage =
-    buildBusinessOgImagePath({
-      name: business.name,
-      category,
-      serviceAreaLabel,
-      badge: business.is_founder_business ? "מייסדי BY+ · נבחרת ההשקה" : "חותמת איכות BY+",
-    }) ?? "/og.jpg";
-
+  const ogImage = "/og.jpg";
   return {
     title,
     description,
