@@ -719,6 +719,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             >
               העסקים המקומיים שכבר קיבלו חותמת BY+
             </h2>
+            <p className="text-sm leading-7 text-[#9DA3C8]">
+              מציגים טעימה מהעסקים שעלו ל־BY+. לרשימה המלאה — לחצו על &quot;לכל
+              העסקים&quot;.
+            </p>
             {featuredBusiness ? (
               <div className="space-y-4">
                 <SpotlightBusinessCard business={featuredBusiness} />
@@ -732,6 +736,16 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                         </li>
                       ))}
                     </ul>
+                  </div>
+                ) : null}
+                {sortedPublishedBusinesses.length > recentBusinesses.length ? (
+                  <div className="flex justify-center pt-2">
+                    <Link
+                      href="/businesses"
+                      className="inline-flex rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                    >
+                      לכל העסקים שעלו ל־BY+
+                    </Link>
                   </div>
                 ) : null}
               </div>
@@ -829,8 +843,18 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 מי ראוי להיכנס לנבחרת של באר יעקב?
               </h2>
               <p className="text-base leading-7 text-[#9DA3C8]">
-                המידע על העסקים נבדק ידנית לפני הפרסום. מכירים עסק
-                שחייב להיות פה? הגישו מועמדות או המליצו עליו.
+                ההופעה הבסיסית ב־BY+ היא בחינם — לעסקים מקומיים, נותני שירותים
+                ומקומות בבאר יעקב. כל בקשה עוברת בדיקה ידנית לפני פרסום, ואין
+                דמי הצטרפות או דמי מנוי.
+              </p>
+              <p className="text-sm leading-7 text-[#9DA3C8]">
+                כרטיס בסיסי כולל פרטי קשר, וואטסאפ ישיר, ניווט וקישור לשיתוף.{" "}
+                <Link
+                  href="/how-it-works"
+                  className="font-semibold text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.45)] underline-offset-4 transition hover:text-[#5EEAD4]"
+                >
+                  איך זה עובד?
+                </Link>
               </p>
             </div>
 
