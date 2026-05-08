@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import Analytics from "@/components/shared/analytics";
 import ConsoleBranding from "@/components/shared/console-branding";
 
 import "./globals.css";
@@ -84,6 +85,7 @@ export default function RootLayout({
           }}
         />
         <ConsoleBranding />
+        <Analytics />
         {children}
       </body>
     </html>
