@@ -26,6 +26,12 @@ import {
 } from "@/lib/businesses";
 import { compareBusinessesByAvailability } from "@/lib/availability";
 import { getVisibleCategories } from "@/lib/categories";
+import {
+  ALL_NEIGHBORHOOD_VALUES,
+  NEIGHBORHOOD_FIELD_HELPER,
+  NEIGHBORHOOD_FIELD_LABEL,
+  normalizeNeighborhood,
+} from "@/lib/neighborhoods";
 import { trackLaunchEvent } from "@/lib/launch-events";
 import { trackFunnelEvent } from "@/lib/funnel-events";
 import { trackSearchEvent } from "@/lib/search-events";
@@ -438,7 +444,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           ? nullableText(formData.business_address)
           : null,
         neighborhood: isBusinessSubmission
-          ? nullableText(formData.neighborhood)
+          ? normalizeNeighborhood(formData.neighborhood)
           : null,
         public_phone: isBusinessSubmission
           ? nullableText(formData.public_phone)
@@ -1336,18 +1342,30 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                         className="block text-sm font-medium text-[#EEF0FF]"
                         htmlFor="join-neighborhood"
                       >
-                        אזור / שכונה
+                        {NEIGHBORHOOD_FIELD_LABEL}
                       </label>
-                      <input
+                      <p
+                        id="join-neighborhood-helper"
+                        className="text-xs leading-6 text-[#9DA3C8]"
+                      >
+                        {NEIGHBORHOOD_FIELD_HELPER}
+                      </p>
+                      <select
                         id="join-neighborhood"
-                        type="text"
                         value={formData.neighborhood}
                         onChange={(event) =>
                           updateFormData({ neighborhood: event.target.value })
                         }
-                        placeholder="לדוגמה: באר יעקב, נווה דורון, פארק המושבה, באר יעקב והסביבה"
-                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                      />
+                        aria-describedby="join-neighborhood-helper"
+                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      >
+                        <option value="">בחרו אזור...</option>
+                        {ALL_NEIGHBORHOOD_VALUES.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div className="space-y-2">
