@@ -14,6 +14,7 @@ import PublishBusinessForm from "@/components/admin/publish-business-form";
 import SubmissionManagementForm from "@/components/admin/submission-management-form";
 import {
   BUSINESS_STATUS_LABEL,
+  FOUNDER_QUOTA,
   PUBLIC_BUSINESS_SELECT,
   computeReadiness,
   READINESS_LABELS,
@@ -43,6 +44,7 @@ export const revalidate = 0;
 type SearchParams = {
   token?: string | string[];
   status?: string | string[];
+  q?: string | string[];
 };
 
 type SubmitterType = "resident" | "business";
@@ -166,6 +168,44 @@ type BusinessHealthIssue = {
   businesses: BusinessRow[];
 };
 
+type FoundersStats = {
+  publishedCount: number;
+  remaining: number;
+  list: BusinessRow[];
+  draftCandidates: BusinessRow[];
+};
+
+type ResponseTimeStats = {
+  sampleSize: number;
+  medianHours: number | null;
+  averageHours: number | null;
+  pendingOver7Days: number;
+  oldestPendingIso: string | null;
+};
+
+type WoWMetric = {
+  label: string;
+  current: number;
+  previous: number;
+  delta: number | null;
+};
+
+type SubmissionSourceBucket = {
+  label: string;
+  count: number;
+};
+
+type NeighborhoodCoverageRow = {
+  label: string;
+  count: number;
+  isFallback: boolean;
+};
+
+type StaleReviewRow = {
+  business: BusinessRow;
+  daysSince: number | null;
+};
+
 const SUBMITTER_TYPE_LABEL: Record<SubmitterType, string> = {
   resident: "תושב/ת",
   business: "בעל/ת עסק",
@@ -216,6 +256,8 @@ export default async function AdminSubmissionsPage({
   const statusFilter: SubmissionFilterValue = isSubmissionFilterValue(rawStatus)
     ? rawStatus
     : "all";
+  const queryParam =
+    typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
   const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
 
   // טוקן חייב להיות מוגדר בסביבה ולהתאים בדיוק לערך שנשלח. אחרת — אין גישה,
@@ -304,19 +346,33 @@ export default async function AdminSubmissionsPage({
     .limit(2000);
   const allSubmissions = ((latestSubmissionRows.data ?? []) as SubmissionRow[]);
 
-  // Apply status filter to the displayed submissions list. The full counts
-  // above are unaffected so admins always see the dataset shape.
-  const submissionsQuery = supabase
+  // Apply status + free-text filter to the displayed submissions list. The
+  // full counts above are unaffected so admins always see the dataset shape.
+  let submissionsQuery = supabase
     .from("business_submissions")
     .select(
       "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
     )
     .order("created_at", { ascending: false })
     .limit(100);
-  const { data, error } =
-    statusFilter === "all"
-      ? await submissionsQuery
-      : await submissionsQuery.eq("status", statusFilter);
+  if (statusFilter !== "all") {
+    submissionsQuery = submissionsQuery.eq("status", statusFilter);
+  }
+  if (queryParam.length > 0) {
+    const safeNeedle = queryParam.replace(/[%_]/g, "\\$&");
+    const pattern = `%${safeNeedle}%`;
+    submissionsQuery = submissionsQuery.or(
+      [
+        `submitter_name.ilike.${pattern}`,
+        `contact_info.ilike.${pattern}`,
+        `suggested_business_name.ilike.${pattern}`,
+        `suggested_category.ilike.${pattern}`,
+        `request_details.ilike.${pattern}`,
+        `neighborhood.ilike.${pattern}`,
+      ].join(",")
+    );
+  }
+  const { data, error } = await submissionsQuery;
 
   if (error) {
     return (
@@ -367,7 +423,11 @@ export default async function AdminSubmissionsPage({
 
       <DemandCounterSection groups={demandGroups} />
 
-      <FilterStrip token={tokenParam} active={statusFilter} />
+      <FilterStrip
+        token={tokenParam}
+        active={statusFilter}
+        query={queryParam}
+      />
 
       {submissions.length === 0 ? (
         <EmptyState filter={statusFilter} />
@@ -440,6 +500,29 @@ function ControlCenter({
     searchEvents,
     demandGroups,
   });
+  const monthlyReport = buildMonthlyReport({
+    submissions,
+    businesses,
+    launchEvents,
+    searchEvents,
+    demandGroups,
+  });
+  const foundersStats = buildFoundersStats(businesses);
+  const responseTimeStats = buildResponseTimeStats(submissions);
+  const wowMetrics = buildWoWMetrics({
+    submissions,
+    launchEvents,
+    searchEvents,
+    businesses,
+  });
+  const sourceBreakdown = buildSubmissionSourceBreakdown(submissions);
+  const neighborhoodCoverage = buildNeighborhoodCoverage(businesses);
+  const staleReviews = buildStaleReviews(businesses);
+  const submissionsCsvHref = buildCsvHref(buildSubmissionsCsv(submissions));
+  const businessesCsvHref = buildCsvHref(buildBusinessesCsv(businesses));
+  const launchEventsCsvHref = buildCsvHref(
+    buildLaunchEventsCsv(launchEvents)
+  );
 
   return (
     <section aria-labelledby="control-center-title" className="mb-6 space-y-4">
@@ -492,6 +575,20 @@ function ControlCenter({
           ))}
         </div>
       </section>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <DashboardPanel title="נבחרת המייסדים">
+          <FoundersPanel stats={foundersStats} />
+        </DashboardPanel>
+
+        <DashboardPanel title="גיל פניות וזמן תגובה">
+          <ResponseTimePanel stats={responseTimeStats} />
+        </DashboardPanel>
+
+        <DashboardPanel title="שבוע מול שבוע">
+          <WoWPanel metrics={wowMetrics} />
+        </DashboardPanel>
+      </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
         <DashboardPanel title="פניות חדשות">
@@ -562,19 +659,30 @@ function ControlCenter({
         <DashboardPanel title="עסקים מובילים לפי פעולה">
           {topBusinesses.length > 0 ? (
             <ol className="space-y-2">
-              {topBusinesses.slice(0, 6).map((business, index) => (
-                <li
-                  key={business.key}
-                  className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3 text-xs leading-6"
-                >
-                  <p className="font-semibold text-[#EEF0FF]">
-                    {index + 1}. {business.name}
-                  </p>
-                  <p className="text-[#9DA3C8]">
-                    פעולות: {business.actions} · צפיות: {business.views} · שיתופים: {business.shares}
-                  </p>
-                </li>
-              ))}
+              {topBusinesses.slice(0, 6).map((business, index) => {
+                const ratioLabel = formatPercent(
+                  business.actions,
+                  business.views
+                );
+                const ratioTone =
+                  business.views >= 5 && business.actions === 0
+                    ? "text-[#FCA5A5]"
+                    : "text-[#9DA3C8]";
+                return (
+                  <li
+                    key={business.key}
+                    className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3 text-xs leading-6"
+                  >
+                    <p className="font-semibold text-[#EEF0FF]">
+                      {index + 1}. {business.name}
+                    </p>
+                    <p className="text-[#9DA3C8]">
+                      פעולות: {business.actions} · צפיות: {business.views} · שיתופים: {business.shares}
+                    </p>
+                    <p className={ratioTone}>יחס המרה: {ratioLabel}</p>
+                  </li>
+                );
+              })}
             </ol>
           ) : (
             <EmptyDashboardText text="אין עדיין מספיק אירועי שימוש." />
@@ -622,6 +730,20 @@ function ControlCenter({
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
+        <DashboardPanel title="פילוח מקור פנייה">
+          <SubmissionSourcesPanel buckets={sourceBreakdown} />
+        </DashboardPanel>
+
+        <DashboardPanel title="כיסוי לפי שכונה">
+          <NeighborhoodCoveragePanel rows={neighborhoodCoverage} />
+        </DashboardPanel>
+
+        <DashboardPanel title="עסקים ללא סקירה (60 ימים+)">
+          <StaleReviewsPanel rows={staleReviews} />
+        </DashboardPanel>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-3">
         <DashboardPanel title="מקורות הגעה">
           <TrafficSourcesList events={launchEvents} />
         </DashboardPanel>
@@ -637,6 +759,14 @@ function ControlCenter({
           <textarea
             readOnly
             value={weeklyReport}
+            className="min-h-48 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+          />
+        </DashboardPanel>
+
+        <DashboardPanel title="דוח חודשי מהיר">
+          <textarea
+            readOnly
+            value={monthlyReport}
             className="min-h-48 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
           />
         </DashboardPanel>
@@ -665,6 +795,17 @@ function ControlCenter({
           </div>
         </DashboardPanel>
       </div>
+
+      <DashboardPanel title="ייצוא CSV (עד 500 שורות אחרונות)">
+        <ExportCsvPanel
+          submissionsHref={submissionsCsvHref}
+          businessesHref={businessesCsvHref}
+          launchEventsHref={launchEventsCsvHref}
+          submissionsCount={submissions.length}
+          businessesCount={businesses.length}
+          launchEventsCount={launchEvents.length}
+        />
+      </DashboardPanel>
     </section>
   );
 }
@@ -707,6 +848,266 @@ function MetricTile({
     <div className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3">
       <p className={`text-lg font-bold ${toneClasses[tone]}`}>{value}</p>
       <p className="mt-1 leading-5 text-[#9DA3C8]">{label}</p>
+    </div>
+  );
+}
+
+function FoundersPanel({ stats }: { stats: FoundersStats }) {
+  const percent = Math.min(
+    100,
+    Math.round((stats.publishedCount / FOUNDER_QUOTA) * 100)
+  );
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2 text-xs">
+        <MetricTile
+          label="פורסמו"
+          value={stats.publishedCount}
+          tone="amber"
+        />
+        <MetricTile label="נשארו" value={stats.remaining} tone="teal" />
+      </div>
+      <div className="space-y-1">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-[#0D0E1A]">
+          <div
+            className="h-full bg-gradient-to-l from-[#FBBF24] via-[#F97316] to-[#EC4899]"
+            style={{ width: `${percent}%` }}
+            aria-hidden="true"
+          />
+        </div>
+        <p className="text-xs text-[#9DA3C8]">
+          {stats.publishedCount} / {FOUNDER_QUOTA} ({percent}%)
+        </p>
+      </div>
+      {stats.list.length > 0 ? (
+        <ol className="space-y-1 text-xs leading-6">
+          {stats.list.slice(0, 5).map((business) => (
+            <li key={business.id} className="text-[#9DA3C8]">
+              <span className="font-semibold text-[#EEF0FF]">
+                {business.founder_position
+                  ? `#${business.founder_position}`
+                  : "—"}
+              </span>{" "}
+              · {business.name}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <EmptyDashboardText text="עדיין אין עסקי מייסדים שפורסמו." />
+      )}
+      {stats.draftCandidates.length > 0 ? (
+        <p className="text-xs text-[#FBBF24]">
+          {stats.draftCandidates.length} טיוטות עם סימון מייסד ממתינות לפרסום.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function ResponseTimePanel({ stats }: { stats: ResponseTimeStats }) {
+  const oldestLabel = stats.oldestPendingIso
+    ? formatDate(stats.oldestPendingIso)
+    : "—";
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2 text-xs">
+        <MetricTile
+          label="חציון לטיפול"
+          value={stats.medianHours !== null ? Math.round(stats.medianHours) : 0}
+          tone="indigo"
+        />
+        <MetricTile
+          label='ממתינות 7 ימים+'
+          value={stats.pendingOver7Days}
+          tone={stats.pendingOver7Days > 0 ? "amber" : "muted"}
+        />
+      </div>
+      <ul className="space-y-1 text-xs leading-6 text-[#9DA3C8]">
+        <li>
+          <span className="font-semibold text-[#EEF0FF]">חציון:</span>{" "}
+          {formatHoursLabel(stats.medianHours)} ({stats.sampleSize} פניות
+          מטופלות)
+        </li>
+        <li>
+          <span className="font-semibold text-[#EEF0FF]">ממוצע:</span>{" "}
+          {formatHoursLabel(stats.averageHours)}
+        </li>
+        <li>
+          <span className="font-semibold text-[#EEF0FF]">ממתינה הכי ישנה:</span>{" "}
+          {oldestLabel}
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+function WoWPanel({ metrics }: { metrics: ReadonlyArray<WoWMetric> }) {
+  if (metrics.length === 0) {
+    return <EmptyDashboardText text="אין עדיין נתונים להשוואה." />;
+  }
+  return (
+    <ul className="space-y-2 text-xs leading-6">
+      {metrics.map((metric) => {
+        const delta = formatDelta(metric.delta);
+        return (
+          <li
+            key={metric.label}
+            className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-[#EEF0FF]">
+                {metric.label}
+              </span>
+              <span className={`font-bold ${delta.toneClass}`}>
+                {delta.text}
+              </span>
+            </div>
+            <p className="text-[#9DA3C8]">
+              שבוע נוכחי: {metric.current} · קודם: {metric.previous}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function SubmissionSourcesPanel({
+  buckets,
+}: {
+  buckets: ReadonlyArray<SubmissionSourceBucket>;
+}) {
+  if (buckets.length === 0) {
+    return <EmptyDashboardText text="אין עדיין פניות במערכת." />;
+  }
+  const total = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
+  return (
+    <ul className="space-y-2">
+      {buckets.slice(0, 8).map((bucket) => (
+        <li
+          key={bucket.label}
+          className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-semibold text-[#EEF0FF]">{bucket.label}</span>
+            <span className="text-[#9DA3C8]">
+              {bucket.count} ({formatPercent(bucket.count, total)})
+            </span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function NeighborhoodCoveragePanel({
+  rows,
+}: {
+  rows: ReadonlyArray<NeighborhoodCoverageRow>;
+}) {
+  if (rows.length === 0) {
+    return <EmptyDashboardText text="עדיין אין עסקים מפורסמים עם שכונה." />;
+  }
+  return (
+    <ul className="space-y-2">
+      {rows.slice(0, 10).map((row) => (
+        <li
+          key={row.label}
+          className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs ${
+            row.isFallback
+              ? "border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.07)]"
+              : "border-[rgba(99,108,200,0.16)] bg-[#111220]"
+          }`}
+        >
+          <span className="font-semibold text-[#EEF0FF]">{row.label}</span>
+          <span className={row.isFallback ? "text-[#FBBF24]" : "text-[#9DA3C8]"}>
+            {row.count}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function StaleReviewsPanel({
+  rows,
+}: {
+  rows: ReadonlyArray<StaleReviewRow>;
+}) {
+  if (rows.length === 0) {
+    return <EmptyDashboardText text="כל העסקים נסקרו לאחרונה." />;
+  }
+  return (
+    <ul className="space-y-2">
+      {rows.slice(0, 6).map((row) => (
+        <li
+          key={row.business.id}
+          className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs leading-6"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-semibold text-[#EEF0FF]">
+              {row.business.name}
+            </span>
+            <span className="text-[#FBBF24]">
+              {row.daysSince === null
+                ? "לא נסקר מעולם"
+                : `${row.daysSince} ימים`}
+            </span>
+          </div>
+          <p className="text-[#9DA3C8]">{row.business.category}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ExportCsvPanel({
+  submissionsHref,
+  businessesHref,
+  launchEventsHref,
+  submissionsCount,
+  businessesCount,
+  launchEventsCount,
+}: {
+  submissionsHref: string;
+  businessesHref: string;
+  launchEventsHref: string;
+  submissionsCount: number;
+  businessesCount: number;
+  launchEventsCount: number;
+}) {
+  const dateSuffix = new Date().toISOString().slice(0, 10);
+  const buttonClass =
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-2 text-xs font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]";
+  return (
+    <div className="space-y-3">
+      <p className="text-xs leading-6 text-[#9DA3C8]">
+        הורדה מקומית של הנתונים. הקובץ נוצר בצד השרת ומכיל BOM ל-Excel. לייצוא
+        מלא ללא הגבלת שורות, השתמשו ב-Supabase SQL Editor.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <a
+          href={submissionsHref}
+          download={`by-plus-submissions-${dateSuffix}.csv`}
+          className={buttonClass}
+        >
+          פניות ({Math.min(submissionsCount, CSV_ROW_LIMIT)})
+        </a>
+        <a
+          href={businessesHref}
+          download={`by-plus-businesses-${dateSuffix}.csv`}
+          className={buttonClass}
+        >
+          עסקים ({Math.min(businessesCount, CSV_ROW_LIMIT)})
+        </a>
+        <a
+          href={launchEventsHref}
+          download={`by-plus-launch-events-${dateSuffix}.csv`}
+          className={buttonClass}
+        >
+          אירועי השקה ({Math.min(launchEventsCount, CSV_ROW_LIMIT)})
+        </a>
+      </div>
     </div>
   );
 }
@@ -910,12 +1311,515 @@ function buildBusinessHealthIssues(
       ),
       count: 0,
     },
+    {
+      label: "ללא אימות (verified_at)",
+      businesses: published.filter((business) => !business.verified_at),
+      count: 0,
+    },
   ];
 
   return issues.map((issue) => ({
     ...issue,
     count: issue.businesses.length,
   }));
+}
+
+function buildFoundersStats(
+  businesses: ReadonlyArray<BusinessRow>
+): FoundersStats {
+  const allFounders = businesses.filter(
+    (business) =>
+      business.is_founder_business || business.founder_position !== null
+  );
+  const publishedFounders = allFounders
+    .filter((business) => business.status === "published")
+    .sort((a, b) => {
+      const ap = a.founder_position ?? Number.MAX_SAFE_INTEGER;
+      const bp = b.founder_position ?? Number.MAX_SAFE_INTEGER;
+      return ap - bp;
+    });
+  const draftCandidates = businesses.filter(
+    (business) =>
+      business.status === "draft" &&
+      (business.is_founder_business || business.founder_position !== null)
+  );
+  return {
+    publishedCount: publishedFounders.length,
+    remaining: Math.max(0, FOUNDER_QUOTA - publishedFounders.length),
+    list: publishedFounders,
+    draftCandidates,
+  };
+}
+
+function buildResponseTimeStats(
+  submissions: ReadonlyArray<SubmissionRow>
+): ResponseTimeStats {
+  const settled = submissions.filter(
+    (submission) =>
+      submission.status === "approved" || submission.status === "rejected"
+  );
+  const hours: number[] = [];
+  for (const submission of settled) {
+    const created = new Date(submission.created_at).getTime();
+    const updated = new Date(submission.updated_at).getTime();
+    if (
+      Number.isFinite(created) &&
+      Number.isFinite(updated) &&
+      updated > created
+    ) {
+      hours.push((updated - created) / (3600 * 1000));
+    }
+  }
+  hours.sort((a, b) => a - b);
+  const median =
+    hours.length === 0
+      ? null
+      : hours[Math.floor(hours.length / 2)] ?? null;
+  const average =
+    hours.length === 0
+      ? null
+      : hours.reduce((sum, value) => sum + value, 0) / hours.length;
+
+  const sevenDaysAgo = Date.now() - 7 * 24 * 3600 * 1000;
+  const pending = submissions.filter(
+    (submission) => submission.status === "pending"
+  );
+  let oldestPendingIso: string | null = null;
+  let oldestTs = Number.POSITIVE_INFINITY;
+  let pendingOver7Days = 0;
+  for (const submission of pending) {
+    const t = new Date(submission.created_at).getTime();
+    if (!Number.isFinite(t)) {
+      continue;
+    }
+    if (t < sevenDaysAgo) {
+      pendingOver7Days += 1;
+    }
+    if (t < oldestTs) {
+      oldestTs = t;
+      oldestPendingIso = submission.created_at;
+    }
+  }
+
+  return {
+    sampleSize: hours.length,
+    medianHours: median,
+    averageHours: average,
+    pendingOver7Days,
+    oldestPendingIso,
+  };
+}
+
+function buildWoWMetrics({
+  submissions,
+  launchEvents,
+  searchEvents,
+  businesses,
+}: {
+  submissions: ReadonlyArray<SubmissionRow>;
+  launchEvents: ReadonlyArray<LaunchEventRow>;
+  searchEvents: ReadonlyArray<SearchEventRow>;
+  businesses: ReadonlyArray<BusinessRow>;
+}): WoWMetric[] {
+  const now = Date.now();
+  const week = 7 * 24 * 3600 * 1000;
+  const currentStart = now - week;
+  const previousStart = now - 2 * week;
+
+  const inWindow = <T extends { created_at: string }>(
+    list: ReadonlyArray<T>,
+    start: number,
+    end: number
+  ) =>
+    list.filter((row) => {
+      const t = new Date(row.created_at).getTime();
+      return Number.isFinite(t) && t >= start && t < end;
+    });
+
+  const currentSubs = inWindow(submissions, currentStart, now);
+  const previousSubs = inWindow(submissions, previousStart, currentStart);
+  const currentEvents = inWindow(launchEvents, currentStart, now);
+  const previousEvents = inWindow(launchEvents, previousStart, currentStart);
+  const currentSearches = inWindow(searchEvents, currentStart, now);
+  const previousSearches = inWindow(searchEvents, previousStart, currentStart);
+
+  const newPublishedInWindow = (start: number, end: number) =>
+    businesses.filter((business) => {
+      if (business.status !== "published") {
+        return false;
+      }
+      const stamp = business.published_at ?? business.updated_at ?? null;
+      if (!stamp) {
+        return false;
+      }
+      const t = new Date(stamp).getTime();
+      return Number.isFinite(t) && t >= start && t < end;
+    }).length;
+
+  const countViews = (events: ReadonlyArray<LaunchEventRow>) =>
+    events.filter(
+      (e) =>
+        e.event_name === "business_detail_view" ||
+        e.event_name === "business_card_view"
+    ).length;
+
+  const countActions = (events: ReadonlyArray<LaunchEventRow>) =>
+    events.filter((e) => isActionEvent(e.event_name)).length;
+
+  const make = (
+    label: string,
+    current: number,
+    previous: number
+  ): WoWMetric => ({
+    label,
+    current,
+    previous,
+    delta:
+      previous === 0
+        ? null
+        : Math.round(((current - previous) / previous) * 100),
+  });
+
+  return [
+    make("פניות חדשות", currentSubs.length, previousSubs.length),
+    make(
+      "עסקים שפורסמו",
+      newPublishedInWindow(currentStart, now),
+      newPublishedInWindow(previousStart, currentStart)
+    ),
+    make("צפיות כרטיס", countViews(currentEvents), countViews(previousEvents)),
+    make("פעולות", countActions(currentEvents), countActions(previousEvents)),
+    make(
+      "חיפושים",
+      currentSearches.length,
+      previousSearches.length
+    ),
+  ];
+}
+
+function buildSubmissionSourceBreakdown(
+  submissions: ReadonlyArray<SubmissionRow>
+): SubmissionSourceBucket[] {
+  const counts = new Map<string, number>();
+  for (const submission of submissions) {
+    const label = submission.source?.trim() || "לא ידוע";
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+function buildNeighborhoodCoverage(
+  businesses: ReadonlyArray<BusinessRow>
+): NeighborhoodCoverageRow[] {
+  const published = businesses.filter(
+    (business) => business.status === "published"
+  );
+  const counts = new Map<string, number>();
+  let withoutNeighborhood = 0;
+  for (const business of published) {
+    const label = business.neighborhood?.trim();
+    if (!label) {
+      withoutNeighborhood += 1;
+      continue;
+    }
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  const result: NeighborhoodCoverageRow[] = [...counts.entries()]
+    .map(([label, count]) => ({ label, count, isFallback: false }))
+    .sort((a, b) => b.count - a.count);
+  if (withoutNeighborhood > 0) {
+    result.push({
+      label: "ללא שכונה / שירות עירוני",
+      count: withoutNeighborhood,
+      isFallback: true,
+    });
+  }
+  return result;
+}
+
+function buildStaleReviews(
+  businesses: ReadonlyArray<BusinessRow>
+): StaleReviewRow[] {
+  const sixtyDaysAgoMs = 60 * 24 * 3600 * 1000;
+  const now = Date.now();
+  const published = businesses.filter(
+    (business) => business.status === "published"
+  );
+  const stale: StaleReviewRow[] = [];
+  for (const business of published) {
+    const lastReviewedTs = business.last_reviewed_at
+      ? new Date(business.last_reviewed_at).getTime()
+      : null;
+    if (lastReviewedTs === null || !Number.isFinite(lastReviewedTs)) {
+      stale.push({ business, daysSince: null });
+      continue;
+    }
+    const ageMs = now - lastReviewedTs;
+    if (ageMs >= sixtyDaysAgoMs) {
+      stale.push({
+        business,
+        daysSince: Math.floor(ageMs / (24 * 3600 * 1000)),
+      });
+    }
+  }
+  stale.sort((a, b) => {
+    const ad = a.daysSince ?? Number.MAX_SAFE_INTEGER;
+    const bd = b.daysSince ?? Number.MAX_SAFE_INTEGER;
+    return bd - ad;
+  });
+  return stale;
+}
+
+function buildMonthlyReport({
+  submissions,
+  businesses,
+  launchEvents,
+  searchEvents,
+  demandGroups,
+}: {
+  submissions: ReadonlyArray<SubmissionRow>;
+  businesses: ReadonlyArray<BusinessRow>;
+  launchEvents: ReadonlyArray<LaunchEventRow>;
+  searchEvents: ReadonlyArray<SearchEventRow>;
+  demandGroups: ReadonlyArray<DemandGroup>;
+}): string {
+  const since = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const recentSubmissions = submissions.filter((submission) =>
+    isAfterTimestamp(submission.created_at, since)
+  );
+  const recentBusinesses = businesses.filter(
+    (business) =>
+      business.status === "published" &&
+      (isAfterTimestamp(business.published_at, since) ||
+        isAfterTimestamp(business.updated_at, since))
+  );
+  const recentEvents = launchEvents.filter((event) =>
+    isAfterTimestamp(event.created_at, since)
+  );
+  const recentSearches = searchEvents.filter((event) =>
+    isAfterTimestamp(event.created_at, since)
+  );
+  const eventTotals = countEvents(recentEvents);
+  const topZeroSearches = buildZeroResultSearches(recentSearches).slice(0, 5);
+  const hotDemand = demandGroups.slice(0, 5);
+
+  return `דוח חודשי BY+ (30 ימים אחרונים)
+פניות חדשות: ${recentSubmissions.length}
+עסקים חדשים/מעודכנים: ${recentBusinesses.length}
+צפיות בכרטיסים: ${(eventTotals.business_detail_view ?? 0) + (eventTotals.business_card_view ?? 0)}
+קליקים לוואטסאפ: ${eventTotals.whatsapp_click ?? 0}
+חיוגים: ${eventTotals.phone_click ?? 0}
+ניווטים: ${(eventTotals.waze_click ?? 0) + (eventTotals.google_maps_click ?? 0)}
+שיתופים: ${eventTotals.share_business_click ?? 0}
+חיפושים: ${recentSearches.length}
+חיפושים בלי תוצאות: ${recentSearches.filter((event) => !event.has_results).length}
+
+חיפושים בלי תוצאות שכדאי לבדוק:
+${topZeroSearches.length > 0 ? topZeroSearches.map((search) => `- ${search.label}: ${search.count}`).join("\n") : "- אין כרגע"}
+
+ביקושים חוזרים בולטים:
+${hotDemand.length > 0 ? hotDemand.map((group) => `- ${group.label}: ${group.count}`).join("\n") : "- אין כרגע"}`;
+}
+
+function escapeCsvCell(
+  value: string | number | boolean | null | undefined
+): string {
+  if (value === null || value === undefined) {
+    return "";
+  }
+  const text = String(value);
+  if (/[,"\n\r]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+}
+
+function rowsToCsv(
+  headers: ReadonlyArray<string>,
+  rows: ReadonlyArray<ReadonlyArray<string | number | boolean | null | undefined>>
+): string {
+  const lines = [headers.map(escapeCsvCell).join(",")];
+  for (const row of rows) {
+    lines.push(row.map(escapeCsvCell).join(","));
+  }
+  // BOM so Excel renders Hebrew correctly.
+  return `﻿${lines.join("\n")}`;
+}
+
+const CSV_ROW_LIMIT = 500;
+
+function buildSubmissionsCsv(
+  submissions: ReadonlyArray<SubmissionRow>
+): string {
+  const headers = [
+    "id",
+    "created_at",
+    "updated_at",
+    "status",
+    "submitter_type",
+    "submitter_name",
+    "contact_info",
+    "request_details",
+    "suggested_business_name",
+    "suggested_category",
+    "city",
+    "source",
+    "consent_given",
+    "admin_notes",
+    "business_address",
+    "neighborhood",
+    "service_area_type",
+    "service_mode",
+    "service_area_note",
+    "public_phone",
+    "public_whatsapp",
+    "opening_hours_text",
+    "website_url",
+    "social_url",
+  ];
+  const rows = submissions.slice(0, CSV_ROW_LIMIT).map((submission) => [
+    submission.id,
+    submission.created_at,
+    submission.updated_at,
+    submission.status,
+    submission.submitter_type,
+    submission.submitter_name,
+    submission.contact_info,
+    submission.request_details,
+    submission.suggested_business_name,
+    submission.suggested_category,
+    submission.city,
+    submission.source,
+    submission.consent_given,
+    submission.admin_notes,
+    submission.business_address,
+    submission.neighborhood,
+    submission.service_area_type,
+    submission.service_mode,
+    submission.service_area_note,
+    submission.public_phone,
+    submission.public_whatsapp,
+    submission.opening_hours_text,
+    submission.website_url,
+    submission.social_url,
+  ]);
+  return rowsToCsv(headers, rows);
+}
+
+function buildBusinessesCsv(
+  businesses: ReadonlyArray<BusinessRow>
+): string {
+  const headers = [
+    "id",
+    "created_at",
+    "updated_at",
+    "status",
+    "name",
+    "slug",
+    "category",
+    "city",
+    "neighborhood",
+    "address",
+    "public_phone",
+    "public_whatsapp",
+    "website_url",
+    "social_url",
+    "is_founder_business",
+    "founder_position",
+    "verified_at",
+    "published_at",
+    "last_reviewed_at",
+  ];
+  const rows = businesses.slice(0, CSV_ROW_LIMIT).map((business) => [
+    business.id,
+    business.created_at,
+    business.updated_at,
+    business.status,
+    business.name,
+    business.slug,
+    business.category,
+    business.city,
+    business.neighborhood,
+    business.address,
+    business.public_phone,
+    business.public_whatsapp,
+    business.website_url,
+    business.social_url,
+    business.is_founder_business,
+    business.founder_position,
+    business.verified_at,
+    business.published_at,
+    business.last_reviewed_at,
+  ]);
+  return rowsToCsv(headers, rows);
+}
+
+function buildLaunchEventsCsv(
+  events: ReadonlyArray<LaunchEventRow>
+): string {
+  const headers = [
+    "id",
+    "created_at",
+    "event_name",
+    "business_id",
+    "business_slug",
+    "category",
+    "source",
+    "ref",
+  ];
+  const rows = events.slice(0, CSV_ROW_LIMIT).map((event) => [
+    event.id,
+    event.created_at,
+    event.event_name,
+    event.business_id,
+    event.business_slug,
+    event.category,
+    event.source,
+    event.ref,
+  ]);
+  return rowsToCsv(headers, rows);
+}
+
+function buildCsvHref(csv: string): string {
+  return `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`;
+}
+
+function formatDelta(delta: number | null): {
+  text: string;
+  toneClass: string;
+} {
+  if (delta === null) {
+    return { text: "—", toneClass: "text-[#5B6080]" };
+  }
+  if (delta > 0) {
+    return { text: `+${delta}%`, toneClass: "text-[#2DD4BF]" };
+  }
+  if (delta < 0) {
+    return { text: `${delta}%`, toneClass: "text-[#FCA5A5]" };
+  }
+  return { text: "0%", toneClass: "text-[#9DA3C8]" };
+}
+
+function formatHoursLabel(hours: number | null): string {
+  if (hours === null) {
+    return "—";
+  }
+  if (hours < 1) {
+    return `${Math.round(hours * 60)} ד׳`;
+  }
+  if (hours < 48) {
+    return `${hours.toFixed(1)} ש׳`;
+  }
+  return `${(hours / 24).toFixed(1)} ימים`;
+}
+
+function formatPercent(numerator: number, denominator: number): string {
+  if (denominator <= 0) {
+    return "—";
+  }
+  return `${Math.round((numerator / denominator) * 100)}%`;
 }
 
 function TrafficSourcesList({ events }: { events: ReadonlyArray<LaunchEventRow> }) {
@@ -1434,9 +2338,11 @@ function CounterPill({
 function FilterStrip({
   token,
   active,
+  query,
 }: {
   token: string;
   active: SubmissionFilterValue;
+  query: string;
 }) {
   // We build the URL by hand so the token query stays paired with the status
   // filter. Using <a> (server-side rendered) keeps the page a clean RSC.
@@ -1446,32 +2352,83 @@ function FilterStrip({
     if (value !== "all") {
       params.set("status", value);
     }
+    if (query.length > 0) {
+      params.set("q", query);
+    }
     return `/admin/submissions?${params.toString()}`;
   };
 
+  const clearHref = (() => {
+    const params = new URLSearchParams();
+    params.set("token", token);
+    if (active !== "all") {
+      params.set("status", active);
+    }
+    return `/admin/submissions?${params.toString()}`;
+  })();
+
   return (
-    <nav
-      aria-label="סינון לפי סטטוס פנייה"
-      className="mb-4 flex flex-wrap gap-2"
-    >
-      {SUBMISSION_FILTER_VALUES.map((value) => {
-        const isActive = active === value;
-        return (
+    <div className="mb-4 space-y-3">
+      <nav
+        aria-label="סינון לפי סטטוס פנייה"
+        className="flex flex-wrap gap-2"
+      >
+        {SUBMISSION_FILTER_VALUES.map((value) => {
+          const isActive = active === value;
+          return (
+            <a
+              key={value}
+              href={buildHref(value)}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] ${
+                isActive
+                  ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
+                  : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
+              }`}
+              aria-current={isActive ? "page" : undefined}
+            >
+              {SUBMISSION_FILTER_LABEL[value]}
+            </a>
+          );
+        })}
+      </nav>
+      <form
+        method="get"
+        action="/admin/submissions"
+        className="flex flex-wrap items-center gap-2"
+        role="search"
+        aria-label="חיפוש בפניות"
+      >
+        <input type="hidden" name="token" value={token} />
+        {active !== "all" ? (
+          <input type="hidden" name="status" value={active} />
+        ) : null}
+        <label className="sr-only" htmlFor="admin-submissions-search">
+          חיפוש בפניות
+        </label>
+        <input
+          id="admin-submissions-search"
+          name="q"
+          type="search"
+          defaultValue={query}
+          placeholder="חיפוש לפי שם, טלפון, קטגוריה, שכונה..."
+          className="min-w-[14rem] flex-1 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#161728] px-3 py-1.5 text-xs text-[#EEF0FF] placeholder:text-[#5B6080] focus:border-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+        />
+        <button
+          type="submit"
+          className="rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+        >
+          חיפוש
+        </button>
+        {query.length > 0 ? (
           <a
-            key={value}
-            href={buildHref(value)}
-            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] ${
-              isActive
-                ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
-                : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
-            }`}
-            aria-current={isActive ? "page" : undefined}
+            href={clearHref}
+            className="rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#161728] px-3 py-1.5 text-xs font-medium text-[#9DA3C8] transition hover:text-[#EEF0FF]"
           >
-            {SUBMISSION_FILTER_LABEL[value]}
+            נקה
           </a>
-        );
-      })}
-    </nav>
+        ) : null}
+      </form>
+    </div>
   );
 }
 
