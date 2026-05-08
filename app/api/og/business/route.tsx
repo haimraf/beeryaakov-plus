@@ -140,13 +140,27 @@ function renderBusinessOgImage({
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+          <div
+            dir="rtl"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-end",
+              gap: 28,
+              textAlign: "right",
+              direction: "rtl",
+            }}
+          >
             <div
               style={{
                 display: "flex",
+                width: "100%",
                 color: "#9AA9FF",
                 fontSize: 34,
                 fontWeight: 700,
+                textAlign: "right",
+                justifyContent: "flex-end",
+                direction: "rtl",
               }}
             >
               {displayCategory}
@@ -156,6 +170,9 @@ function renderBusinessOgImage({
                 display: "flex",
                 maxWidth: 940,
                 color: "#FFFFFF",
+                textAlign: "right",
+                justifyContent: "flex-end",
+                direction: "rtl",
                 fontSize: name.length > 34 ? 64 : 78,
                 fontWeight: 700,
                 lineHeight: 1.08,
@@ -164,7 +181,17 @@ function renderBusinessOgImage({
             >
               {displayName}
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
+            <div
+              dir="rtl"
+              style={{
+                display: "flex",
+                width: "100%",
+                flexWrap: "wrap",
+                justifyContent: "flex-end",
+                gap: 14,
+                direction: "rtl",
+              }}
+            >
               {labels.map((label) => (
                 <div
                   key={label}
