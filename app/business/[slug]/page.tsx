@@ -224,7 +224,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     {getBusinessInitial(business.name)}
                   </div>
                   <div className="min-w-0">
-                    <h1 className="text-4xl font-black leading-[1.08] text-white sm:text-5xl lg:text-6xl">
+                    <h1 className="break-words text-3xl font-black leading-[1.1] text-white sm:text-5xl lg:text-6xl">
                       {business.name}
                     </h1>
                     <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-8 text-[#C8D0F2] sm:text-lg">
