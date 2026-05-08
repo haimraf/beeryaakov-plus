@@ -708,6 +708,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         ) : null}
 
         {!hasActiveFilters && hasPublishedBusinesses ? (
+          <LaunchTrustStrip count={publishedBusinesses.length} />
+        ) : null}
+
+        {!hasActiveFilters && hasPublishedBusinesses ? (
           <section
             className="space-y-4"
             aria-labelledby="recent-businesses-title"
@@ -1558,6 +1562,60 @@ function CityPulseSection() {
     </section>
   );
 }
+function LaunchTrustStrip({ count }: { count: number }) {
+  const safeCount = Math.max(0, count);
+  return (
+    <section
+      aria-labelledby="launch-trust-title"
+      className="rounded-3xl border border-[rgba(99,108,200,0.28)] bg-[linear-gradient(150deg,rgba(13,22,43,0.86),rgba(20,30,58,0.7),rgba(9,13,31,0.94))] p-5 shadow-[0_18px_55px_rgba(4,8,24,0.42)] backdrop-blur-xl sm:p-6"
+    >
+      <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
+        <div className="space-y-3">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+            נבחרת ההשקה
+          </p>
+          <h2
+            id="launch-trust-title"
+            className="text-xl font-black leading-tight text-[#EEF0FF] sm:text-2xl"
+          >
+            נבחרת ההשקה של BY+
+          </h2>
+          <p className="max-w-2xl text-sm leading-7 text-[#C8CEDA] sm:text-base">
+            העסקים הראשונים שעלו לבאר יעקב פלוס ועוזרים לבנות את המאגר המקומי.
+            כל עסק נבדק ידנית לפני פרסום, והכרטיס שלו מוכן לשיתוף בקהילה.
+          </p>
+          <ul
+            aria-label="סימני אמון של נבחרת ההשקה"
+            className="flex flex-wrap gap-2 pt-1"
+          >
+            <li>
+              <span className="inline-flex items-center rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.10)] px-3 py-1.5 text-xs font-bold text-[#5EEAD4] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+                {safeCount} מתוך {FOUNDER_QUOTA} עסקים ראשונים
+              </span>
+            </li>
+            <li>
+              <span className="inline-flex items-center rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-3 py-1.5 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+                נבדקו ידנית
+              </span>
+            </li>
+            <li>
+              <span className="inline-flex items-center rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-3 py-1.5 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+                מוכנים לשיתוף
+              </span>
+            </li>
+          </ul>
+        </div>
+        <Link
+          href="/businesses"
+          className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:w-auto"
+        >
+          לכל העסקים
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 function NewThisWeekCard({ business }: { business: BusinessRow }) {
   return (
     <Link
