@@ -137,7 +137,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" aria-label={`עסקים בקטגוריית ${category.name}`}>
           {businesses.map((business) => (
             <li key={business.id}>
-              <PublishedBusinessCard business={business} />
+              <PublishedBusinessCard business={business} source="category_page" />
             </li>
           ))}
         </ul>

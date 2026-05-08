@@ -210,7 +210,7 @@ export default async function BusinessesIndexPage() {
             >
               {businesses.map((business) => (
                 <li key={business.id}>
-                  <PublishedBusinessCard business={business} />
+                  <PublishedBusinessCard business={business} source="businesses_index" />
                 </li>
               ))}
             </ul>

@@ -2,12 +2,17 @@
 
 import { buildBusinessShareUrl } from "@/lib/share-links";
 import { trackLaunchEvent } from "@/lib/launch-events";
+import {
+  trackFunnelEvent,
+  type FunnelEventSource,
+} from "@/lib/funnel-events";
 
 type WhatsAppShareButtonProps = {
   businessName: string;
   slug: string;
   businessId?: string | null;
   category?: string | null;
+  source?: FunnelEventSource | null;
   className?: string;
   label?: string;
 };
@@ -17,6 +22,7 @@ export default function WhatsAppShareButton({
   slug,
   businessId,
   category,
+  source,
   className,
   label = "שתפו עסק",
 }: WhatsAppShareButtonProps) {
@@ -37,6 +43,12 @@ export default function WhatsAppShareButton({
           businessId,
           businessSlug: slug,
           category,
+        });
+        trackFunnelEvent("share_whatsapp_click", {
+          business_slug: slug,
+          business_name: businessName,
+          category,
+          source,
         });
       }}
       className={

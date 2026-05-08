@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import {
   getBusinessInitial,
   getCategoryAccent,
@@ -7,7 +5,9 @@ import {
 } from "@/lib/businesses";
 import WhatsAppShareButton from "@/components/shared/whatsapp-share-button";
 import LaunchEventOnView from "@/components/shared/launch-event-on-view";
+import BusinessCardClickTracker from "@/components/shared/business-card-click-tracker";
 import TrackedLink from "@/components/shared/tracked-link";
+import type { FunnelEventSource } from "@/lib/funnel-events";
 import {
   formatStructuredHoursSummary,
   getAvailabilityBadge,
@@ -31,6 +31,7 @@ import {
 type Props = {
   business: BusinessRow;
   featured?: boolean;
+  source?: FunnelEventSource | null;
 };
 
 /**
@@ -49,7 +50,7 @@ type Props = {
  * launch_benefit_text shows only when the business is published AND the
  * field is non-empty, so we never produce fake offers.
  */
-export default function PublishedBusinessCard({ business, featured = false }: Props) {
+export default function PublishedBusinessCard({ business, featured = false, source }: Props) {
   const accent = getCategoryAccent(business.category);
   const initial = getBusinessInitial(business.name);
 
@@ -148,12 +149,16 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
                 </span>
               ) : null}
             </div>
-            <Link
+            <BusinessCardClickTracker
               href={detailPath}
+              businessSlug={business.slug}
+              businessName={business.name}
+              category={business.category}
+              source={source}
               className={`by-business-card__title block break-words font-semibold text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] ${featured ? "text-xl sm:text-2xl" : "text-lg"}`}
             >
               {business.name}
-            </Link>
+            </BusinessCardClickTracker>
           </div>
         </div>
 
@@ -161,12 +166,16 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
           {compactDescription}
         </p>
         {hasLongDescription ? (
-          <Link
+          <BusinessCardClickTracker
             href={detailPath}
+            businessSlug={business.slug}
+            businessName={business.name}
+            category={business.category}
+            source={source}
             className="-mt-1 inline-flex text-xs font-semibold text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
             קראו את הפרטים המלאים
-          </Link>
+          </BusinessCardClickTracker>
         ) : null}
 
         {location.length > 0 || hoursDisplay.length > 0 ? (
@@ -225,7 +234,9 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
                 eventName="whatsapp_click"
                 businessId={business.id}
                 businessSlug={business.slug}
+                businessName={business.name}
                 category={business.category}
+                source={source}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3 py-2 text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
@@ -240,7 +251,9 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
                 eventName="phone_click"
                 businessId={business.id}
                 businessSlug={business.slug}
+                businessName={business.name}
                 category={business.category}
+                source={source}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">📞</span>
@@ -253,7 +266,9 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
                 eventName="waze_click"
                 businessId={business.id}
                 businessSlug={business.slug}
+                businessName={business.name}
                 category={business.category}
+                source={source}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-3 py-2 text-[#2DD4BF] shadow-sm transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
@@ -323,17 +338,22 @@ export default function PublishedBusinessCard({ business, featured = false }: Pr
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <Link
+          <BusinessCardClickTracker
             href={detailPath}
+            businessSlug={business.slug}
+            businessName={business.name}
+            category={business.category}
+            source={source}
             className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-3 py-2.5 text-sm font-semibold text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
             צפייה בכרטיס
-          </Link>
+          </BusinessCardClickTracker>
           <WhatsAppShareButton
             businessName={business.name}
             slug={business.slug}
             businessId={business.id}
             category={business.category}
+            source={source}
             label="שתפו ב־WhatsApp"
             className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] hover:text-[#CCFFFA] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           />

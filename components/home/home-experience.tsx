@@ -27,6 +27,7 @@ import {
 import { compareBusinessesByAvailability } from "@/lib/availability";
 import { getVisibleCategories } from "@/lib/categories";
 import { trackLaunchEvent } from "@/lib/launch-events";
+import { trackFunnelEvent } from "@/lib/funnel-events";
 import { trackSearchEvent } from "@/lib/search-events";
 import {
   buildBusinessOwnerInviteShareUrl,
@@ -187,6 +188,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   );
   const handleQuickSuggestionClick = (suggestion: string) => {
     setQuery(suggestion);
+    trackFunnelEvent("quick_search_click", {
+      query: suggestion,
+      source: "homepage",
+    });
     requestAnimationFrame(() => {
       const node = resultsRef.current;
       if (!node) return;
@@ -349,6 +354,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setJoinNotice(null);
+
+    trackFunnelEvent("submit_business_click", {
+      source: "homepage",
+    });
 
     // Honeypot: hidden field "homepage_url" that real users never see/fill.
     // Bots that auto-fill every field will populate it. We pretend the
@@ -724,7 +733,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
                 {filteredBusinesses.map((business) => (
                   <li key={business.id}>
-                    <PublishedBusinessCard business={business} />
+                    <PublishedBusinessCard business={business} source="homepage" />
                   </li>
                 ))}
               </ul>
@@ -770,7 +779,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                     <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                       {supportingBusinesses.map((business) => (
                         <li key={business.id}>
-                          <PublishedBusinessCard business={business} />
+                          <PublishedBusinessCard business={business} source="homepage" />
                         </li>
                       ))}
                     </ul>
@@ -1666,6 +1675,14 @@ function NewThisWeekCard({ business }: { business: BusinessRow }) {
   return (
     <Link
       href={buildBusinessPath(business.slug)}
+      onClick={() =>
+        trackFunnelEvent("business_card_click", {
+          business_slug: business.slug,
+          business_name: business.name,
+          category: business.category,
+          source: "homepage",
+        })
+      }
       className="group block h-full rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_12px_30px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:border-teal-300 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-slate-50 dark:border-[rgba(99,108,200,0.18)] dark:bg-[#161728] dark:shadow-[0_12px_30px_rgba(0,0,0,0.18)] dark:hover:border-[rgba(45,212,191,0.35)] dark:focus:ring-offset-[#0D0E1A]"
     >
       <div className="flex items-start justify-between gap-3">
@@ -1740,6 +1757,9 @@ function ZeroSearchLoop({
             type="button"
             onClick={() => {
               trackLaunchEvent({ eventName: "zero_search_invite_click" });
+              trackFunnelEvent("zero_search_invite_click", {
+                source: "zero_search",
+              });
               onRecommend();
             }}
             className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
@@ -1754,6 +1774,9 @@ function ZeroSearchLoop({
               trackLaunchEvent({ eventName: "zero_search_invite_click" });
               trackLaunchEvent({ eventName: "invite_business_click" });
               trackLaunchEvent({ eventName: "send_to_business_owner_click" });
+              trackFunnelEvent("zero_search_invite_click", {
+                source: "zero_search",
+              });
             }}
             className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
           >
@@ -1763,6 +1786,9 @@ function ZeroSearchLoop({
             type="button"
             onClick={() => {
               trackLaunchEvent({ eventName: "zero_search_invite_click" });
+              trackFunnelEvent("zero_search_invite_click", {
+                source: "zero_search",
+              });
               onBusinessOwner();
             }}
             className="inline-flex justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-3 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"

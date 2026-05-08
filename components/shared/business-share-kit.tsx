@@ -7,12 +7,18 @@ import {
   buildBusinessUrl,
 } from "@/lib/share-links";
 import { trackLaunchEvent } from "@/lib/launch-events";
+import {
+  trackFunnelEvent,
+  type FunnelEventName,
+  type FunnelEventSource,
+} from "@/lib/funnel-events";
 
 type BusinessShareKitProps = {
   businessName: string;
   slug: string;
   businessId?: string | null;
   category?: string | null;
+  source?: FunnelEventSource | null;
 };
 
 type Feedback = "shared" | "link" | "text";
@@ -22,11 +28,20 @@ type ShareKitEvent =
   | "copy_business_link_click"
   | "copy_business_text_click";
 
+const SHARE_KIT_FUNNEL_EVENT: Partial<
+  Record<ShareKitEvent | "share_business_click", FunnelEventName>
+> = {
+  share_business_click: "share_whatsapp_click",
+  copy_business_link_click: "copy_business_link",
+  copy_business_text_click: "copy_group_text",
+};
+
 export default function BusinessShareKit({
   businessName,
   slug,
   businessId,
   category,
+  source,
 }: BusinessShareKitProps) {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const timeoutRef = useRef<number | null>(null);
@@ -67,8 +82,17 @@ export default function BusinessShareKit({
         businessSlug: slug,
         category,
       });
+      const funnelEventName = SHARE_KIT_FUNNEL_EVENT[eventName];
+      if (funnelEventName) {
+        trackFunnelEvent(funnelEventName, {
+          business_slug: slug,
+          business_name: businessName,
+          category,
+          source,
+        });
+      }
     },
-    [businessId, category, slug]
+    [businessId, businessName, category, slug, source]
   );
 
   const writeToClipboard = useCallback(
