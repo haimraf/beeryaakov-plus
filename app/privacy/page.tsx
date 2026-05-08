@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
+import CookiePreferencesButton from "@/components/privacy/cookie-preferences-button";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 
 export const metadata: Metadata = {
@@ -105,11 +106,36 @@ export default function PrivacyPage() {
 
             <section className="space-y-3" aria-labelledby="privacy-cookies">
               <h2 id="privacy-cookies" className="text-xl font-semibold text-[#EEF0FF]">
-                קובצי Cookies
+                קובצי Cookies וכלי מדידה
               </h2>
               <p>
-                בשלב זה האתר משתמש רק בכלים בסיסיים הדרושים להפעלתו. אם בעתיד
-                יתווספו כלי מדידה, פרסום או אנליטיקה, נעדכן את המדיניות בהתאם.
+                האתר משתמש בקובצי Cookies ובאחסון מקומי בדפדפן (localStorage)
+                לצורך תפקוד בסיסי, כמו שמירת העדפת תצוגה ושמירת בחירת ההסכמה
+                שלכם להלן. רכיבים אלה חיוניים להפעלת האתר.
+              </p>
+              <p>
+                בכפוף להסכמה מצדכם, נטען גם את הכלים הבאים:
+              </p>
+              <ul className="list-disc space-y-1 pr-5">
+                <li>
+                  <strong>Google Analytics</strong> — לאיסוף נתוני שימוש
+                  כלליים, כמו עמודים נצפים ומקורות תנועה, כדי להבין כיצד
+                  משתמשים באתר ולשפר אותו.
+                </li>
+                <li>
+                  <strong>Meta Pixel</strong> — למדידה של קמפיינים שיווקיים,
+                  אם וכאשר ירוצו, ולאופטימיזציה שלהם בהמשך.
+                </li>
+              </ul>
+              <p>
+                בעת הביקור הראשון מוצגת הודעה שמאפשרת לבחור באישור כל הכלים
+                או רק בכלים החיוניים. אם תבחרו ב‑&ldquo;רק חיוניים&rdquo;, Google Analytics
+                ו‑Meta Pixel לא ייטענו. כדי לשנות את הבחירה בהמשך,{" "}
+                <CookiePreferencesButton />.
+              </p>
+              <p>
+                איננו מוכרים מידע אישי, ואיננו מאחדים את נתוני המדידה האלה עם
+                פניות שמילאתם בטפסי האתר.
               </p>
             </section>
 
