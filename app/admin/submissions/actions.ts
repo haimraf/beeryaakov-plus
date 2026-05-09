@@ -667,13 +667,12 @@ export async function updateBusiness(
     return { ok: false, reason: "not_found" };
   }
 
-  const requestedSlug = makeSlug(input.slug.trim() || trimmedName);
+  const requestedSlug =
+    currentBusiness.status === "draft"
+      ? makeSlug(input.slug.trim() || trimmedName)
+      : currentBusiness.slug;
 
   if (requestedSlug.length === 0) {
-    return { ok: false, reason: "invalid" };
-  }
-
-  if (currentBusiness.status !== "draft" && requestedSlug !== currentBusiness.slug) {
     return { ok: false, reason: "invalid" };
   }
 
