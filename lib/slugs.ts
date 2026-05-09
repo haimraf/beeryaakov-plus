@@ -1,26 +1,107 @@
 const HEBREW_WORD_OVERRIDES: Record<string, string | null> = {
+  // Names / brands
+  בתאל: "bat-el",
+  בת: "bat",
+  אל: "el",
+  "בת-אל": "bat-el",
   לאה: "lea",
   חנימוב: "hanimov",
   מיתוגיה: "mitugia",
-  קליניקה: "clinic",
-  לקליניקה: "clinic",
+  קובי: "kobi",
+  נופר: "nofar",
+  לוי: "levi",
+  קורין: "korin",
+  אליהו: "eliyahu",
+  אילנית: "ilanit",
+  דנה: "dana",
+  כהן: "cohen",
+  גרשון: "gershon",
+  דודשלי: "dodsheli",
+  דוד: "david",
+
+  // Beauty / hair / cosmetics
+  החלקות: "hachlakot",
+  חלקות: "hachlakot",
+  החלקה: "hachlaka",
+  שיער: null,
+  שער: null,
+  הסרת: null,
+  בלייזר: "laser",
+  לייזר: "laser",
+  ושיזוף: "tan",
+  שיזוף: "tan",
+  בהתזה: null,
   קוסמטיקה: "cosmetics",
   לקוסמטיקה: "cosmetics",
   קוסמטי: "cosmetics",
   קוסמטית: "cosmetics",
-  קלאסיק: "classic",
-  קלאסי: "classic",
-  קלאסית: "classic",
+  קליניקה: "clinic",
+  לקליניקה: "clinic",
+  המספרה: "barbershop",
+  מספרה: "barbershop",
+
+  // Food / local brands
+  הפלא: "pele",
+  פלא: "pele",
+  הגת: "hagat",
+  גת: "hagat",
+
+  // Web / digital
+  בניית: "websites",
+  בניה: "websites",
+  אתרים: "websites",
+  אתר: "website",
+  ודפי: "landing",
+  דפי: "landing",
+  דף: "page",
+  נחיתה: "landing",
+  וטכנולוגיה: null,
+  טכנולוגיה: "technology",
+  טכנולוגיות: "technology",
+
+  // Home / creative / paint
+  עולם: null,
+  יצירה: "creation",
+  בצבע: "paint",
+  צבע: "paint",
+  צביעה: "paint",
+  עיצוב: "design",
+  עיצובים: "design",
+
+  // Common filler words
+  של: null,
+  ו: null,
+  עם: null,
+  ל: null,
+  ב: null,
+  לבית: null,
+  לביתך: null,
   מתקדמת: null,
   מתקדם: null,
   בעמ: null,
+  "בע\"מ": null,
+
+  // Existing known words
+  קלאסיק: "classic",
+  קלאסי: "classic",
+  קלאסית: "classic",
 };
 
 const MAX_SLUG_WORDS = 4;
 const MAX_SLUG_LENGTH = 56;
+
 const SLUG_FIXUPS: Record<string, string> = {
   kvbi: "kobi",
+  kobhi: "kobi",
   klasik: "classic",
+  btal: "bat-el",
+  hhlkot: "hachlakot",
+  hpla: "pele",
+  hgt: "hagat",
+  ailnit: "ilanit",
+  nopr: "nofar",
+  loi: "levi",
+  alihv: "eliyahu",
 };
 
 const HEBREW_LETTERS: Record<string, string> = {
@@ -57,6 +138,7 @@ const HEBREW_RANGE = /[֐-׿]/;
 
 export function transliterateHebrewToLatin(input: string): string {
   const chars = Array.from(input);
+
   return chars
     .map((char, i) => {
       if (char === "ו") {
@@ -64,10 +146,12 @@ export function transliterateHebrewToLatin(input: string): string {
         const next = chars[i + 1];
         const prevIsHebrew = prev !== undefined && HEBREW_RANGE.test(prev);
         const nextIsHebrew = next !== undefined && HEBREW_RANGE.test(next);
+
         if (prevIsHebrew && nextIsHebrew && prev !== "ו" && next !== "ו") {
           return "o";
         }
       }
+
       return HEBREW_LETTERS[char] ?? char;
     })
     .join("");
@@ -86,14 +170,15 @@ export function createBusinessSlug(name: string): string {
     .split(/[\s\-_/.,:;()[\]{}"'“”׳״]+/)
     .map((word) => word.trim())
     .filter(Boolean)
-    .slice(0, MAX_SLUG_WORDS)
     .map((word) => {
       if (Object.prototype.hasOwnProperty.call(HEBREW_WORD_OVERRIDES, word)) {
         return HEBREW_WORD_OVERRIDES[word];
       }
+
       return transliterateHebrewToLatin(word);
     })
-    .filter((word): word is string => Boolean(word));
+    .filter((word): word is string => Boolean(word))
+    .slice(0, MAX_SLUG_WORDS);
 
   const base = words
     .join("-")
@@ -118,6 +203,7 @@ export function ensureUniqueBusinessSlug(
   existingSlugs: ReadonlySet<string>
 ): string {
   const cleanBase = createBusinessSlug(baseSlug);
+
   if (!existingSlugs.has(cleanBase)) {
     return cleanBase;
   }
@@ -125,6 +211,7 @@ export function ensureUniqueBusinessSlug(
   for (let attempt = 0; attempt < 10; attempt += 1) {
     const suffix = Math.random().toString(36).slice(2, 6);
     const candidate = `${cleanBase}-${suffix}`;
+
     if (!existingSlugs.has(candidate)) {
       return candidate;
     }
