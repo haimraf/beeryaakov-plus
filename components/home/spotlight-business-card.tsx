@@ -161,10 +161,12 @@ export default function SpotlightBusinessCard({ business }: Props) {
 function sanitizeDescription(value: string): string {
   return value
     .replace(/�/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{2,}/g, "\n")
+    .trim()
+    .replace(/\n+/g, " ");
 }
-
 function getAvailabilityBadgeClass(
   tone: "open" | "closed" | "neutral" | "warning"
 ): string {

@@ -152,8 +152,8 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 </span>
               ) : null}
               {business.neighborhood &&
-              business.neighborhood.trim().length > 0 &&
-              business.neighborhood !== "אחר / לא בטוח" ? (
+                business.neighborhood.trim().length > 0 &&
+                business.neighborhood !== "אחר / לא בטוח" ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(139,92,246,0.36)] bg-[rgba(139,92,246,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#C4B5FD]">
                   <span aria-hidden="true">📍</span>
                   {business.neighborhood}
@@ -483,12 +483,14 @@ function formatLastReviewedDate(iso: string | null | undefined): string {
 function sanitizeDisplayText(value: string): string {
   return value
     .replace(/�/g, "")
-    .replace(/\s+/g, " ")
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
 function getCompactDescription(description: string): string {
-  const normalized = description.trim();
+  const normalized = description.replace(/\n+/g, " ").trim();
   if (normalized.length <= 220) {
     return normalized;
   }
