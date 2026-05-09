@@ -333,6 +333,9 @@ function ServiceAreaFields({
             className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
           >
             <option value="">לא צוין</option>
+            <option value="at_business">
+              {SERVICE_MODE_LABEL.at_business}
+            </option>
             <option value="by_appointment">
               {SERVICE_MODE_LABEL.by_appointment}
             </option>
