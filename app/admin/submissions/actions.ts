@@ -7,6 +7,7 @@ import {
   FOUNDER_QUOTA,
   PUBLIC_BUSINESS_SELECT,
   computeReadiness,
+  makeSlug,
   makeUniqueSlug,
   type BusinessRow,
 } from "@/lib/businesses";
@@ -149,14 +150,14 @@ export async function updateSubmissionFromForm(
 export type DeleteSubmissionResult =
   | { ok: true }
   | {
-      ok: false;
-      reason:
-        | "forbidden"
-        | "config"
-        | "not_found"
-        | "published_exists"
-        | "db";
-    };
+    ok: false;
+    reason:
+    | "forbidden"
+    | "config"
+    | "not_found"
+    | "published_exists"
+    | "db";
+  };
 
 /**
  * Hard-delete an admin submission from business_submissions.
@@ -248,22 +249,22 @@ export async function deleteSubmissionFromForm(
 export type CreateBusinessDraftResult =
   | { ok: true; businessId: string }
   | {
-      ok: false;
-      reason:
-        | "forbidden"
-        | "config"
-        | "not_found"
-        | "not_approved"
-        | "already_exists"
-        | "db";
-    };
+    ok: false;
+    reason:
+    | "forbidden"
+    | "config"
+    | "not_found"
+    | "not_approved"
+    | "already_exists"
+    | "db";
+  };
 
 export type PublishBusinessResult =
   | { ok: true }
   | {
-      ok: false;
-      reason: "forbidden" | "config" | "not_found" | "not_ready" | "db";
-    };
+    ok: false;
+    reason: "forbidden" | "config" | "not_found" | "not_ready" | "db";
+  };
 
 type SubmissionLookup = {
   id: string;
@@ -534,12 +535,13 @@ export async function publishBusinessFromForm(
 export type UpdateBusinessResult =
   | { ok: true }
   | {
-      ok: false;
-      reason: "forbidden" | "invalid" | "config" | "not_found" | "db";
-    };
+    ok: false;
+    reason: "forbidden" | "invalid" | "config" | "not_found" | "db";
+  };
 
 type BusinessEditableInput = {
   name: string;
+  slug: string;
   category: string;
   description: string;
   address: string;
@@ -561,8 +563,11 @@ type BusinessEditableInput = {
 };
 
 /**
- * Edit the editable fields of a business. Does NOT change:
- * - id, slug (stable for links)
+ * Edit the editable fields of a business.
+ *
+ * Does NOT change:
+ * - id
+ * - slug is editable only while status='draft'. Published/archived slugs stay stable.
  * - source_submission_id, city
  * - status (use unpublish/archive/restore/publish)
  * - founder_*, verified_at, published_at, last_reviewed_at, created_at
@@ -590,6 +595,7 @@ export async function updateBusiness(
   // pass `undefined` to the DB.
   const input: BusinessEditableInput = {
     name: String(formData.get("name") ?? ""),
+    slug: String(formData.get("slug") ?? ""),
     category: String(formData.get("category") ?? ""),
     description: String(formData.get("description") ?? ""),
     address: String(formData.get("address") ?? ""),
@@ -647,6 +653,47 @@ export async function updateBusiness(
     return { ok: false, reason: "config" };
   }
 
+  const { data: currentBusiness, error: currentBusinessError } = await supabase
+    .from("businesses")
+    .select("id,slug,status")
+    .eq("id", businessId)
+    .maybeSingle<{ id: string; slug: string; status: string }>();
+
+  if (currentBusinessError) {
+    return { ok: false, reason: "db" };
+  }
+
+  if (!currentBusiness) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  const requestedSlug = makeSlug(input.slug.trim() || trimmedName);
+
+  if (requestedSlug.length === 0) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  if (currentBusiness.status !== "draft" && requestedSlug !== currentBusiness.slug) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  const { data: slugRows, error: slugRowsError } = await supabase
+    .from("businesses")
+    .select("id,slug")
+    .neq("id", businessId);
+
+  if (slugRowsError) {
+    return { ok: false, reason: "db" };
+  }
+
+  const existingSlugs = new Set(
+    (slugRows ?? []).map((row: { slug: string }) => row.slug)
+  );
+
+  if (existingSlugs.has(requestedSlug)) {
+    return { ok: false, reason: "invalid" };
+  }
+
   // Helper: empty -> null, non-empty -> trimmed.
   const nullableText = (value: string): string | null => {
     const trimmed = value.trim();
@@ -655,6 +702,7 @@ export async function updateBusiness(
 
   const updatePayload = {
     name: trimmedName,
+    slug: currentBusiness.status === "draft" ? requestedSlug : currentBusiness.slug,
     category: trimmedCategory,
     description: trimmedDescription,
     address: nullableText(input.address),
@@ -838,9 +886,9 @@ export async function updateBusinessFromForm(
 export type UnpublishBusinessResult =
   | { ok: true }
   | {
-      ok: false;
-      reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
-    };
+    ok: false;
+    reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
+  };
 
 /**
  * Move a business from 'published' back to 'draft'. We keep `published_at`
@@ -908,9 +956,9 @@ export async function unpublishBusinessFromForm(
 export type ArchiveBusinessResult =
   | { ok: true }
   | {
-      ok: false;
-      reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
-    };
+    ok: false;
+    reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
+  };
 
 /**
  * Archive a business. Allowed from any state except 'archived' itself.
@@ -977,9 +1025,9 @@ export async function archiveBusinessFromForm(
 export type RestoreBusinessResult =
   | { ok: true }
   | {
-      ok: false;
-      reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
-    };
+    ok: false;
+    reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
+  };
 
 /**
  * Restore an archived business back to 'draft' so the admin can re-review,
@@ -1046,9 +1094,9 @@ export async function restoreBusinessFromForm(
 export type DeleteBusinessDraftResult =
   | { ok: true }
   | {
-      ok: false;
-      reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
-    };
+    ok: false;
+    reason: "forbidden" | "config" | "not_found" | "wrong_state" | "db";
+  };
 
 /**
  * Hard-delete a business row. Defensively allowed only when status='draft'

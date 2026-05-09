@@ -68,6 +68,20 @@ export default function BusinessEditForm({ business, token }: Props) {
         disabled={isPending}
       />
 
+      <Field
+        label="כתובת ציבורית"
+        name="slug"
+        defaultValue={business.slug}
+        required
+        disabled={isPending || business.status !== "draft"}
+        placeholder="bat-el-hachlakot"
+        helperText={
+          business.status === "draft"
+            ? "מומלץ לערוך לפני פרסום. אחרי פרסום שינוי כתובת דורש redirect."
+            : `נעול אחרי פרסום/ארכיון: /business/${business.slug}`
+        }
+      />
+
       <CategoryField
         defaultValue={business.category}
         disabled={isPending}
@@ -354,6 +368,7 @@ function Field({
   required,
   disabled,
   placeholder,
+  helperText,
 }: {
   label: string;
   name: string;
@@ -363,6 +378,7 @@ function Field({
   required?: boolean;
   disabled?: boolean;
   placeholder?: string;
+  helperText?: string;
 }) {
   return (
     <label className="block space-y-1">
@@ -370,6 +386,13 @@ function Field({
         {label}
         {required ? <span className="mr-1 text-[#FCA5A5]">*</span> : null}
       </span>
+
+      {helperText ? (
+        <span className="block text-xs leading-5 text-[#5B6080]">
+          {helperText}
+        </span>
+      ) : null}
+
       <input
         name={name}
         defaultValue={defaultValue}
