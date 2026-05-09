@@ -68,7 +68,7 @@ export function buildBusinessUpdateIntentPath(slug: string): string {
     intent: "business-update",
     business: slug,
   });
-  return `/?${params.toString()}`;
+  return `/join?${params.toString()}`;
 }
 
 export function buildBusinessReportIntentPath(slug: string): string {
@@ -76,7 +76,7 @@ export function buildBusinessReportIntentPath(slug: string): string {
     intent: "report-mistake",
     business: slug,
   });
-  return `/?${params.toString()}`;
+  return `/join?${params.toString()}`;
 }
 
 export function buildBusinessOwnerInviteShareUrl(): string {
@@ -84,7 +84,7 @@ export function buildBusinessOwnerInviteShareUrl(): string {
     `היי, יש מדריך מקומי חדש לבאר יעקב (BY+).
 ההופעה הבסיסית בחינם, וכל עסק נבדק ידנית לפני פרסום.
 חשבתי שכדאי שהעסק שלך יופיע שם:
-${SITE_URL}`
+${SITE_URL}/join`
   );
 }
 

@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import SiteFooter from "@/components/layout/site-footer";
+import SiteHeader from "@/components/layout/site-header";
+import PrivacyBanner from "@/components/privacy/privacy-banner";
+import JoinForm from "@/components/join/join-form";
+import { fetchPublishedBusinesses } from "@/lib/businesses";
+import { SITE_URL } from "@/lib/share-links";
+
+export const metadata: Metadata = {
+    title: "הצטרפות ל־BY+ | באר יעקב פלוס",
+    description:
+        "המליצו על עסק או הגישו עסק לבדיקה ידנית במדריך המקומי של באר יעקב.",
+    alternates: {
+        canonical: `${SITE_URL}/join`,
+    },
+};
+
+export default async function JoinPage() {
+    const publishedBusinesses = await fetchPublishedBusinesses();
+
+    return (
+        <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+            <SiteHeader />
+
+            <main
+                id="main-content"
+                className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-8"
+            >
+                <div className="mb-6">
+                    <Link
+                        href="/"
+                        className="text-sm font-semibold text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF]"
+                    >
+                        חזרה לעמוד הבית
+                    </Link>
+                </div>
+
+                <section className="mb-8 rounded-3xl border border-[rgba(45,212,191,0.32)] bg-[linear-gradient(150deg,rgba(13,22,43,0.86),rgba(20,30,58,0.7),rgba(9,13,31,0.92))] p-6 shadow-[0_18px_55px_rgba(4,8,24,0.42)] sm:p-8">
+                    <p className="text-sm font-bold text-[#2DD4BF]">
+                        BY+ | באר יעקב פלוס
+                    </p>
+                    <h1 className="mt-3 text-3xl font-black leading-tight text-[#EEF0FF] sm:text-5xl">
+                        הצטרפות ל־BY+
+                    </h1>
+                    <p className="mt-4 max-w-2xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
+                        המליצו על עסק או הגישו עסק לבדיקה. ההופעה הבסיסית בחינם,
+                        וכל פרט נבדק ידנית לפני פרסום.
+                    </p>
+                </section>
+
+                <JoinForm publishedBusinesses={publishedBusinesses} />
+            </main>
+
+            <SiteFooter />
+            <PrivacyBanner />
+        </div>
+    );
+}
