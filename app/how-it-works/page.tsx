@@ -41,38 +41,56 @@ export const metadata: Metadata = {
 const joinSteps = [
   {
     title: "מגישים פרטים",
-    text: "בעל עסק או תושב ממליץ ממלא טופס קצר עם פרטי העסק — שם, תחום, אזור פעילות ודרכי יצירת קשר.",
+    text: "בעל עסק או תושב ממליץ ממלא טופס קצר עם שם העסק, תחום, אזור פעילות ודרכי יצירת קשר.",
   },
   {
-    title: "אנחנו בודקים ידנית",
-    text: "כל בקשה עוברת בדיקה אישית. מוודאים שהעסק מקומי, שהמידע מדויק ושיש לו ערך אמיתי לתושבי באר יעקב והסביבה.",
+    title: "בודקים ידנית",
+    text: "כל פנייה נקראת לפני פרסום. בודקים שהמידע ברור, שימושי ורלוונטי לתושבי באר יעקב והסביבה.",
   },
   {
-    title: "העסק עולה לאוויר",
-    text: "אם העסק מתאים למאגר, מקימים לו כרטיס בסיסי עם פרטי קשר, וואטסאפ, ניווט וקישור לשיתוף — והוא מצטרף לנבחרת BY+.",
+    title: "מפרסמים כרטיס",
+    text: "אם העסק מתאים למאגר, הוא מקבל כרטיס בסיסי עם פרטי קשר, וואטסאפ, ניווט וקישור לשיתוף.",
   },
 ];
 
 const includedInFreeListing = [
   "שם העסק, תחום פעילות ותיאור קצר",
   "פרטי קשר וכפתור וואטסאפ ישיר",
-  "ניווט מהיר בווייז או בגוגל מפות",
+  "ניווט מהיר לבית העסק או לאזור הפעילות",
   "קישור לשיתוף הכרטיס בקבוצות וואטסאפ",
-  "עמוד ציבורי שיכול להופיע בחיפושים מקומיים בגוגל.",
+  "עמוד ציבורי שיכול להופיע בחיפושים מקומיים בגוגל",
 ];
 
 const tenSecondHighlights = [
   "הופעה בסיסית בחינם",
   "בדיקה ידנית לפני פרסום",
   "כרטיס עם וואטסאפ, ניווט ושיתוף",
-  "BY+ הוא מיזם עצמאי, לא אתר רשמי של העירייה",
+  "מיזם עצמאי — לא אתר רשמי של העירייה",
 ];
 
 const notInDirectory = [
-  "עסקים שלא נבדקו או לא אישרו את הפרטים שלהם",
-  "פרסומות ממומנות מוסוות כתוכן",
+  "עסקים שלא נבדקו או שהמידע שלהם לא ברור",
+  "פרסומות ממומנות שמתחזות להמלצה",
   "דירוגים, ביקורות או נתונים שלא אומתו",
-  "תוכן שאינו רלוונטי לתושבי באר יעקב והסביבה",
+  "תוכן שלא רלוונטי לתושבי באר יעקב והסביבה",
+];
+
+const faqItems = [
+  {
+    question: "האם ההופעה הבסיסית באמת בחינם?",
+    answer:
+      "כן. כרטיס בסיסי ב־BY+ הוא בחינם לאחר בדיקה ואישור. בעתיד ייתכנו מסלולי חשיפה אופציונליים, אבל הם לא יחליפו את הכרטיס הבסיסי.",
+  },
+  {
+    question: "תוך כמה זמן עסק עולה לאתר?",
+    answer:
+      "אין התחייבות לזמן קבוע. המטרה היא לאשר נכון ולא מהר מדי. אם חסרים פרטים, נחזור לבעל העסק או למי שהמליץ.",
+  },
+  {
+    question: "אפשר לעדכן פרטים אחרי שהעסק עלה?",
+    answer:
+      "כן. אם שעות, טלפון, כתובת או תיאור השתנו — אפשר לשלוח עדכון לבדיקה דרך עמוד ההצטרפות.",
+  },
 ];
 
 export default function HowItWorksPage() {
@@ -85,22 +103,39 @@ export default function HowItWorksPage() {
         className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8"
       >
         <article className="space-y-8">
-          <header className="space-y-3">
+          <header className="overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.22)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.32)] sm:p-8">
             <p className="text-sm font-semibold text-[#2DD4BF]">
               BY+ | באר יעקב פלוס
             </p>
-            <h1 className="text-4xl font-semibold leading-tight text-[#EEF0FF] sm:text-5xl">
+
+            <h1 className="mt-3 text-4xl font-black leading-tight text-[#EEF0FF] sm:text-5xl">
               איך BY+ עובד?
             </h1>
-            <p className="text-base leading-7 text-[#9DA3C8] sm:text-lg">
+
+            <p className="mt-4 text-base leading-8 text-[#9DA3C8] sm:text-lg">
               <strong className="font-semibold text-[#EEF0FF]">
                 הופעה בסיסית בחינם
               </strong>{" "}
-              <strong className="font-semibold text-[#EEF0FF]">
-                לעסקים מקומיים, נותני שירותים ובעלי מקצוע בבאר יעקב
-              </strong>
-              . אין דמי הצטרפות, אין דמי מנוי, ואין הפתעות.
+              לעסקים מקומיים, נותני שירותים ובעלי מקצוע בבאר יעקב והסביבה.
+              בלי דמי הצטרפות, בלי דמי מנוי, ובלי להעלות עסק לאתר לפני בדיקה
+              ידנית.
             </p>
+
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link
+                href="/join?source=how-it-works-hero"
+                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              >
+                הוספת עסק / המלצה
+              </Link>
+
+              <Link
+                href="/businesses"
+                className="inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-bold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              >
+                כל העסקים שעלו
+              </Link>
+            </div>
           </header>
 
           <section
@@ -139,13 +174,13 @@ export default function HowItWorksPage() {
               מה זה BY+?
             </h2>
             <p>
-              BY+ הוא מדריך מקומי פרטי ועצמאי לבאר יעקב. המאגר נבנה לאט ובאחריות,
-              ומציג עסקים, שירותים ובעלי מקצוע מקומיים שעברו בדיקה ידנית לפני
+              BY+ הוא מדריך מקומי פרטי ועצמאי לבאר יעקב. המאגר נבנה לאט
+              ובאחריות, ומציג עסקים, שירותים ובעלי מקצוע שעברו בדיקה ידנית לפני
               פרסום.
             </p>
             <p>
-              המטרה פשוטה: לתת לתושבים תשובה ברורה ב־10 שניות, בלי לטבוע בקבוצות
-              פייסבוק ווואטסאפ.
+              המטרה פשוטה: לתת לתושבים תשובה ברורה ב־10 שניות — בלי לטבוע
+              בפוסטים, תגובות וקבוצות.
             </p>
           </section>
 
@@ -172,6 +207,7 @@ export default function HowItWorksPage() {
                 .
               </p>
             </div>
+
             <ol className="grid gap-3 md:grid-cols-3">
               {joinSteps.map((step, index) => (
                 <li
@@ -190,16 +226,17 @@ export default function HowItWorksPage() {
                 </li>
               ))}
             </ol>
+
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
-                href="/#join-byplus"
-                className="inline-flex rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-5 py-3 text-sm font-semibold text-white shadow-[0_16px_40px_rgba(79,111,232,0.24)] transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                href="/join?source=how-it-works-steps"
+                className="inline-flex min-h-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(79,111,232,0.22)] transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
               >
-                להגשת עסק לבדיקה
+                הוספת עסק / המלצה
               </Link>
               <Link
                 href="/businesses"
-                className="inline-flex rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
               >
                 לכל העסקים שעלו ל־BY+
               </Link>
@@ -220,8 +257,8 @@ export default function HowItWorksPage() {
               מה מקבלים בכרטיס בסיסי?
             </h2>
             <p className="leading-8 text-[#E8EBFF]">
-              הכרטיס הבסיסי בנוי כדי לתת לתושב להגיע לעסק במהירות, ולעסק להופיע
-              נקי ומסודר במקום אחד.
+              הכרטיס הבסיסי בנוי כדי לתת לתושב להגיע לעסק במהירות, ולעסק
+              להופיע נקי ומסודר במקום אחד.
             </p>
             <ul className="space-y-3 text-sm leading-7 text-[#C9FFF7]">
               {includedInFreeListing.map((item) => (
@@ -246,10 +283,43 @@ export default function HowItWorksPage() {
               מה נבדק ידנית?
             </h2>
             <p className="leading-7 text-[#EEF0FF]">
-              כל בקשה נקראת ידנית לפני פרסום. בודקים שהעסק מקומי, שהפרטים נכונים,
-              ושהקטגוריה והתיאור משקפים את מה שהעסק באמת עושה. אם משהו לא מסתדר
-              — חוזרים לבעל העסק לפני שהכרטיס עולה לאוויר.
+              כל בקשה נקראת ידנית לפני פרסום. בודקים שהעסק רלוונטי לבאר יעקב,
+              שהפרטים ברורים, ושהקטגוריה והתיאור משקפים את מה שהעסק באמת עושה.
+              אם משהו לא מסתדר — חוזרים לבעל העסק לפני שהכרטיס עולה לאוויר.
             </p>
+          </section>
+
+          <section
+            aria-labelledby="faq"
+            className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 sm:p-6"
+          >
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-[#4F6FE8]">
+                לפני שפונים
+              </p>
+              <h2
+                id="faq"
+                className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+              >
+                שאלות שחוזרות
+              </h2>
+            </div>
+
+            <div className="grid gap-3">
+              {faqItems.map((item) => (
+                <div
+                  key={item.question}
+                  className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4"
+                >
+                  <h3 className="text-sm font-semibold text-[#EEF0FF]">
+                    {item.question}
+                  </h3>
+                  <p className="mt-2 text-sm leading-7 text-[#9DA3C8]">
+                    {item.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
           </section>
 
           <section aria-labelledby="not-in-byplus" className="space-y-4">
@@ -267,8 +337,7 @@ export default function HowItWorksPage() {
                 >
                   <span aria-hidden="true" className="ml-2 text-[#94A3B8]">
                     ×
-                  </span>
-                  {" "}
+                  </span>{" "}
                   {item}
                 </li>
               ))}
@@ -306,9 +375,9 @@ export default function HowItWorksPage() {
               BY+ הוא{" "}
               <strong className="font-semibold text-[#EEF0FF]">
                 לא אתר רשמי של עיריית באר יעקב
-              </strong>
-              {" "}ואינו קשור אליה. זהו מיזם פרטי ועצמאי שנבנה על ידי תושבים,
-              עבור תושבים, עם דגש על איכות המידע ועל אמון מקומי.
+              </strong>{" "}
+              ואינו קשור אליה. זהו מיזם פרטי ועצמאי שנבנה עבור התושבים, עם דגש
+              על איכות המידע ועל אמון מקומי.
             </p>
           </section>
 
@@ -332,10 +401,37 @@ export default function HowItWorksPage() {
                 className="font-semibold text-[#EEF0FF] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#2DD4BF]"
               >
                 Studio Haim
-              </a>
-              {" "}לשירותים משלימים. זה מסלול נפרד, אופציונלי, ואינו תנאי
-              להופעה ב־BY+.
+              </a>{" "}
+              לשירותים משלימים. זה מסלול נפרד, אופציונלי, ואינו תנאי להופעה
+              ב־BY+.
             </p>
+          </section>
+
+          <section
+            aria-labelledby="final-join"
+            className="grid gap-4 rounded-3xl border border-[rgba(79,111,232,0.28)] bg-[linear-gradient(140deg,rgba(79,111,232,0.12),rgba(45,212,191,0.08))] p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6"
+          >
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-[#2DD4BF]">
+                מוכנים להגיש?
+              </p>
+              <h2
+                id="final-join"
+                className="text-2xl font-black leading-tight text-[#EEF0FF]"
+              >
+                שלחו עסק לבדיקה
+              </h2>
+              <p className="text-sm leading-7 text-[#9DA3C8]">
+                בעל עסק או תושב ממליץ — אותו טופס, אותה בדיקה ידנית.
+              </p>
+            </div>
+
+            <Link
+              href="/join?source=how-it-works-bottom"
+              className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            >
+              הוספת עסק / המלצה
+            </Link>
           </section>
 
           <p className="border-t border-[rgba(99,108,200,0.18)] pt-6 text-center text-sm font-medium text-[#9DA3C8]">
