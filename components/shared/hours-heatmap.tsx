@@ -91,6 +91,7 @@ export default function HoursHeatmap({ hours, todayIndex }: Props) {
             </div>
             <div
               role="cell"
+              dir="ltr"
               className="grid flex-1 grid-cols-[repeat(48,minmax(0,1fr))] gap-[2px]"
               aria-label={
                 row.summary.length > 0
@@ -117,8 +118,8 @@ export default function HoursHeatmap({ hours, todayIndex }: Props) {
               {row.summary ? (
                 // Numeric runs ("08:00–22:00") get reordered by the BiDi
                 // algorithm inside an RTL paragraph, flipping open and close
-                // visually. Force LTR on the time string so it reads correctly.
-                <span dir="ltr">{row.summary}</span>
+                // visually. <bdi dir="ltr"> isolates and forces LTR.
+                <bdi dir="ltr">{row.summary}</bdi>
               ) : (
                 "סגור"
               )}
@@ -129,12 +130,13 @@ export default function HoursHeatmap({ hours, todayIndex }: Props) {
 
       <div
         aria-hidden="true"
+        dir="ltr"
         className="grid grid-cols-[repeat(48,minmax(0,1fr))] gap-[2px] px-[calc(3.5rem+0.75rem)] text-[10px] text-[#5B6080]"
       >
         {[0, 6, 12, 18].map((hour) => (
           <span
             key={hour}
-            className="text-right tabular-nums"
+            className="text-left tabular-nums"
             style={{ gridColumn: `span ${TOTAL_BUCKETS / 4} / span ${TOTAL_BUCKETS / 4}` }}
           >
             {String(hour).padStart(2, "0")}:00
