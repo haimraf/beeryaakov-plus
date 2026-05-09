@@ -6,7 +6,7 @@ const LOGO_SRC = "/logo.png";
 const navLinks = [
   { href: "/businesses", label: "כל העסקים" },
   { href: "/how-it-works", label: "איך זה עובד" },
-  { href: "/join?source=header-nav", label: "הוספת עסק" },
+  { href: "/partnerships", label: "שיתופי פעולה" },
 ];
 
 export default function SiteHeader() {
