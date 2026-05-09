@@ -262,6 +262,127 @@ export async function fetchPublishedBusinesses(): Promise<BusinessRow[]> {
 }
 
 /**
+ * Server-only: fetch a small set of "related" businesses for a single
+ * detail page. Prioritises:
+ *   1. Same category AND same neighborhood (best match).
+ *   2. Same category, any area (fills the rest).
+ *   3. Same neighborhood, any category (last resort, only if still short).
+ *
+ * The current business is always excluded by id. Returns an empty array
+ * on misconfig / DB error so the caller can render gracefully.
+ */
+export async function fetchRelatedBusinesses({
+  excludeId,
+  category,
+  neighborhood,
+  limit = 4,
+}: {
+  excludeId: string;
+  category: string;
+  neighborhood: string | null;
+  limit?: number;
+}): Promise<BusinessRow[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!url || !anonKey) {
+    return [];
+  }
+
+  const supabase = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const collected: BusinessRow[] = [];
+  const seen = new Set<string>([excludeId]);
+  const fetchLimit = limit + 4;
+
+  const absorb = (rows: ReadonlyArray<BusinessRow>) => {
+    for (const row of rows) {
+      if (collected.length >= limit) return;
+      if (seen.has(row.id)) continue;
+      seen.add(row.id);
+      collected.push(row);
+    }
+  };
+
+  // 1. Same category + same neighborhood (best signal).
+  if (neighborhood) {
+    const { data } = await supabase
+      .from("businesses")
+      .select(PUBLIC_BUSINESS_SELECT)
+      .eq("status", "published")
+      .eq("category", category)
+      .eq("neighborhood", neighborhood)
+      .order("published_at", { ascending: false })
+      .limit(fetchLimit);
+    absorb((data ?? []) as BusinessRow[]);
+  }
+
+  // 2. Same category (any area).
+  if (collected.length < limit) {
+    const { data } = await supabase
+      .from("businesses")
+      .select(PUBLIC_BUSINESS_SELECT)
+      .eq("status", "published")
+      .eq("category", category)
+      .order("published_at", { ascending: false })
+      .limit(fetchLimit);
+    absorb((data ?? []) as BusinessRow[]);
+  }
+
+  // 3. Same neighborhood (any category) — last resort.
+  if (neighborhood && collected.length < limit) {
+    const { data } = await supabase
+      .from("businesses")
+      .select(PUBLIC_BUSINESS_SELECT)
+      .eq("status", "published")
+      .eq("neighborhood", neighborhood)
+      .order("published_at", { ascending: false })
+      .limit(fetchLimit);
+    absorb((data ?? []) as BusinessRow[]);
+  }
+
+  return collected.slice(0, limit);
+}
+
+/**
+ * Server-only: fetch a privacy-respecting view counter for a single
+ * business over the last `days` days. Uses launch_events; never returns
+ * personal data because the table itself doesn't store any.
+ *
+ * Returns 0 on misconfig / DB error so the UI can render gracefully.
+ */
+export async function fetchBusinessRecentViewCount(
+  businessId: string,
+  days: number = 7
+): Promise<number> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!url || !anonKey) {
+    return 0;
+  }
+
+  const supabase = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const since = new Date(
+    Date.now() - days * 24 * 60 * 60 * 1000
+  ).toISOString();
+
+  // count: 'exact' returns just the row count, head: true skips the
+  // payload, so this is cheap on the wire and on Supabase's side.
+  const { count } = await supabase
+    .from("launch_events")
+    .select("id", { count: "exact", head: true })
+    .eq("event_name", "business_detail_view")
+    .eq("business_id", businessId)
+    .gte("created_at", since);
+
+  return typeof count === "number" && Number.isFinite(count) ? count : 0;
+}
+
+/**
  * Server-only: fetch a single public business by slug.
  * Draft and archived rows are intentionally excluded so hidden businesses
  * cannot be opened directly by guessing a URL.

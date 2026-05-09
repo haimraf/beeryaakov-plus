@@ -709,3 +709,56 @@ html[data-theme="dark"] footer a:hover {
 html[data-theme="dark"] :where([class~="decoration-slate-300"]) {
   text-decoration-color: rgba(99, 108, 200, 0.45) !important;
 }
+/*
+ * Print stylesheet for the public business detail page. Strips the
+ * decorative gradients, hides interactive controls (CTAs, share kit,
+ * report form, related grid), and forces a high-contrast layout so the
+ * printout reads as a clean info card the owner can stick on a window.
+ */
+@media print {
+  body,
+  html {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  /* Hide chrome and interactive surfaces. */
+  header,
+  footer,
+  nav[aria-label="פירורי לחם"],
+  details,
+  [aria-label="סינון לפי סטטוס פנייה"],
+  .by-livedot,
+  [aria-label="לוח שעות פעילות שבועי"],
+  [data-print-hide],
+  section[aria-labelledby="business-faq-title"],
+  section[aria-labelledby="related-businesses-title"] {
+    display: none !important;
+  }
+  /* Strip backgrounds and force the page to print colors. */
+  * {
+    color: #000000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: #cccccc !important;
+  }
+  article {
+    border: 1px solid #cccccc !important;
+    page-break-inside: avoid;
+  }
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    color: #555555 !important;
+  }
+  a[href^="tel:"]::after,
+  a[href^="mailto:"]::after,
+  a[href^="#"]::after {
+    content: "";
+  }
+  h1,
+  h2,
+  h3 {
+    page-break-after: avoid;
+  }
+}

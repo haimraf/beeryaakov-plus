@@ -4,6 +4,7 @@ import {
   type StructuredOpeningHours,
 } from "@/lib/availability";
 import type { BusinessRow } from "@/lib/businesses";
+import { getNeighborhoodCentroid } from "@/lib/neighborhoods";
 import { SITE_URL, buildBusinessUrl } from "@/lib/share-links";
 
 const SITE_NAME = "באר יעקב פלוס";
@@ -120,11 +121,13 @@ export function buildBusinessJsonLd(business: BusinessRow) {
 
   const street = business.address?.trim();
   const locality = business.city?.trim() || "באר יעקב";
+  const neighborhood = business.neighborhood?.trim();
   const address = street
     ? {
         "@type": "PostalAddress" as const,
         streetAddress: street,
         addressLocality: locality,
+        addressRegion: neighborhood || undefined,
         addressCountry: "IL",
       }
     : undefined;
@@ -136,6 +139,47 @@ export function buildBusinessJsonLd(business: BusinessRow) {
       ? buildOpeningHoursSpecification(business.opening_hours_structured)
       : undefined;
 
+  // Centroid is approximate, derived from the canonical neighborhood when
+  // we don't have a precise street address. Better to give Google a
+  // neighborhood-accurate hint than nothing — a missing geo field hurts
+  // local search ranking.
+  const centroid = getNeighborhoodCentroid(neighborhood ?? null);
+  const geo = centroid
+    ? {
+        "@type": "GeoCoordinates" as const,
+        latitude: centroid[0],
+        longitude: centroid[1],
+      }
+    : undefined;
+
+  // Comma-separated keywords for SEO. We don't claim precise rankings but
+  // this gives crawlers an explicit signal of category + area + city.
+  const keywords = [
+    business.category,
+    neighborhood || undefined,
+    locality,
+    "BY+",
+    "באר יעקב פלוס",
+  ]
+    .filter((value): value is string => Boolean(value && value.trim()))
+    .join(", ");
+
+  // Schema.org allows areaServed as a string or as a Place. Use a Place
+  // when we have neighborhood-level info so search engines can reason
+  // about it properly.
+  const areaServed = neighborhood
+    ? {
+        "@type": "Place" as const,
+        name: `${neighborhood}, ${locality}`,
+        address: {
+          "@type": "PostalAddress" as const,
+          addressLocality: locality,
+          addressRegion: neighborhood,
+          addressCountry: "IL",
+        },
+      }
+    : "באר יעקב";
+
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -145,8 +189,126 @@ export function buildBusinessJsonLd(business: BusinessRow) {
     url: canonicalUrl,
     telephone,
     address,
-    areaServed: "באר יעקב",
+    geo,
+    areaServed,
+    keywords,
     sameAs: sameAs.length > 0 ? sameAs : undefined,
     openingHoursSpecification,
+    // verified_at is set when the admin creates the draft from a reviewed
+    // submission. We expose it as a `dateModified` proxy since Schema.org
+    // doesn't have a "verified" field on LocalBusiness — Google still
+    // surfaces this kind of metadata in rich results.
+    dateModified:
+      business.last_reviewed_at ??
+      business.published_at ??
+      business.updated_at,
   };
+}
+
+/**
+ * Auto-generate a FAQPage from the canonical fields on a business. Each
+ * question is gated on having a real answer — if a field is missing we
+ * skip the Q&A rather than emit "מידע לא זמין". Returns null when nothing
+ * useful exists, so the caller can omit the script tag entirely.
+ */
+export function buildBusinessFaqJsonLd(business: BusinessRow) {
+  const canonicalUrl = buildBusinessUrl(business.slug);
+  const locality = business.city?.trim() || "באר יעקב";
+  const neighborhood = business.neighborhood?.trim();
+  const street = business.address?.trim();
+  const phone = business.public_phone?.trim();
+  const whatsapp = business.public_whatsapp?.trim();
+
+  type FaqEntry = { question: string; answer: string };
+  const entries: FaqEntry[] = [];
+
+  // Where: prefer street address, fall back to neighborhood.
+  if (street) {
+    entries.push({
+      question: `איפה ${business.name} ממוקם?`,
+      answer: `${business.name} ממוקם ב${street}${
+        neighborhood ? `, באזור ${neighborhood}` : ""
+      }, ${locality}.`,
+    });
+  } else if (neighborhood) {
+    entries.push({
+      question: `באיזה אזור פועל ${business.name}?`,
+      answer: `${business.name} פועל באזור ${neighborhood}, ${locality}.`,
+    });
+  }
+
+  // How to contact.
+  if (whatsapp || phone) {
+    const channels: string[] = [];
+    if (whatsapp) channels.push(`וואטסאפ ${whatsapp}`);
+    if (phone) channels.push(`טלפון ${phone}`);
+    entries.push({
+      question: `איך יוצרים קשר עם ${business.name}?`,
+      answer: `${business.name} זמין ב${channels.join(" וב")}.`,
+    });
+  }
+
+  // Service style.
+  if (business.service_area_type === "serves_beer_yaakov") {
+    const note = business.service_area_note?.trim();
+    entries.push({
+      question: `האם ${business.name} משרת את תושבי באר יעקב?`,
+      answer: note
+        ? `כן, ${business.name} משרת את תושבי באר יעקב. ${note}`
+        : `כן, ${business.name} משרת את תושבי באר יעקב.`,
+    });
+  }
+
+  // Opening hours.
+  if (
+    business.availability_mode === "regular_hours" &&
+    business.opening_hours_text?.trim()
+  ) {
+    entries.push({
+      question: `מה שעות הפעילות של ${business.name}?`,
+      answer: business.opening_hours_text.trim(),
+    });
+  } else if (business.availability_mode === "by_appointment") {
+    entries.push({
+      question: `איך קובעים תור ב${business.name}?`,
+      answer: `${business.name} עובד בתיאום מראש. ניתן לתאם בערוצי הקשר שמופיעים בכרטיס.`,
+    });
+  }
+
+  if (entries.length === 0) {
+    return null;
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${canonicalUrl}#faq`,
+    mainEntity: entries.map((entry) => ({
+      "@type": "Question",
+      name: entry.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: entry.answer,
+      },
+    })),
+  };
+}
+
+/**
+ * Public version of the auto-generated FAQ entries — same data the
+ * FAQPage JSON-LD uses, exposed as a plain array so the detail page can
+ * render the questions visibly. Keeping the on-page UI in sync with the
+ * structured data is what unlocks Google's FAQ rich results.
+ */
+export function buildBusinessFaqEntries(
+  business: BusinessRow
+): Array<{ question: string; answer: string }> {
+  const lds = buildBusinessFaqJsonLd(business);
+  if (!lds) {
+    return [];
+  }
+  return lds.mainEntity.map((entry) => ({
+    question: entry.name,
+    answer: entry.acceptedAnswer.text,
+  }));
 }

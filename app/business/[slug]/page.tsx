@@ -3,15 +3,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import BusinessShareKit from "@/components/shared/business-share-kit";
+import HoursHeatmap from "@/components/shared/hours-heatmap";
 import WhatsAppShareButton from "@/components/shared/whatsapp-share-button";
 import LaunchEventOnView from "@/components/shared/launch-event-on-view";
+import ReportMistakeForm from "@/components/shared/report-mistake-form";
+import SocialLinkButton from "@/components/shared/social-link-button";
 import TrackedLink from "@/components/shared/tracked-link";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import {
+  fetchBusinessRecentViewCount,
   fetchPublishedBusinessBySlug,
+  fetchRelatedBusinesses,
   getBusinessInitial,
+  type BusinessRow,
 } from "@/lib/businesses";
 import {
   buildBusinessLocationQuery,
@@ -28,10 +34,13 @@ import {
   formatStructuredHoursRows,
   getAvailabilityBadge,
   hasAnyStructuredHours,
+  normalizeStructuredHours,
 } from "@/lib/availability";
 import { getCategoryByName } from "@/lib/categories";
 import {
   buildBreadcrumbJsonLd,
+  buildBusinessFaqEntries,
+  buildBusinessFaqJsonLd,
   buildBusinessJsonLd,
   safeJsonLd,
 } from "@/lib/seo/json-ld";
@@ -110,18 +119,45 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
   const social = business.social_url?.trim() ?? "";
-  const socialMeta = getSocialLinkMeta(social);
   const hours = business.opening_hours_text?.trim() ?? "";
   const availabilityNote = business.availability_note?.trim() ?? "";
   const availabilityBadge = getAvailabilityBadge(business);
   const serviceAreaBadge = getPublicServiceAreaBadgeText(business);
   const isServiceAreaBusiness = shouldShowServiceAreaBadge(business);
   const serviceModeText = getPublicServiceModeText(business);
+  const neighborhood = business.neighborhood?.trim() ?? "";
+  const showNeighborhoodBadge =
+    neighborhood.length > 0 && neighborhood !== "אחר / לא בטוח";
+  const founderPosition = business.founder_position;
+  const founderQuotaLabel = founderPosition
+    ? `מייסד #${founderPosition} · נבחרת BY+`
+    : "מייסדי BY+ · נבחרת ההשקה";
+  const verifiedAtLabel = formatVerifiedDate(business.verified_at);
+  const structuredHoursValue = normalizeStructuredHours(
+    business.opening_hours_structured
+  );
   const structuredHoursRows =
     hasAnyStructuredHours(business.opening_hours_structured)
       ? formatStructuredHoursRows(business.opening_hours_structured)
       : [];
   const hasStructuredHours = structuredHoursRows.length > 0;
+
+  // Server-side parallel fetches: related businesses (cross-discovery)
+  // and a privacy-respecting view counter for the past 7 days. Both fail
+  // open — empty array / zero — so the page never breaks if Supabase is
+  // momentarily unavailable.
+  const [relatedBusinesses, recentViewCount] = await Promise.all([
+    fetchRelatedBusinesses({
+      excludeId: business.id,
+      category: business.category,
+      neighborhood: business.neighborhood,
+      limit: 4,
+    }),
+    fetchBusinessRecentViewCount(business.id, 7),
+  ]);
+  const faqEntries = buildBusinessFaqEntries(business);
+  const faqJsonLd = buildBusinessFaqJsonLd(business);
+  const todayIndex = new Date().getDay();
   const shouldShowHours =
     hours.length > 0 &&
     !isSameAvailabilityText(hours, availabilityBadge?.label) &&
@@ -155,9 +191,20 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         },
       ]
       : []),
+    // Neighborhood enriches the breadcrumb hierarchy for local SEO. We
+    // don't have neighborhood index pages yet, so the URL points at the
+    // homepage — Schema.org accepts a soft target. Once a neighborhood
+    // page exists we can swap this in without changing the structure.
+    ...(showNeighborhoodBadge
+      ? [{ name: neighborhood, url: "/" }]
+      : []),
     { name: business.name, url: buildBusinessUrl(business.slug) },
   ]);
-  const businessPageJsonLd = [localBusinessJsonLd, breadcrumbJsonLd];
+  const businessPageJsonLd = [
+    localBusinessJsonLd,
+    breadcrumbJsonLd,
+    ...(faqJsonLd ? [faqJsonLd] : []),
+  ];
   const description =
     sanitizeDisplayText(business.description) ||
     "פרטים נוספים יעודכנו לאחר בדיקה נוספת.";
@@ -213,15 +260,37 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
                 <div className="mb-5 flex flex-wrap gap-2">
                   {business.is_founder_business ? (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(251,191,36,0.38)] bg-[rgba(251,191,36,0.11)] px-3 py-1.5 text-xs font-bold text-[#F8C95A] shadow-[0_0_22px_rgba(251,191,36,0.12)]">
+                    <span
+                      className="inline-flex items-center gap-2 rounded-full border border-[rgba(251,191,36,0.38)] bg-[rgba(251,191,36,0.11)] px-3 py-1.5 text-xs font-bold text-[#F8C95A] shadow-[0_0_22px_rgba(251,191,36,0.12)]"
+                      title={
+                        founderPosition
+                          ? `מספר ${founderPosition} בנבחרת המייסדים של BY+`
+                          : "עסק מייסד של BY+"
+                      }
+                    >
                       <IconMark name="spark" />
-                      מייסדי BY+ · נבחרת ההשקה
+                      {founderQuotaLabel}
                     </span>
                   ) : null}
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(45,212,191,0.34)] bg-[rgba(45,212,191,0.09)] px-3 py-1.5 text-xs font-bold text-[#5EEAD4]">
+                  <span
+                    className="inline-flex items-center gap-2 rounded-full border border-[rgba(45,212,191,0.34)] bg-[rgba(45,212,191,0.09)] px-3 py-1.5 text-xs font-bold text-[#5EEAD4]"
+                    title={
+                      verifiedAtLabel
+                        ? `אומת ידנית על ידי צוות BY+ ב־${verifiedAtLabel}`
+                        : "אומת ידנית על ידי צוות BY+"
+                    }
+                  >
                     <IconMark name="seal" />
-                    חותמת איכות BY+
+                    {verifiedAtLabel
+                      ? `אומת ב־${verifiedAtLabel} · BY+`
+                      : "חותמת איכות BY+"}
                   </span>
+                  {showNeighborhoodBadge ? (
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(139,92,246,0.36)] bg-[rgba(139,92,246,0.1)] px-3 py-1.5 text-xs font-bold text-[#C4B5FD]">
+                      <IconMark name="pin" />
+                      {neighborhood}
+                    </span>
+                  ) : null}
                   {serviceAreaBadge ? (
                     <span className="inline-flex items-center rounded-full border border-[rgba(126,139,230,0.3)] bg-white/[0.04] px-3 py-1.5 text-xs font-bold text-[#AFC0FF]">
                       {serviceAreaBadge}
@@ -243,13 +312,29 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   </div>
                 </div>
 
-                <div className="mt-6 inline-flex max-w-full items-center gap-2 rounded-2xl border border-[rgba(126,139,230,0.2)] bg-[#0B1020]/70 px-4 py-3 text-sm font-bold text-[#DDE3FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-                  {availabilityBadge?.tone === "open" ? (
-                    <span aria-hidden="true" className="by-livedot" />
-                  ) : (
-                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#F8C95A]" />
-                  )}
-                  <span className="truncate">{statusLabel}</span>
+                <div className="mt-6 flex flex-wrap items-center gap-2">
+                  <div className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-[rgba(126,139,230,0.2)] bg-[#0B1020]/70 px-4 py-3 text-sm font-bold text-[#DDE3FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+                    {availabilityBadge?.tone === "open" ? (
+                      <span aria-hidden="true" className="by-livedot" />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 rounded-full bg-[#F8C95A]"
+                      />
+                    )}
+                    <span className="truncate">{statusLabel}</span>
+                  </div>
+                  {recentViewCount >= 5 ? (
+                    <div
+                      className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-3 py-2 text-xs font-semibold text-[#A5F0E1] sm:text-sm"
+                      title="ספירה אנונימית של צפיות בכרטיס בשבוע האחרון"
+                    >
+                      <span aria-hidden="true">👀</span>
+                      <span>
+                        {recentViewCount.toLocaleString("he-IL")} בדקו את הכרטיס השבוע
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
               </div>
 
@@ -371,22 +456,23 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     </div>
                   ) : null}
 
-                  {structuredHoursRows.length > 0 ? (
+                  {hasStructuredHours && structuredHoursValue ? (
                     <section
-                      className="rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 px-4 py-3"
+                      className="rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 p-4"
                       aria-labelledby="weekly-hours-title"
                     >
-                      <h3 id="weekly-hours-title" className="text-sm font-bold text-white">
-                        שעות שבועיות
-                      </h3>
-                      <dl className="mt-2 grid gap-1 text-sm leading-7 text-[#AEB7DA]">
-                        {structuredHoursRows.map((row) => (
-                          <div key={row.key} className="flex justify-between gap-3">
-                            <dt className="font-bold text-[#EEF0FF]">{row.label}</dt>
-                            <dd>{row.text}</dd>
-                          </div>
-                        ))}
-                      </dl>
+                      <div className="mb-3 flex items-baseline justify-between gap-2">
+                        <h3 id="weekly-hours-title" className="text-sm font-bold text-white">
+                          שעות שבועיות
+                        </h3>
+                        <p className="text-[10px] uppercase tracking-[0.18em] text-[#7F89B5]">
+                          תצוגה ויזואלית
+                        </p>
+                      </div>
+                      <HoursHeatmap
+                        hours={structuredHoursValue}
+                        todayIndex={todayIndex}
+                      />
                     </section>
                   ) : null}
 
@@ -419,7 +505,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   ) : null}
 
                   {(website || social) ? (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2.5">
                       {website ? (
                         <TrackedLink
                           href={website}
@@ -429,25 +515,37 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                           category={business.category}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded-full border border-[rgba(126,139,230,0.24)] bg-white/[0.04] px-4 py-2 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                          className="group inline-flex items-center gap-2.5 rounded-2xl border border-[rgba(126,139,230,0.34)] bg-[linear-gradient(135deg,rgba(126,139,230,0.18),rgba(45,212,191,0.12))] px-4 py-2.5 text-sm font-bold text-[#EEF0FF] shadow-[0_14px_28px_rgba(45,212,191,0.18)] transition hover:-translate-y-0.5 hover:shadow-[0_20px_38px_rgba(45,212,191,0.28)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                         >
+                          <span
+                            aria-hidden="true"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/12 text-[#C7F4EC]"
+                          >
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <circle cx="12" cy="12" r="10" />
+                              <path d="M2 12h20" />
+                              <path d="M12 2c2.5 3.2 4 7 4 10s-1.5 6.8-4 10c-2.5-3.2-4-7-4-10s1.5-6.8 4-10z" />
+                            </svg>
+                          </span>
                           אתר העסק
                         </TrackedLink>
                       ) : null}
                       {social ? (
-                        <TrackedLink
-                          href={social}
-                          eventName="social_click"
+                        <SocialLinkButton
+                          url={social}
                           businessId={business.id}
                           businessSlug={business.slug}
                           category={business.category}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-bold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${socialMeta.buttonClassName}`}
-                        >
-                          <span aria-hidden="true">{socialMeta.icon}</span>
-                          {socialMeta.label}
-                        </TrackedLink>
+                        />
                       ) : null}
                     </div>
                   ) : null}
@@ -480,16 +578,12 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   אפשרויות נוספות
                 </h2>
                 <div className="mt-3 grid gap-2">
-                  <TrackedLink
-                    href={buildBusinessReportIntentPath(business.slug)}
-                    eventName="report_mistake_click"
+                  <ReportMistakeForm
                     businessId={business.id}
                     businessSlug={business.slug}
+                    businessName={business.name}
                     category={business.category}
-                    className="rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 px-4 py-3 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                  >
-                    דיווח על מידע שגוי
-                  </TrackedLink>
+                  />
                   <TrackedLink
                     href={buildBusinessUpdateIntentPath(business.slug)}
                     eventName="update_business_click"
@@ -511,6 +605,84 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
             </aside>
           </section>
         </article>
+
+        {faqEntries.length > 0 ? (
+          <section
+            aria-labelledby="business-faq-title"
+            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[rgba(126,139,230,0.2)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] p-5 sm:p-7"
+          >
+            <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <div className="space-y-1">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7F89B5]">
+                  שאלות נפוצות
+                </p>
+                <h2 id="business-faq-title" className="text-2xl font-black text-white">
+                  מה כדאי לדעת על {business.name}
+                </h2>
+              </div>
+              <p className="text-xs leading-6 text-[#9DA3C8]">
+                התשובות מבוססות על המידע בכרטיס המאומת.
+              </p>
+            </header>
+            <div className="grid gap-2">
+              {faqEntries.map((entry) => (
+                <details
+                  key={entry.question}
+                  className="group rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 transition hover:border-[rgba(45,212,191,0.45)]"
+                >
+                  <summary className="flex cursor-pointer items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-[#EEF0FF] transition group-open:rounded-b-none group-open:border-b group-open:border-[rgba(126,139,230,0.18)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+                    <span>{entry.question}</span>
+                    <span
+                      aria-hidden="true"
+                      className="text-xs text-[#7F89B5] transition-transform group-open:rotate-90"
+                    >
+                      ◂
+                    </span>
+                  </summary>
+                  <p className="px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
+                    {entry.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {relatedBusinesses.length > 0 ? (
+          <section
+            aria-labelledby="related-businesses-title"
+            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[rgba(126,139,230,0.2)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] p-5 sm:p-7"
+          >
+            <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <div className="space-y-1">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7F89B5]">
+                  עוד באותה קטגוריה
+                </p>
+                <h2
+                  id="related-businesses-title"
+                  className="text-2xl font-black text-white"
+                >
+                  {showNeighborhoodBadge
+                    ? `עסקים נוספים ב${business.category} ובאזור`
+                    : `עוד עסקים ב${business.category}`}
+                </h2>
+              </div>
+              <Link
+                href={`/category/${
+                  knownCategory ? knownCategory.slug : encodeURIComponent(business.category)
+                }`}
+                className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5 text-xs font-bold text-[#9EA8D3] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+              >
+                כל הקטגוריה
+              </Link>
+            </header>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {relatedBusinesses.map((related) => (
+                <RelatedBusinessTile key={related.id} business={related} />
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {showLegacyDetailLayout ? (
           <>
@@ -1032,46 +1204,54 @@ function IconMark({ name }: { name: IconName }) {
   );
 }
 
-function getSocialLinkMeta(url: string): {
-  label: string;
-  icon: string;
-  buttonClassName: string;
-} {
-  const normalized = url.toLowerCase();
-
-  if (normalized.includes("instagram.com")) {
-    return {
-      label: "Instagram",
-      icon: "📸",
-      buttonClassName:
-        "border border-white/10 bg-gradient-to-r from-[#E1306C] via-[#C13584] to-[#F77737] text-white shadow-[0_18px_40px_rgba(225,48,108,0.24)] hover:opacity-95",
-    };
+function formatVerifiedDate(iso: string | null | undefined): string | null {
+  if (!iso) {
+    return null;
   }
-
-  if (normalized.includes("facebook.com") || normalized.includes("fb.com")) {
-    return {
-      label: "Facebook",
-      icon: "f",
-      buttonClassName:
-        "border border-[#1877F2]/40 bg-[#1877F2]/15 text-[#9DCAFF] hover:bg-[#1877F2]/22",
-    };
+  try {
+    return new Intl.DateTimeFormat("he-IL", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(new Date(iso));
+  } catch {
+    return null;
   }
+}
 
-  if (normalized.includes("tiktok.com")) {
-    return {
-      label: "TikTok",
-      icon: "♪",
-      buttonClassName:
-        "border border-[#25F4EE]/35 bg-[linear-gradient(135deg,rgba(37,244,238,0.13),rgba(254,44,85,0.12))] text-[#DFFBFF] hover:border-[#FE2C55]/45",
-    };
-  }
-
-  return {
-    label: "רשת חברתית",
-    icon: "↗",
-    buttonClassName:
-      "border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] text-[#C8D0F2] hover:text-[#EEF0FF]",
-  };
+function RelatedBusinessTile({ business }: { business: BusinessRow }) {
+  const initial = getBusinessInitial(business.name);
+  const neighborhood = business.neighborhood?.trim() ?? "";
+  return (
+    <Link
+      href={`/business/${business.slug}`}
+      className="group flex items-center gap-3 rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 p-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(45,212,191,0.45)] hover:shadow-[0_18px_38px_rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+    >
+      <span
+        aria-hidden="true"
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#516CF0,#8B5CF6,#2DD4BF)] text-xl font-black text-white shadow-[0_10px_22px_rgba(79,111,232,0.28)]"
+      >
+        {initial}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-bold leading-tight text-white transition group-hover:text-[#5EEAD4]">
+          {business.name}
+        </span>
+        <span className="mt-0.5 block truncate text-xs text-[#9DA3C8]">
+          {business.category}
+          {neighborhood && neighborhood !== "אחר / לא בטוח"
+            ? ` · ${neighborhood}`
+            : ""}
+        </span>
+      </span>
+      <span
+        aria-hidden="true"
+        className="text-xs text-[#7F89B5] transition-transform group-hover:-translate-x-1"
+      >
+        ◂
+      </span>
+    </Link>
+  );
 }
 
 function formatLastReviewedDate(iso: string | null | undefined): string {

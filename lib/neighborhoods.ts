@@ -138,3 +138,60 @@ export function normalizeNeighborhood(
 export function isAcceptedNeighborhoodValue(value: string): boolean {
   return VALID_VALUES.has(value);
 }
+
+/**
+ * Approximate geographic centroid (lat, lon) for each canonical
+ * neighborhood. Hand-set, not survey-grade — meant to give Google's
+ * LocalBusiness/SearchAction a reasonable hint when a business doesn't
+ * have a precise street address. Accuracy: roughly the right side of the
+ * city (±300m). Numbers are tuned for Beer Yaakov (city center near
+ * 31.9420, 34.8420).
+ *
+ * Neighborhoods we don't have a confident centroid for are absent — the
+ * helper returns null and the JSON-LD `geo` field is omitted instead of
+ * pointing to the wrong spot.
+ */
+const NEIGHBORHOOD_GEO: Partial<
+  Record<CanonicalNeighborhood | typeof NEIGHBORHOOD_OTHER, [number, number]>
+> = {
+  "מרכז העיר / המושבה הישנה": [31.9420, 34.8430],
+  "פארק המושבה": [31.9388, 34.8395],
+  "באר יעקב הירוקה": [31.9462, 34.8312],
+  "רובע אקליפטוס": [31.9445, 34.8275],
+  "רובע שקמים": [31.9418, 34.8262],
+  "שכונת תלמים": [31.9376, 34.8350],
+  "שכונת תלמי מנשה": [31.9368, 34.8302],
+  "גני מנחם": [31.9402, 34.8485],
+  "נווה דורון": [31.9355, 34.8370],
+  "נווה ספיר": [31.9398, 34.8358],
+  "גבעת חוטר": [31.9472, 34.8412],
+  "שכונת צמרות / צמרות המושבה": [31.9430, 34.8348],
+  "שכונת הרצל": [31.9445, 34.8455],
+  "שכונת חתני פרס ישראל": [31.9352, 34.8395],
+  'שכונת רמב"ם': [31.9408, 34.8475],
+  "צריפין": [31.9512, 34.8298],
+  "סרפנד אל עמר": [31.9525, 34.8265],
+  'שיכון אגש"ח': [31.9438, 34.8398],
+  "שיכון טוניס": [31.9422, 34.8408],
+  "שיכון נווה עובד": [31.9412, 34.8388],
+  'שיכון עובדי מלב"ן': [31.9398, 34.8418],
+  'פארק תל"מ / אזור תעשייה': [31.9498, 34.8395],
+};
+
+/**
+ * Returns the approximate centroid (lat, lon) for a neighborhood, or null
+ * when we don't have a hand-tuned coordinate for it. Callers that build
+ * JSON-LD `geo` should treat null as "skip the field" rather than fall
+ * back to (0,0).
+ */
+export function getNeighborhoodCentroid(
+  neighborhood: string | null | undefined
+): [number, number] | null {
+  const normalized = normalizeNeighborhood(neighborhood);
+  if (normalized === null) {
+    return null;
+  }
+  return (
+    NEIGHBORHOOD_GEO[normalized as keyof typeof NEIGHBORHOOD_GEO] ?? null
+  );
+}

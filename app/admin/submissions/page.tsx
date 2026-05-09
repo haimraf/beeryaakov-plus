@@ -10,6 +10,9 @@ import {
 } from "@/components/admin/business-lifecycle-forms";
 import CreateBusinessDraftForm from "@/components/admin/create-business-draft-form";
 import DeleteSubmissionForm from "@/components/admin/delete-submission-form";
+import LiveSubmissionsList, {
+  type LiveSubmissionItem,
+} from "@/components/admin/live-submissions-list";
 import PublishBusinessForm from "@/components/admin/publish-business-form";
 import SubmissionManagementForm from "@/components/admin/submission-management-form";
 import {
@@ -346,31 +349,20 @@ export default async function AdminSubmissionsPage({
     .limit(2000);
   const allSubmissions = ((latestSubmissionRows.data ?? []) as SubmissionRow[]);
 
-  // Apply status + free-text filter to the displayed submissions list. The
-  // full counts above are unaffected so admins always see the dataset shape.
+  // SQL filter is status-only. Free-text search is handled client-side
+  // by LiveSubmissionsList so typing in the search box doesn't hit the
+  // server on every keystroke. We bump the server-side cap to 200 to give
+  // the client filter enough headroom while still keeping the payload
+  // bounded (no admin needs to scroll 1000+ cards).
   let submissionsQuery = supabase
     .from("business_submissions")
     .select(
       "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
     )
     .order("created_at", { ascending: false })
-    .limit(100);
+    .limit(200);
   if (statusFilter !== "all") {
     submissionsQuery = submissionsQuery.eq("status", statusFilter);
-  }
-  if (queryParam.length > 0) {
-    const safeNeedle = queryParam.replace(/[%_]/g, "\\$&");
-    const pattern = `%${safeNeedle}%`;
-    submissionsQuery = submissionsQuery.or(
-      [
-        `submitter_name.ilike.${pattern}`,
-        `contact_info.ilike.${pattern}`,
-        `suggested_business_name.ilike.${pattern}`,
-        `suggested_category.ilike.${pattern}`,
-        `request_details.ilike.${pattern}`,
-        `neighborhood.ilike.${pattern}`,
-      ].join(",")
-    );
   }
   const { data, error } = await submissionsQuery;
 
@@ -432,23 +424,60 @@ export default async function AdminSubmissionsPage({
       {submissions.length === 0 ? (
         <EmptyState filter={statusFilter} />
       ) : (
-        <ul
-          className="mx-auto max-w-4xl space-y-4"
-          aria-label="פניות הצטרפות"
-        >
-          {submissions.map((submission) => (
-            <li key={submission.id}>
-              <SubmissionCard
-                submission={submission}
-                token={tokenParam}
-                business={businessBySubmissionId.get(submission.id) ?? null}
-              />
-            </li>
-          ))}
-        </ul>
+        (() => {
+          const liveItems: LiveSubmissionItem[] = submissions.map(
+            (submission) => ({
+              id: submission.id,
+              searchKey: buildSubmissionSearchKey(submission),
+              node: (
+                <SubmissionCard
+                  submission={submission}
+                  token={tokenParam}
+                  business={
+                    businessBySubmissionId.get(submission.id) ?? null
+                  }
+                />
+              ),
+            })
+          );
+          const clearParams = new URLSearchParams();
+          clearParams.set("token", tokenParam);
+          if (statusFilter !== "all") {
+            clearParams.set("status", statusFilter);
+          }
+          const clearHref = `/admin/submissions?${clearParams.toString()}`;
+          return (
+            <LiveSubmissionsList
+              items={liveItems}
+              initialQuery={queryParam}
+              clearHref={clearHref}
+              statusLabel={SUBMISSION_FILTER_LABEL[statusFilter]}
+            />
+          );
+        })()
       )}
     </Shell>
   );
+}
+
+/**
+ * Lowercased haystack the client live-filter searches against. Folds the
+ * fields we want to search on into a single string so the per-keystroke
+ * filter stays cheap (one substring check per row).
+ */
+function buildSubmissionSearchKey(submission: SubmissionRow): string {
+  return [
+    submission.submitter_name,
+    submission.contact_info,
+    submission.suggested_business_name,
+    submission.suggested_category,
+    submission.request_details,
+    submission.neighborhood,
+    submission.business_address,
+  ]
+    .filter((value): value is string => Boolean(value && value.trim()))
+    .join(" ")
+    .toLowerCase();
 }
 
 function countByStatus(rows: ReadonlyArray<{ status: string }>): Record<string, number> {
@@ -2348,8 +2377,10 @@ function FilterStrip({
   active: SubmissionFilterValue;
   query: string;
 }) {
-  // We build the URL by hand so the token query stays paired with the status
-  // filter. Using <a> (server-side rendered) keeps the page a clean RSC.
+  // Status pills only. The free-text search input lives inside
+  // LiveSubmissionsList so it can filter live without round-tripping
+  // through Next's router. We carry the current `q` in the status hrefs
+  // so switching status preserves the user's typed query.
   const buildHref = (value: SubmissionFilterValue): string => {
     const params = new URLSearchParams();
     params.set("token", token);
@@ -2362,77 +2393,29 @@ function FilterStrip({
     return `/admin/submissions?${params.toString()}`;
   };
 
-  const clearHref = (() => {
-    const params = new URLSearchParams();
-    params.set("token", token);
-    if (active !== "all") {
-      params.set("status", active);
-    }
-    return `/admin/submissions?${params.toString()}`;
-  })();
-
   return (
-    <div className="mb-4 space-y-3">
-      <nav
-        aria-label="סינון לפי סטטוס פנייה"
-        className="flex flex-wrap gap-2"
-      >
-        {SUBMISSION_FILTER_VALUES.map((value) => {
-          const isActive = active === value;
-          return (
-            <a
-              key={value}
-              href={buildHref(value)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] ${
-                isActive
-                  ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
-                  : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
-              }`}
-              aria-current={isActive ? "page" : undefined}
-            >
-              {SUBMISSION_FILTER_LABEL[value]}
-            </a>
-          );
-        })}
-      </nav>
-      <form
-        method="get"
-        action="/admin/submissions"
-        className="flex flex-wrap items-center gap-2"
-        role="search"
-        aria-label="חיפוש בפניות"
-      >
-        <input type="hidden" name="token" value={token} />
-        {active !== "all" ? (
-          <input type="hidden" name="status" value={active} />
-        ) : null}
-        <label className="sr-only" htmlFor="admin-submissions-search">
-          חיפוש בפניות
-        </label>
-        <input
-          id="admin-submissions-search"
-          name="q"
-          type="search"
-          defaultValue={query}
-          placeholder="חיפוש לפי שם, טלפון, קטגוריה, שכונה..."
-          className="min-w-[14rem] flex-1 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#161728] px-3 py-1.5 text-xs text-[#EEF0FF] placeholder:text-[#5B6080] focus:border-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-        />
-        <button
-          type="submit"
-          className="rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-        >
-          חיפוש
-        </button>
-        {query.length > 0 ? (
+    <nav
+      aria-label="סינון לפי סטטוס פנייה"
+      className="mb-4 flex flex-wrap gap-2"
+    >
+      {SUBMISSION_FILTER_VALUES.map((value) => {
+        const isActive = active === value;
+        return (
           <a
-            href={clearHref}
-            className="rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#161728] px-3 py-1.5 text-xs font-medium text-[#9DA3C8] transition hover:text-[#EEF0FF]"
+            key={value}
+            href={buildHref(value)}
+            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] ${
+              isActive
+                ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
+                : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
+            }`}
+            aria-current={isActive ? "page" : undefined}
           >
-            נקה
+            {SUBMISSION_FILTER_LABEL[value]}
           </a>
-        ) : null}
-      </form>
-    </div>
+        );
+      })}
+    </nav>
   );
 }
 
