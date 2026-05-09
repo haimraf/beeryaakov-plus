@@ -128,10 +128,18 @@ export default function HoursHeatmap({ hours, todayIndex }: Props) {
         ))}
       </div>
 
+      {/*
+        The axis sits inside the RTL parent. Each row has a label (3.5rem,
+        rendered at the visual right in RTL) and an optional summary column
+        (5.5rem at sm+ and up, rendered at the visual left). To make the
+        axis grid align pixel-perfectly with the heatmap grid, we mirror
+        those side gutters here. `pe-` corresponds to the label gutter,
+        `ps-` corresponds to the summary gutter (only present on sm+).
+      */}
       <div
         aria-hidden="true"
         dir="ltr"
-        className="grid grid-cols-[repeat(48,minmax(0,1fr))] gap-[2px] px-[calc(3.5rem+0.75rem)] text-[10px] text-[#5B6080]"
+        className="grid grid-cols-[repeat(48,minmax(0,1fr))] gap-[2px] pe-[calc(3.5rem+0.75rem)] ps-0 sm:ps-[calc(5.5rem+0.75rem)] text-[10px] text-[#5B6080]"
       >
         {[0, 6, 12, 18].map((hour) => (
           <span

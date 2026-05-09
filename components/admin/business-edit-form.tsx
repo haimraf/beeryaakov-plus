@@ -6,14 +6,13 @@ import {
   updateBusinessFromForm,
   type UpdateBusinessResult,
 } from "@/app/admin/submissions/actions";
+import StructuredHoursEditor from "@/components/admin/hours-editor";
 import type { BusinessRow } from "@/lib/businesses";
 import {
   AVAILABILITY_MODE_LABEL,
-  WEEKDAYS,
   normalizeAvailabilityMode,
   normalizeStructuredHours,
   type AvailabilityMode,
-  type WeekdayKey,
 } from "@/lib/availability";
 import {
   SERVICE_AREA_TYPE_LABEL,
@@ -244,41 +243,12 @@ function AvailabilityFields({
 
       {mode === "regular_hours" ? (
         <div className="space-y-2">
+          <h4 className="text-sm font-semibold text-[#EEF0FF]">שעות פעילות</h4>
           <p className="text-xs leading-6 text-[#9DA3C8]">
-            השאירו יום ריק אם העסק סגור באותו יום. אם ממלאים פתיחה, חייבים
-            למלא גם סגירה.
+            הסירו סימון בתיבת “פתוח” כדי לסמן יום סגור. אפשר להוסיף יותר מטווח
+            אחד באותו יום (למשל בוקר וצהריים).
           </p>
-          <div className="grid gap-2">
-            {WEEKDAYS.map(({ key, label }) => {
-              const interval = getFirstInterval(structured, key);
-              return (
-                <div
-                  key={key}
-                  className="grid gap-2 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#0D0E1A] p-2 sm:grid-cols-[5rem_1fr_1fr]"
-                >
-                  <span className="self-center text-xs font-semibold text-[#EEF0FF]">
-                    {label}
-                  </span>
-                  <input
-                    type="time"
-                    name={`hours_${key}_open`}
-                    defaultValue={interval?.[0] ?? ""}
-                    disabled={disabled}
-                    aria-label={`${label} פתיחה`}
-                    className="w-full rounded-lg border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
-                  />
-                  <input
-                    type="time"
-                    name={`hours_${key}_close`}
-                    defaultValue={interval?.[1] ?? ""}
-                    disabled={disabled}
-                    aria-label={`${label} סגירה`}
-                    className="w-full rounded-lg border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
-                  />
-                </div>
-              );
-            })}
-          </div>
+          <StructuredHoursEditor defaultValue={structured} disabled={disabled} />
         </div>
       ) : null}
 
@@ -373,14 +343,6 @@ function ServiceAreaFields({
       />
     </section>
   );
-}
-
-function getFirstInterval(
-  hours: ReturnType<typeof normalizeStructuredHours>,
-  day: WeekdayKey
-): [string, string] | null {
-  const interval = hours?.[day]?.[0];
-  return interval ?? null;
 }
 
 function Field({
