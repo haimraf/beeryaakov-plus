@@ -491,11 +491,11 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
                   {isRegularHoursMissingStructured ? (
                     <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
-                      שעות מובנות טרם הוגדרו. יש לוודא זמינות מול העסק לפני ההגעה.
+                      שעות מובנות טרם הוגדרו. מומלץ לוודא זמינות מול העסק לפני ההגעה.
                     </p>
                   ) : shouldShowHours || structuredHoursRows.length > 0 ? (
                     <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
-                      יש לוודא זמינות מול העסק לפני ההגעה.
+                      השעות מוצגות לפי המידע שנבדק. מומלץ לוודא זמינות מול העסק לפני ההגעה.
                     </p>
                   ) : null}
 
