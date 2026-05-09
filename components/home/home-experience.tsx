@@ -1599,45 +1599,6 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             )}
           </div>
         </section>
-
-        <section
-          className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.18)]"
-          aria-labelledby="about-project-title"
-        >
-          <div className="max-w-3xl space-y-3">
-            <p className="text-sm font-semibold text-[#4F6FE8]">
-              שכבת אמון
-            </p>
-            <h2
-              id="about-project-title"
-              className="text-2xl font-semibold text-[#EEF0FF]"
-            >
-              אודות המיזם
-            </h2>
-            <p className="text-base leading-8 text-[#9DA3C8]">
-              BY+ / באר יעקב פלוס הוא מיזם טכנולוגי מקומי ועצמאי שנבנה כדי
-              לעזור לתושבי באר יעקב למצוא עסקים, שירותים ובעלי מקצוע בצורה
-              מהירה וברורה.
-            </p>
-            <p className="text-base leading-8 text-[#9DA3C8]">
-              המיזם אינו אתר רשמי של העירייה. עסקים מוצגים רק לאחר בדיקה
-              ואישור, כדי לשמור על נבחרת מקומית שימושית ואמינה.
-            </p>
-            <p className="text-base leading-8 text-[#9DA3C8]">
-              המטרה פשוטה: לחזק את הכלכלה המקומית ולחסוך לתושבים את החיפוש
-              האינסופי בקבוצות ובתגובות.
-            </p>
-            <p className="text-sm leading-7 text-[#5B6080]">
-              נבנה על ידי Studio Haim.
-            </p>
-            <a
-              href="/contact"
-              className="inline-flex rounded-xl border border-[rgba(99,108,200,0.3)] px-4 py-2 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-            >
-              יצירת קשר
-            </a>
-          </div>
-        </section>
       </section>
     </main>
   );
