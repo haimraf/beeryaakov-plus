@@ -4,15 +4,22 @@ import Link from "next/link";
 const LOGO_SRC = "/logo.png";
 const FACEBOOK_URL = "https://www.facebook.com/BeerYaakovPlus/";
 const CONTACT_WHATSAPP_URL = `https://wa.me/972505863776?text=${encodeURIComponent(
-  "היי, אשמח לדבר על BY+ באר יעקב פלוס."
+  "היי, קראתי את ההסבר באתר BY+ ויש לי שאלה נקודתית לגבי:"
 )}`;
 
 const navLinks = [
   { href: "/businesses", label: "כל העסקים" },
+  { href: "/join?source=footer", label: "הוספת עסק / המלצה" },
   { href: "/how-it-works", label: "איך זה עובד" },
   { href: "/about", label: "מי אנחנו" },
   { href: "/partnerships", label: "שיתופי פעולה" },
   { href: "/contact", label: "יצירת קשר" },
+];
+
+const helpLinks = [
+  { href: "/how-it-works", label: "הסבר מלא על BY+" },
+  { href: "/join?source=footer-help", label: "שליחת עסק לבדיקה" },
+  { href: "/businesses", label: "צפייה בכל העסקים" },
 ];
 
 const legalLinks = [
@@ -30,11 +37,11 @@ export default function SiteFooter() {
         href={CONTACT_WHATSAPP_URL}
         target="_blank"
         rel="noreferrer noopener"
-        aria-label="יצירת קשר עם BY+ בוואטסאפ"
+        aria-label="שאלה נקודתית על BY+ בוואטסאפ"
         className="by-wave-trigger fixed bottom-24 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-teal-400/45 bg-[#0F2F2A] px-4 py-3 text-sm font-semibold text-[#EFFFFB] shadow-[0_18px_45px_rgba(45,212,191,0.22)] transition hover:-translate-y-0.5 hover:bg-[#123A34] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#081122] sm:bottom-6"
       >
         <WhatsAppIcon className="by-wave-icon h-5 w-5 text-[#2DD4BF]" />
-        <span>צור קשר</span>
+        <span>שאלה נקודתית</span>
       </a>
 
       <footer className="relative overflow-hidden border-t border-[rgba(99,102,241,0.24)] bg-[linear-gradient(180deg,#081122_0%,#050914_100%)] px-4 py-12 text-sm text-[#9DA3C8] transition-colors">
@@ -43,7 +50,7 @@ export default function SiteFooter() {
         <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-[#2DD4BF]/10 blur-3xl dark:bg-[#2DD4BF]/8" />
 
         <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 sm:px-4">
-          <div className="grid gap-10 rounded-3xl border border-[rgba(99,102,241,0.2)] bg-[rgba(13,22,43,0.48)] p-6 shadow-[0_18px_50px_rgba(0,0,0,0.25)] backdrop-blur md:grid-cols-[1.45fr_1fr_1fr] md:gap-12">
+          <div className="grid gap-8 rounded-3xl border border-[rgba(99,102,241,0.2)] bg-[rgba(13,22,43,0.48)] p-6 shadow-[0_18px_50px_rgba(0,0,0,0.25)] backdrop-blur md:grid-cols-[1.35fr_0.85fr_0.85fr_0.8fr] md:gap-10">
             <div className="flex flex-col gap-4">
               <Link
                 href="/"
@@ -78,16 +85,36 @@ export default function SiteFooter() {
                 בהדרגה, ועסקים יוצגו רק לאחר בדיקה ואישור.
               </p>
 
-              <a
-                href={FACEBOOK_URL}
-                target="_blank"
-                rel="noreferrer noopener"
-                aria-label="עמוד הפייסבוק של באר יעקב פלוס"
-                className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgba(99,108,200,0.2)] bg-[#111220] px-3 py-2 text-xs font-bold text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:border-[rgba(24,119,242,0.45)] hover:bg-[rgba(24,119,242,0.08)] hover:text-[#1877F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(157,163,200,0.16)] dark:bg-[#15162A] dark:text-[#9DA3C8] dark:hover:border-[rgba(24,119,242,0.55)] dark:hover:bg-[rgba(24,119,242,0.10)] dark:hover:text-[#1877F2] dark:focus:ring-offset-[#111220]"
-              >
-                <FacebookIcon className="h-4 w-4" />
-                <span>עקבו בפייסבוק</span>
-              </a>
+              <p className="max-w-sm rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-xs leading-6 text-[#A7F3D0]">
+                מחפשים הסבר לפני שפונים?{" "}
+                <Link
+                  href="/how-it-works"
+                  className="font-black text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.45)] underline-offset-4 transition hover:text-[#5EEAD4]"
+                >
+                  קראו כאן איך זה עובד
+                </Link>
+                .
+              </p>
+
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/join?source=footer-brand-cta"
+                  className="inline-flex w-fit items-center rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-3 py-2 text-xs font-black text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                >
+                  הוספת עסק / המלצה
+                </Link>
+
+                <a
+                  href={FACEBOOK_URL}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label="עמוד הפייסבוק של באר יעקב פלוס"
+                  className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgba(99,108,200,0.2)] bg-[#111220] px-3 py-2 text-xs font-bold text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:border-[rgba(24,119,242,0.45)] hover:bg-[rgba(24,119,242,0.08)] hover:text-[#1877F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(157,163,200,0.16)] dark:bg-[#15162A] dark:text-[#9DA3C8] dark:hover:border-[rgba(24,119,242,0.55)] dark:hover:bg-[rgba(24,119,242,0.10)] dark:hover:text-[#1877F2] dark:focus:ring-offset-[#111220]"
+                >
+                  <FacebookIcon className="h-4 w-4" />
+                  <span>עקבו בפייסבוק</span>
+                </a>
+              </div>
             </div>
 
             <nav aria-label="ניווט מהיר" className="flex flex-col gap-4">
@@ -96,6 +123,24 @@ export default function SiteFooter() {
               </h2>
               <ul className="space-y-1.5">
                 {navLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex rounded-lg px-0 py-2 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="לפני שפונים" className="flex flex-col gap-4">
+              <h2 className="text-[11px] font-black tracking-[0.22em] text-slate-400 dark:text-[#5B6080]">
+                לפני שפונים
+              </h2>
+              <ul className="space-y-1.5">
+                {helpLinks.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
