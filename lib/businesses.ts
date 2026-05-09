@@ -289,14 +289,17 @@ export async function fetchPublishedBusinesses(): Promise<BusinessRow[]> {
 }
 
 /**
- * Server-only: fetch a small set of "related" businesses for a single
- * detail page. Prioritises:
- *   1. Same category AND same neighborhood (best match).
- *   2. Same category, any area (fills the rest).
- *   3. Same neighborhood, any category (last resort, only if still short).
+ * Server-only: fetch a small set of related businesses for a single
+ * business detail page.
+ *
+ * Trust rule:
+ * Related businesses must stay in the same category. We prefer same
+ * category + same neighborhood, then fall back to same category in any
+ * area. We deliberately do NOT fall back to same neighborhood with a
+ * different category, because that makes the public copy feel misleading.
  *
  * The current business is always excluded by id. Returns an empty array
- * on misconfig / DB error so the caller can render gracefully.
+ * on misconfig / DB error so the caller can simply hide the section.
  */
 export async function fetchRelatedBusinesses({
   excludeId,
@@ -311,7 +314,10 @@ export async function fetchRelatedBusinesses({
 }): Promise<BusinessRow[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  if (!url || !anonKey) {
+  const normalizedCategory = category.trim();
+  const normalizedNeighborhood = neighborhood?.trim() ?? "";
+
+  if (!url || !anonKey || normalizedCategory.length === 0) {
     return [];
   }
 
@@ -327,45 +333,40 @@ export async function fetchRelatedBusinesses({
     for (const row of rows) {
       if (collected.length >= limit) return;
       if (seen.has(row.id)) continue;
+
+      // Defense-in-depth: never show a different category in this section,
+      // even if a future query changes by mistake.
+      if (row.category.trim() !== normalizedCategory) continue;
+
       seen.add(row.id);
       collected.push(row);
     }
   };
 
-  // 1. Same category + same neighborhood (best signal).
-  if (neighborhood) {
+  // 1. Same category + same neighborhood — strongest local relevance.
+  if (normalizedNeighborhood.length > 0) {
     const { data } = await supabase
       .from("businesses")
       .select(PUBLIC_BUSINESS_SELECT)
       .eq("status", "published")
-      .eq("category", category)
-      .eq("neighborhood", neighborhood)
+      .eq("category", normalizedCategory)
+      .eq("neighborhood", normalizedNeighborhood)
       .order("published_at", { ascending: false })
       .limit(fetchLimit);
+
     absorb((data ?? []) as BusinessRow[]);
   }
 
-  // 2. Same category (any area).
+  // 2. Same category, any area — still relevant and honest.
   if (collected.length < limit) {
     const { data } = await supabase
       .from("businesses")
       .select(PUBLIC_BUSINESS_SELECT)
       .eq("status", "published")
-      .eq("category", category)
+      .eq("category", normalizedCategory)
       .order("published_at", { ascending: false })
       .limit(fetchLimit);
-    absorb((data ?? []) as BusinessRow[]);
-  }
 
-  // 3. Same neighborhood (any category) — last resort.
-  if (neighborhood && collected.length < limit) {
-    const { data } = await supabase
-      .from("businesses")
-      .select(PUBLIC_BUSINESS_SELECT)
-      .eq("status", "published")
-      .eq("neighborhood", neighborhood)
-      .order("published_at", { ascending: false })
-      .limit(fetchLimit);
     absorb((data ?? []) as BusinessRow[]);
   }
 
