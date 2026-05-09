@@ -17,6 +17,7 @@ import {
   fetchPublishedBusinessBySlug,
   fetchRelatedBusinesses,
   getBusinessInitial,
+  getBusinessShortName,
   type BusinessRow,
 } from "@/lib/businesses";
 import {
@@ -343,10 +344,10 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   BY+ Curated
                 </p>
                 <p className="mt-3 text-2xl font-black leading-tight text-white">
-                  כרטיס מקומי, ייצוגי ונוח לשיתוף.
+                  כרטיס עסק מאומת מבית BY+
                 </p>
                 <p className="mt-3 text-sm leading-7 text-[#C8D0F2]">
-                  כל פרטי העסק במקום אחד — נקי, מהיר ונגיש ללקוחות ולתושבי באר יעקב.
+                  כל הפרטים במקום אחד — נבדק ידנית כדי להבטיח מידע עדכני, אמין ונגיש עבור תושבי באר יעקב והסביבה.
                 </p>
                 <p className="mt-4 text-xs font-semibold text-[#9EA8D3]">
                   נבדק ידנית ב־BY+ · מיועד לשיתוף בקהילה המקומית
@@ -559,10 +560,10 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   <IconMark name="share" />
                 </div>
                 <h2 className="mt-4 text-2xl font-black leading-tight text-white">
-                  הכרטיס מוכן לשיתוף
+                  ממליצים על העסק?
                 </h2>
                 <p className="mt-2 text-sm leading-7 text-[#D7FFF8]">
-                  שלחו ללקוחות, העלו לסטטוס או שתפו בקבוצות כשמישהו מחפש המלצה.
+                  שלחו את הכרטיס בוואטסאפ, העלו לסטטוס, או שתפו בקבוצות המקומיות בלחיצת כפתור.
                 </p>
                 <BusinessShareKit
                   businessName={business.name}
@@ -617,7 +618,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   שאלות נפוצות
                 </p>
                 <h2 id="business-faq-title" className="text-2xl font-black text-white">
-                  מה כדאי לדעת על {business.name}
+                  מה כדאי לדעת על {getBusinessShortName(business.name)}
                 </h2>
               </div>
               <p className="text-xs leading-6 text-[#9DA3C8]">
@@ -802,7 +803,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         {structuredHoursRows.map((row) => (
                           <div key={row.key} className="flex justify-between gap-3">
                             <dt className="font-medium text-[#EEF0FF]">{row.label}</dt>
-                            <dd>{row.text}</dd>
+                            <dd dir="ltr">{row.text}</dd>
                           </div>
                         ))}
                       </dl>
