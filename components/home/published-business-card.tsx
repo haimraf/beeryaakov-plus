@@ -6,6 +6,7 @@ import {
 import WhatsAppShareButton from "@/components/shared/whatsapp-share-button";
 import LaunchEventOnView from "@/components/shared/launch-event-on-view";
 import BusinessCardClickTracker from "@/components/shared/business-card-click-tracker";
+import ReportMistakeForm from "@/components/shared/report-mistake-form";
 import TrackedLink from "@/components/shared/tracked-link";
 import type { FunnelEventSource } from "@/lib/funnel-events";
 import {
@@ -19,7 +20,6 @@ import {
 } from "@/lib/navigation-links";
 import {
   buildBusinessPath,
-  buildBusinessReportIntentPath,
   buildBusinessUpdateIntentPath,
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
@@ -78,7 +78,6 @@ export default function PublishedBusinessCard({ business, featured = false, sour
   const benefit = business.launch_benefit_text?.trim() ?? "";
   const detailPath = buildBusinessPath(business.slug);
   const updateDetailsPath = buildBusinessUpdateIntentPath(business.slug);
-  const reportMistakePath = buildBusinessReportIntentPath(business.slug);
   const sanitizedDescription = sanitizeDisplayText(business.description);
   const compactDescription = getCompactDescription(sanitizedDescription);
   const hasLongDescription =
@@ -376,27 +375,25 @@ export default function PublishedBusinessCard({ business, featured = false, sour
           />
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-          <TrackedLink
-            href={reportMistakePath}
-            eventName="report_mistake_click"
+        <div className="mt-3 grid gap-2">
+          <ReportMistakeForm
             businessId={business.id}
             businessSlug={business.slug}
+            businessName={business.name}
             category={business.category}
-            className="inline-flex py-1 font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-          >
-            דיווח על מידע שגוי
-          </TrackedLink>
-          <TrackedLink
-            href={updateDetailsPath}
-            eventName="update_business_click"
-            businessId={business.id}
-            businessSlug={business.slug}
-            category={business.category}
-            className="inline-flex py-1 font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-          >
-            עדכון פרטי העסק
-          </TrackedLink>
+          />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+            <TrackedLink
+              href={updateDetailsPath}
+              eventName="update_business_click"
+              businessId={business.id}
+              businessSlug={business.slug}
+              category={business.category}
+              className="inline-flex py-1 font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            >
+              עדכון פרטי העסק
+            </TrackedLink>
+          </div>
         </div>
       </div>
     </article>

@@ -610,6 +610,49 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         </div>
       </section>
 
+      <section
+        aria-labelledby="value-prop-title"
+        className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-8"
+      >
+        <div className="rounded-3xl border border-[rgba(45,212,191,0.32)] bg-[linear-gradient(150deg,rgba(13,22,43,0.86),rgba(20,30,58,0.7),rgba(9,13,31,0.92))] p-6 shadow-[0_18px_55px_rgba(4,8,24,0.42)] backdrop-blur-xl sm:p-7">
+          <div className="space-y-3">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+              למה BY+?
+            </p>
+            <h2
+              id="value-prop-title"
+              className="text-2xl font-black leading-tight text-[#EEF0FF] sm:text-3xl"
+            >
+              מחפשים עסק או שירות בבאר יעקב והסביבה?
+            </h2>
+            <p className="text-base leading-7 text-[#C8CEDA] sm:text-lg">
+              פה תמצאו את התשובה — מסודרת, מאומתת, במקום אחד.
+            </p>
+            <p className="text-sm leading-7 text-[#9DA3C8] sm:text-base">
+              בלי לחכות לפוסט השבועי, בלי לגלול בקבוצות, בלי{" "}
+              <span className="font-semibold text-[#C3C8E8]">
+                &quot;מישהו מכיר?&quot;
+              </span>
+              .
+            </p>
+          </div>
+          <ul
+            aria-label="המאפיינים של המדריך"
+            className="mt-5 flex flex-wrap gap-2 border-t border-[rgba(99,108,200,0.18)] pt-4 text-xs font-semibold"
+          >
+            <li className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-[#5EEAD4]">
+              מסודר לפי קטגוריות
+            </li>
+            <li className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-[#5EEAD4]">
+              מאומת ע&quot;י הצוות
+            </li>
+            <li className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-[#5EEAD4]">
+              עדכני
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <CityPulseSection />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
