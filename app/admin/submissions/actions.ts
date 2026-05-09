@@ -14,6 +14,7 @@ import {
   normalizeAvailabilityMode,
   normalizeStructuredHours,
   type AvailabilityMode,
+  type OpeningInterval,
   type StructuredOpeningHours,
   type WeekdayKey,
   WEEKDAYS,
@@ -699,8 +700,14 @@ export async function updateBusiness(
 function buildStructuredHoursFromFormData(
   formData: FormData
 ): StructuredOpeningHours | null {
-  const result: StructuredOpeningHours = {};
+  const json = formData.get("opening_hours_structured_json");
+  if (typeof json === "string" && json.trim().length > 0) {
+    return parseStructuredHoursJson(json);
+  }
 
+  // Legacy single-interval form fallback (kept for any caller that hasn't
+  // migrated to the JSON editor yet).
+  const result: StructuredOpeningHours = {};
   for (const { key } of WEEKDAYS) {
     const open = String(formData.get(`hours_${key}_open`) ?? "").trim();
     const close = String(formData.get(`hours_${key}_close`) ?? "").trim();
@@ -718,6 +725,103 @@ function buildStructuredHoursFromFormData(
   }
 
   return normalizeStructuredHours(result);
+}
+
+function parseStructuredHoursJson(
+  raw: string
+): StructuredOpeningHours | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return null;
+  }
+
+  // We re-validate here instead of leaning on normalizeStructuredHours,
+  // because that helper silently drops malformed intervals — and we want
+  // the admin to see "invalid" rather than lose data without warning.
+  const result: StructuredOpeningHours = {};
+  for (const { key } of WEEKDAYS) {
+    const rawIntervals = (parsed as Record<string, unknown>)[key];
+    if (rawIntervals === undefined || rawIntervals === null) {
+      result[key] = [];
+      continue;
+    }
+    if (!Array.isArray(rawIntervals)) {
+      return null;
+    }
+    const intervals: OpeningInterval[] = [];
+    for (const item of rawIntervals) {
+      if (!Array.isArray(item) || item.length < 2) {
+        return null;
+      }
+      const open = String(item[0] ?? "").trim();
+      const close = String(item[1] ?? "").trim();
+      if (!isValidTime(open) || !isValidTime(close)) {
+        return null;
+      }
+      if (open === close) {
+        return null;
+      }
+      intervals.push([open, close]);
+    }
+    if (!areIntervalsValid(intervals)) {
+      return null;
+    }
+    result[key] = intervals;
+  }
+
+  return result;
+}
+
+function areIntervalsValid(
+  intervals: ReadonlyArray<readonly [string, string]>
+): boolean {
+  const ranges: Array<Array<[number, number]>> = [];
+  for (const [open, close] of intervals) {
+    if (open === close) return false;
+    ranges.push(intervalToMinuteRanges(open, close));
+  }
+  for (let i = 0; i < ranges.length; i += 1) {
+    for (let j = i + 1; j < ranges.length; j += 1) {
+      if (rangesOverlap(ranges[i], ranges[j])) return false;
+    }
+  }
+  return true;
+}
+
+function intervalToMinuteRanges(
+  open: string,
+  close: string
+): Array<[number, number]> {
+  const o = timeStringToMinutes(open);
+  const c = timeStringToMinutes(close);
+  if (c > o) return [[o, c]];
+  // Overnight wrap.
+  return [
+    [o, 1440],
+    [0, c],
+  ];
+}
+
+function rangesOverlap(
+  a: ReadonlyArray<[number, number]>,
+  b: ReadonlyArray<[number, number]>
+): boolean {
+  for (const [aStart, aEnd] of a) {
+    for (const [bStart, bEnd] of b) {
+      if (aStart < bEnd && bStart < aEnd) return true;
+    }
+  }
+  return false;
+}
+
+function timeStringToMinutes(value: string): number {
+  const [h, m] = value.split(":").map(Number);
+  return h * 60 + m;
 }
 
 function isValidTime(value: string): boolean {
