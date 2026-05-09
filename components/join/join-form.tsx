@@ -6,10 +6,21 @@ import { getBrowserSupabaseClient } from "@/lib/supabase-browser";
 import {
     buildSubmissionSuccessMessage,
     initialBusinessSubmissionFormState,
+    isLikelyValidUrl,
+    normalizeUrl,
     submissionCategories,
     type BusinessSubmissionFormState,
     type BusinessSubmissionInsert,
+    type SubmissionServiceAreaType,
+    type SubmissionServiceMode,
 } from "@/lib/submissions";
+import {
+    ALL_NEIGHBORHOOD_VALUES,
+    NEIGHBORHOOD_FIELD_HELPER,
+    NEIGHBORHOOD_FIELD_LABEL,
+    normalizeNeighborhood,
+} from "@/lib/neighborhoods";
+import { SERVICE_MODE_LABEL } from "@/lib/service-area";
 import type { BusinessRow } from "@/lib/businesses";
 
 type Props = {
@@ -33,6 +44,8 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
     const isBusinessSubmission = formData.submitter_type === "business";
     const isOtherCategorySelected = formData.suggested_category === "אחר";
+    const showBusinessServiceModeFields =
+        isBusinessSubmission && formData.service_area_type === "serves_beer_yaakov";
 
     const businessesBySlug = useMemo(() => {
         const map = new Map<string, BusinessRow>();
@@ -120,6 +133,22 @@ export default function JoinForm({ publishedBusinesses }: Props) {
             return;
         }
 
+        if (isBusinessSubmission) {
+            if (!isLikelyValidUrl(formData.website_url)) {
+                setNotice(
+                    "כתובת אתר אינטרנט נראית לא תקינה. אפשר להשאיר ריק או לתקן ולנסות שוב."
+                );
+                return;
+            }
+
+            if (!isLikelyValidUrl(formData.social_url)) {
+                setNotice(
+                    "הקישור לפייסבוק / אינסטגרם נראה לא תקין. אפשר להשאיר ריק או לתקן ולנסות שוב."
+                );
+                return;
+            }
+        }
+
         setLoading(true);
 
         try {
@@ -133,6 +162,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
             if (!supabase) {
                 throw new Error("Missing Supabase public configuration.");
             }
+
+            const nullableText = (value: string): string | null => {
+                const trimmed = value.trim();
+                return trimmed.length > 0 ? trimmed : null;
+            };
 
             const submission: BusinessSubmissionInsert = {
                 submitter_type: formData.submitter_type,
@@ -148,16 +182,34 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                 source: "homepage",
                 consent_given: formData.consent_given,
 
-                business_address: null,
-                neighborhood: null,
-                public_phone: null,
-                public_whatsapp: null,
-                opening_hours_text: null,
-                website_url: null,
-                social_url: null,
-                service_area_type: isBusinessSubmission ? "unknown" : null,
-                service_mode: null,
-                service_area_note: null,
+                business_address: isBusinessSubmission
+                    ? nullableText(formData.business_address)
+                    : null,
+                neighborhood: isBusinessSubmission
+                    ? normalizeNeighborhood(formData.neighborhood)
+                    : null,
+                public_phone: isBusinessSubmission
+                    ? nullableText(formData.public_phone)
+                    : null,
+                public_whatsapp: isBusinessSubmission
+                    ? nullableText(formData.public_whatsapp)
+                    : null,
+                opening_hours_text: isBusinessSubmission
+                    ? nullableText(formData.opening_hours_text)
+                    : null,
+                website_url: isBusinessSubmission ? normalizeUrl(formData.website_url) : null,
+                social_url: isBusinessSubmission ? normalizeUrl(formData.social_url) : null,
+                service_area_type: isBusinessSubmission ? formData.service_area_type : null,
+                service_mode:
+                    isBusinessSubmission &&
+                        formData.service_area_type === "serves_beer_yaakov"
+                        ? formData.service_mode || null
+                        : null,
+                service_area_note:
+                    isBusinessSubmission &&
+                        formData.service_area_type === "serves_beer_yaakov"
+                        ? nullableText(formData.service_area_note)
+                        : null,
             };
 
             const { error } = await supabase
@@ -197,7 +249,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             שליחת עסק לבדיקה
                         </h2>
                         <p className="text-sm leading-7 text-[#9DA3C8]">
-                            מלאו את הפרטים הבסיסיים, ונבדוק ידנית אם העסק מתאים למאגר.
+                            מלאו את הפרטים, ונבדוק ידנית אם העסק מתאים למאגר.
                         </p>
                     </div>
 
@@ -303,6 +355,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         </label>
                         <select
                             id="join-category"
+                            required={isBusinessSubmission}
                             className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                             value={formData.suggested_category}
                             onChange={(event) =>
@@ -374,6 +427,307 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             className="min-h-32 w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                         />
                     </div>
+
+                    {isBusinessSubmission ? (
+                        <section
+                            aria-labelledby="business-optional-title"
+                            className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4"
+                        >
+                            <div className="space-y-1">
+                                <h3
+                                    id="business-optional-title"
+                                    className="text-sm font-semibold text-[#EEF0FF]"
+                                >
+                                    פרטים שיעזרו לנו לאשר מהר יותר
+                                </h3>
+                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                    לא חובה למלא הכול עכשיו. כל פרט שתוסיפו יקצר את זמן הבדיקה.
+                                </p>
+                            </div>
+
+                            <section
+                                aria-labelledby="join-service-area-title"
+                                className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-3"
+                            >
+                                <div className="space-y-1">
+                                    <h4
+                                        id="join-service-area-title"
+                                        className="text-sm font-semibold text-[#EEF0FF]"
+                                    >
+                                        איפה העסק נותן שירות?
+                                    </h4>
+                                    <p className="text-xs leading-6 text-[#9DA3C8]">
+                                        המידע יעבור לבדיקה לפני שיוצג באתר.
+                                    </p>
+                                </div>
+
+                                <fieldset className="space-y-2">
+                                    <legend className="sr-only">סוג מיקום / שירות</legend>
+                                    {[
+                                        {
+                                            value: "local",
+                                            label: "העסק נמצא בבאר יעקב",
+                                        },
+                                        {
+                                            value: "serves_beer_yaakov",
+                                            label:
+                                                "העסק לא נמצא בבאר יעקב, אבל נותן שירות לתושבי באר יעקב",
+                                        },
+                                        {
+                                            value: "unknown",
+                                            label: "לא בטוח / נבדוק יחד",
+                                        },
+                                    ].map((option) => (
+                                        <label
+                                            key={option.value}
+                                            className="flex items-start gap-3 rounded-xl border border-[rgba(99,108,200,0.2)] bg-[#111220] p-3 text-sm leading-6 text-[#C3C8E8]"
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="service_area_type"
+                                                value={option.value}
+                                                checked={formData.service_area_type === option.value}
+                                                onChange={(event) => {
+                                                    const nextType = event.target
+                                                        .value as SubmissionServiceAreaType;
+                                                    updateFormData({
+                                                        service_area_type: nextType,
+                                                        service_mode:
+                                                            nextType === "serves_beer_yaakov"
+                                                                ? formData.service_mode
+                                                                : "",
+                                                        service_area_note:
+                                                            nextType === "serves_beer_yaakov"
+                                                                ? formData.service_area_note
+                                                                : "",
+                                                    });
+                                                }}
+                                                className="mt-1 h-4 w-4 border-[rgba(99,108,200,0.45)] bg-[#1C1E33] accent-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                            />
+                                            <span>{option.label}</span>
+                                        </label>
+                                    ))}
+                                </fieldset>
+
+                                {showBusinessServiceModeFields ? (
+                                    <div className="space-y-3">
+                                        <label className="block space-y-2">
+                                            <span className="block text-sm font-medium text-[#EEF0FF]">
+                                                איך השירות ניתן לתושבי באר יעקב?
+                                            </span>
+                                            <select
+                                                value={formData.service_mode}
+                                                onChange={(event) =>
+                                                    updateFormData({
+                                                        service_mode: event.target
+                                                            .value as SubmissionServiceMode | "",
+                                                    })
+                                                }
+                                                className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                            >
+                                                <option value="">בחרו אפשרות</option>
+                                                <option value="by_appointment">
+                                                    {SERVICE_MODE_LABEL.by_appointment}
+                                                </option>
+                                                <option value="delivery">
+                                                    {SERVICE_MODE_LABEL.delivery}
+                                                </option>
+                                                <option value="home_visit">
+                                                    {SERVICE_MODE_LABEL.home_visit}
+                                                </option>
+                                                <option value="online">
+                                                    {SERVICE_MODE_LABEL.online}
+                                                </option>
+                                                <option value="pickup">
+                                                    {SERVICE_MODE_LABEL.pickup}
+                                                </option>
+                                                <option value="nearby_location">
+                                                    {SERVICE_MODE_LABEL.nearby_location}
+                                                </option>
+                                                <option value="other">
+                                                    {SERVICE_MODE_LABEL.other}
+                                                </option>
+                                            </select>
+                                        </label>
+
+                                        <div className="space-y-2">
+                                            <label
+                                                className="block text-sm font-medium text-[#EEF0FF]"
+                                                htmlFor="join-service-area-note"
+                                            >
+                                                הערה קצרה על השירות לאזור
+                                            </label>
+                                            <textarea
+                                                id="join-service-area-note"
+                                                value={formData.service_area_note}
+                                                onChange={(event) =>
+                                                    updateFormData({
+                                                        service_area_note: event.target.value,
+                                                    })
+                                                }
+                                                placeholder="לדוגמה: מקבלת לקוחות מבאר יעקב בתיאום מראש / משלוחים לבאר יעקב / מגיע עד בית הלקוח"
+                                                className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                            />
+                                        </div>
+                                    </div>
+                                ) : null}
+                            </section>
+
+                            <div className="space-y-2">
+                                <label
+                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    htmlFor="join-business-address"
+                                >
+                                    כתובת העסק, אם יש
+                                </label>
+                                <input
+                                    id="join-business-address"
+                                    type="text"
+                                    value={formData.business_address}
+                                    onChange={(event) =>
+                                        updateFormData({
+                                            business_address: event.target.value,
+                                        })
+                                    }
+                                    placeholder="הרצל 12, באר יעקב"
+                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <label
+                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    htmlFor="join-neighborhood"
+                                >
+                                    {NEIGHBORHOOD_FIELD_LABEL}
+                                </label>
+                                <p
+                                    id="join-neighborhood-helper"
+                                    className="text-xs leading-6 text-[#9DA3C8]"
+                                >
+                                    {NEIGHBORHOOD_FIELD_HELPER}
+                                </p>
+                                <select
+                                    id="join-neighborhood"
+                                    value={formData.neighborhood}
+                                    onChange={(event) =>
+                                        updateFormData({ neighborhood: event.target.value })
+                                    }
+                                    aria-describedby="join-neighborhood-helper"
+                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                >
+                                    <option value="">בחרו אזור...</option>
+                                    {ALL_NEIGHBORHOOD_VALUES.map((option) => (
+                                        <option key={option} value={option}>
+                                            {option}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="space-y-2">
+                                <label
+                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    htmlFor="join-public-phone"
+                                >
+                                    טלפון לפרסום באתר
+                                </label>
+                                <input
+                                    id="join-public-phone"
+                                    type="tel"
+                                    value={formData.public_phone}
+                                    onChange={(event) =>
+                                        updateFormData({ public_phone: event.target.value })
+                                    }
+                                    placeholder="03-1234567 או 050-1234567"
+                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <label
+                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    htmlFor="join-public-whatsapp"
+                                >
+                                    וואטסאפ לפרסום באתר
+                                </label>
+                                <input
+                                    id="join-public-whatsapp"
+                                    type="tel"
+                                    value={formData.public_whatsapp}
+                                    onChange={(event) =>
+                                        updateFormData({
+                                            public_whatsapp: event.target.value,
+                                        })
+                                    }
+                                    placeholder="050-1234567"
+                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <label
+                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    htmlFor="join-opening-hours"
+                                >
+                                    שעות פעילות
+                                </label>
+                                <textarea
+                                    id="join-opening-hours"
+                                    value={formData.opening_hours_text}
+                                    onChange={(event) =>
+                                        updateFormData({
+                                            opening_hours_text: event.target.value,
+                                        })
+                                    }
+                                    placeholder="ראשון–חמישי 09:00–18:00, שישי 09:00–13:00"
+                                    className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <label
+                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    htmlFor="join-website"
+                                >
+                                    אתר אינטרנט, אם יש
+                                </label>
+                                <input
+                                    id="join-website"
+                                    type="text"
+                                    inputMode="url"
+                                    autoComplete="url"
+                                    value={formData.website_url}
+                                    onChange={(event) =>
+                                        updateFormData({ website_url: event.target.value })
+                                    }
+                                    placeholder="example.co.il"
+                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <label
+                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    htmlFor="join-social"
+                                >
+                                    פייסבוק / אינסטגרם, אם יש
+                                </label>
+                                <input
+                                    id="join-social"
+                                    type="text"
+                                    inputMode="url"
+                                    autoComplete="url"
+                                    value={formData.social_url}
+                                    onChange={(event) =>
+                                        updateFormData({ social_url: event.target.value })
+                                    }
+                                    placeholder="facebook.com/... או instagram.com/..."
+                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                />
+                            </div>
+                        </section>
+                    ) : null}
 
                     <div
                         aria-hidden="true"
