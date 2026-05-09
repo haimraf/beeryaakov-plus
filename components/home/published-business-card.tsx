@@ -123,8 +123,17 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 {business.category}
               </span>
               {business.is_founder_business ? (
-                <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]">
-                  מייסדי BY+ · נבחרת עוגן
+                <span
+                  className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]"
+                  title={
+                    business.founder_position
+                      ? `מספר ${business.founder_position} בנבחרת המייסדים של BY+`
+                      : "עסק מייסד של BY+"
+                  }
+                >
+                  {business.founder_position
+                    ? `מייסד #${business.founder_position} · BY+`
+                    : "מייסדי BY+ · נבחרת עוגן"}
                 </span>
               ) : null}
               <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
@@ -141,6 +150,14 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                     <span aria-hidden="true" className="by-livedot" />
                   ) : null}
                   {availabilityBadge.label}
+                </span>
+              ) : null}
+              {business.neighborhood &&
+              business.neighborhood.trim().length > 0 &&
+              business.neighborhood !== "אחר / לא בטוח" ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(139,92,246,0.36)] bg-[rgba(139,92,246,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#C4B5FD]">
+                  <span aria-hidden="true">📍</span>
+                  {business.neighborhood}
                 </span>
               ) : null}
               {serviceAreaBadge ? (
