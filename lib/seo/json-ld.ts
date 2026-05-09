@@ -3,7 +3,7 @@ import {
   WEEKDAYS,
   type StructuredOpeningHours,
 } from "@/lib/availability";
-import type { BusinessRow } from "@/lib/businesses";
+import { getBusinessShortName, type BusinessRow } from "@/lib/businesses";
 import { getNeighborhoodCentroid } from "@/lib/neighborhoods";
 import { SITE_URL, buildBusinessUrl } from "@/lib/share-links";
 
@@ -218,6 +218,9 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   const street = business.address?.trim();
   const phone = business.public_phone?.trim();
   const whatsapp = business.public_whatsapp?.trim();
+  // Use the brand-only short form in question and answer text. The full
+  // registered name often carries a tagline that would repeat awkwardly.
+  const shortName = getBusinessShortName(business.name);
 
   type FaqEntry = { question: string; answer: string };
   const entries: FaqEntry[] = [];
@@ -225,15 +228,15 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   // Where: prefer street address, fall back to neighborhood.
   if (street) {
     entries.push({
-      question: `איפה ${business.name} ממוקם?`,
-      answer: `${business.name} ממוקם ב${street}${
+      question: `איפה ${shortName} ממוקם?`,
+      answer: `${shortName} ממוקם ב${street}${
         neighborhood ? `, באזור ${neighborhood}` : ""
       }, ${locality}.`,
     });
   } else if (neighborhood) {
     entries.push({
-      question: `באיזה אזור פועל ${business.name}?`,
-      answer: `${business.name} פועל באזור ${neighborhood}, ${locality}.`,
+      question: `באיזה אזור פועל ${shortName}?`,
+      answer: `${shortName} פועל באזור ${neighborhood}, ${locality}.`,
     });
   }
 
@@ -243,8 +246,8 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
     if (whatsapp) channels.push(`וואטסאפ ${whatsapp}`);
     if (phone) channels.push(`טלפון ${phone}`);
     entries.push({
-      question: `איך יוצרים קשר עם ${business.name}?`,
-      answer: `${business.name} זמין ב${channels.join(" וב")}.`,
+      question: `איך יוצרים קשר עם ${shortName}?`,
+      answer: `${shortName} זמין ב${channels.join(" וב")}.`,
     });
   }
 
@@ -252,10 +255,10 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   if (business.service_area_type === "serves_beer_yaakov") {
     const note = business.service_area_note?.trim();
     entries.push({
-      question: `האם ${business.name} משרת את תושבי באר יעקב?`,
+      question: `האם ${shortName} משרת את תושבי באר יעקב?`,
       answer: note
-        ? `כן, ${business.name} משרת את תושבי באר יעקב. ${note}`
-        : `כן, ${business.name} משרת את תושבי באר יעקב.`,
+        ? `כן, ${shortName} משרת את תושבי באר יעקב. ${note}`
+        : `כן, ${shortName} משרת את תושבי באר יעקב.`,
     });
   }
 
@@ -265,13 +268,13 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
     business.opening_hours_text?.trim()
   ) {
     entries.push({
-      question: `מה שעות הפעילות של ${business.name}?`,
+      question: `מה שעות הפעילות של ${shortName}?`,
       answer: business.opening_hours_text.trim(),
     });
   } else if (business.availability_mode === "by_appointment") {
     entries.push({
-      question: `איך קובעים תור ב${business.name}?`,
-      answer: `${business.name} עובד בתיאום מראש. ניתן לתאם בערוצי הקשר שמופיעים בכרטיס.`,
+      question: `איך קובעים תור ב${shortName}?`,
+      answer: `${shortName} עובד בתיאום מראש. ניתן לתאם בערוצי הקשר שמופיעים בכרטיס.`,
     });
   }
 

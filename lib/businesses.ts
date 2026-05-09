@@ -151,6 +151,33 @@ export function getBusinessInitial(name: string): string {
   return Array.from(trimmed)[0];
 }
 
+const SHORT_NAME_SEPARATORS = [" - ", " — ", " – ", " | ", " · ", " : "];
+const SHORT_NAME_MAX = 40;
+
+/**
+ * Brand-only version of the business name. Operators often register a name
+ * like "Brand - long marketing tagline 🏋🏽"; that full string is fine on the
+ * hero card but creates visual noise when repeated in FAQ questions or
+ * breadcrumbs. Splits on common separators and falls back to a word-boundary
+ * truncation when the name has no separator.
+ */
+export function getBusinessShortName(name: string): string {
+  const trimmed = name.trim();
+  if (trimmed.length === 0) return "";
+
+  for (const sep of SHORT_NAME_SEPARATORS) {
+    const idx = trimmed.indexOf(sep);
+    if (idx > 0 && idx <= SHORT_NAME_MAX) {
+      return trimmed.slice(0, idx).trim();
+    }
+  }
+
+  if (trimmed.length <= SHORT_NAME_MAX) return trimmed;
+  const truncated = trimmed.slice(0, SHORT_NAME_MAX);
+  const lastSpace = truncated.lastIndexOf(" ");
+  return (lastSpace > 0 ? truncated.slice(0, lastSpace) : truncated).trim();
+}
+
 /**
  * Number of published founder businesses in a given list. Used by the
  * homepage to drive the "X / 50" counter on the founder offer banner.

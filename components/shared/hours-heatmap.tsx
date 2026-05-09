@@ -114,7 +114,14 @@ export default function HoursHeatmap({ hours, todayIndex }: Props) {
               className="hidden text-[11px] tabular-nums text-[#9DA3C8] sm:block"
               style={{ minWidth: "5.5rem" }}
             >
-              {row.summary || "סגור"}
+              {row.summary ? (
+                // Numeric runs ("08:00–22:00") get reordered by the BiDi
+                // algorithm inside an RTL paragraph, flipping open and close
+                // visually. Force LTR on the time string so it reads correctly.
+                <span dir="ltr">{row.summary}</span>
+              ) : (
+                "סגור"
+              )}
             </div>
           </div>
         ))}
