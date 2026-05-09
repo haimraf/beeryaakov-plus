@@ -5,7 +5,12 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/business/btal-hhlkot-vknologih",
-        destination: "/business/betal-hachlakot",
+        destination: "/business/bat-el-hachlakot",
+        permanent: true,
+      },
+      {
+        source: "/business/betal-hachlakot",
+        destination: "/business/bat-el-hachlakot",
         permanent: true,
       },
     ];
