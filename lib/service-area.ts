@@ -1,6 +1,7 @@
 export type ServiceAreaType = "local" | "serves_beer_yaakov" | "unknown";
 
 export type ServiceMode =
+  | "at_business"
   | "by_appointment"
   | "delivery"
   | "home_visit"
@@ -22,6 +23,7 @@ export const SERVICE_AREA_TYPE_LABEL: Record<ServiceAreaType, string> = {
 };
 
 export const SERVICE_MODE_LABEL: Record<ServiceMode, string> = {
+  at_business: "הגעה לעסק / שירות בבית העסק",
   by_appointment: "בתיאום מראש",
   delivery: "משלוחים לבאר יעקב",
   home_visit: "הגעה לבית הלקוח",
@@ -38,6 +40,7 @@ const SERVICE_AREA_TYPES = new Set<ServiceAreaType>([
 ]);
 
 const SERVICE_MODES = new Set<ServiceMode>([
+  "at_business",
   "by_appointment",
   "delivery",
   "home_visit",
@@ -48,7 +51,8 @@ const SERVICE_MODES = new Set<ServiceMode>([
 ]);
 
 export function normalizeServiceAreaType(value: unknown): ServiceAreaType {
-  return typeof value === "string" && SERVICE_AREA_TYPES.has(value as ServiceAreaType)
+  return typeof value === "string" &&
+    SERVICE_AREA_TYPES.has(value as ServiceAreaType)
     ? (value as ServiceAreaType)
     : "local";
 }
@@ -63,7 +67,10 @@ export function normalizeServiceMode(value: unknown): ServiceMode | null {
 export function shouldShowServiceAreaBadge(
   business: ServiceAreaFields
 ): boolean {
-  return normalizeServiceAreaType(business.service_area_type) === "serves_beer_yaakov";
+  return (
+    normalizeServiceAreaType(business.service_area_type) ===
+    "serves_beer_yaakov"
+  );
 }
 
 export function getPublicServiceAreaBadgeText(
@@ -77,18 +84,22 @@ export function getPublicServiceAreaBadgeText(
 export function getPublicServiceModeText(
   business: ServiceAreaFields
 ): string | null {
-  if (!shouldShowServiceAreaBadge(business)) {
-    return null;
-  }
-
   const mode = normalizeServiceMode(business.service_mode);
+
   if (mode === null) {
     return null;
   }
 
   if (mode === "other") {
     const note = business.service_area_note?.trim() ?? "";
-    return note.length > 0 ? note : "שירות לתושבי באר יעקב";
+
+    if (note.length > 0) {
+      return note;
+    }
+
+    return shouldShowServiceAreaBadge(business)
+      ? "שירות לתושבי באר יעקב"
+      : "שירות מקומי";
   }
 
   return SERVICE_MODE_LABEL[mode];
