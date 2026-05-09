@@ -6,9 +6,9 @@ import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 
 export const metadata: Metadata = {
-  title: "אופס, הקישור הזה יצא מהקווים",
+  title: "אופס, הקישור הזה יצא מהקווים | BY+ באר יעקב פלוס",
   description:
-    "העמוד שחיפשת לא נמצא ב-BY+, אבל אל דאגה – אנחנו כאן כדי להחזיר אותך למסלול בתוך 10 שניות. חפש עסק בנבחרת או שלח לנו המלצה לעסק חדש.",
+    "העמוד שחיפשת לא נמצא ב־BY+, אבל אפשר לחזור למדריך, לחפש עסקים בבאר יעקב או לשלוח המלצה לעסק שחסר.",
   robots: {
     index: false,
     follow: true,
@@ -19,19 +19,19 @@ const quickLinks = [
   {
     href: "/",
     title: "חזרה למדריך",
-    text: "הדרך המהירה הביתה. חפשו עסק, שירות או בעל מקצוע בבאר יעקב.",
+    text: "חפשו עסק, שירות או בעל מקצוע בבאר יעקב — מהר, נקי ומסודר.",
     accent: "from-[#4F6FE8] to-[#8B5CF6]",
   },
   {
-    href: "/#join-byplus",
-    title: "הפוך לשגריר",
-    text: "חיפשת עסק ספציפי והוא לא פה? אל תיתן לו להישאר בחוץ. שלח לנו המלצה ונדאג להכניס אותו.",
+    href: "/businesses",
+    title: "כל העסקים",
+    text: "עברו לרשימת העסקים שכבר עלו ל־BY+ ונבדקו ידנית לפני פרסום.",
     accent: "from-[#2DD4BF] to-[#4F6FE8]",
   },
   {
-    href: "/contact",
-    title: "דווח על תקלה",
-    text: "מצאת באג או קישור שבור? דברו איתנו ונתקן את זה לפני שתספור עד 10.",
+    href: "/join?source=not-found",
+    title: "עסק חסר?",
+    text: "חיפשתם עסק והוא לא כאן? שלחו המלצה או הגישו עסק לבדיקה.",
     accent: "from-[#FBBF24] to-[#F97316]",
   },
 ];
@@ -57,17 +57,35 @@ export default function NotFound() {
         </div>
 
         <article className="space-y-8">
-          <header className="space-y-4 rounded-3xl border border-[rgba(99,108,200,0.18)] bg-[#161728] px-5 py-8 shadow-[0_20px_60px_rgba(0,0,0,0.28)] sm:px-8 sm:py-10">
+          <header className="space-y-5 overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.18)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] px-5 py-8 shadow-[0_20px_60px_rgba(0,0,0,0.28)] sm:px-8 sm:py-10">
             <p className="by-fade-up text-sm font-semibold tracking-wide text-[#4F6FE8]">
-              קוד 404 // יצאת מהמסלול
+              קוד 404 // הקישור לא נמצא
             </p>
-            <h1 className="by-fade-up-2 max-w-3xl text-4xl font-semibold leading-tight text-[#EEF0FF] sm:text-5xl">
-              נראה שהגעת למקום שעדיין לא קיים במפה.
+
+            <h1 className="by-fade-up-2 max-w-3xl text-4xl font-black leading-tight text-[#EEF0FF] sm:text-5xl">
+              נראה שהגעתם לעמוד שעדיין לא קיים.
             </h1>
+
             <p className="by-fade-up-3 max-w-2xl text-base leading-8 text-[#9DA3C8] sm:text-lg">
-              הקישור אולי שבור, אבל המטרה שלנו עדיין שלמה: למצוא לך עסק ב-10
-              שניות. איך ממשיכים?
+              יכול להיות שהקישור השתנה, נמחק או שעסק עדיין לא עלה למאגר. אפשר
+              לחזור למדריך, לעבור לכל העסקים, או לשלוח לנו עסק שחסר לבדיקה.
             </p>
+
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
+              <Link
+                href="/"
+                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              >
+                חזרה לעמוד הבית
+              </Link>
+
+              <Link
+                href="/join?source=not-found-hero"
+                className="inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-bold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              >
+                הוספת עסק / המלצה
+              </Link>
+            </div>
           </header>
 
           <ul className="grid gap-3 md:grid-cols-3">
@@ -93,8 +111,44 @@ export default function NotFound() {
           </ul>
 
           <section
-            aria-labelledby="not-found-partnerships"
+            aria-labelledby="not-found-help"
             className="rounded-2xl border border-[rgba(45,212,191,0.24)] bg-[rgba(45,212,191,0.06)] px-5 py-4 sm:px-6"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <h2
+                  id="not-found-help"
+                  className="text-lg font-semibold text-[#EEF0FF]"
+                >
+                  הקישור שבור או חסר עסק?
+                </h2>
+                <p className="text-sm leading-7 text-[#9DA3C8]">
+                  אם הגעתם לכאן מקישור ישן, אפשר לדווח לנו. אם חיפשתם עסק
+                  שלא מופיע — שלחו אותו לבדיקה דרך עמוד ההצטרפות.
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+                <Link
+                  href="/join?source=not-found-help"
+                  className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.2)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                >
+                  שליחת עסק לבדיקה
+                </Link>
+
+                <Link
+                  href="/contact"
+                  className="inline-flex justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-2.5 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                >
+                  דיווח על קישור שבור
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="not-found-partnerships"
+            className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] px-5 py-4 sm:px-6"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
@@ -105,13 +159,13 @@ export default function NotFound() {
                   מייצגים רשות, מועצה או קהילה חכמה?
                 </h2>
                 <p className="text-sm leading-7 text-[#9DA3C8]">
-                  אנחנו יודעים להקים גרסה מותאמת של BY+ (White-Label) גם לעיר
-                  שלכם. בואו נדבר טכנולוגיה.
+                  אפשר להקים גרסה מותאמת של BY+ לעיר או קהילה אחרת, דרך מסלול
+                  שיתופי פעולה נפרד.
                 </p>
               </div>
               <Link
                 href="/partnerships"
-                className="inline-flex shrink-0 justify-center rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.2)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                className="inline-flex shrink-0 justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-2.5 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
               >
                 לדף שיתופי הפעולה
               </Link>

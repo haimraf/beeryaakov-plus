@@ -75,6 +75,7 @@ export default async function BusinessesIndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
+
       <main
         id="main-content"
         className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-8 lg:py-10"
@@ -97,38 +98,78 @@ export default async function BusinessesIndexPage() {
           </span>
         </nav>
 
-        <section className="mb-7 space-y-4 rounded-3xl border border-[rgba(99,108,200,0.2)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] px-5 py-7 shadow-[0_22px_70px_rgba(0,0,0,0.32)] sm:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
-            המדריך המקומי
-          </p>
-          <h1 className="text-3xl font-black leading-[1.08] text-white sm:text-4xl lg:text-5xl">
-            כל העסקים בבאר יעקב
-          </h1>
-          <p className="max-w-3xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
-            מדריך מקומי קצר, נקי ומעודכן לעסקים ושירותים בבאר יעקב. כל מה שצריך —
-            בוואטסאפ, בחיוג או בניווט לבית העסק, עם כרטיסים שפשוט נוח לשתף.
-          </p>
-          <p className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-4 py-2 text-sm font-bold text-[#5EEAD4]">
-            מישהו שאל בקבוצה? שולחים כרטיס BY+.
-          </p>
-          <div className="grid gap-3 rounded-2xl border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-4 py-3 sm:grid-cols-[1fr_auto] sm:items-center">
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-white">
-                מכירים עסק שחייב להופיע כאן?
-              </p>
-              <p className="text-xs leading-6 text-[#9EA8D3]">
-                שלחו לו את BY+ — ההופעה הבסיסית בחינם ונבדקת ידנית.
-              </p>
+        <section className="mb-7 overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.2)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] shadow-[0_22px_70px_rgba(0,0,0,0.32)]">
+          <div className="space-y-4 px-5 py-7 sm:px-8">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+              המדריך המקומי
+            </p>
+
+            <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
+              <div className="space-y-4">
+                <h1 className="text-3xl font-black leading-[1.08] text-white sm:text-4xl lg:text-5xl">
+                  כל העסקים בבאר יעקב
+                </h1>
+                <p className="max-w-3xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
+                  מדריך מקומי קצר, נקי ומעודכן לעסקים ושירותים בבאר יעקב. כל מה
+                  שצריך — בוואטסאפ, בחיוג או בניווט לבית העסק, עם כרטיסים שנוח
+                  לשתף כשמישהו שואל בקבוצה.
+                </p>
+              </div>
+
+              <Link
+                href="/join?source=businesses-hero"
+                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              >
+                הוספת עסק / המלצה
+              </Link>
             </div>
-            <TrackedLink
-              href={buildBusinessOwnerInviteShareUrl()}
-              eventName="invite_business_click"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:w-auto sm:py-2.5"
-            >
-              שלחו את BY+ לעסק
-            </TrackedLink>
+
+            <ul className="flex flex-wrap gap-2 text-xs font-bold">
+              <li className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-[#5EEAD4]">
+                {businesses.length} עסקים פעילים
+              </li>
+              <li className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-[#5EEAD4]">
+                {totalCategoryCount} תחומים במאגר
+              </li>
+              <li className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-[#5EEAD4]">
+                נבדק ידנית לפני פרסום
+              </li>
+            </ul>
+
+            <p className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-4 py-2 text-sm font-bold text-[#5EEAD4]">
+              מישהו שאל בקבוצה? שולחים כרטיס BY+.
+            </p>
+          </div>
+
+          <div className="border-t border-[rgba(126,139,230,0.16)] bg-white/[0.035] px-5 py-4 sm:px-8">
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-center">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-white">
+                  מכירים עסק שחייב להופיע כאן?
+                </p>
+                <p className="text-xs leading-6 text-[#9EA8D3]">
+                  אפשר להמליץ עליו לבדיקה, או לשלוח לו את BY+. ההופעה הבסיסית
+                  בחינם ונבדקת ידנית.
+                </p>
+              </div>
+
+              <Link
+                href="/join?source=businesses-inline"
+                className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(79,111,232,0.38)] bg-[rgba(79,111,232,0.14)] px-4 py-3 text-sm font-semibold text-[#C7D2FE] transition hover:bg-[rgba(79,111,232,0.2)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:w-auto sm:py-2.5"
+              >
+                הוספת עסק / המלצה
+              </Link>
+
+              <TrackedLink
+                href={buildBusinessOwnerInviteShareUrl()}
+                eventName="invite_business_click"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:w-auto sm:py-2.5"
+              >
+                שלחו את BY+ לעסק
+              </TrackedLink>
+            </div>
           </div>
         </section>
 
@@ -148,6 +189,7 @@ export default async function BusinessesIndexPage() {
                 כל קטגוריה מובילה לעמוד ייעודי עם העסקים שבה.
               </p>
             </div>
+
             {categories.length > 0 ? (
               <ul className="mt-4 flex flex-wrap gap-2">
                 {categories.map((category) => (
@@ -165,6 +207,7 @@ export default async function BusinessesIndexPage() {
                 ))}
               </ul>
             ) : null}
+
             {additionalCategories.length > 0 ? (
               <div className="mt-5 border-t border-[rgba(126,139,230,0.14)] pt-4">
                 <p className="text-xs font-semibold text-[#9EA8D3]">
@@ -204,13 +247,17 @@ export default async function BusinessesIndexPage() {
                 במאגר · נבדקו ידנית לפני פרסום
               </p>
             </div>
+
             <ul
               aria-label="רשימת עסקים"
               className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
             >
               {businesses.map((business) => (
                 <li key={business.id}>
-                  <PublishedBusinessCard business={business} source="businesses_index" />
+                  <PublishedBusinessCard
+                    business={business}
+                    source="businesses_index"
+                  />
                 </li>
               ))}
             </ul>
@@ -228,10 +275,11 @@ export default async function BusinessesIndexPage() {
                 id="businesses-empty-title"
                 className="text-xl font-semibold text-[#EEF0FF] sm:text-2xl"
               >
-                לא מצאנו עדיין עסק שמתאים לחיפוש הזה.
+                לא מצאנו עדיין עסק מתאים.
               </h2>
               <p className="text-sm leading-7 text-[#C8D0F2]">
-                מכירים עסק כזה בבאר יעקב? שלחו לו את BY+ או המליצו עליו — נבדוק ידנית.
+                מכירים עסק כזה בבאר יעקב? שלחו לנו המלצה או העבירו לבעל העסק
+                את BY+. אנחנו נבדוק ידנית לפני פרסום.
               </p>
               <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
                 <span className="font-semibold text-[#5EEAD4]">בעל עסק?</span>{" "}
@@ -239,11 +287,12 @@ export default async function BusinessesIndexPage() {
                 פרסום.
               </p>
               <p className="text-xs leading-6 text-[#5B6080]">
-                המאגר המקומי נבנה עכשיו — עסק שחסר כאן היום יכול להיות העסק שתושב יחפש מחר.
+                המאגר המקומי נבנה עכשיו — עסק שחסר כאן היום יכול להיות העסק
+                שתושב יחפש מחר.
               </p>
               <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
                 <TrackedLink
-                  href="/#join-byplus"
+                  href="/join?source=businesses-empty-recommend"
                   eventName="zero_search_invite_click"
                   className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
                 >
@@ -259,10 +308,10 @@ export default async function BusinessesIndexPage() {
                   שלחו את BY+ לעסק
                 </TrackedLink>
                 <Link
-                  href="/#join-byplus"
+                  href="/join?source=businesses-empty-owner"
                   className="inline-flex justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-3 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
                 >
-                  הצטרפות עסק בחינם
+                  הוספת עסק בחינם
                 </Link>
               </div>
             </div>
@@ -280,13 +329,28 @@ export default async function BusinessesIndexPage() {
             למה BY+?
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-[#C8D0F2]">
-            הפלטפורמה נבנתה כדי לעזור לתושבי באר יעקב למצוא במהירות עסקים, נותני
-            שירות ומקומות בילוי — בלי רעשי רקע, בלי דירוגים מזויפים ובלי עומס
-            מיותר. כל כרטיס עסק מרכז את פרטי הקשר, הניווט ואפשרויות השיתוף במקום
-            אחד נקי ונוח.
+            הפלטפורמה נבנתה כדי לעזור לתושבי באר יעקב למצוא במהירות עסקים,
+            נותני שירות ומקומות בילוי — בלי רעשי רקע, בלי דירוגים מזויפים ובלי
+            עומס מיותר. כל כרטיס עסק מרכז את פרטי הקשר, הניווט ואפשרויות
+            השיתוף במקום אחד נקי ונוח.
           </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              href="/how-it-works"
+              className="inline-flex rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-2.5 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            >
+              איך זה עובד?
+            </Link>
+            <Link
+              href="/join?source=businesses-bottom"
+              className="inline-flex rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            >
+              הוספת עסק / המלצה
+            </Link>
+          </div>
         </section>
       </main>
+
       <SiteFooter />
       <PrivacyBanner />
     </div>

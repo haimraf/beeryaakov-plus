@@ -62,35 +62,53 @@ export default function JoinForm({ publishedBusinesses }: Props) {
         const params = new URLSearchParams(window.location.search);
         const intent = params.get("intent");
         const rawSlug = params.get("business");
+        const rawQuery = params.get("q");
 
         if (
-            (intent !== "business-update" && intent !== "report-mistake") ||
-            !rawSlug
+            (intent === "business-update" || intent === "report-mistake") &&
+            rawSlug
         ) {
+            intentHandledRef.current = true;
+
+            const decodedSlug = decodeURIComponent(rawSlug);
+            const relatedBusiness =
+                businessesBySlug.get(decodedSlug) ?? businessesBySlug.get(rawSlug);
+            const businessName = relatedBusiness?.name ?? decodedSlug;
+            const isUpdateIntent = intent === "business-update";
+
+            window.setTimeout(() => {
+                setSubmitted(false);
+                setNotice(null);
+                setSuccessMessage("");
+                setFormData((current) => ({
+                    ...current,
+                    submitter_type: isUpdateIntent ? "business" : "resident",
+                    suggested_business_name: isUpdateIntent ? businessName : "",
+                    request_details: isUpdateIntent
+                        ? `עדכון פרטים עבור: ${businessName} (${decodedSlug})`
+                        : `דיווח על טעות עבור: ${businessName} (${decodedSlug})`,
+                }));
+            }, 0);
+
             return;
         }
 
-        intentHandledRef.current = true;
+        const query = rawQuery?.trim();
 
-        const decodedSlug = decodeURIComponent(rawSlug);
-        const relatedBusiness =
-            businessesBySlug.get(decodedSlug) ?? businessesBySlug.get(rawSlug);
-        const businessName = relatedBusiness?.name ?? decodedSlug;
-        const isUpdateIntent = intent === "business-update";
+        if (query) {
+            intentHandledRef.current = true;
 
-        window.setTimeout(() => {
-            setSubmitted(false);
-            setNotice(null);
-            setSuccessMessage("");
-            setFormData((current) => ({
-                ...current,
-                submitter_type: isUpdateIntent ? "business" : "resident",
-                suggested_business_name: isUpdateIntent ? businessName : "",
-                request_details: isUpdateIntent
-                    ? `עדכון פרטים עבור: ${businessName} (${decodedSlug})`
-                    : `דיווח על טעות עבור: ${businessName} (${decodedSlug})`,
-            }));
-        }, 0);
+            window.setTimeout(() => {
+                setSubmitted(false);
+                setNotice(null);
+                setSuccessMessage("");
+                setFormData((current) => ({
+                    ...current,
+                    submitter_type: "resident",
+                    request_details: `חיפשתי באתר ולא מצאתי: ${query}. אשמח שתבדקו אם יש עסק מתאים להוסיף למאגר.`,
+                }));
+            }, 0);
+        }
     }, [businessesBySlug]);
 
     function updateFormData(nextFormData: Partial<BusinessSubmissionFormState>) {
@@ -764,11 +782,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         ולא יוצגו באתר בלי בדיקה ואישור.
                     </p>
 
-                    <div className="flex justify-center pt-1">
+                    <div className="flex justify-center pt-1 sm:justify-end">
                         <button
                             type="submit"
                             disabled={loading}
-                            className="inline-flex w-full min-h-12 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-7 py-3 text-sm font-black text-white shadow-[0_12px_30px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
+                            className="inline-flex min-h-10 w-full items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.22)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.32)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
                         >
                             {loading
                                 ? "שולחים..."
