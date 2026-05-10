@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import BusinessEditForm from "@/components/admin/business-edit-form";
+import CorrectionManagementForm from "@/components/admin/correction-management-form";
 import CopyVerificationMessageButton from "@/components/admin/copy-verification-message-button";
 import {
   ArchiveBusinessForm,
@@ -48,7 +49,7 @@ import {
   isLikelyValidUrl,
   submissionServiceModeOptions,
 } from "@/lib/submissions";
-import { buildBusinessUrl } from "@/lib/share-links";
+import { buildBusinessPath, buildBusinessUrl } from "@/lib/share-links";
 
 // אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
 export const dynamic = "force-dynamic";
@@ -110,6 +111,19 @@ type SubmissionRow = {
   opening_hours_text: string | null;
   website_url: string | null;
   social_url: string | null;
+};
+
+type BusinessCorrectionRow = {
+  id: string;
+  created_at: string;
+  business_id: string | null;
+  business_slug: string;
+  mistake_type: string;
+  details: string | null;
+  contact_info: string | null;
+  status: string;
+  admin_notes: string | null;
+  resolved_at: string | null;
 };
 
 type DemandSourceRow = Pick<
@@ -242,6 +256,34 @@ const STATUS_BADGE: Record<SubmissionStatus, string> = {
     "border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.12)] text-[#FCA5A5]",
 };
 
+const CORRECTION_STATUS_LABEL: Record<string, string> = {
+  open: "צריך בדיקה",
+  in_progress: "בטיפול",
+  resolved: "טופל",
+  rejected: "נדחה",
+};
+
+const CORRECTION_STATUS_BADGE: Record<string, string> = {
+  open: "border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] text-[#FBBF24]",
+  in_progress:
+    "border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.12)] text-[#9AA9FF]",
+  resolved:
+    "border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] text-[#2DD4BF]",
+  rejected:
+    "border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.12)] text-[#FCA5A5]",
+};
+
+const CORRECTION_TYPE_LABEL: Record<string, string> = {
+  phone: "טלפון לא נכון",
+  whatsapp: "וואטסאפ לא נכון",
+  address: "כתובת או אזור",
+  hours: "שעות פעילות",
+  closed_permanently: "העסק סגור לצמיתות",
+  wrong_category: "קטגוריה לא נכונה",
+  description: "תיאור לא מדויק",
+  other: "אחר",
+};
+
 function formatDate(iso: string): string {
   try {
     return new Date(iso).toLocaleString("he-IL", {
@@ -327,6 +369,21 @@ export default async function AdminSubmissionsPage({
   const allBusinesses = (businessRows ?? []) as BusinessRow[];
   const businessTotals = countByStatus(allBusinesses);
   const totalBusinesses = allBusinesses.length;
+  const businessById = new Map(allBusinesses.map((business) => [business.id, business]));
+  const businessBySlug = new Map(
+    allBusinesses.map((business) => [business.slug, business])
+  );
+
+  const { data: correctionRows, error: correctionRowsError } = await supabase
+    .from("business_corrections")
+    .select(
+      "id,created_at,business_id,business_slug,mistake_type,details,contact_info,status,admin_notes,resolved_at"
+    )
+    .order("created_at", { ascending: false })
+    .limit(200);
+  const corrections = correctionRowsError
+    ? []
+    : ((correctionRows ?? []) as BusinessCorrectionRow[]);
 
   const { data: launchEventRows } = await supabase
     .from("launch_events")
@@ -421,6 +478,13 @@ export default async function AdminSubmissionsPage({
         launchEvents={launchEvents}
         searchEvents={searchEvents}
         demandGroups={demandGroups}
+      />
+
+      <CorrectionsInbox
+        corrections={corrections}
+        businessById={businessById}
+        businessBySlug={businessBySlug}
+        token={tokenParam}
       />
 
       <DemandCounterSection groups={demandGroups} />
@@ -2490,6 +2554,166 @@ function EmptyState({ filter }: { filter: SubmissionFilterValue }) {
     <div className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] px-5 py-12 text-center">
       <p className="text-base leading-7 text-[#9DA3C8]">{message}</p>
     </div>
+  );
+}
+
+function CorrectionsInbox({
+  corrections,
+  businessById,
+  businessBySlug,
+  token,
+}: {
+  corrections: ReadonlyArray<BusinessCorrectionRow>;
+  businessById: ReadonlyMap<string, BusinessRow>;
+  businessBySlug: ReadonlyMap<string, BusinessRow>;
+  token: string;
+}) {
+  const openCount = corrections.filter(
+    (correction) => correction.status !== "resolved" && correction.status !== "rejected"
+  ).length;
+  const needsReviewCount = corrections.filter(
+    (correction) => correction.status === "open"
+  ).length;
+  const resolvedCount = corrections.filter(
+    (correction) => correction.status === "resolved"
+  ).length;
+
+  return (
+    <section
+      aria-labelledby="corrections-inbox-title"
+      className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-5"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-[#4F6FE8]">תיקוני כרטיסים</p>
+          <h2
+            id="corrections-inbox-title"
+            className="text-xl font-semibold leading-8 text-[#EEF0FF]"
+          >
+            דיווחים מהציבור לבדיקה ידנית
+          </h2>
+          <p className="max-w-2xl text-sm leading-7 text-[#9DA3C8]">
+            דיווחים לא משנים כרטיסים אוטומטית. יש לבדוק ידנית לפני עדכון עסק.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-3">
+        <CorrectionMetric label="פתוחים" value={openCount} />
+        <CorrectionMetric label="צריכים בדיקה" value={needsReviewCount} />
+        <CorrectionMetric label="טופלו" value={resolvedCount} />
+      </div>
+
+      {corrections.length === 0 ? (
+        <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-5 text-center text-sm leading-7 text-[#9DA3C8]">
+          אין כרגע דיווחים פתוחים. כשמישהו ידווח על טעות בכרטיס, זה יופיע כאן לבדיקה ידנית.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {corrections.map((correction) => {
+            const business =
+              (correction.business_id
+                ? businessById.get(correction.business_id)
+                : null) ?? businessBySlug.get(correction.business_slug);
+            return (
+              <CorrectionCard
+                key={correction.id}
+                correction={correction}
+                business={business ?? null}
+                token={token}
+              />
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function CorrectionMetric({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2">
+      <p className="text-[11px] font-semibold text-[#5B6080]">{label}</p>
+      <p className="mt-1 text-2xl font-semibold text-[#EEF0FF]">{value}</p>
+    </div>
+  );
+}
+
+function CorrectionCard({
+  correction,
+  business,
+  token,
+}: {
+  correction: BusinessCorrectionRow;
+  business: BusinessRow | null;
+  token: string;
+}) {
+  const businessSlug = business?.slug ?? correction.business_slug;
+  const businessName = business?.name ?? correction.business_slug;
+  const publicBusinessPath = buildBusinessPath(businessSlug);
+  const adminSearchParams = new URLSearchParams({ token, q: businessSlug });
+  const adminBusinessHref = `/admin/submissions?${adminSearchParams.toString()}`;
+  const statusLabel =
+    CORRECTION_STATUS_LABEL[correction.status] ?? correction.status;
+  const statusBadge =
+    CORRECTION_STATUS_BADGE[correction.status] ?? CORRECTION_STATUS_BADGE.open;
+  const typeLabel =
+    CORRECTION_TYPE_LABEL[correction.mistake_type] ?? correction.mistake_type;
+
+  return (
+    <article className="space-y-3 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusBadge}`}>
+              {statusLabel}
+            </span>
+            <span className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1 text-xs font-medium text-[#9DA3C8]">
+              {typeLabel}
+            </span>
+          </div>
+          <h3 className="break-words text-lg font-semibold leading-7 text-[#EEF0FF]">
+            {businessName}
+          </h3>
+          <p className="break-all text-xs text-[#5B6080]">
+            slug: {businessSlug} · נשלח: {formatDate(correction.created_at)}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2 text-xs font-semibold">
+          <a
+            href={publicBusinessPath}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.08)] px-3 py-2 text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+          >
+            כרטיס ציבורי
+          </a>
+          <a
+            href={adminBusinessHref}
+            className="rounded-xl border border-[rgba(99,108,200,0.35)] bg-[#1C1E33] px-3 py-2 text-[#9AA9FF] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+          >
+            חיפוש באדמין
+          </a>
+        </div>
+      </header>
+
+      <dl className="space-y-2 text-sm leading-7">
+        <Field label="פרטי הדיווח" value={correction.details} multiline />
+        <Field label="פרטי קשר מדווח/ת" value={correction.contact_info} />
+        <Field label="הערות אדמין" value={correction.admin_notes} multiline />
+        <Field
+          label="טופל בתאריך"
+          value={correction.resolved_at ? formatDate(correction.resolved_at) : null}
+        />
+      </dl>
+
+      <CorrectionManagementForm
+        correctionId={correction.id}
+        token={token}
+        initialStatus={correction.status}
+        initialNotes={correction.admin_notes}
+      />
+    </article>
   );
 }
 

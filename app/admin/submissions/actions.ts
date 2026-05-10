@@ -147,6 +147,73 @@ export async function updateSubmissionFromForm(
   return updateSubmission(formData);
 }
 
+const ALLOWED_CORRECTION_STATUSES = [
+  "open",
+  "in_progress",
+  "resolved",
+  "rejected",
+] as const;
+type AllowedCorrectionStatus = (typeof ALLOWED_CORRECTION_STATUSES)[number];
+
+function isAllowedCorrectionStatus(
+  value: string
+): value is AllowedCorrectionStatus {
+  return (ALLOWED_CORRECTION_STATUSES as readonly string[]).includes(value);
+}
+
+export type UpdateCorrectionResult =
+  | { ok: true }
+  | { ok: false; reason: "forbidden" | "invalid" | "config" | "db" };
+
+export async function updateCorrection(
+  formData: FormData
+): Promise<UpdateCorrectionResult> {
+  const token = String(formData.get("token") ?? "").trim();
+  const id = String(formData.get("correction_id") ?? "").trim();
+  const status = String(formData.get("status") ?? "").trim();
+  const rawNotes = String(formData.get("admin_notes") ?? "");
+
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  if (!isAdminTokenValid(token, expectedToken)) {
+    return { ok: false, reason: "forbidden" };
+  }
+
+  if (id.length === 0 || !isAllowedCorrectionStatus(status)) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  const supabase = createServiceRoleClient();
+  if (!supabase) {
+    return { ok: false, reason: "config" };
+  }
+
+  const notesValue = rawNotes.trim().length > 0 ? rawNotes.trim() : null;
+  const { error } = await supabase
+    .from("business_corrections")
+    .update({
+      status,
+      admin_notes: notesValue,
+      resolved_at: status === "resolved" ? new Date().toISOString() : null,
+    })
+    .eq("id", id);
+
+  if (error) {
+    return { ok: false, reason: "db" };
+  }
+
+  revalidatePath("/admin/submissions");
+  refresh();
+
+  return { ok: true };
+}
+
+export async function updateCorrectionFromForm(
+  _prevState: UpdateCorrectionResult | null,
+  formData: FormData
+): Promise<UpdateCorrectionResult> {
+  return updateCorrection(formData);
+}
+
 export type DeleteSubmissionResult =
   | { ok: true }
   | {
