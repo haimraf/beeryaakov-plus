@@ -293,7 +293,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             className="block text-sm font-semibold text-[#EEF0FF]"
                             htmlFor="join-type"
                         >
-                            איך נגדיר אתכם?
+                            מי ממלא/ת את הטופס?
                         </label>
                         <select
                             id="join-type"
@@ -368,6 +368,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         >
                             איך חוזרים אליכם?
                         </label>
+                        <p className="text-xs leading-6 text-[#9DA3C8]">
+                            טלפון, וואטסאפ או אימייל כדי שנוכל לשאול שאלת המשך אם צריך.
+                        </p>
                         <input
                             id="join-contact"
                             required
@@ -444,9 +447,14 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             htmlFor="join-request"
                         >
                             {isBusinessSubmission
-                                ? "מה העסק עושה?"
+                                ? "מה העסק עושה, בקצרה?"
                                 : "על איזה עסק, שירות או בעל מקצוע תרצו להמליץ?"}
                         </label>
+                        {isBusinessSubmission ? (
+                            <p className="text-xs leading-6 text-[#9DA3C8]">
+                                משפט או שניים מספיקים. לדוגמה: ‘קונדיטוריה ביתית’, ‘טכנאי מזגנים’, ‘חוג לילדים’.
+                            </p>
+                        ) : null}
                         <textarea
                             id="join-request"
                             required
@@ -466,7 +474,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     {!isBusinessSubmission ? (
                         <label className="block space-y-2">
                             <span className="block text-sm font-semibold text-[#EEF0FF]">
-                                יודעים איך מקבלים שירות מהעסק?
+                                אם ידוע לכם: איך מקבלים שירות מהעסק?
                             </span>
                             <span className="block text-xs leading-6 text-[#9DA3C8]">
                                 לא חובה. אם אתם לא בטוחים, נשלים את זה ידנית.
@@ -504,7 +512,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     פרטים שיעזרו לנו לאשר מהר יותר
                                 </h3>
                                 <p className="text-xs leading-6 text-[#9DA3C8]">
-                                    לא חובה למלא הכול עכשיו. כל פרט שתוסיפו יקצר את זמן הבדיקה.
+                                    לא חייבים לדעת הכל עכשיו. אנחנו בודקים ידנית לפני פרסום.
                                 </p>
                             </div>
 
@@ -517,15 +525,15 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         id="join-service-area-title"
                                         className="text-sm font-semibold text-[#EEF0FF]"
                                     >
-                                        איפה העסק נותן שירות?
+                                        האם העסק נמצא בבאר יעקב?
                                     </h4>
                                     <p className="text-xs leading-6 text-[#9DA3C8]">
-                                        המידע יעבור לבדיקה לפני שיוצג באתר.
+                                        אם העסק מחוץ לעיר אבל נותן שירות לתושבים, סמנו את האפשרות המתאימה.
                                     </p>
                                 </div>
 
                                 <fieldset className="space-y-2">
-                                    <legend className="sr-only">סוג מיקום / שירות</legend>
+                                    <legend className="sr-only">האם העסק נמצא בבאר יעקב?</legend>
                                     {[
                                         {
                                             value: "local",
@@ -572,6 +580,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                             </span>
                                             <span className="block text-xs leading-6 text-[#9DA3C8]">
                                                 בחרו את האפשרות שהכי מתאימה. לא בטוחים? סמנו ‘לא בטוח’ ואנחנו נבדוק ידנית.
+                                            </span>
+                                            <span className="block text-xs leading-6 text-[#9DA3C8]">
+                                                למשל: מגיעים לעסק, העסק מגיע אליכם, בתיאום מראש, משלוחים או אונליין.
                                             </span>
                                             <select
                                                 value={formData.service_mode}
@@ -626,6 +637,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 >
                                     כתובת העסק, אם יש
                                 </label>
+                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                    כתובת מדויקת רק אם לקוחות יכולים להגיע לשם.
+                                </p>
                                 <input
                                     id="join-business-address"
                                     type="text"
@@ -651,7 +665,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     id="join-neighborhood-helper"
                                     className="text-xs leading-6 text-[#9DA3C8]"
                                 >
-                                    {NEIGHBORHOOD_FIELD_HELPER}
+                                    {NEIGHBORHOOD_FIELD_HELPER} אם אין כתובת מדויקת, אזור כללי עוזר לנו להציג ניווט לאזור.
                                 </p>
                                 <select
                                     id="join-neighborhood"
@@ -678,6 +692,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 >
                                     טלפון לפרסום באתר
                                 </label>
+                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                    לא חובה. יוצג לציבור רק אחרי בדיקה ואישור.
+                                </p>
                                 <input
                                     id="join-public-phone"
                                     type="tel"
@@ -702,6 +719,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 >
                                     וואטסאפ לפרסום באתר
                                 </label>
+                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                    לא חובה. אם אין וואטסאפ נפרד, אפשר להשאיר ריק.
+                                </p>
                                 <input
                                     id="join-public-whatsapp"
                                     type="tel"
@@ -726,8 +746,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     className="block text-sm font-medium text-[#EEF0FF]"
                                     htmlFor="join-opening-hours"
                                 >
-                                    שעות פעילות
+                                    שעות פעילות / זמינות
                                 </label>
+                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                    אפשר לכתוב שעות רגילות, או פשוט ‘בתיאום מראש’.
+                                </p>
                                 <textarea
                                     id="join-opening-hours"
                                     value={formData.opening_hours_text}
@@ -812,6 +835,8 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         />
                         <span>
                             אני מאשר/ת שימוש בפרטים לצורך חזרה אליי ובדיקת הפנייה במסגרת BY+.
+                            {" "}
+                            נשתמש בפרטים רק כדי לבדוק את הפנייה ולחזור אליכם אם צריך.
                         </span>
                     </label>
 
