@@ -12,7 +12,10 @@ import {
   type BusinessRow,
 } from "@/lib/businesses";
 import { compareBusinessesByAvailability } from "@/lib/availability";
-import { getVisibleCategories } from "@/lib/categories";
+import {
+  getVisibleCategories,
+  normalizeBusinessCategoryName,
+} from "@/lib/categories";
 import { trackLaunchEvent } from "@/lib/launch-events";
 import { trackFunnelEvent } from "@/lib/funnel-events";
 import { trackSearchEvent } from "@/lib/search-events";
@@ -66,9 +69,15 @@ function applyFilters(
   selectedCategory: string
 ): BusinessRow[] {
   const q = normalize(query);
+  const normalizedSelectedCategory =
+    selectedCategory.length > 0
+      ? normalizeBusinessCategoryName(selectedCategory)
+      : "";
   return items.filter((business) => {
     const matchesCategory =
-      selectedCategory === "" || business.category === selectedCategory;
+      normalizedSelectedCategory === "" ||
+      normalizeBusinessCategoryName(business.category) ===
+        normalizedSelectedCategory;
     if (!q) {
       return matchesCategory;
     }

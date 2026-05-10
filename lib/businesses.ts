@@ -8,6 +8,10 @@ import type {
   AvailabilityMode,
   StructuredOpeningHours,
 } from "@/lib/availability";
+import {
+  getCategoryNamesForPublicCategory,
+  normalizeBusinessCategoryName,
+} from "@/lib/categories";
 import type { ServiceAreaType, ServiceMode } from "@/lib/service-area";
 
 export type BusinessStatus = "draft" | "published" | "archived";
@@ -314,10 +318,11 @@ export async function fetchRelatedBusinesses({
 }): Promise<BusinessRow[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  const normalizedCategory = category.trim();
+  const normalizedCategory = normalizeBusinessCategoryName(category);
+  const categoryNames = getCategoryNamesForPublicCategory(category);
   const normalizedNeighborhood = neighborhood?.trim() ?? "";
 
-  if (!url || !anonKey || normalizedCategory.length === 0) {
+  if (!url || !anonKey || categoryNames.length === 0) {
     return [];
   }
 
@@ -336,7 +341,7 @@ export async function fetchRelatedBusinesses({
 
       // Defense-in-depth: never show a different category in this section,
       // even if a future query changes by mistake.
-      if (row.category.trim() !== normalizedCategory) continue;
+      if (normalizeBusinessCategoryName(row.category) !== normalizedCategory) continue;
 
       seen.add(row.id);
       collected.push(row);
@@ -349,7 +354,7 @@ export async function fetchRelatedBusinesses({
       .from("businesses")
       .select(PUBLIC_BUSINESS_SELECT)
       .eq("status", "published")
-      .eq("category", normalizedCategory)
+      .in("category", categoryNames)
       .eq("neighborhood", normalizedNeighborhood)
       .order("published_at", { ascending: false })
       .limit(fetchLimit);
@@ -363,7 +368,7 @@ export async function fetchRelatedBusinesses({
       .from("businesses")
       .select(PUBLIC_BUSINESS_SELECT)
       .eq("status", "published")
-      .eq("category", normalizedCategory)
+      .in("category", categoryNames)
       .order("published_at", { ascending: false })
       .limit(fetchLimit);
 

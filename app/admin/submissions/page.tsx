@@ -30,7 +30,11 @@ import {
   getBusinessAvailability,
   hasAnyStructuredHours,
 } from "@/lib/availability";
-import { PUBLIC_CATEGORIES, getVisibleCategories } from "@/lib/categories";
+import {
+  PUBLIC_CATEGORIES,
+  getVisibleCategories,
+  normalizeBusinessCategoryName,
+} from "@/lib/categories";
 import { buildBusinessLocationQuery } from "@/lib/navigation-links";
 import {
   SERVICE_AREA_TYPE_LABEL,
@@ -1291,7 +1295,8 @@ function buildCategoryCoverage(
     if (!group.category) {
       continue;
     }
-    demandCounts.set(group.category, (demandCounts.get(group.category) ?? 0) + group.count);
+    const category = normalizeBusinessCategoryName(group.category);
+    demandCounts.set(category, (demandCounts.get(category) ?? 0) + group.count);
   }
 
   return PUBLIC_CATEGORIES.map((category) => {
