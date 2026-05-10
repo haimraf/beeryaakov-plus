@@ -334,9 +334,7 @@ export function getAvailabilityDisclaimer(
   const hoursText = business.opening_hours_text?.trim() ?? "";
   const availabilityNote = business.availability_note?.trim() ?? "";
   const hasAvailabilityText =
-    hoursText.length > 0 ||
-    availabilityNote.length > 0 ||
-    business.availability_mode !== "unknown";
+    hoursText.length > 0 || availabilityNote.length > 0;
 
   if (!hasAvailabilityText) {
     return "לא פורסמו שעות פעילות. מומלץ ליצור קשר עם העסק לפני ההגעה.";
