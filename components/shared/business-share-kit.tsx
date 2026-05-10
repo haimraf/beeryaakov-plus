@@ -82,6 +82,7 @@ export default function BusinessShareKit({
         businessSlug: slug,
         category,
       });
+
       const funnelEventName = SHARE_KIT_FUNNEL_EVENT[eventName];
       if (funnelEventName) {
         trackFunnelEvent(funnelEventName, {
@@ -93,6 +94,21 @@ export default function BusinessShareKit({
       }
     },
     [businessId, businessName, category, slug, source]
+  );
+
+  const trackShareRollup = useCallback(
+    (fromEventName: ShareKitEvent) => {
+      trackLaunchEvent({
+        eventName: "share_business_click",
+        businessId,
+        businessSlug: slug,
+        category,
+        metadata: {
+          rollup_from: fromEventName,
+        },
+      });
+    },
+    [businessId, category, slug]
   );
 
   const writeToClipboard = useCallback(
@@ -125,6 +141,8 @@ export default function BusinessShareKit({
           text: shareText,
           url: businessUrl,
         });
+        trackShareRollup("share_native_click");
+
         flash("shared");
         return;
       } catch (error) {
@@ -137,25 +155,36 @@ export default function BusinessShareKit({
     }
     const ok = await writeToClipboard(businessUrl);
     if (ok) {
+      trackShareRollup("share_native_click");
       flash("link");
     }
-  }, [businessUrl, flash, shareText, shareTitle, track, writeToClipboard]);
+  }, [
+    businessUrl,
+    flash,
+    shareText,
+    shareTitle,
+    track,
+    trackShareRollup,
+    writeToClipboard,
+  ]);
 
   const handleCopyLink = useCallback(async () => {
     track("copy_business_link_click");
     const ok = await writeToClipboard(businessUrl);
     if (ok) {
+      trackShareRollup("copy_business_link_click");
       flash("link");
     }
-  }, [businessUrl, flash, track, writeToClipboard]);
+  }, [businessUrl, flash, track, trackShareRollup, writeToClipboard]);
 
   const handleCopyText = useCallback(async () => {
     track("copy_business_text_click");
     const ok = await writeToClipboard(groupText);
     if (ok) {
+      trackShareRollup("copy_business_text_click");
       flash("text");
     }
-  }, [flash, groupText, track, writeToClipboard]);
+  }, [flash, groupText, track, trackShareRollup, writeToClipboard]);
 
   const handleWhatsApp = useCallback(() => {
     track("share_business_click");
