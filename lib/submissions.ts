@@ -31,6 +31,7 @@ export type SubmissionServiceAreaType =
   | "unknown";
 
 export type SubmissionServiceMode =
+  | "at_business"
   | "by_appointment"
   | "delivery"
   | "home_visit"
@@ -40,6 +41,40 @@ export type SubmissionServiceMode =
   | "other";
 
 export type SubmissionCategory = (typeof submissionCategories)[number];
+
+export const submissionServiceModeOptions: Array<{
+  value: SubmissionServiceMode;
+  label: string;
+}> = [
+  {
+    value: "at_business",
+    label: "הגעה לבית העסק / שירות בבית העסק",
+  },
+  {
+    value: "home_visit",
+    label: "שירות בבית הלקוח / בעסק הלקוח",
+  },
+  {
+    value: "by_appointment",
+    label: "בתיאום מראש בלבד",
+  },
+  {
+    value: "delivery",
+    label: "משלוחים / איסוף",
+  },
+  {
+    value: "online",
+    label: "שירות אונליין / טלפוני",
+  },
+  {
+    value: "nearby_location",
+    label: "עסק קרוב מחוץ לבאר יעקב שנותן שירות לתושבי העיר",
+  },
+  {
+    value: "other",
+    label: "לא בטוח / נבדוק ידנית",
+  },
+];
 
 export type BusinessSubmissionFormState = {
   submitter_type: SubmitterType;
@@ -215,6 +250,19 @@ export function isLikelyValidUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function hasEnoughDigits(value: string | null | undefined): boolean {
+  return (value ?? "").replace(/\D/g, "").length >= 9;
+}
+
+export function looksLikeEmail(value: string | null | undefined): boolean {
+  const trimmed = value?.trim() ?? "";
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+}
+
+export function hasValidContact(value: string | null | undefined): boolean {
+  return hasEnoughDigits(value) || looksLikeEmail(value);
 }
 
 /**

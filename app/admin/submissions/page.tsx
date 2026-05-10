@@ -38,6 +38,12 @@ import {
   normalizeServiceAreaType,
   normalizeServiceMode,
 } from "@/lib/service-area";
+import {
+  hasEnoughDigits,
+  hasValidContact,
+  isLikelyValidUrl,
+  submissionServiceModeOptions,
+} from "@/lib/submissions";
 import { buildBusinessUrl } from "@/lib/share-links";
 
 // אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
@@ -2514,6 +2520,7 @@ function SubmissionCard({
             : business.status;
   const cardContextLabel =
     business?.status === "published" ? "עסק שפורסם" : "כרטיס לטיפול";
+  const adminNotes = getSubmissionAdminNotes(submission);
 
   return (
     <article className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4 text-[15px] shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-5">
@@ -2572,6 +2579,10 @@ function SubmissionCard({
             multiline
           />
           <Field
+            label="איך השירות ניתן"
+            value={formatSubmissionServiceMode(submission.service_mode)}
+          />
+          <Field
             label="שם עסק מוצע"
             value={submission.suggested_business_name}
           />
@@ -2581,6 +2592,17 @@ function SubmissionCard({
           <Field label="הסכמה" value={submission.consent_given ? "כן" : "לא"} />
         </dl>
       </details>
+
+      {adminNotes.length > 0 ? (
+        <section className="space-y-1 rounded-xl border border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)] p-3 text-xs leading-6 text-[#FBBF24]">
+          <p className="font-semibold">בדיקות לפני טיפול</p>
+          <ul className="space-y-1">
+            {adminNotes.map((note) => (
+              <li key={note}>• {note}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {submission.submitter_type === "business" ? (
         <details
@@ -2597,8 +2619,6 @@ function SubmissionCard({
             <div className="rounded-xl border border-[rgba(79,111,232,0.22)] bg-[rgba(79,111,232,0.08)] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
               מידע שנשלח בטופס — לא מוצג לציבור עד אישור.
             </div>
-            <Field label="כתובת" value={submission.business_address} />
-            <Field label="אזור / שכונה" value={submission.neighborhood} />
             <Field
               label="סוג מיקום / שירות"
               value={formatSubmissionServiceAreaType(
@@ -2606,7 +2626,7 @@ function SubmissionCard({
               )}
             />
             <Field
-              label="אופן שירות"
+              label="איך השירות ניתן"
               value={formatSubmissionServiceMode(submission.service_mode)}
             />
             <Field
@@ -2614,6 +2634,8 @@ function SubmissionCard({
               value={submission.service_area_note}
               multiline
             />
+            <Field label="כתובת" value={submission.business_address} />
+            <Field label="אזור / שכונה" value={submission.neighborhood} />
             <Field label="טלפון לפרסום" value={submission.public_phone} />
             <Field label="וואטסאפ לפרסום" value={submission.public_whatsapp} />
             <Field
@@ -3041,6 +3063,78 @@ function ServiceAreaAdminPreview({ business }: { business: BusinessRow }) {
   );
 }
 
+const OUTSIDE_CITY_MARKERS = [
+  "נס ציונה",
+  "ראשון לציון",
+  "רמלה",
+  "לוד",
+  "רחובות",
+  "תל אביב",
+  "חולון",
+  "בת ים",
+  "מודיעין",
+];
+
+function getSubmissionAdminNotes(submission: SubmissionRow): string[] {
+  const notes: string[] = [];
+  const address = submission.business_address?.trim() ?? "";
+  const neighborhood = submission.neighborhood?.trim() ?? "";
+  const serviceAreaType = normalizeServiceAreaType(submission.service_area_type);
+  const publicPhone = submission.public_phone?.trim() ?? "";
+  const publicWhatsapp = submission.public_whatsapp?.trim() ?? "";
+  const website = submission.website_url?.trim() ?? "";
+  const social = submission.social_url?.trim() ?? "";
+
+  if (!hasValidContact(submission.contact_info)) {
+    notes.push(
+      "פרטי הקשר לא נראים תקינים — מומלץ להשלים טלפון, וואטסאפ או אימייל לפני טיפול."
+    );
+  }
+
+  if (publicPhone.length > 0 && !hasEnoughDigits(publicPhone)) {
+    notes.push("טלפון לפרסום לא נראה תקין.");
+  }
+
+  if (publicWhatsapp.length > 0 && !hasEnoughDigits(publicWhatsapp)) {
+    notes.push("וואטסאפ לפרסום לא נראה תקין.");
+  }
+
+  if (
+    submission.submitter_type === "business" &&
+    !hasEnoughDigits(publicPhone) &&
+    !hasEnoughDigits(publicWhatsapp) &&
+    !(website.length > 0 && isLikelyValidUrl(website)) &&
+    !(social.length > 0 && isLikelyValidUrl(social))
+  ) {
+    notes.push("אין עדיין דרך יצירת קשר ציבורית תקינה לכרטיס.");
+  }
+
+  if (serviceAreaType === "serves_beer_yaakov") {
+    notes.push(
+      "עסק מחוץ לבאר יעקב — ודאו שהכרטיס הציבורי מציג ‘זמין לתושבי באר יעקב’ ולא מציג אותו כעסק מקומי בתוך העיר."
+    );
+  }
+
+  if (address.length === 0 && neighborhood.length > 0) {
+    notes.push(
+      "יש אזור בלי כתובת מדויקת. זה בסדר לעסק שירות, אבל כדאי לוודא שזה מכוון."
+    );
+  }
+
+  const hasOutsideCityAddress =
+    address.length > 0 &&
+    OUTSIDE_CITY_MARKERS.some((city) => address.includes(city)) &&
+    !address.includes("באר יעקב");
+
+  if (serviceAreaType === "local" && hasOutsideCityAddress) {
+    notes.push(
+      "הכתובת נראית מחוץ לבאר יעקב — מומלץ לסמן כנותן שירות לתושבי באר יעקב."
+    );
+  }
+
+  return notes;
+}
+
 function formatSubmissionServiceAreaType(value: string | null): string | null {
   if (value === null) {
     return null;
@@ -3054,7 +3148,10 @@ function formatSubmissionServiceMode(value: string | null): string | null {
     return null;
   }
   const normalized = normalizeServiceMode(value);
-  return normalized ? SERVICE_MODE_LABEL[normalized] : null;
+  const submissionOption = submissionServiceModeOptions.find(
+    (option) => option.value === normalized
+  );
+  return submissionOption?.label ?? (normalized ? SERVICE_MODE_LABEL[normalized] : null);
 }
 
 function buildBusinessPartnerShareText(businessUrl: string): string {
@@ -3068,17 +3165,49 @@ function getPublicationNotes(business: BusinessRow): string[] {
   const address = business.address?.trim() ?? "";
   const neighborhood = business.neighborhood?.trim() ?? "";
   const hours = business.opening_hours_text?.trim() ?? "";
+  const publicPhone = business.public_phone?.trim() ?? "";
+  const publicWhatsapp = business.public_whatsapp?.trim() ?? "";
+  const website = business.website_url?.trim() ?? "";
+  const social = business.social_url?.trim() ?? "";
+  const serviceAreaType = normalizeServiceAreaType(business.service_area_type);
+
+  if (publicPhone.length > 0 && !hasEnoughDigits(publicPhone)) {
+    notes.push("טלפון לפרסום לא נראה תקין.");
+  }
+
+  if (publicWhatsapp.length > 0 && !hasEnoughDigits(publicWhatsapp)) {
+    notes.push("וואטסאפ לפרסום לא נראה תקין.");
+  }
+
+  if (
+    !hasEnoughDigits(publicPhone) &&
+    !hasEnoughDigits(publicWhatsapp) &&
+    !(website.length > 0 && isLikelyValidUrl(website)) &&
+    !(social.length > 0 && isLikelyValidUrl(social))
+  ) {
+    notes.push("אין עדיין דרך יצירת קשר ציבורית תקינה לכרטיס.");
+  }
 
   if (address.length === 0 && neighborhood.length > 0) {
     notes.push("יש אזור בלי כתובת מדויקת. זה בסדר לעסק שירות, אבל כדאי לוודא שזה מכוון.");
+  }
+
+  if (serviceAreaType === "serves_beer_yaakov") {
+    notes.push(
+      "עסק מחוץ לבאר יעקב — ודאו שהכרטיס הציבורי מציג ‘זמין לתושבי באר יעקב’ ולא מציג אותו כעסק מקומי בתוך העיר."
+    );
   }
 
   if (/בתיאום|תיאום|בתאום/.test(hours)) {
     notes.push("השעות הן “בתיאום מראש”. ודא שזה מתאים לפני פרסום.");
   }
 
-  if (/רמלה|לוד|ראשון|נס ציונה|רחובות/.test(address) && !/באר יעקב/.test(address)) {
-    notes.push("הכתובת נראית מחוץ לבאר יעקב. ודא שזה עסק רלוונטי לעיר או שירות לתושבי באר יעקב.");
+  if (
+    serviceAreaType === "local" &&
+    OUTSIDE_CITY_MARKERS.some((city) => address.includes(city)) &&
+    !/באר יעקב/.test(address)
+  ) {
+    notes.push("הכתובת נראית מחוץ לבאר יעקב — מומלץ לסמן כנותן שירות לתושבי באר יעקב.");
   }
 
   return notes;
