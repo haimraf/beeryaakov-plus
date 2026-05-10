@@ -23,11 +23,11 @@ export const SERVICE_AREA_TYPE_LABEL: Record<ServiceAreaType, string> = {
 };
 
 export const SERVICE_MODE_LABEL: Record<ServiceMode, string> = {
-  at_business: "הגעה לעסק / שירות בבית העסק",
+  at_business: "הגעה לבית העסק",
   by_appointment: "בתיאום מראש",
-  delivery: "משלוחים לבאר יעקב",
-  home_visit: "הגעה לבית הלקוח",
-  online: "שירות אונליין",
+  delivery: "משלוחים / איסוף",
+  home_visit: "שירות עד הלקוח",
+  online: "אונליין / טלפוני",
   pickup: "איסוף עצמי",
   nearby_location: "מיקום קרוב מחוץ לעיר",
   other: "אחר",

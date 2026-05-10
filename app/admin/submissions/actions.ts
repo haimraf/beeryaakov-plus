@@ -286,6 +286,22 @@ type SubmissionLookup = {
   social_url: string | null;
 };
 
+function mapSubmissionServiceFields(submission: SubmissionLookup): {
+  service_area_type: ServiceAreaType;
+  service_mode: ServiceMode | null;
+} {
+  const submissionMode = normalizeServiceMode(submission.service_mode);
+  const serviceAreaType =
+    submissionMode === "nearby_location"
+      ? "serves_beer_yaakov"
+      : normalizeServiceAreaType(submission.service_area_type);
+
+  return {
+    service_area_type: serviceAreaType,
+    service_mode: submissionMode === "other" ? null : submissionMode,
+  };
+}
+
 /**
  * Create a businesses row in status='draft' from an approved submission.
  *
@@ -389,6 +405,7 @@ export async function createBusinessDraftFromSubmission(
   });
   const description = submissionRow.request_details.trim();
   const slug = makeUniqueSlug(name, existingSlugs);
+  const serviceFields = mapSubmissionServiceFields(submissionRow);
 
   const nowIso = new Date().toISOString();
 
@@ -407,10 +424,8 @@ export async function createBusinessDraftFromSubmission(
         // (or null) so drafts created from older submissions don't keep
         // bad data. The submission row itself is left untouched.
         neighborhood: normalizeNeighborhood(submissionRow.neighborhood),
-        service_area_type: normalizeServiceAreaType(
-          submissionRow.service_area_type
-        ),
-        service_mode: normalizeServiceMode(submissionRow.service_mode),
+        service_area_type: serviceFields.service_area_type,
+        service_mode: serviceFields.service_mode,
         service_area_note: submissionRow.service_area_note,
         public_phone: submissionRow.public_phone,
         public_whatsapp: submissionRow.public_whatsapp,

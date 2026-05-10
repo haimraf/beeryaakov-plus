@@ -318,6 +318,33 @@ export function hasAnyStructuredHours(
   });
 }
 
+export function getAvailabilityDisclaimer(
+  business: Pick<
+    BusinessRow,
+    | "availability_mode"
+    | "opening_hours_structured"
+    | "opening_hours_text"
+    | "availability_note"
+  >
+): string {
+  if (hasAnyStructuredHours(business.opening_hours_structured)) {
+    return "השעות מוצגות לפי המידע שנבדק. מומלץ לוודא זמינות מול העסק לפני ההגעה.";
+  }
+
+  const hoursText = business.opening_hours_text?.trim() ?? "";
+  const availabilityNote = business.availability_note?.trim() ?? "";
+  const hasAvailabilityText =
+    hoursText.length > 0 ||
+    availabilityNote.length > 0 ||
+    business.availability_mode !== "unknown";
+
+  if (!hasAvailabilityText) {
+    return "לא פורסמו שעות פעילות. מומלץ ליצור קשר עם העסק לפני ההגעה.";
+  }
+
+  return "הזמינות מוצגת לפי המידע שנמסר. מומלץ לתאם מראש מול העסק.";
+}
+
 export function normalizeAvailabilityMode(value: unknown): AvailabilityMode {
   return [
     "unknown",

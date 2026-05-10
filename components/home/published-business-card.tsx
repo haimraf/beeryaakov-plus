@@ -11,12 +11,14 @@ import TrackedLink from "@/components/shared/tracked-link";
 import type { FunnelEventSource } from "@/lib/funnel-events";
 import {
   formatStructuredHoursSummary,
+  getAvailabilityDisclaimer,
   getAvailabilityBadge,
 } from "@/lib/availability";
 import {
   buildBusinessLocationQuery,
   buildGoogleMapsUrl,
   buildWazeUrl,
+  getNavigationLabel,
 } from "@/lib/navigation-links";
 import {
   buildBusinessPath,
@@ -62,6 +64,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
     business.opening_hours_structured
   );
   const availabilityBadge = getAvailabilityBadge(business);
+  const availabilityDisclaimer = getAvailabilityDisclaimer(business);
   const serviceAreaBadge = getPublicServiceAreaBadgeText(business);
   const serviceModeText = getPublicServiceModeText(business);
   const hoursDisplay = getNonDuplicateHoursDisplay(
@@ -92,6 +95,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
   const wazeUrl = buildWazeUrl(business);
   const googleMapsUrl = buildGoogleMapsUrl(business);
   const locationPrecision = locationQuery?.precision ?? null;
+  const navigationLabel = getNavigationLabel(business);
 
   return (
     <article className={`by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,102,241,0.32)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(7,11,26,0.96))] p-5 shadow-[0_14px_36px_rgba(2,6,20,0.45)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(34,230,210,0.4)] hover:shadow-[0_18px_44px_rgba(99,102,241,0.18)] ${featured ? "lg:p-6" : ""}`}>
@@ -217,11 +221,9 @@ export default function PublishedBusinessCard({ business, featured = false, sour
             שירות לתושבים: {serviceModeText}
           </p>
         ) : null}
-        {hoursDisplay.length > 0 ? (
-          <p className="text-xs leading-5 text-[#5B6080]">
-            יש לוודא זמינות מול העסק לפני הגעה.
-          </p>
-        ) : null}
+        <p className="text-xs leading-5 text-[#5B6080]">
+          {availabilityDisclaimer}
+        </p>
         {shouldShowAvailabilityNote ? (
           <p className="rounded-xl border border-[rgba(99,108,200,0.24)] bg-[rgba(17,18,32,0.7)] px-3 py-2 text-xs leading-5 text-[#9DA3C8]">
             {availabilityNote}
@@ -290,7 +292,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-3 py-2 text-[#2DD4BF] shadow-sm transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">🧭</span>
-                <span>וויז</span>
+                <span>{navigationLabel ?? "ניווט"}</span>
               </TrackedLink>
             ) : null}
             {googleMapsUrl !== null && wazeUrl === null ? (
@@ -305,7 +307,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">🗺️</span>
-                <span>ניווט</span>
+                <span>{navigationLabel ?? "ניווט"}</span>
               </TrackedLink>
             ) : null}
             {website.length > 0 ? (
@@ -340,7 +342,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
             ) : null}
           </div>
           {locationPrecision === "neighborhood" ? (
-            <p className="text-[11px] text-[#5B6080]">ניווט לפי אזור</p>
+            <p className="text-[11px] text-[#5B6080]">פתיחה במפה לפי אזור</p>
           ) : null}
         </div>
       ) : null}

@@ -137,3 +137,25 @@ export function hasNavigableLocation(
 ): boolean {
   return buildBusinessLocationQuery(business) !== null;
 }
+
+export function getNavigationLabel(
+  business: NavigableBusinessFields
+): string | null {
+  const location = buildBusinessLocationQuery(business);
+  if (!location) {
+    return null;
+  }
+  return location.precision === "neighborhood" ? "ניווט לאזור" : "ניווט";
+}
+
+export function getNavigationSubtitle(
+  business: NavigableBusinessFields
+): string | null {
+  const location = buildBusinessLocationQuery(business);
+  if (!location) {
+    return null;
+  }
+  return location.precision === "neighborhood"
+    ? "פתיחה במפה לפי אזור"
+    : "פתיחה במפה";
+}

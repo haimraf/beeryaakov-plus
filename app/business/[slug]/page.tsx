@@ -24,6 +24,8 @@ import {
   buildBusinessLocationQuery,
   buildGoogleMapsUrl,
   buildWazeUrl,
+  getNavigationLabel,
+  getNavigationSubtitle,
 } from "@/lib/navigation-links";
 import {
   buildBusinessReportIntentPath,
@@ -33,6 +35,7 @@ import {
 } from "@/lib/share-links";
 import {
   formatStructuredHoursRows,
+  getAvailabilityDisclaimer,
   getAvailabilityBadge,
   hasAnyStructuredHours,
   normalizeStructuredHours,
@@ -165,9 +168,6 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     (!hasStructuredHours || isUsefulHoursContext(hours, availabilityBadge?.label));
   const shouldShowAvailabilityNote =
     availabilityNote.length > 0 && availabilityNote !== hours;
-  const isRegularHoursMissingStructured =
-    business.availability_mode === "regular_hours" &&
-    !hasStructuredHours;
   const benefit = business.launch_benefit_text?.trim() ?? "";
   const location = getSafeLocationLabel(
     buildBusinessLocationQuery(business)?.query ?? "",
@@ -176,6 +176,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const locationLabel = isServiceAreaBusiness ? "מיקום העסק" : "כתובת / אזור";
   const wazeUrl = buildWazeUrl(business);
   const googleMapsUrl = buildGoogleMapsUrl(business);
+  const navigationLabel = getNavigationLabel(business);
+  const navigationSubtitle = getNavigationSubtitle(business);
+  const availabilityDisclaimer = getAvailabilityDisclaimer(business);
   const lastUpdated = formatLastReviewedDate(
     business.last_reviewed_at ?? business.updated_at
   );
@@ -416,13 +419,11 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   <IconMark name="navigate" />
                 </span>
                 <span>
-                  <span className="block text-lg font-black">ניווט</span>
-                  <span className="block text-sm font-semibold text-[#DED7FF]">פתיחה במפה</span>
+                  <span className="block text-lg font-black">{navigationLabel ?? "ניווט"}</span>
+                  <span className="block text-sm font-semibold text-[#DED7FF]">{navigationSubtitle ?? "פתיחה במפה"}</span>
                 </span>
               </TrackedLink>
-            ) : (
-              <PremiumUnavailableAction icon="navigate" title="ניווט" note="כתובת תתעדכן בהמשך" />
-            )}
+            ) : null}
           </section>
 
           <section className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -489,15 +490,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     </p>
                   ) : null}
 
-                  {isRegularHoursMissingStructured ? (
-                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
-                      שעות מובנות טרם הוגדרו. מומלץ לוודא זמינות מול העסק לפני ההגעה.
-                    </p>
-                  ) : shouldShowHours || structuredHoursRows.length > 0 ? (
-                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
-                      השעות מוצגות לפי המידע שנבדק. מומלץ לוודא זמינות מול העסק לפני ההגעה.
-                    </p>
-                  ) : null}
+                  <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
+                    {availabilityDisclaimer}
+                  </p>
 
                   {benefit ? (
                     <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
@@ -815,19 +810,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     </p>
                   ) : null}
 
-                  {isRegularHoursMissingStructured ? (
-                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
-                      שעות מובנות טרם הוגדרו. יש לוודא זמינות מול העסק לפני הגעה.
-                    </p>
-                  ) : shouldShowHours || structuredHoursRows.length > 0 ? (
-                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
-                      יש לוודא זמינות מול העסק לפני הגעה.
-                    </p>
-                  ) : (
-                    <p className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-3 text-sm leading-7 text-[#9DA3C8]">
-                      זמינות ושעות פעילות יתעדכנו לאחר בדיקה נוספת מול העסק.
-                    </p>
-                  )}
+                  <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
+                    {availabilityDisclaimer}
+                  </p>
 
                   {benefit ? (
                     <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
@@ -878,7 +863,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       >
-                        ניווט
+                        {navigationLabel ?? "ניווט"}
                       </TrackedLink>
                     ) : null}
                     {googleMapsUrl && !wazeUrl ? (
@@ -892,7 +877,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       >
-                        ניווט
+                        {navigationLabel ?? "ניווט"}
                       </TrackedLink>
                     ) : null}
                     {website ? (

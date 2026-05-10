@@ -5,10 +5,13 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { getBrowserSupabaseClient } from "@/lib/supabase-browser";
 import {
     buildSubmissionSuccessMessage,
+    hasEnoughDigits,
+    hasValidContact,
     initialBusinessSubmissionFormState,
     isLikelyValidUrl,
     normalizeUrl,
     submissionCategories,
+    submissionServiceModeOptions,
     type BusinessSubmissionFormState,
     type BusinessSubmissionInsert,
     type SubmissionServiceAreaType,
@@ -20,7 +23,6 @@ import {
     NEIGHBORHOOD_FIELD_LABEL,
     normalizeNeighborhood,
 } from "@/lib/neighborhoods";
-import { SERVICE_MODE_LABEL } from "@/lib/service-area";
 import type { BusinessRow } from "@/lib/businesses";
 
 type Props = {
@@ -44,8 +46,15 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
     const isBusinessSubmission = formData.submitter_type === "business";
     const isOtherCategorySelected = formData.suggested_category === "אחר";
-    const showBusinessServiceModeFields =
-        isBusinessSubmission && formData.service_area_type === "serves_beer_yaakov";
+    const showBusinessServiceModeFields = isBusinessSubmission;
+    const publicPhoneLooksShort =
+        isBusinessSubmission &&
+        formData.public_phone.trim().length > 0 &&
+        !hasEnoughDigits(formData.public_phone);
+    const publicWhatsappLooksShort =
+        isBusinessSubmission &&
+        formData.public_whatsapp.trim().length > 0 &&
+        !hasEnoughDigits(formData.public_whatsapp);
 
     const businessesBySlug = useMemo(() => {
         const map = new Map<string, BusinessRow>();
@@ -141,6 +150,13 @@ export default function JoinForm({ publishedBusinesses }: Props) {
             return;
         }
 
+        if (!hasValidContact(formData.contact_info)) {
+            setNotice(
+                "כתבו טלפון/וואטסאפ עם לפחות 9 ספרות או אימייל תקין, כדי שנוכל לחזור אליכם."
+            );
+            return;
+        }
+
         const selectedCategory =
             formData.suggested_category === "אחר"
                 ? formData.custom_category.trim()
@@ -185,6 +201,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                 const trimmed = value.trim();
                 return trimmed.length > 0 ? trimmed : null;
             };
+            const effectiveServiceAreaType =
+                isBusinessSubmission && formData.service_mode === "nearby_location"
+                    ? "serves_beer_yaakov"
+                    : formData.service_area_type;
 
             const submission: BusinessSubmissionInsert = {
                 submitter_type: formData.submitter_type,
@@ -217,17 +237,14 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     : null,
                 website_url: isBusinessSubmission ? normalizeUrl(formData.website_url) : null,
                 social_url: isBusinessSubmission ? normalizeUrl(formData.social_url) : null,
-                service_area_type: isBusinessSubmission ? formData.service_area_type : null,
+                service_area_type: isBusinessSubmission ? effectiveServiceAreaType : null,
                 service_mode:
-                    isBusinessSubmission &&
-                        formData.service_area_type === "serves_beer_yaakov"
+                    isBusinessSubmission || formData.service_mode
                         ? formData.service_mode || null
                         : null,
-                service_area_note:
-                    isBusinessSubmission &&
-                        formData.service_area_type === "serves_beer_yaakov"
-                        ? nullableText(formData.service_area_note)
-                        : null,
+                service_area_note: isBusinessSubmission
+                    ? nullableText(formData.service_area_note)
+                    : null,
             };
 
             const { error } = await supabase
@@ -446,6 +463,34 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         />
                     </div>
 
+                    {!isBusinessSubmission ? (
+                        <label className="block space-y-2">
+                            <span className="block text-sm font-semibold text-[#EEF0FF]">
+                                יודעים איך מקבלים שירות מהעסק?
+                            </span>
+                            <span className="block text-xs leading-6 text-[#9DA3C8]">
+                                לא חובה. אם אתם לא בטוחים, נשלים את זה ידנית.
+                            </span>
+                            <select
+                                value={formData.service_mode}
+                                onChange={(event) =>
+                                    updateFormData({
+                                        service_mode: event.target
+                                            .value as SubmissionServiceMode | "",
+                                    })
+                                }
+                                className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            >
+                                <option value="">בחרו אפשרות אם ידוע</option>
+                                {submissionServiceModeOptions.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    ) : null}
+
                     {isBusinessSubmission ? (
                         <section
                             aria-labelledby="business-optional-title"
@@ -510,14 +555,6 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                                         .value as SubmissionServiceAreaType;
                                                     updateFormData({
                                                         service_area_type: nextType,
-                                                        service_mode:
-                                                            nextType === "serves_beer_yaakov"
-                                                                ? formData.service_mode
-                                                                : "",
-                                                        service_area_note:
-                                                            nextType === "serves_beer_yaakov"
-                                                                ? formData.service_area_note
-                                                                : "",
                                                     });
                                                 }}
                                                 className="mt-1 h-4 w-4 border-[rgba(99,108,200,0.45)] bg-[#1C1E33] accent-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
@@ -533,38 +570,29 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                             <span className="block text-sm font-medium text-[#EEF0FF]">
                                                 איך השירות ניתן לתושבי באר יעקב?
                                             </span>
+                                            <span className="block text-xs leading-6 text-[#9DA3C8]">
+                                                בחרו את האפשרות שהכי מתאימה. לא בטוחים? סמנו ‘לא בטוח’ ואנחנו נבדוק ידנית.
+                                            </span>
                                             <select
                                                 value={formData.service_mode}
                                                 onChange={(event) =>
                                                     updateFormData({
                                                         service_mode: event.target
                                                             .value as SubmissionServiceMode | "",
+                                                        service_area_type:
+                                                            event.target.value === "nearby_location"
+                                                                ? "serves_beer_yaakov"
+                                                                : formData.service_area_type,
                                                     })
                                                 }
                                                 className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                             >
                                                 <option value="">בחרו אפשרות</option>
-                                                <option value="by_appointment">
-                                                    {SERVICE_MODE_LABEL.by_appointment}
-                                                </option>
-                                                <option value="delivery">
-                                                    {SERVICE_MODE_LABEL.delivery}
-                                                </option>
-                                                <option value="home_visit">
-                                                    {SERVICE_MODE_LABEL.home_visit}
-                                                </option>
-                                                <option value="online">
-                                                    {SERVICE_MODE_LABEL.online}
-                                                </option>
-                                                <option value="pickup">
-                                                    {SERVICE_MODE_LABEL.pickup}
-                                                </option>
-                                                <option value="nearby_location">
-                                                    {SERVICE_MODE_LABEL.nearby_location}
-                                                </option>
-                                                <option value="other">
-                                                    {SERVICE_MODE_LABEL.other}
-                                                </option>
+                                                {submissionServiceModeOptions.map((option) => (
+                                                    <option key={option.value} value={option.value}>
+                                                        {option.label}
+                                                    </option>
+                                                ))}
                                             </select>
                                         </label>
 
@@ -660,6 +688,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     placeholder="03-1234567 או 050-1234567"
                                     className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                 />
+                                {publicPhoneLooksShort ? (
+                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                        המספר נראה קצר מדי. אפשר להשאיר ריק או לתקן.
+                                    </p>
+                                ) : null}
                             </div>
 
                             <div className="space-y-2">
@@ -681,6 +714,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     placeholder="050-1234567"
                                     className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                 />
+                                {publicWhatsappLooksShort ? (
+                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                        המספר נראה קצר מדי. אפשר להשאיר ריק או לתקן.
+                                    </p>
+                                ) : null}
                             </div>
 
                             <div className="space-y-2">
