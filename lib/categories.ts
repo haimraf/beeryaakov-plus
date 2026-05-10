@@ -35,13 +35,51 @@ const CATEGORY_BY_NAME = new Map(
 const CATEGORY_BY_SLUG = new Map(
   PUBLIC_CATEGORIES.map((category) => [category.slug, category])
 );
+const CATEGORY_ALIASES = new Map<string, string>([
+  ["קוסמטיקה וטיפוח", "יופי וטיפוח"],
+  ["בריאות וטיפוח", "יופי וטיפוח"],
+  ["אפייה וקינוחים", "קפה ואוכל"],
+  ["משקאות ופיצוחים", "קפה ואוכל"],
+  ["סופרים ומכולות", "קפה ואוכל"],
+  ["קיוסקים", "קפה ואוכל"],
+  ["צילום ומגנטים", "אירועים ופנאי"],
+  ["עיצוב ובלונים", "אירועים ופנאי"],
+  ["בניית אתרים", "שירותים ומקצוענים"],
+  ["שילוח ועמילות מכס", "שירותים ומקצוענים"],
+]);
+const CATEGORY_NAMES_BY_CANONICAL = new Map<string, string[]>(
+  PUBLIC_CATEGORIES.map((category) => [category.name, [category.name]])
+);
+
+for (const [alias, canonical] of CATEGORY_ALIASES) {
+  const names = CATEGORY_NAMES_BY_CANONICAL.get(canonical) ?? [canonical];
+  names.push(alias);
+  CATEGORY_NAMES_BY_CANONICAL.set(canonical, names);
+}
+
+export function normalizeBusinessCategoryName(name: string): string {
+  const trimmed = name.trim();
+  if (trimmed.length === 0) {
+    return "אחר";
+  }
+  return CATEGORY_ALIASES.get(trimmed) ?? trimmed;
+}
 
 export function getCategoryBySlug(slug: string): PublicCategory | null {
   return CATEGORY_BY_SLUG.get(slug.trim()) ?? null;
 }
 
 export function getCategoryByName(name: string): PublicCategory | null {
-  return CATEGORY_BY_NAME.get(name.trim()) ?? null;
+  return CATEGORY_BY_NAME.get(normalizeBusinessCategoryName(name)) ?? null;
+}
+
+export function getCategoryNamesForPublicCategory(name: string): string[] {
+  const category = getCategoryByName(name);
+  if (!category) {
+    const trimmed = name.trim();
+    return trimmed.length > 0 ? [trimmed] : [];
+  }
+  return CATEGORY_NAMES_BY_CANONICAL.get(category.name) ?? [category.name];
 }
 
 export function getVisibleCategories(
@@ -76,7 +114,7 @@ export function getAdditionalBusinessCategories(
     if (trimmed.length === 0) {
       continue;
     }
-    if (CATEGORY_BY_NAME.has(trimmed)) {
+    if (getCategoryByName(trimmed)) {
       continue;
     }
     counts.set(trimmed, (counts.get(trimmed) ?? 0) + 1);
@@ -96,6 +134,8 @@ export function filterBusinessesByCategorySlug(
   if (!category) {
     return [];
   }
-  return businesses.filter((business) => business.category.trim() === category.name);
+  return businesses.filter(
+    (business) => getCategoryByName(business.category)?.slug === category.slug
+  );
 }
 
