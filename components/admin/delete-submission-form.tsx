@@ -6,6 +6,7 @@ import {
   deleteSubmissionFromForm,
   type DeleteSubmissionResult,
 } from "@/app/admin/submissions/actions";
+import AdminReturnToInput from "@/components/admin/admin-return-to-input";
 
 const FAILURE_LABEL: Record<
   Extract<DeleteSubmissionResult, { ok: false }>["reason"],
@@ -49,6 +50,7 @@ export default function DeleteSubmissionForm({ submissionId, token }: Props) {
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="submission_id" value={submissionId} />
+      <AdminReturnToInput />
 
       <div className="flex flex-wrap items-center gap-2">
         <button

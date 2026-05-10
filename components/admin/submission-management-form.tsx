@@ -6,6 +6,7 @@ import {
   updateSubmissionFromForm,
   type UpdateSubmissionResult,
 } from "@/app/admin/submissions/actions";
+import AdminReturnToInput from "@/components/admin/admin-return-to-input";
 
 const STATUS_OPTIONS = [
   { value: "pending", label: "ממתין" },
@@ -62,6 +63,7 @@ export default function SubmissionManagementForm({
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="id" value={submissionId} />
+      <AdminReturnToInput />
 
       <details className="group rounded-xl border border-[rgba(79,111,232,0.25)] bg-[rgba(79,111,232,0.08)]">
         <summary className="cursor-pointer list-none px-3 py-2 text-xs font-semibold text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">

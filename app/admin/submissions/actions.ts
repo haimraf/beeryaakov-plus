@@ -1,7 +1,8 @@
 "use server";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { refresh, revalidatePath } from "next/cache";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import {
   FOUNDER_QUOTA,
@@ -131,9 +132,7 @@ export async function updateSubmission(
 
   // טוען את הדף מחדש כדי שהאדמין יראה את הסטטוס/הערה החדשים.
   revalidatePath("/admin/submissions");
-  refresh();
-
-  return { ok: true };
+  redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
 /**
@@ -159,6 +158,28 @@ function isAllowedCorrectionStatus(
   value: string
 ): value is AllowedCorrectionStatus {
   return (ALLOWED_CORRECTION_STATUSES as readonly string[]).includes(value);
+}
+
+function getSafeAdminReturnPath(rawReturnTo: string, fallback: string): string {
+  const trimmed = rawReturnTo.trim();
+  if (
+    trimmed === "/admin/submissions" ||
+    trimmed.startsWith("/admin/submissions?") ||
+    trimmed.startsWith("/admin/submissions#")
+  ) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+function getAdminReturnPathFromFormData(
+  formData: FormData,
+  token: string
+): string {
+  return getSafeAdminReturnPath(
+    String(formData.get("return_to") ?? ""),
+    `/admin/submissions?token=${encodeURIComponent(token)}`
+  );
 }
 
 export type UpdateCorrectionResult =
@@ -202,9 +223,7 @@ export async function updateCorrection(
   }
 
   revalidatePath("/admin/submissions");
-  refresh();
-
-  return { ok: true };
+  redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
 export async function updateCorrectionFromForm(
@@ -297,8 +316,7 @@ export async function deleteSubmission(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
-  refresh();
-  return { ok: true };
+  redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
 export async function deleteSubmissionFromForm(
@@ -515,9 +533,7 @@ export async function createBusinessDraftFromSubmission(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
-  refresh();
-
-  return { ok: true, businessId: inserted.id as string };
+  redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
 export async function createBusinessDraftFromSubmissionFromForm(
@@ -591,8 +607,7 @@ export async function publishBusiness(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
-
-  return { ok: true };
+  redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
 export async function publishBusinessFromForm(
@@ -822,8 +837,7 @@ export async function updateBusiness(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
-  refresh();
-  return { ok: true };
+  redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
 function buildStructuredHoursFromFormData(
@@ -1024,7 +1038,7 @@ export async function unpublishBusiness(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
-  return { ok: true };
+  redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
 export async function unpublishBusinessFromForm(
@@ -1093,7 +1107,7 @@ export async function archiveBusiness(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
-  return { ok: true };
+  redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
 export async function archiveBusinessFromForm(
@@ -1162,7 +1176,7 @@ export async function restoreBusiness(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
-  return { ok: true };
+  redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
 export async function restoreBusinessFromForm(
@@ -1231,8 +1245,7 @@ export async function deleteBusinessDraft(
 
   revalidatePath("/admin/submissions");
   revalidatePath("/");
-  refresh();
-  return { ok: true };
+  redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
 export async function deleteBusinessDraftFromForm(

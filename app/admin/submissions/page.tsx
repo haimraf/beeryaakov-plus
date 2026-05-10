@@ -384,6 +384,7 @@ export default async function AdminSubmissionsPage({
   const corrections = correctionRowsError
     ? []
     : ((correctionRows ?? []) as BusinessCorrectionRow[]);
+  const openCorrectionCount = countOpenCorrections(corrections);
 
   const { data: launchEventRows } = await supabase
     .from("launch_events")
@@ -471,6 +472,10 @@ export default async function AdminSubmissionsPage({
         businessTotals={businessTotals}
         totalBusinesses={totalBusinesses}
       />
+
+      {openCorrectionCount > 0 ? (
+        <CorrectionsAttentionCard openCount={openCorrectionCount} />
+      ) : null}
 
       <ControlCenter
         submissions={allSubmissions}
@@ -2557,6 +2562,44 @@ function EmptyState({ filter }: { filter: SubmissionFilterValue }) {
   );
 }
 
+function isOpenCorrectionReport(correction: BusinessCorrectionRow): boolean {
+  return correction.status !== "resolved" && correction.status !== "rejected";
+}
+
+function countOpenCorrections(
+  corrections: ReadonlyArray<BusinessCorrectionRow>
+): number {
+  return corrections.filter(isOpenCorrectionReport).length;
+}
+
+function CorrectionsAttentionCard({ openCount }: { openCount: number }) {
+  return (
+    <section className="rounded-2xl border border-[rgba(251,191,36,0.5)] bg-[rgba(251,191,36,0.1)] p-4 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-[#FBBF24]">
+            יש דיווחי תיקון שמחכים לבדיקה
+          </p>
+          <p className="text-xs leading-6 text-[#EEF0FF]">
+            דיווחים לא משנים כרטיסים אוטומטית — יש לבדוק ידנית לפני עדכון עסק.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-[rgba(251,191,36,0.45)] bg-[rgba(251,191,36,0.14)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
+            {openCount} פתוחים
+          </span>
+          <a
+            href="#admin-corrections-inbox"
+            className="rounded-xl border border-[rgba(251,191,36,0.55)] bg-[#FBBF24] px-4 py-2 text-sm font-semibold text-[#0D0E1A] transition hover:bg-[#FCD34D] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          >
+            מעבר לתיקוני כרטיסים
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function CorrectionsInbox({
   corrections,
   businessById,
@@ -2568,20 +2611,24 @@ function CorrectionsInbox({
   businessBySlug: ReadonlyMap<string, BusinessRow>;
   token: string;
 }) {
-  const openCount = corrections.filter(
-    (correction) => correction.status !== "resolved" && correction.status !== "rejected"
-  ).length;
+  const openCount = countOpenCorrections(corrections);
   const needsReviewCount = corrections.filter(
     (correction) => correction.status === "open"
   ).length;
   const resolvedCount = corrections.filter(
     (correction) => correction.status === "resolved"
   ).length;
+  const hasOpenReports = openCount > 0;
 
   return (
     <section
+      id="admin-corrections-inbox"
       aria-labelledby="corrections-inbox-title"
-      className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-5"
+      className={`scroll-mt-6 space-y-4 rounded-2xl border p-4 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-5 ${
+        hasOpenReports
+          ? "border-[rgba(251,191,36,0.45)] bg-[rgba(251,191,36,0.08)]"
+          : "border-[rgba(99,108,200,0.18)] bg-[#161728]"
+      }`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
@@ -2592,6 +2639,11 @@ function CorrectionsInbox({
           >
             דיווחים מהציבור לבדיקה ידנית
           </h2>
+          {hasOpenReports ? (
+            <span className="inline-flex rounded-full border border-[rgba(251,191,36,0.45)] bg-[rgba(251,191,36,0.14)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
+              {openCount} פתוחים
+            </span>
+          ) : null}
           <p className="max-w-2xl text-sm leading-7 text-[#9DA3C8]">
             דיווחים לא משנים כרטיסים אוטומטית. יש לבדוק ידנית לפני עדכון עסק.
           </p>

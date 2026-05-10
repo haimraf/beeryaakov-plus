@@ -6,6 +6,7 @@ import {
   updateCorrectionFromForm,
   type UpdateCorrectionResult,
 } from "@/app/admin/submissions/actions";
+import AdminReturnToInput from "@/components/admin/admin-return-to-input";
 
 const STATUS_OPTIONS = [
   { value: "open", label: "צריך בדיקה" },
@@ -63,6 +64,7 @@ export default function CorrectionManagementForm({
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="correction_id" value={correctionId} />
+      <AdminReturnToInput />
 
       <div className="grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
         <label className="block space-y-1">
