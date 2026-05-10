@@ -6,6 +6,7 @@ import {
   updateBusinessFromForm,
   type UpdateBusinessResult,
 } from "@/app/admin/submissions/actions";
+import AdminReturnToInput from "@/components/admin/admin-return-to-input";
 import StructuredHoursEditor from "@/components/admin/hours-editor";
 import type { BusinessRow } from "@/lib/businesses";
 import {
@@ -59,6 +60,7 @@ export default function BusinessEditForm({ business, token }: Props) {
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="business_id" value={business.id} />
+      <AdminReturnToInput />
 
       <Field
         label="שם העסק"

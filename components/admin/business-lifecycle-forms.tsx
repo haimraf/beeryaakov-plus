@@ -12,6 +12,7 @@ import {
   type RestoreBusinessResult,
   type UnpublishBusinessResult,
 } from "@/app/admin/submissions/actions";
+import AdminReturnToInput from "@/components/admin/admin-return-to-input";
 
 type CommonProps = {
   businessId: string;
@@ -182,6 +183,7 @@ function AdminActionForm({
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="business_id" value={businessId} />
+      <AdminReturnToInput />
       <div className="flex flex-wrap items-center gap-2">{children}</div>
       <details className="group text-xs leading-6 text-[#9DA3C8]">
         <summary className="cursor-pointer list-none font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]">

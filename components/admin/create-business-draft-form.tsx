@@ -6,6 +6,7 @@ import {
   createBusinessDraftFromSubmissionFromForm,
   type CreateBusinessDraftResult,
 } from "@/app/admin/submissions/actions";
+import AdminReturnToInput from "@/components/admin/admin-return-to-input";
 
 const FAILURE_LABEL: Record<
   Extract<CreateBusinessDraftResult, { ok: false }>["reason"],
@@ -37,6 +38,7 @@ export default function CreateBusinessDraftForm({ submissionId, token }: Props) 
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="submission_id" value={submissionId} />
+      <AdminReturnToInput />
 
       <div className="space-y-1">
         <p className="text-xs font-semibold text-[#EEF0FF]">

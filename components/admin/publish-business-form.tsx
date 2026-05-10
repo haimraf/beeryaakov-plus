@@ -6,6 +6,7 @@ import {
   publishBusinessFromForm,
   type PublishBusinessResult,
 } from "@/app/admin/submissions/actions";
+import AdminReturnToInput from "@/components/admin/admin-return-to-input";
 
 const FAILURE_LABEL: Record<
   Extract<PublishBusinessResult, { ok: false }>["reason"],
@@ -37,6 +38,7 @@ export default function PublishBusinessForm({ businessId, token, ready }: Props)
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="business_id" value={businessId} />
+      <AdminReturnToInput />
 
       <div className="space-y-1">
         <p className="text-xs font-semibold text-[#EEF0FF]">פרסם עסק באתר</p>
