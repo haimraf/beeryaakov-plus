@@ -1,6 +1,9 @@
 "use server";
 
+import { headers } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
+
+import { enforcePublicCooldown } from "@/lib/public-rate-limit";
 
 export type MistakeType =
   | "phone"
@@ -29,7 +32,7 @@ function isAllowedMistakeType(value: string): value is MistakeType {
 
 export type SubmitCorrectionResult =
   | { ok: true }
-  | { ok: false; reason: "invalid" | "config" | "db" };
+  | { ok: false; reason: "invalid" | "config" | "db" | "throttled" };
 
 const DETAILS_MAX_LEN = 1000;
 const CONTACT_MAX_LEN = 200;
@@ -47,6 +50,16 @@ export async function submitBusinessCorrection(
   _prev: SubmitCorrectionResult | null,
   formData: FormData
 ): Promise<SubmitCorrectionResult> {
+  const requestHeaders = await headers();
+  const rateLimit = enforcePublicCooldown({
+    scope: "public_correction",
+    headers: requestHeaders,
+  });
+
+  if (!rateLimit.allowed) {
+    return { ok: false, reason: "throttled" };
+  }
+
   const slug = String(formData.get("business_slug") ?? "").trim();
   const businessIdRaw = String(formData.get("business_id") ?? "").trim();
   const businessId = businessIdRaw.length > 0 ? businessIdRaw : null;
