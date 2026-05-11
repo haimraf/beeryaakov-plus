@@ -28,18 +28,23 @@ export type LaunchEventInput = {
   metadata?: Record<string, string | number | boolean | null>;
 };
 
-export function trackLaunchEvent(input: LaunchEventInput): void {
-  const supabase = getBrowserSupabaseClient();
-  if (!supabase) {
-    return;
-  }
+type LaunchEventPayload = {
+  event_name: LaunchEventName;
+  business_id: string | null;
+  business_slug: string | null;
+  category: string | null;
+  source: "public_site";
+  ref: string | null;
+  metadata: Record<string, string | number | boolean | null>;
+};
 
+export function trackLaunchEvent(input: LaunchEventInput): void {
   const ref =
     typeof window === "undefined"
       ? null
       : new URLSearchParams(window.location.search).get("ref");
 
-  const payload = {
+  const payload: LaunchEventPayload = {
     event_name: input.eventName,
     business_id: input.businessId ?? null,
     business_slug: input.businessSlug ?? null,
@@ -53,6 +58,15 @@ export function trackLaunchEvent(input: LaunchEventInput): void {
   };
 
   const send = async () => {
+    if (await sendLaunchEventWithKeepalive(payload)) {
+      return;
+    }
+
+    const supabase = getBrowserSupabaseClient();
+    if (!supabase) {
+      return;
+    }
+
     try {
       const { error } = await supabase.from("launch_events").insert([payload]);
       if (error && process.env.NODE_ENV === "development") {
@@ -66,4 +80,48 @@ export function trackLaunchEvent(input: LaunchEventInput): void {
   };
 
   void send();
+}
+
+function cleanSupabaseUrl(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const match = raw.match(/https:\/\/[a-zA-Z0-9-]+\.supabase\.co/);
+  const candidate = match?.[0] ?? raw.trim();
+  return candidate.length > 0 ? candidate : null;
+}
+
+async function sendLaunchEventWithKeepalive(
+  payload: LaunchEventPayload
+): Promise<boolean> {
+  if (typeof window === "undefined" || typeof fetch !== "function") {
+    return false;
+  }
+
+  const url = cleanSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!url || !anonKey) {
+    return false;
+  }
+
+  try {
+    const response = await fetch(`${url}/rest/v1/launch_events`, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok && process.env.NODE_ENV === "development") {
+      console.warn("Launch event keepalive insert was not saved:", response.status);
+    }
+    return response.ok;
+  } catch (error) {
+    if (process.env.NODE_ENV === "development") {
+      console.warn("Launch event keepalive insert failed:", error);
+    }
+    return false;
+  }
 }
