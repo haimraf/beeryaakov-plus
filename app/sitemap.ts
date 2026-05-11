@@ -5,6 +5,9 @@ import { getVisibleCategories } from "@/lib/categories";
 
 const SITE_URL = "https://beeryaakovplus.co.il";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const businesses = await fetchPublishedBusinesses();
