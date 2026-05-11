@@ -664,8 +664,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 </h2>
               </div>
               <Link
-                href={`/category/${knownCategory ? knownCategory.slug : encodeURIComponent(business.category)
-                  }`}
+                href={knownCategory ? `/category/${knownCategory.slug}` : "/businesses"}
                 className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5 text-xs font-bold text-[#9EA8D3] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
               >
                 כל הקטגוריה
