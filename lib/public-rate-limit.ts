@@ -34,18 +34,31 @@ function normalizeHeaderValue(value: string | null): string {
 }
 
 function getClientIpSignal(headers: Headers): string {
-  const xForwardedFor = normalizeHeaderValue(headers.get("x-forwarded-for"));
-  if (xForwardedFor.length > 0) {
-    return xForwardedFor.split(",")[0]?.trim() ?? "";
+  // Prefer platform-provided client IP headers in this order.
+  // `x-vercel-forwarded-for` is preferred on Vercel deployments.
+  const xVercelForwardedFor = normalizeHeaderValue(headers.get("x-vercel-forwarded-for"));
+  if (xVercelForwardedFor.length > 0) {
+    return xVercelForwardedFor.split(",")[0]?.trim() ?? "";
   }
+
+  // Common trusted proxy/client-ip header.
   const xRealIp = normalizeHeaderValue(headers.get("x-real-ip"));
   if (xRealIp.length > 0) {
     return xRealIp;
   }
+
+  // Cloudflare client-ip header (if app is behind Cloudflare).
   const cfConnectingIp = normalizeHeaderValue(headers.get("cf-connecting-ip"));
   if (cfConnectingIp.length > 0) {
     return cfConnectingIp;
   }
+
+  // Fallback only: x-forwarded-for may be spoofable depending on proxy setup.
+  const xForwardedFor = normalizeHeaderValue(headers.get("x-forwarded-for"));
+  if (xForwardedFor.length > 0) {
+    return xForwardedFor.split(",")[0]?.trim() ?? "";
+  }
+
   return "unknown-ip";
 }
 

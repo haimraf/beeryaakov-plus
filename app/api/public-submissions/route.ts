@@ -112,8 +112,10 @@ export async function POST(request: Request) {
     website_url: isBusinessSubmission ? normalizeUrl(websiteUrlRaw) : null,
     social_url: isBusinessSubmission ? normalizeUrl(socialUrlRaw) : null,
     service_area_type: isBusinessSubmission ? effectiveServiceAreaType : null,
-    service_mode: isBusinessSubmission || serviceMode ? serviceMode || null : null,
-    service_area_note: isBusinessSubmission ? toNullableText((body as Record<string, unknown>).service_area_note) : null,
+    service_mode: isBusinessSubmission ? serviceMode : null,
+    service_area_note: isBusinessSubmission
+      ? toNullableText((body as Record<string, unknown>).service_area_note)
+      : null,
   };
 
   if (!submission.submitter_name || !submission.request_details) {
