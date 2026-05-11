@@ -490,9 +490,11 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     </p>
                   ) : null}
 
-                  <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
-                    {availabilityDisclaimer}
-                  </p>
+                  {availabilityDisclaimer ? (
+                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
+                      {availabilityDisclaimer}
+                    </p>
+                  ) : null}
 
                   {benefit ? (
                     <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
@@ -809,9 +811,11 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     </p>
                   ) : null}
 
-                  <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
-                    {availabilityDisclaimer}
-                  </p>
+                  {availabilityDisclaimer ? (
+                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
+                      {availabilityDisclaimer}
+                    </p>
+                  ) : null}
 
                   {benefit ? (
                     <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">

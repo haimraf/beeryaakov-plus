@@ -326,21 +326,32 @@ export function getAvailabilityDisclaimer(
     | "opening_hours_text"
     | "availability_note"
   >
-): string {
+): string | null {
   if (hasAnyStructuredHours(business.opening_hours_structured)) {
     return "השעות מוצגות לפי המידע שנבדק. מומלץ לוודא זמינות מול העסק לפני ההגעה.";
   }
 
+  const mode = normalizeAvailabilityMode(business.availability_mode);
   const hoursText = business.opening_hours_text?.trim() ?? "";
   const availabilityNote = business.availability_note?.trim() ?? "";
-  const hasAvailabilityText =
-    hoursText.length > 0 || availabilityNote.length > 0;
 
-  if (!hasAvailabilityText) {
+  if (availabilityNote.length > 0) {
+    return null;
+  }
+
+  if (mode === "by_appointment" || hoursText.includes("בתיאום")) {
+    return "הזמינות מוצגת לפי המידע שנבדק. מומלץ לתאם מראש מול העסק.";
+  }
+
+  if (mode === "flexible") {
+    return "הזמינות משתנה. מומלץ לוודא זמינות מול העסק מראש.";
+  }
+
+  if (hoursText.length === 0) {
     return "לא פורסמו שעות פעילות. מומלץ ליצור קשר עם העסק לפני ההגעה.";
   }
 
-  return "הזמינות מוצגת לפי המידע שנמסר. מומלץ לתאם מראש מול העסק.";
+  return "הזמינות מוצגת לפי המידע שנבדק. מומלץ לוודא מול העסק לפני הגעה.";
 }
 
 export function normalizeAvailabilityMode(value: unknown): AvailabilityMode {
