@@ -77,9 +77,9 @@ export type BusinessSubmissionFormState = {
   suggested_category: SubmissionCategory | "";
   custom_category: string;
   consent_given: boolean;
-  // Step 1.11: optional business details. Only filled by business submitters.
-  // Resident submissions keep all of these as empty strings and they are sent
-  // as NULL when the form is submitted.
+  // Step 1.11: optional business details. Business submitters can provide
+  // official details; residents can provide only what they happen to know so
+  // admins have less manual lookup work before verification.
   business_address: string;
   neighborhood: string;
   public_phone: string;

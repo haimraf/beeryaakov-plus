@@ -670,6 +670,10 @@ function buildSubmissionSearchKey(submission: SubmissionRow): string {
     submission.request_details,
     submission.neighborhood,
     submission.business_address,
+    submission.public_phone,
+    submission.public_whatsapp,
+    submission.website_url,
+    submission.social_url,
   ]
     .filter((value): value is string => Boolean(value && value.trim()))
     .join(" ")
@@ -3069,6 +3073,18 @@ function SubmissionCard({
 }) {
   const statusKey = submission.status as SubmissionStatus;
   const submitterKey = submission.submitter_type as SubmitterType;
+  const isResidentRecommendation = submission.submitter_type === "resident";
+  const hasKnownBusinessDetails =
+    Boolean(submission.suggested_business_name?.trim()) ||
+    Boolean(submission.business_address?.trim()) ||
+    Boolean(submission.public_phone?.trim()) ||
+    Boolean(submission.public_whatsapp?.trim()) ||
+    Boolean(submission.website_url?.trim()) ||
+    Boolean(submission.social_url?.trim()) ||
+    Boolean(submission.opening_hours_text?.trim()) ||
+    Boolean(submission.service_area_note?.trim()) ||
+    Boolean(submission.service_area_type?.trim()) ||
+    Boolean(submission.service_mode?.trim());
 
   const statusLabel = STATUS_LABEL[statusKey] ?? submission.status;
   const statusBadge = STATUS_BADGE[statusKey] ?? STATUS_BADGE.pending;
@@ -3089,7 +3105,11 @@ function SubmissionCard({
             ? "בארכיון"
             : business.status;
   const cardContextLabel =
-    business?.status === "published" ? "עסק שפורסם" : "כרטיס לטיפול";
+    business?.status === "published"
+      ? "עסק שפורסם"
+      : isResidentRecommendation
+        ? "המלצת תושב/ת לבדיקה"
+        : "כרטיס לטיפול";
   const adminNotes = getSubmissionAdminNotes(submission);
 
   return (
@@ -3104,6 +3124,11 @@ function SubmissionCard({
           <span className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1 text-xs font-medium text-[#9DA3C8]">
             {submitterLabel}
           </span>
+          {isResidentRecommendation ? (
+            <span className="rounded-full border border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.1)] px-3 py-1 text-xs font-medium text-[#FBBF24]">
+              לא פנייה רשמית של בעל העסק
+            </span>
+          ) : null}
         </div>
         <time
           className="text-xs text-[#5B6080]"
@@ -3124,7 +3149,9 @@ function SubmissionCard({
             </h2>
             <p className="text-sm leading-7 text-[#9DA3C8]">
               {submission.suggested_category?.trim() || business?.category || "ללא קטגוריה"} ·{" "}
-              {submission.contact_info}
+              {isResidentRecommendation
+                ? `ממליץ/ה: ${submission.submitter_name}`
+                : `איש קשר: ${submission.submitter_name}`}
             </p>
           </div>
           <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
@@ -3141,17 +3168,20 @@ function SubmissionCard({
           פרטי הפנייה המקורית
         </summary>
         <dl className="space-y-2 border-t border-[rgba(99,108,200,0.18)] p-3 text-sm leading-7">
-          <Field label="שם" value={submission.submitter_name} />
-          <Field label="פרטי קשר" value={submission.contact_info} />
+          <Field label="שם ממלא/ת הטופס" value={submission.submitter_name} />
+          <Field label="פרטי קשר למעקב BY+" value={submission.contact_info} />
           <Field
             label="פירוט / המלצה"
             value={submission.request_details}
             multiline
           />
-          <Field
-            label="איך השירות ניתן"
-            value={formatSubmissionServiceMode(submission.service_mode)}
-          />
+          {submission.submitter_type === "business" ||
+          Boolean(submission.service_mode?.trim()) ? (
+            <Field
+              label="איך השירות ניתן"
+              value={formatSubmissionServiceMode(submission.service_mode)}
+            />
+          ) : null}
           <Field
             label="שם עסק מוצע"
             value={submission.suggested_business_name}
@@ -3174,51 +3204,96 @@ function SubmissionCard({
         </section>
       ) : null}
 
-      {submission.submitter_type === "business" ? (
+      {submission.submitter_type === "business" || hasKnownBusinessDetails ? (
         <details
-          aria-label="פרטי עסק (אופציונלי)"
+          aria-label={
+            isResidentRecommendation
+              ? "פרטי עסק שידועים מהמלצת תושב/ת"
+              : "פרטי עסק (אופציונלי)"
+          }
           className="group rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220]"
         >
           <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
             <span className="mr-1 inline-block transition-transform group-open:rotate-90">
               ▸
             </span>
-            פרטי עסק (אופציונלי)
+            {isResidentRecommendation
+              ? "פרטי העסק שידועים מההמלצה"
+              : "פרטי עסק (אופציונלי)"}
           </summary>
           <dl className="space-y-2 border-t border-[rgba(99,108,200,0.18)] p-3 text-sm leading-7">
             <div className="rounded-xl border border-[rgba(79,111,232,0.22)] bg-[rgba(79,111,232,0.08)] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
-              מידע שנשלח בטופס — לא מוצג לציבור עד אישור.
+              {isResidentRecommendation
+                ? "מידע שנשלח על ידי תושב/ת לצורך בדיקה ידנית. לא לפרסם לפני אימות מול העסק."
+                : "מידע שנשלח בטופס — לא מוצג לציבור עד אישור."}
             </div>
+            {submission.submitter_type === "business" ? (
+              <>
+                <Field
+                  label="סוג מיקום / שירות"
+                  value={formatSubmissionServiceAreaType(
+                    submission.service_area_type
+                  )}
+                />
+                <Field
+                  label="איך השירות ניתן"
+                  value={formatSubmissionServiceMode(submission.service_mode)}
+                />
+                <Field
+                  label="הערת שירות לאזור"
+                  value={submission.service_area_note}
+                  multiline
+                />
+              </>
+            ) : null}
             <Field
-              label="סוג מיקום / שירות"
-              value={formatSubmissionServiceAreaType(
-                submission.service_area_type
-              )}
+              label={
+                isResidentRecommendation
+                  ? "שם עסק / בעל מקצוע"
+                  : "שם עסק מוצע"
+              }
+              value={submission.suggested_business_name}
             />
             <Field
-              label="איך השירות ניתן"
-              value={formatSubmissionServiceMode(submission.service_mode)}
+              label={
+                isResidentRecommendation
+                  ? "כתובת / אזור שירות ידוע"
+                  : "כתובת"
+              }
+              value={submission.business_address}
             />
-            <Field
-              label="הערת שירות לאזור"
-              value={submission.service_area_note}
-              multiline
-            />
-            <Field label="כתובת" value={submission.business_address} />
             <Field label="אזור / שכונה" value={submission.neighborhood} />
-            <Field label="טלפון לפרסום" value={submission.public_phone} />
-            <Field label="וואטסאפ לפרסום" value={submission.public_whatsapp} />
             <Field
-              label="שעות פעילות"
-              value={submission.opening_hours_text}
-              multiline
+              label={
+                isResidentRecommendation
+                  ? "טלפון / וואטסאפ ידוע"
+                  : "טלפון לפרסום"
+              }
+              value={submission.public_phone}
             />
-            <Field label="אתר אינטרנט" value={submission.website_url} link />
+            {submission.submitter_type === "business" ? (
+              <>
+                <Field label="וואטסאפ לפרסום" value={submission.public_whatsapp} />
+                <Field
+                  label="שעות פעילות"
+                  value={submission.opening_hours_text}
+                  multiline
+                />
+              </>
+            ) : null}
             <Field
-              label="פייסבוק / אינסטגרם"
-              value={submission.social_url}
+              label={isResidentRecommendation ? "קישור שנשלח" : "אתר אינטרנט"}
+              value={submission.website_url}
               link
             />
+            {submission.submitter_type === "business" ||
+            Boolean(submission.social_url?.trim()) ? (
+              <Field
+                label="פייסבוק / אינסטגרם"
+                value={submission.social_url}
+                link
+              />
+            ) : null}
           </dl>
         </details>
       ) : null}
