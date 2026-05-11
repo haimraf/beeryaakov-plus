@@ -9,6 +9,7 @@ import {
   RestoreBusinessForm,
   UnpublishBusinessForm,
 } from "@/components/admin/business-lifecycle-forms";
+import AdminAnalyticsRefresh from "@/components/admin/admin-analytics-refresh";
 import CreateBusinessDraftForm from "@/components/admin/create-business-draft-form";
 import DeleteSubmissionForm from "@/components/admin/delete-submission-form";
 import LiveSubmissionsList, {
@@ -314,6 +315,7 @@ export default async function AdminSubmissionsPage({
   const queryParam =
     typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
   const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  const loadedAt = new Date().toISOString();
 
   // טוקן חייב להיות מוגדר בסביבה ולהתאים בדיוק לערך שנשלח. אחרת — אין גישה,
   // לא טוענים נתונים, ולא חושפים אם הסיבה היא טוקן חסר/חסום או הגדרה חסרה.
@@ -483,6 +485,7 @@ export default async function AdminSubmissionsPage({
         launchEvents={launchEvents}
         searchEvents={searchEvents}
         demandGroups={demandGroups}
+        loadedAt={loadedAt}
       />
 
       <CorrectionsInbox
@@ -573,12 +576,14 @@ function ControlCenter({
   launchEvents,
   searchEvents,
   demandGroups,
+  loadedAt,
 }: {
   submissions: SubmissionRow[];
   businesses: BusinessRow[];
   launchEvents: LaunchEventRow[];
   searchEvents: SearchEventRow[];
   demandGroups: DemandGroup[];
+  loadedAt: string;
 }) {
   const recentSubmissions = submissions.slice(0, 5);
   const draftRows = businesses.filter((business) => business.status === "draft");
@@ -634,11 +639,14 @@ function ControlCenter({
 
   return (
     <section aria-labelledby="control-center-title" className="mb-6 space-y-4">
-      <div className="space-y-1">
-        <p className="text-sm font-semibold text-[#4F6FE8]">מרכז שליטה</p>
-        <h2 id="control-center-title" className="text-2xl font-semibold text-[#EEF0FF]">
-          מה קרה, מה חסר, ולמי לפנות עכשיו
-        </h2>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-[#4F6FE8]">מרכז שליטה</p>
+          <h2 id="control-center-title" className="text-2xl font-semibold text-[#EEF0FF]">
+            מה קרה, מה חסר, ולמי לפנות עכשיו
+          </h2>
+        </div>
+        <AdminAnalyticsRefresh loadedAt={loadedAt} />
       </div>
 
       <section
@@ -1942,17 +1950,22 @@ function TrafficSourcesList({ events }: { events: ReadonlyArray<LaunchEventRow> 
   }
 
   return (
-    <ul className="space-y-2">
-      {sources.slice(0, 8).map((source) => (
-        <li
-          key={source.label}
-          className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs"
-        >
-          <span className="font-semibold text-[#EEF0FF]">{source.label}</span>
-          <span className="text-[#9DA3C8]">{source.count}</span>
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-2">
+      <p className="text-xs leading-6 text-[#9DA3C8]">
+        מקורות הגעה מציגים מאיפה נכנסו לאתר, לא לחיצות על כפתורי שיתוף.
+      </p>
+      <ul className="space-y-2">
+        {sources.slice(0, 8).map((source) => (
+          <li
+            key={source.label}
+            className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs"
+          >
+            <span className="font-semibold text-[#EEF0FF]">{source.label}</span>
+            <span className="text-[#9DA3C8]">{source.count}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
