@@ -24,6 +24,7 @@ import {
     normalizeNeighborhood,
 } from "@/lib/neighborhoods";
 import type { BusinessRow } from "@/lib/businesses";
+import { FACEBOOK_PAGE_URL } from "@/lib/social-links";
 
 type Props = {
     publishedBusinesses: BusinessRow[];
@@ -417,6 +418,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 </option>
                             ))}
                         </select>
+                        <p className="text-xs leading-6 text-[#9DA3C8]">
+                            לא בטוחים? בחרו את הקרוב ביותר. לדוגמה: מתנפחים וימי הולדת תחת ‘אירועים ופנאי’, בייביסיטר תחת ‘משפחה וילדים’.
+                        </p>
                     </div>
 
                     {isOtherCategorySelected ? (
@@ -866,7 +870,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     ) : null}
                 </form>
             ) : (
-                <div className="space-y-3 py-6 text-center">
+                <div className="space-y-4 py-6 text-center">
                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#2DD4BF] bg-[rgba(45,212,191,0.12)] text-3xl text-[#2DD4BF]">
                         ✓
                     </div>
@@ -879,6 +883,30 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     <p className="mx-auto max-w-md text-xs leading-6 text-[#9DA3C8]">
                         הפרטים לא יפורסמו באתר לפני בדיקה ואישור.
                     </p>
+                    <div className="mx-auto w-full max-w-md rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#111220] p-4 text-right shadow-[0_12px_28px_rgba(0,0,0,0.22)]">
+                        <p className="text-sm font-semibold text-[#EEF0FF]">
+                            רוצים לעקוב אחרי עסקים ועדכונים מקומיים?
+                        </p>
+                        <p className="mt-2 text-xs leading-6 text-[#9DA3C8]">
+                            עקבו אחרי באר יעקב פלוס בפייסבוק וקבלו עדכונים על עסקים חדשים, כרטיסים שעלו לאתר ודברים שימושיים בעיר.
+                        </p>
+                        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                            <a
+                                href={FACEBOOK_PAGE_URL}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[rgba(79,111,232,0.45)] bg-[rgba(79,111,232,0.16)] px-4 py-2 text-xs font-black text-[#EEF0FF] transition hover:-translate-y-0.5 hover:bg-[rgba(79,111,232,0.26)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            >
+                                עקבו אחרי BY+ בפייסבוק
+                            </a>
+                            <a
+                                href="/businesses"
+                                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[rgba(99,108,200,0.26)] bg-[#161728] px-4 py-2 text-xs font-semibold text-[#C3C8E8] transition hover:-translate-y-0.5 hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            >
+                                חזרה למדריך
+                            </a>
+                        </div>
+                    </div>
                 </div>
             )}
         </section>

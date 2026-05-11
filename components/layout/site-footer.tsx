@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { FACEBOOK_PAGE_URL } from "@/lib/social-links";
+
 const LOGO_SRC = "/logo.png";
-const FACEBOOK_URL = "https://www.facebook.com/BeerYaakovPlus/";
 const CONTACT_WHATSAPP_URL = `https://wa.me/972505863776?text=${encodeURIComponent(
   "היי, קראתי את ההסבר באתר BY+ ויש לי שאלה נקודתית לגבי:"
 )}`;
@@ -105,7 +106,7 @@ export default function SiteFooter() {
                 </Link>
 
                 <a
-                  href={FACEBOOK_URL}
+                  href={FACEBOOK_PAGE_URL}
                   target="_blank"
                   rel="noreferrer noopener"
                   aria-label="עמוד הפייסבוק של באר יעקב פלוס"
