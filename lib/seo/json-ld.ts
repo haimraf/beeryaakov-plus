@@ -4,6 +4,7 @@ import {
   type StructuredOpeningHours,
 } from "@/lib/availability";
 import { getBusinessShortName, type BusinessRow } from "@/lib/businesses";
+import { getCategoryByName } from "@/lib/categories";
 import { getNeighborhoodCentroid } from "@/lib/neighborhoods";
 import { SITE_URL, buildBusinessUrl } from "@/lib/share-links";
 
@@ -272,8 +273,16 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
       answer: business.opening_hours_text.trim(),
     });
   } else if (business.availability_mode === "by_appointment") {
+    const isEventsCategory =
+      getCategoryByName(business.category)?.slug === "events-leisure";
+    const isServiceBusiness = business.service_area_type === "serves_beer_yaakov";
+    const question = isEventsCategory
+      ? `איך מתאמים אירוע עם ${shortName}?`
+      : isServiceBusiness
+        ? `איך מזמינים שירות מ${shortName}?`
+        : `איך קובעים תור ב${shortName}?`;
     entries.push({
-      question: `איך קובעים תור ב${shortName}?`,
+      question,
       answer: `${shortName} עובד בתיאום מראש. ניתן לתאם בערוצי הקשר שמופיעים בכרטיס.`,
     });
   }
