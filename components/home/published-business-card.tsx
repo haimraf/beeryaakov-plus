@@ -221,9 +221,11 @@ export default function PublishedBusinessCard({ business, featured = false, sour
             שירות לתושבים: {serviceModeText}
           </p>
         ) : null}
-        <p className="text-xs leading-5 text-[#5B6080]">
-          {availabilityDisclaimer}
-        </p>
+        {availabilityDisclaimer ? (
+          <p className="text-xs leading-5 text-[#5B6080]">
+            {availabilityDisclaimer}
+          </p>
+        ) : null}
         {shouldShowAvailabilityNote ? (
           <p className="rounded-xl border border-[rgba(99,108,200,0.24)] bg-[rgba(17,18,32,0.7)] px-3 py-2 text-xs leading-5 text-[#9DA3C8]">
             {availabilityNote}
