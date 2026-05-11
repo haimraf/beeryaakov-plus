@@ -33,6 +33,7 @@ const FAILURE_LABEL: Record<
   invalid: "ערכים חסרים. בחרו סוג טעות וודאו שהפרטים בגבולות.",
   config: "חסר חיבור לשרת — נסו שוב מאוחר יותר.",
   db: "השליחה נכשלה. נסו שוב בעוד רגע.",
+  throttled: "קיבלנו יותר מדי ניסיונות בזמן קצר. נסו שוב בעוד כמה דקות.",
 };
 
 export default function ReportMistakeForm({

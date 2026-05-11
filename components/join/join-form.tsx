@@ -2,7 +2,6 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
-import { getBrowserSupabaseClient } from "@/lib/supabase-browser";
 import {
     buildSubmissionSuccessMessage,
     hasEnoughDigits,
@@ -13,7 +12,6 @@ import {
     submissionCategories,
     submissionServiceModeOptions,
     type BusinessSubmissionFormState,
-    type BusinessSubmissionInsert,
     type SubmissionServiceAreaType,
     type SubmissionServiceMode,
 } from "@/lib/submissions";
@@ -192,22 +190,32 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                 return;
             }
 
-            const supabase = getBrowserSupabaseClient();
+            const response = await fetch("/api/public-submissions", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    ...formData,
+                    suggested_category: selectedCategory || null,
+                    website_url: normalizeUrl(formData.website_url),
+                    social_url: normalizeUrl(formData.social_url),
+                    neighborhood: normalizeNeighborhood(formData.neighborhood),
+                    homepage_url: honeypot,
+                }),
+            });
 
-            if (!supabase) {
-                throw new Error("Missing Supabase public configuration.");
+            const payload = (await response.json().catch(() => null)) as
+                | { ok?: boolean; reason?: string; message?: string }
+                | null;
+
+            if (!response.ok || !payload?.ok) {
+                if (payload?.reason === "throttled" && payload.message) {
+                    setNotice(payload.message);
+                    return;
+                }
+                throw new Error("Submission failed");
             }
 
-            const nullableText = (value: string): string | null => {
-                const trimmed = value.trim();
-                return trimmed.length > 0 ? trimmed : null;
-            };
-            const effectiveServiceAreaType =
-                isBusinessSubmission && formData.service_mode === "nearby_location"
-                    ? "serves_beer_yaakov"
-                    : formData.service_area_type;
-
-            const submission: BusinessSubmissionInsert = {
+            const successPayload = {
                 submitter_type: formData.submitter_type,
                 submitter_name: formData.submitter_name.trim(),
                 contact_info: formData.contact_info.trim(),
@@ -216,47 +224,35 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     ? formData.suggested_business_name.trim() || null
                     : null,
                 suggested_category: selectedCategory || null,
-                city: "באר יעקב",
-                status: "pending",
-                source: "homepage",
+                city: "באר יעקב" as const,
+                status: "pending" as const,
+                source: "homepage" as const,
                 consent_given: formData.consent_given,
-
-                business_address: isBusinessSubmission
-                    ? nullableText(formData.business_address)
-                    : null,
+                business_address: isBusinessSubmission ? formData.business_address.trim() || null : null,
                 neighborhood: isBusinessSubmission
                     ? normalizeNeighborhood(formData.neighborhood)
                     : null,
-                public_phone: isBusinessSubmission
-                    ? nullableText(formData.public_phone)
-                    : null,
+                public_phone: isBusinessSubmission ? formData.public_phone.trim() || null : null,
                 public_whatsapp: isBusinessSubmission
-                    ? nullableText(formData.public_whatsapp)
+                    ? formData.public_whatsapp.trim() || null
                     : null,
                 opening_hours_text: isBusinessSubmission
-                    ? nullableText(formData.opening_hours_text)
+                    ? formData.opening_hours_text.trim() || null
                     : null,
                 website_url: isBusinessSubmission ? normalizeUrl(formData.website_url) : null,
                 social_url: isBusinessSubmission ? normalizeUrl(formData.social_url) : null,
-                service_area_type: isBusinessSubmission ? effectiveServiceAreaType : null,
-                service_mode:
-                    isBusinessSubmission || formData.service_mode
-                        ? formData.service_mode || null
-                        : null,
+                service_area_type: isBusinessSubmission
+                    ? formData.service_mode === "nearby_location"
+                        ? "serves_beer_yaakov"
+                        : formData.service_area_type
+                    : null,
+                service_mode: formData.service_mode || null,
                 service_area_note: isBusinessSubmission
-                    ? nullableText(formData.service_area_note)
+                    ? formData.service_area_note.trim() || null
                     : null,
             };
 
-            const { error } = await supabase
-                .from("business_submissions")
-                .insert([submission]);
-
-            if (error) {
-                throw error;
-            }
-
-            setSuccessMessage(buildSubmissionSuccessMessage(submission));
+            setSuccessMessage(buildSubmissionSuccessMessage(successPayload));
             setSubmitted(true);
             setFormData(initialBusinessSubmissionFormState);
         } catch (error) {
