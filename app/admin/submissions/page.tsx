@@ -60,6 +60,7 @@ type SearchParams = {
   token?: string | string[];
   status?: string | string[];
   q?: string | string[];
+  range?: string | string[];
 };
 
 type SubmitterType = "resident" | "business";
@@ -85,6 +86,21 @@ const SUBMISSION_FILTER_LABEL: Record<SubmissionFilterValue, string> = {
   approved: "אושרו",
   rejected: "נדחו",
 };
+
+const ANALYTICS_RANGE_VALUES = ["7d", "30d", "all"] as const;
+type AnalyticsRangeValue = (typeof ANALYTICS_RANGE_VALUES)[number];
+
+const DEFAULT_ANALYTICS_RANGE: AnalyticsRangeValue = "7d";
+
+const ANALYTICS_RANGE_LABEL: Record<AnalyticsRangeValue, string> = {
+  "7d": "7 ימים",
+  "30d": "30 ימים",
+  all: "הכל",
+};
+
+function isAnalyticsRangeValue(value: string): value is AnalyticsRangeValue {
+  return (ANALYTICS_RANGE_VALUES as readonly string[]).includes(value);
+}
 
 type SubmissionRow = {
   id: string;
@@ -234,6 +250,14 @@ type StaleReviewRow = {
   daysSince: number | null;
 };
 
+type DashboardActionItem = {
+  label: string;
+  count: number;
+  description: string;
+  href: string;
+  tone: "amber" | "indigo" | "teal" | "rose";
+};
+
 const SUBMITTER_TYPE_LABEL: Record<SubmitterType, string> = {
   resident: "תושב/ת",
   business: "בעל/ת עסק",
@@ -299,6 +323,71 @@ function formatDate(iso: string): string {
   }
 }
 
+function getAnalyticsRangeStartIso(range: AnalyticsRangeValue): string | null {
+  if (range === "all") {
+    return null;
+  }
+
+  const days = range === "30d" ? 30 : 7;
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+}
+
+function buildAdminHref({
+  token,
+  statusFilter,
+  query,
+  analyticsRange,
+}: {
+  token: string;
+  statusFilter: SubmissionFilterValue;
+  query: string;
+  analyticsRange: AnalyticsRangeValue;
+}): string {
+  const params = new URLSearchParams();
+  params.set("token", token);
+  params.set("range", analyticsRange);
+  if (statusFilter !== "all") {
+    params.set("status", statusFilter);
+  }
+  if (query.length > 0) {
+    params.set("q", query);
+  }
+  return `/admin/submissions?${params.toString()}`;
+}
+
+type PagedQuery<T> = {
+  range(
+    from: number,
+    to: number
+  ): PromiseLike<{
+    data: T[] | null;
+    error: { message: string } | null;
+  }>;
+};
+
+async function fetchPagedRows<T>(
+  buildQuery: () => PagedQuery<T>,
+  maxRows = 20000
+): Promise<T[]> {
+  const pageSize = 1000;
+  const rows: T[] = [];
+
+  for (let from = 0; from < maxRows; from += pageSize) {
+    const to = Math.min(from + pageSize - 1, maxRows - 1);
+    const { data, error } = await buildQuery().range(from, to);
+    if (error || !data || data.length === 0) {
+      break;
+    }
+
+    rows.push(...data);
+    if (data.length < pageSize) {
+      break;
+    }
+  }
+
+  return rows;
+}
+
 export default async function AdminSubmissionsPage({
   searchParams,
 }: {
@@ -314,6 +403,12 @@ export default async function AdminSubmissionsPage({
     : "all";
   const queryParam =
     typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
+  const rawRange =
+    typeof params.range === "string" ? params.range.trim() : DEFAULT_ANALYTICS_RANGE;
+  const analyticsRange: AnalyticsRangeValue = isAnalyticsRangeValue(rawRange)
+    ? rawRange
+    : DEFAULT_ANALYTICS_RANGE;
+  const analyticsRangeStartIso = getAnalyticsRangeStartIso(analyticsRange);
   const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
   const loadedAt = new Date().toISOString();
 
@@ -388,23 +483,35 @@ export default async function AdminSubmissionsPage({
     : ((correctionRows ?? []) as BusinessCorrectionRow[]);
   const openCorrectionCount = countOpenCorrections(corrections);
 
-  const { data: launchEventRows } = await supabase
-    .from("launch_events")
-    .select("id,created_at,event_name,business_id,business_slug,category,source,ref,metadata")
-    .order("created_at", { ascending: false })
-    .limit(5000);
-  const launchEvents = ((launchEventRows ?? []) as LaunchEventRow[]).filter(
+  const launchEventRows = await fetchPagedRows<LaunchEventRow>(() => {
+    let query = supabase
+      .from("launch_events")
+      .select(
+        "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
+      )
+      .order("created_at", { ascending: false });
+    if (analyticsRangeStartIso) {
+      query = query.gte("created_at", analyticsRangeStartIso);
+    }
+    return query;
+  });
+  const launchEvents = launchEventRows.filter(
     (event) => typeof event.event_name === "string"
   );
 
-  const { data: searchEventRows } = await supabase
-    .from("search_events")
-    .select(
-      "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
-    )
-    .order("created_at", { ascending: false })
-    .limit(2000);
-  const searchEvents = ((searchEventRows ?? []) as SearchEventRow[]).filter(
+  const searchEventRows = await fetchPagedRows<SearchEventRow>(() => {
+    let query = supabase
+      .from("search_events")
+      .select(
+        "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
+      )
+      .order("created_at", { ascending: false });
+    if (analyticsRangeStartIso) {
+      query = query.gte("created_at", analyticsRangeStartIso);
+    }
+    return query;
+  });
+  const searchEvents = searchEventRows.filter(
     (event) =>
       typeof event.result_count === "number" &&
       (Boolean(event.query?.trim()) || Boolean(event.selected_category?.trim()))
@@ -486,6 +593,11 @@ export default async function AdminSubmissionsPage({
         searchEvents={searchEvents}
         demandGroups={demandGroups}
         loadedAt={loadedAt}
+        analyticsRange={analyticsRange}
+        token={tokenParam}
+        statusFilter={statusFilter}
+        query={queryParam}
+        openCorrectionCount={openCorrectionCount}
       />
 
       <CorrectionsInbox
@@ -501,6 +613,7 @@ export default async function AdminSubmissionsPage({
         token={tokenParam}
         active={statusFilter}
         query={queryParam}
+        analyticsRange={analyticsRange}
       />
 
       {submissions.length === 0 ? (
@@ -524,6 +637,7 @@ export default async function AdminSubmissionsPage({
           );
           const clearParams = new URLSearchParams();
           clearParams.set("token", tokenParam);
+          clearParams.set("range", analyticsRange);
           if (statusFilter !== "all") {
             clearParams.set("status", statusFilter);
           }
@@ -577,6 +691,11 @@ function ControlCenter({
   searchEvents,
   demandGroups,
   loadedAt,
+  analyticsRange,
+  token,
+  statusFilter,
+  query,
+  openCorrectionCount,
 }: {
   submissions: SubmissionRow[];
   businesses: BusinessRow[];
@@ -584,6 +703,11 @@ function ControlCenter({
   searchEvents: SearchEventRow[];
   demandGroups: DemandGroup[];
   loadedAt: string;
+  analyticsRange: AnalyticsRangeValue;
+  token: string;
+  statusFilter: SubmissionFilterValue;
+  query: string;
+  openCorrectionCount: number;
 }) {
   const recentSubmissions = submissions.slice(0, 5);
   const draftRows = businesses.filter((business) => business.status === "draft");
@@ -592,6 +716,9 @@ function ControlCenter({
     (business) => !computeReadiness(business).ready
   );
   const eventTotals = countEvents(launchEvents);
+  const cardViews = eventTotals.business_card_view ?? 0;
+  const detailViews = eventTotals.business_detail_view ?? 0;
+  const totalViews = cardViews + detailViews;
   const topBusinesses = buildTopBusinessActions(launchEvents, businesses);
   const topSearches = buildTopSearches(searchEvents);
   const zeroResultSearches = buildZeroResultSearches(searchEvents);
@@ -602,6 +729,14 @@ function ControlCenter({
     businesses,
     readyDrafts,
     demandGroups,
+  });
+  const actionItems = buildDashboardActionItems({
+    token,
+    analyticsRange,
+    openCorrectionCount,
+    pendingCount: submissions.filter((submission) => submission.status === "pending").length,
+    readyDraftCount: readyDrafts.length,
+    hotDemandCount: demandGroups.filter((group) => group.count >= 3).length,
   });
   const outreachTargets = demandGroups
     .filter((group) => group.count >= 3)
@@ -646,7 +781,15 @@ function ControlCenter({
             מה קרה, מה חסר, ולמי לפנות עכשיו
           </h2>
         </div>
-        <AdminAnalyticsRefresh loadedAt={loadedAt} />
+        <div className="flex flex-wrap items-center gap-3">
+          <AnalyticsRangeTabs
+            active={analyticsRange}
+            token={token}
+            statusFilter={statusFilter}
+            query={query}
+          />
+          <AdminAnalyticsRefresh loadedAt={loadedAt} />
+        </div>
       </div>
 
       <section
@@ -691,6 +834,10 @@ function ControlCenter({
           ))}
         </div>
       </section>
+
+      <DashboardPanel title="מה לעשות עכשיו">
+        <ActionPlanList items={actionItems} />
+      </DashboardPanel>
 
       <div className="grid gap-4 xl:grid-cols-3">
         <DashboardPanel title="נבחרת המייסדים">
@@ -757,7 +904,7 @@ function ControlCenter({
 
         <DashboardPanel title="קליקים ושיתופים">
           <div className="grid grid-cols-2 gap-2 text-xs">
-            <MetricTile label="צפיות כרטיס" value={eventTotals.business_detail_view ?? 0} tone="indigo" />
+            <MetricTile label="צפיות" value={totalViews} tone="indigo" />
             <MetricTile label="וואטסאפ" value={eventTotals.whatsapp_click ?? 0} tone="teal" />
             <MetricTile label="חיוג" value={eventTotals.phone_click ?? 0} tone="muted" />
             <MetricTile
@@ -768,6 +915,9 @@ function ControlCenter({
             <MetricTile label="שיתופים" value={eventTotals.share_business_click ?? 0} tone="indigo" />
             <MetricTile label="לבעלי עסקים" value={eventTotals.send_to_business_owner_click ?? 0} tone="teal" />
           </div>
+          <p className="mt-2 text-xs leading-6 text-[#9DA3C8]">
+            {cardViews} צפיות כרטיס · {detailViews} צפיות עמוד עסק
+          </p>
         </DashboardPanel>
       </div>
 
@@ -938,6 +1088,81 @@ function DashboardPanel({
       <h3 className="mb-3 text-sm font-semibold text-[#EEF0FF]">{title}</h3>
       {children}
     </section>
+  );
+}
+
+function AnalyticsRangeTabs({
+  active,
+  token,
+  statusFilter,
+  query,
+}: {
+  active: AnalyticsRangeValue;
+  token: string;
+  statusFilter: SubmissionFilterValue;
+  query: string;
+}) {
+  const buildHref = (range: AnalyticsRangeValue): string =>
+    buildAdminHref({ token, statusFilter, query, analyticsRange: range });
+
+  return (
+    <nav
+      aria-label="טווח מדדי שימוש"
+      className="flex flex-wrap gap-1 rounded-full border border-[rgba(99,108,200,0.22)] bg-[#111220] p-1"
+    >
+      {ANALYTICS_RANGE_VALUES.map((range) => {
+        const isActive = range === active;
+        return (
+          <a
+            key={range}
+            href={buildHref(range)}
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
+              isActive
+                ? "bg-[#4F6FE8] text-white"
+                : "text-[#9DA3C8] hover:bg-[rgba(99,108,200,0.16)] hover:text-[#EEF0FF]"
+            }`}
+            aria-current={isActive ? "page" : undefined}
+          >
+            {ANALYTICS_RANGE_LABEL[range]}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
+function ActionPlanList({ items }: { items: ReadonlyArray<DashboardActionItem> }) {
+  const toneClasses: Record<DashboardActionItem["tone"], string> = {
+    amber: "border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)] text-[#FBBF24]",
+    indigo: "border-[rgba(79,111,232,0.28)] bg-[rgba(79,111,232,0.08)] text-[#9AA9FF]",
+    teal: "border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.08)] text-[#2DD4BF]",
+    rose: "border-[rgba(239,68,68,0.28)] bg-[rgba(239,68,68,0.08)] text-[#FCA5A5]",
+  };
+
+  return (
+    <ol className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
+      {items.map((item, index) => (
+        <li key={item.label}>
+          <a
+            href={item.href}
+            className={`block h-full rounded-xl border p-3 transition hover:border-[rgba(238,240,255,0.22)] hover:bg-[#1C1E33] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${toneClasses[item.tone]}`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-xs font-semibold text-[#9DA3C8]">
+                {index + 1}
+              </p>
+              <p className="text-2xl font-bold">{item.count}</p>
+            </div>
+            <h4 className="mt-1 text-sm font-semibold text-[#EEF0FF]">
+              {item.label}
+            </h4>
+            <p className="mt-1 text-xs leading-6 text-[#C3C8E8]">
+              {item.description}
+            </p>
+          </a>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -1275,6 +1500,58 @@ function buildAttentionItems({
       count: hotDemandGroups.length,
       description: "קבוצות ביקוש עם 3+ פניות, מתאים לפנייה יזומה.",
       toneClass: "text-[#FCA5A5]",
+    },
+  ];
+}
+
+function buildDashboardActionItems({
+  token,
+  analyticsRange,
+  openCorrectionCount,
+  pendingCount,
+  readyDraftCount,
+  hotDemandCount,
+}: {
+  token: string;
+  analyticsRange: AnalyticsRangeValue;
+  openCorrectionCount: number;
+  pendingCount: number;
+  readyDraftCount: number;
+  hotDemandCount: number;
+}): DashboardActionItem[] {
+  return [
+    {
+      label: "תיקונים פתוחים",
+      count: openCorrectionCount,
+      description: "דיווחי טעות מהציבור. זה הדבר הראשון שמחליש אמון אם נשאר פתוח.",
+      href: "#admin-corrections-inbox",
+      tone: openCorrectionCount > 0 ? "rose" : "teal",
+    },
+    {
+      label: "פניות ממתינות",
+      count: pendingCount,
+      description: "עסקים או תושבים שעדיין לא קיבלו החלטה. מתאים לסבב טיפול קצר.",
+      href: buildAdminHref({
+        token,
+        statusFilter: "pending",
+        query: "",
+        analyticsRange,
+      }),
+      tone: pendingCount > 0 ? "amber" : "teal",
+    },
+    {
+      label: "טיוטות לפרסום",
+      count: readyDraftCount,
+      description: "עסקים שנראים מוכנים וצריכים רק מבט אחרון לפני יציאה לאוויר.",
+      href: "#control-center-title",
+      tone: readyDraftCount > 0 ? "indigo" : "teal",
+    },
+    {
+      label: "ביקושים חמים",
+      count: hotDemandCount,
+      description: "בקשות חוזרות מאותו סוג. כאן נמצאות הזדמנויות גיוס העסק הבא.",
+      href: "#repeat-demand-title",
+      tone: hotDemandCount > 0 ? "amber" : "teal",
     },
   ];
 }
@@ -2465,25 +2742,24 @@ function FilterStrip({
   token,
   active,
   query,
+  analyticsRange,
 }: {
   token: string;
   active: SubmissionFilterValue;
   query: string;
+  analyticsRange: AnalyticsRangeValue;
 }) {
   // Status pills only. The free-text search input lives inside
   // LiveSubmissionsList so it can filter live without round-tripping
   // through Next's router. We carry the current `q` in the status hrefs
   // so switching status preserves the user's typed query.
   const buildHref = (value: SubmissionFilterValue): string => {
-    const params = new URLSearchParams();
-    params.set("token", token);
-    if (value !== "all") {
-      params.set("status", value);
-    }
-    if (query.length > 0) {
-      params.set("q", query);
-    }
-    return `/admin/submissions?${params.toString()}`;
+    return buildAdminHref({
+      token,
+      statusFilter: value,
+      query,
+      analyticsRange,
+    });
   };
 
   return (
