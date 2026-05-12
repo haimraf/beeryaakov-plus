@@ -63,6 +63,8 @@ type SearchParams = {
   status?: string | string[];
   q?: string | string[];
   range?: string | string[];
+  view?: string | string[];
+  limit?: string | string[];
 };
 
 type SubmitterType = "resident" | "business";
@@ -93,6 +95,17 @@ const ANALYTICS_RANGE_VALUES = ["7d", "30d", "all"] as const;
 type AnalyticsRangeValue = (typeof ANALYTICS_RANGE_VALUES)[number];
 
 const DEFAULT_ANALYTICS_RANGE: AnalyticsRangeValue = "7d";
+const SMART_GROWTH_EVENT_LIMIT = 250;
+
+const ADMIN_VIEW_VALUES = ["overview", "analytics", "reports", "health"] as const;
+type AdminView = (typeof ADMIN_VIEW_VALUES)[number];
+
+const DEFAULT_ADMIN_VIEW: AdminView = "overview";
+
+const SUBMISSION_RENDER_LIMIT_VALUES = [50, 200] as const;
+type SubmissionRenderLimit = (typeof SUBMISSION_RENDER_LIMIT_VALUES)[number];
+
+const DEFAULT_SUBMISSION_RENDER_LIMIT: SubmissionRenderLimit = 50;
 
 const ANALYTICS_RANGE_LABEL: Record<AnalyticsRangeValue, string> = {
   "7d": "7 ימים",
@@ -102,6 +115,14 @@ const ANALYTICS_RANGE_LABEL: Record<AnalyticsRangeValue, string> = {
 
 function isAnalyticsRangeValue(value: string): value is AnalyticsRangeValue {
   return (ANALYTICS_RANGE_VALUES as readonly string[]).includes(value);
+}
+
+function isAdminView(value: string): value is AdminView {
+  return (ADMIN_VIEW_VALUES as readonly string[]).includes(value);
+}
+
+function isSubmissionRenderLimit(value: string): value is `${SubmissionRenderLimit}` {
+  return SUBMISSION_RENDER_LIMIT_VALUES.some((limit) => `${limit}` === value);
 }
 
 type SubmissionRow = {
@@ -346,15 +367,25 @@ function buildAdminHref({
   statusFilter,
   query,
   analyticsRange,
+  view = DEFAULT_ADMIN_VIEW,
+  submissionLimit = DEFAULT_SUBMISSION_RENDER_LIMIT,
 }: {
   token: string;
   statusFilter: SubmissionFilterValue;
   query: string;
   analyticsRange: AnalyticsRangeValue;
+  view?: AdminView;
+  submissionLimit?: SubmissionRenderLimit;
 }): string {
   const params = new URLSearchParams();
   params.set("token", token);
   params.set("range", analyticsRange);
+  if (view !== DEFAULT_ADMIN_VIEW) {
+    params.set("view", view);
+  }
+  if (submissionLimit !== DEFAULT_SUBMISSION_RENDER_LIMIT) {
+    params.set("limit", `${submissionLimit}`);
+  }
   if (statusFilter !== "all") {
     params.set("status", statusFilter);
   }
@@ -437,6 +468,19 @@ export default async function AdminSubmissionsPage({
   const analyticsRange: AnalyticsRangeValue = isAnalyticsRangeValue(rawRange)
     ? rawRange
     : DEFAULT_ANALYTICS_RANGE;
+  const rawView =
+    typeof params.view === "string" ? params.view.trim() : DEFAULT_ADMIN_VIEW;
+  const adminView: AdminView = isAdminView(rawView)
+    ? rawView
+    : DEFAULT_ADMIN_VIEW;
+  const rawLimit =
+    typeof params.limit === "string"
+      ? params.limit.trim()
+      : `${DEFAULT_SUBMISSION_RENDER_LIMIT}`;
+  const submissionRenderLimit: SubmissionRenderLimit =
+    isSubmissionRenderLimit(rawLimit)
+      ? (Number(rawLimit) as SubmissionRenderLimit)
+      : DEFAULT_SUBMISSION_RENDER_LIMIT;
   const analyticsRangeStartIso = getAnalyticsRangeStartIso(analyticsRange);
   const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
   const loadedAt = new Date().toISOString();
@@ -470,6 +514,8 @@ export default async function AdminSubmissionsPage({
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const shouldLoadExpandedAnalytics = adminView !== DEFAULT_ADMIN_VIEW;
+  const shouldLoadReportSubmissions = adminView !== DEFAULT_ADMIN_VIEW;
 
   // Aggregate counts for the top counters strip. We pull only the `status`
   // column with a generous limit so the totals reflect the full dataset
@@ -513,30 +559,58 @@ export default async function AdminSubmissionsPage({
   const openCorrectionCount = countOpenCorrections(corrections);
 
   const [launchEventRows, searchEventRows] = await Promise.all([
-    fetchPagedRows<LaunchEventRow>(() => {
-      let query = supabase
-        .from("launch_events")
-        .select(
-          "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
-        )
-        .order("created_at", { ascending: false });
-      if (analyticsRangeStartIso) {
-        query = query.gte("created_at", analyticsRangeStartIso);
-      }
-      return query;
-    }),
-    fetchPagedRows<SearchEventRow>(() => {
-      let query = supabase
-        .from("search_events")
-        .select(
-          "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
-        )
-        .order("created_at", { ascending: false });
-      if (analyticsRangeStartIso) {
-        query = query.gte("created_at", analyticsRangeStartIso);
-      }
-      return query;
-    }),
+    shouldLoadExpandedAnalytics
+      ? fetchPagedRows<LaunchEventRow>(() => {
+          let query = supabase
+            .from("launch_events")
+            .select(
+              "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
+            )
+            .order("created_at", { ascending: false });
+          if (analyticsRangeStartIso) {
+            query = query.gte("created_at", analyticsRangeStartIso);
+          }
+          return query;
+        })
+      : (async () => {
+          let query = supabase
+            .from("launch_events")
+            .select(
+              "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
+            )
+            .order("created_at", { ascending: false });
+          if (analyticsRangeStartIso) {
+            query = query.gte("created_at", analyticsRangeStartIso);
+          }
+          const { data } = await query.limit(SMART_GROWTH_EVENT_LIMIT);
+          return (data ?? []) as LaunchEventRow[];
+        })(),
+    shouldLoadExpandedAnalytics
+      ? fetchPagedRows<SearchEventRow>(() => {
+          let query = supabase
+            .from("search_events")
+            .select(
+              "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
+            )
+            .order("created_at", { ascending: false });
+          if (analyticsRangeStartIso) {
+            query = query.gte("created_at", analyticsRangeStartIso);
+          }
+          return query;
+        })
+      : (async () => {
+          let query = supabase
+            .from("search_events")
+            .select(
+              "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
+            )
+            .order("created_at", { ascending: false });
+          if (analyticsRangeStartIso) {
+            query = query.gte("created_at", analyticsRangeStartIso);
+          }
+          const { data } = await query.limit(SMART_GROWTH_EVENT_LIMIT);
+          return (data ?? []) as SearchEventRow[];
+        })(),
   ]);
   const launchEvents = launchEventRows.filter(
     (event) => typeof event.event_name === "string"
@@ -547,27 +621,30 @@ export default async function AdminSubmissionsPage({
       (Boolean(event.query?.trim()) || Boolean(event.selected_category?.trim()))
   );
 
-  const latestSubmissionRows = await supabase
-    .from("business_submissions")
-    .select(
-      "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
-    )
-    .order("created_at", { ascending: false })
-    .limit(2000);
-  const allSubmissions = ((latestSubmissionRows.data ?? []) as SubmissionRow[]);
+  let allSubmissions: SubmissionRow[] = [];
+  if (shouldLoadReportSubmissions) {
+    const latestSubmissionRows = await supabase
+      .from("business_submissions")
+      .select(
+        "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
+      )
+      .order("created_at", { ascending: false })
+      .limit(2000);
+    allSubmissions = (latestSubmissionRows.data ?? []) as SubmissionRow[];
+  }
 
   // SQL filter is status-only. Free-text search is handled client-side
   // by LiveSubmissionsList so typing in the search box doesn't hit the
-  // server on every keystroke. We bump the server-side cap to 200 to give
-  // the client filter enough headroom while still keeping the payload
-  // bounded (no admin needs to scroll 1000+ cards).
+  // server on every keystroke. The default first render is intentionally
+  // slim (50 cards), with an explicit admin query toggle for the larger
+  // 200-card working set when needed.
   let submissionsQuery = supabase
     .from("business_submissions")
     .select(
       "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
     )
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(submissionRenderLimit);
   if (statusFilter !== "all") {
     submissionsQuery = submissionsQuery.eq("status", statusFilter);
   }
@@ -628,6 +705,9 @@ export default async function AdminSubmissionsPage({
         statusFilter={statusFilter}
         query={queryParam}
         openCorrectionCount={openCorrectionCount}
+        pendingSubmissionCount={submissionTotals.pending ?? 0}
+        view={adminView}
+        submissionLimit={submissionRenderLimit}
       />
 
       <CorrectionsInbox
@@ -644,6 +724,17 @@ export default async function AdminSubmissionsPage({
         active={statusFilter}
         query={queryParam}
         analyticsRange={analyticsRange}
+        view={adminView}
+        submissionLimit={submissionRenderLimit}
+      />
+
+      <SubmissionsRenderLimitToggle
+        token={tokenParam}
+        statusFilter={statusFilter}
+        query={queryParam}
+        analyticsRange={analyticsRange}
+        view={adminView}
+        active={submissionRenderLimit}
       />
 
       {submissions.length === 0 ? (
@@ -665,13 +756,14 @@ export default async function AdminSubmissionsPage({
               ),
             })
           );
-          const clearParams = new URLSearchParams();
-          clearParams.set("token", tokenParam);
-          clearParams.set("range", analyticsRange);
-          if (statusFilter !== "all") {
-            clearParams.set("status", statusFilter);
-          }
-          const clearHref = `/admin/submissions?${clearParams.toString()}`;
+          const clearHref = buildAdminHref({
+            token: tokenParam,
+            statusFilter,
+            query: "",
+            analyticsRange,
+            view: adminView,
+            submissionLimit: submissionRenderLimit,
+          });
           return (
             <LiveSubmissionsList
               items={liveItems}
@@ -730,6 +822,9 @@ function ControlCenter({
   statusFilter,
   query,
   openCorrectionCount,
+  pendingSubmissionCount,
+  view,
+  submissionLimit,
 }: {
   submissions: SubmissionRow[];
   businesses: BusinessRow[];
@@ -742,6 +837,9 @@ function ControlCenter({
   statusFilter: SubmissionFilterValue;
   query: string;
   openCorrectionCount: number;
+  pendingSubmissionCount: number;
+  view: AdminView;
+  submissionLimit: SubmissionRenderLimit;
 }) {
   const recentSubmissions = submissions.slice(0, 5);
   const draftRows = businesses.filter((business) => business.status === "draft");
@@ -754,9 +852,6 @@ function ControlCenter({
       incompleteDrafts.push(business);
     }
   }
-  const pendingSubmissionCount = submissions.filter(
-    (submission) => submission.status === "pending"
-  ).length;
   const hotDemandGroups = demandGroups.filter((group) => group.count >= 3);
   const draftPreviewRows = [
     ...readyDrafts.slice(0, 3).map((business) => ({ business, ready: true })),
@@ -791,6 +886,8 @@ function ControlCenter({
     pendingCount: pendingSubmissionCount,
     readyDraftCount: readyDrafts.length,
     hotDemandCount: hotDemandGroups.length,
+    view,
+    submissionLimit,
   });
   const outreachTargets = hotDemandGroups.slice(0, 6);
   const weeklyReport = buildWeeklyReport({
@@ -849,10 +946,21 @@ function ControlCenter({
             token={token}
             statusFilter={statusFilter}
             query={query}
+            view={view}
+            submissionLimit={submissionLimit}
           />
           <AdminAnalyticsRefresh loadedAt={loadedAt} />
         </div>
       </div>
+
+      <AdminDashboardViewTabs
+        active={view}
+        token={token}
+        statusFilter={statusFilter}
+        query={query}
+        analyticsRange={analyticsRange}
+        submissionLimit={submissionLimit}
+      />
 
       <section
         aria-labelledby="attention-title"
@@ -905,7 +1013,8 @@ function ControlCenter({
         <SmartGrowthInsightsPanel insights={smartGrowthInsights} />
       </DashboardPanel>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      {view === "reports" ? (
+        <div className="grid gap-4 xl:grid-cols-3">
         <DashboardPanel title="נבחרת המייסדים">
           <FoundersPanel stats={foundersStats} />
         </DashboardPanel>
@@ -917,9 +1026,11 @@ function ControlCenter({
         <DashboardPanel title="שבוע מול שבוע">
           <WoWPanel metrics={wowMetrics} />
         </DashboardPanel>
-      </div>
+        </div>
+      ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      {view === "reports" ? (
+        <div className="grid gap-4 xl:grid-cols-3">
         <DashboardPanel title="פניות חדשות">
           {recentSubmissions.length > 0 ? (
             <ul className="space-y-2">
@@ -983,9 +1094,11 @@ function ControlCenter({
             {cardViews} צפיות כרטיס · {detailViews} צפיות עמוד עסק
           </p>
         </DashboardPanel>
-      </div>
+        </div>
+      ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      {view === "health" ? (
+        <div className="grid gap-4 xl:grid-cols-3">
         <DashboardPanel title="עסקים מובילים לפי פעולה">
           {topBusinesses.length > 0 ? (
             <ol className="space-y-2">
@@ -1057,9 +1170,11 @@ function ControlCenter({
             ))}
           </ul>
         </DashboardPanel>
-      </div>
+        </div>
+      ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      {view === "health" ? (
+        <div className="grid gap-4 xl:grid-cols-3">
         <DashboardPanel title="פילוח מקור פנייה">
           <SubmissionSourcesPanel buckets={sourceBreakdown} />
         </DashboardPanel>
@@ -1071,71 +1186,80 @@ function ControlCenter({
         <DashboardPanel title="עסקים ללא סקירה (60 ימים+)">
           <StaleReviewsPanel rows={staleReviews} />
         </DashboardPanel>
-      </div>
+        </div>
+      ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <DashboardPanel title="מקורות הגעה">
-          <TrafficSourcesList events={launchEvents} />
-        </DashboardPanel>
+      {view === "analytics" ? (
+        <div className="grid gap-4 xl:grid-cols-3">
+          <DashboardPanel title="מקורות הגעה">
+            <TrafficSourcesList events={launchEvents} />
+          </DashboardPanel>
 
-        <DashboardPanel title="חיפושים באתר">
-          <SearchIntelligenceList
-            topSearches={topSearches}
-            zeroResultSearches={zeroResultSearches}
+          <DashboardPanel title="חיפושים באתר">
+            <SearchIntelligenceList
+              topSearches={topSearches}
+              zeroResultSearches={zeroResultSearches}
+            />
+          </DashboardPanel>
+
+          <DashboardPanel title="עסקים שכדאי לפנות אליהם עכשיו">
+            {outreachTargets.length > 0 ? (
+              <ul className="space-y-2">
+                {outreachTargets.map((group) => (
+                  <li
+                    key={group.key}
+                    className="rounded-xl border border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.07)] p-3 text-xs leading-6"
+                  >
+                    <p className="font-semibold text-[#EEF0FF]">{group.label}</p>
+                    <p className="text-[#FBBF24]">
+                      {group.count} ביקושים{group.category ? ` · ${group.category}` : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyDashboardText text="אין כרגע ביקוש חוזר ברמת 3+." />
+            )}
+            <div className="mt-3 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3 text-xs leading-6 text-[#9DA3C8]">
+              <p className="font-semibold text-[#EEF0FF]">P2 בהמשך</p>
+              <p>QR להדפסה, דוחות אוטומטיים וערכות שיתוף מתקדמות יתווספו אחרי אישור שלב Business Toolkit.</p>
+            </div>
+          </DashboardPanel>
+        </div>
+      ) : null}
+
+      {view === "reports" ? (
+        <div className="grid gap-4 xl:grid-cols-3">
+          <DashboardPanel title="דוח שבועי מהיר">
+            <textarea
+              readOnly
+              value={weeklyReport}
+              className="min-h-48 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+            />
+          </DashboardPanel>
+
+          <DashboardPanel title="דוח חודשי מהיר">
+            <textarea
+              readOnly
+              value={monthlyReport}
+              className="min-h-48 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+            />
+          </DashboardPanel>
+        </div>
+      ) : null}
+
+      {view === "reports" ? (
+        <DashboardPanel title="ייצוא CSV (עד 500 שורות אחרונות)">
+          <ExportCsvPanel
+            submissionsHref={submissionsCsvHref}
+            businessesHref={businessesCsvHref}
+            launchEventsHref={launchEventsCsvHref}
+            submissionsCount={submissions.length}
+            businessesCount={businesses.length}
+            launchEventsCount={launchEvents.length}
           />
         </DashboardPanel>
-
-        <DashboardPanel title="דוח שבועי מהיר">
-          <textarea
-            readOnly
-            value={weeklyReport}
-            className="min-h-48 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-          />
-        </DashboardPanel>
-
-        <DashboardPanel title="דוח חודשי מהיר">
-          <textarea
-            readOnly
-            value={monthlyReport}
-            className="min-h-48 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-          />
-        </DashboardPanel>
-
-        <DashboardPanel title="עסקים שכדאי לפנות אליהם עכשיו">
-          {outreachTargets.length > 0 ? (
-            <ul className="space-y-2">
-              {outreachTargets.map((group) => (
-                <li
-                  key={group.key}
-                  className="rounded-xl border border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.07)] p-3 text-xs leading-6"
-                >
-                  <p className="font-semibold text-[#EEF0FF]">{group.label}</p>
-                  <p className="text-[#FBBF24]">
-                    {group.count} ביקושים{group.category ? ` · ${group.category}` : ""}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyDashboardText text="אין כרגע ביקוש חוזר ברמת 3+." />
-          )}
-          <div className="mt-3 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3 text-xs leading-6 text-[#9DA3C8]">
-            <p className="font-semibold text-[#EEF0FF]">P2 בהמשך</p>
-            <p>QR להדפסה, דוחות אוטומטיים וערכות שיתוף מתקדמות יתווספו אחרי אישור שלב Business Toolkit.</p>
-          </div>
-        </DashboardPanel>
-      </div>
-
-      <DashboardPanel title="ייצוא CSV (עד 500 שורות אחרונות)">
-        <ExportCsvPanel
-          submissionsHref={submissionsCsvHref}
-          businessesHref={businessesCsvHref}
-          launchEventsHref={launchEventsCsvHref}
-          submissionsCount={submissions.length}
-          businessesCount={businesses.length}
-          launchEventsCount={launchEvents.length}
-        />
-      </DashboardPanel>
+      ) : null}
     </section>
   );
 }
@@ -1160,14 +1284,25 @@ function AnalyticsRangeTabs({
   token,
   statusFilter,
   query,
+  view,
+  submissionLimit,
 }: {
   active: AnalyticsRangeValue;
   token: string;
   statusFilter: SubmissionFilterValue;
   query: string;
+  view: AdminView;
+  submissionLimit: SubmissionRenderLimit;
 }) {
   const buildHref = (range: AnalyticsRangeValue): string =>
-    buildAdminHref({ token, statusFilter, query, analyticsRange: range });
+    buildAdminHref({
+      token,
+      statusFilter,
+      query,
+      analyticsRange: range,
+      view,
+      submissionLimit,
+    });
 
   return (
     <nav
@@ -1188,6 +1323,61 @@ function AnalyticsRangeTabs({
             aria-current={isActive ? "page" : undefined}
           >
             {ANALYTICS_RANGE_LABEL[range]}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
+const ADMIN_VIEW_LABEL: Record<AdminView, string> = {
+  overview: "סקירה",
+  analytics: "אנליטיקה",
+  reports: "דוחות",
+  health: "בריאות",
+};
+
+function AdminDashboardViewTabs({
+  active,
+  token,
+  statusFilter,
+  query,
+  analyticsRange,
+  submissionLimit,
+}: {
+  active: AdminView;
+  token: string;
+  statusFilter: SubmissionFilterValue;
+  query: string;
+  analyticsRange: AnalyticsRangeValue;
+  submissionLimit: SubmissionRenderLimit;
+}) {
+  return (
+    <nav
+      aria-label="תצוגת לוח ניהול"
+      className="flex flex-wrap gap-2"
+    >
+      {ADMIN_VIEW_VALUES.map((view) => {
+        const isActive = view === active;
+        return (
+          <a
+            key={view}
+            href={buildAdminHref({
+              token,
+              statusFilter,
+              query,
+              analyticsRange,
+              view,
+              submissionLimit,
+            })}
+            className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
+              isActive
+                ? "border-[#2DD4BF] bg-[rgba(45,212,191,0.12)] text-[#EEF0FF]"
+                : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
+            }`}
+            aria-current={isActive ? "page" : undefined}
+          >
+            {ADMIN_VIEW_LABEL[view]}
           </a>
         );
       })}
@@ -1608,6 +1798,8 @@ function buildDashboardActionItems({
   pendingCount,
   readyDraftCount,
   hotDemandCount,
+  view,
+  submissionLimit,
 }: {
   token: string;
   analyticsRange: AnalyticsRangeValue;
@@ -1615,6 +1807,8 @@ function buildDashboardActionItems({
   pendingCount: number;
   readyDraftCount: number;
   hotDemandCount: number;
+  view: AdminView;
+  submissionLimit: SubmissionRenderLimit;
 }): DashboardActionItem[] {
   return [
     {
@@ -1633,6 +1827,8 @@ function buildDashboardActionItems({
         statusFilter: "pending",
         query: "",
         analyticsRange,
+        view,
+        submissionLimit,
       }),
       tone: pendingCount > 0 ? "amber" : "teal",
     },
@@ -2888,11 +3084,15 @@ function FilterStrip({
   active,
   query,
   analyticsRange,
+  view,
+  submissionLimit,
 }: {
   token: string;
   active: SubmissionFilterValue;
   query: string;
   analyticsRange: AnalyticsRangeValue;
+  view: AdminView;
+  submissionLimit: SubmissionRenderLimit;
 }) {
   // Status pills only. The free-text search input lives inside
   // LiveSubmissionsList so it can filter live without round-tripping
@@ -2904,6 +3104,8 @@ function FilterStrip({
       statusFilter: value,
       query,
       analyticsRange,
+      view,
+      submissionLimit,
     });
   };
 
@@ -2926,6 +3128,55 @@ function FilterStrip({
             aria-current={isActive ? "page" : undefined}
           >
             {SUBMISSION_FILTER_LABEL[value]}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
+function SubmissionsRenderLimitToggle({
+  token,
+  statusFilter,
+  query,
+  analyticsRange,
+  view,
+  active,
+}: {
+  token: string;
+  statusFilter: SubmissionFilterValue;
+  query: string;
+  analyticsRange: AnalyticsRangeValue;
+  view: AdminView;
+  active: SubmissionRenderLimit;
+}) {
+  return (
+    <nav
+      aria-label="כמות פניות בתצוגה"
+      className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[#9DA3C8]"
+    >
+      <span className="font-semibold text-[#EEF0FF]">כרטיסים בטעינה:</span>
+      {SUBMISSION_RENDER_LIMIT_VALUES.map((limit) => {
+        const isActive = limit === active;
+        return (
+          <a
+            key={limit}
+            href={buildAdminHref({
+              token,
+              statusFilter,
+              query,
+              analyticsRange,
+              view,
+              submissionLimit: limit,
+            })}
+            className={`rounded-full border px-3 py-1.5 font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
+              isActive
+                ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
+                : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
+            }`}
+            aria-current={isActive ? "page" : undefined}
+          >
+            {limit}
           </a>
         );
       })}
