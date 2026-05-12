@@ -53,6 +53,7 @@ import {
 import {
   getPublicServiceAreaBadgeText,
   getPublicServiceModeText,
+  normalizeServiceMode,
   shouldShowServiceAreaBadge,
 } from "@/lib/service-area";
 
@@ -167,13 +168,15 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     !isSameAvailabilityText(hours, availabilityBadge?.label) &&
     (!hasStructuredHours || isUsefulHoursContext(hours, availabilityBadge?.label));
   const benefit = business.launch_benefit_text?.trim() ?? "";
+  const locationQuery = buildBusinessLocationQuery(business);
+  const shouldShowNavigationAction = shouldShowBusinessNavigationAction(business);
   const location = getSafeLocationLabel(
-    buildBusinessLocationQuery(business)?.query ?? "",
+    locationQuery?.query ?? "",
     isServiceAreaBusiness
   );
-  const locationLabel = isServiceAreaBusiness ? "מיקום העסק" : "כתובת / אזור";
-  const wazeUrl = buildWazeUrl(business);
-  const googleMapsUrl = buildGoogleMapsUrl(business);
+  const locationLabel = getBusinessLocationDetailLabel(business);
+  const wazeUrl = shouldShowNavigationAction ? buildWazeUrl(business) : null;
+  const googleMapsUrl = shouldShowNavigationAction ? buildGoogleMapsUrl(business) : null;
   const navigationLabel = getNavigationLabel(business);
   const navigationSubtitle = getNavigationSubtitle(business);
   const availabilityDisclaimer = getAvailabilityDisclaimer(business);
@@ -1194,6 +1197,50 @@ function IconMark({ name }: { name: IconName }) {
       <path d="m9 12 2 2 4-4" />
     </svg>
   );
+}
+
+
+function hasExactBusinessAddress(business: BusinessRow): boolean {
+  return buildBusinessLocationQuery(business)?.precision === "address";
+}
+
+function shouldShowBusinessNavigationAction(business: BusinessRow): boolean {
+  const locationQuery = buildBusinessLocationQuery(business);
+
+  if (!locationQuery) {
+    return false;
+  }
+
+  if (locationQuery.precision === "address") {
+    return true;
+  }
+
+  const mode = normalizeServiceMode(business.service_mode);
+
+  if (mode === "online" || mode === "home_visit" || mode === "delivery") {
+    return false;
+  }
+
+  if (mode === "by_appointment" && !hasExactBusinessAddress(business)) {
+    return false;
+  }
+
+  return true;
+}
+
+function getBusinessLocationDetailLabel(business: BusinessRow): string {
+  if (hasExactBusinessAddress(business)) {
+    return "כתובת / אזור";
+  }
+
+  const mode = normalizeServiceMode(business.service_mode);
+  const isClearlyServiceBased =
+    mode === "online" ||
+    mode === "home_visit" ||
+    mode === "delivery" ||
+    mode === "by_appointment";
+
+  return isClearlyServiceBased ? "אזור שירות" : "כתובת / אזור";
 }
 
 function formatVerifiedDate(iso: string | null | undefined): string | null {
