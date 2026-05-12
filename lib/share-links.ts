@@ -84,7 +84,7 @@ export function buildBusinessOwnerInviteShareUrl(): string {
     `היי, יש מדריך מקומי חדש לבאר יעקב (BY+).
 ההופעה הבסיסית בחינם, וכל עסק נבדק ידנית לפני פרסום.
 חשבתי שכדאי שהעסק שלך יופיע שם:
-${SITE_URL}/join`
+${SITE_URL}/join?submitter=business&source=owner-invite`
   );
 }
 
