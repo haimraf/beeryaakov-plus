@@ -258,6 +258,13 @@ type DashboardActionItem = {
   tone: "amber" | "indigo" | "teal" | "rose";
 };
 
+type SmartGrowthInsight = {
+  title: string;
+  evidence: string;
+  recommendation: string;
+  tone: "amber" | "indigo" | "teal" | "rose";
+};
+
 const SUBMITTER_TYPE_LABEL: Record<SubmitterType, string> = {
   resident: "תושב/ת",
   business: "בעל/ת עסק",
@@ -726,6 +733,11 @@ function ControlCenter({
   const topBusinesses = buildTopBusinessActions(launchEvents, businesses);
   const topSearches = buildTopSearches(searchEvents);
   const zeroResultSearches = buildZeroResultSearches(searchEvents);
+  const smartGrowthInsights = buildSmartGrowthInsights({
+    businesses,
+    launchEvents,
+    searchEvents,
+  });
   const categoryCoverage = buildCategoryCoverage(businesses, demandGroups);
   const healthIssues = buildBusinessHealthIssues(businesses);
   const attentionItems = buildAttentionItems({
@@ -841,6 +853,10 @@ function ControlCenter({
 
       <DashboardPanel title="מה לעשות עכשיו">
         <ActionPlanList items={actionItems} />
+      </DashboardPanel>
+
+      <DashboardPanel title="מה BY+ למד השבוע?">
+        <SmartGrowthInsightsPanel insights={smartGrowthInsights} />
       </DashboardPanel>
 
       <div className="grid gap-4 xl:grid-cols-3">
@@ -1172,6 +1188,44 @@ function ActionPlanList({ items }: { items: ReadonlyArray<DashboardActionItem> }
 
 function EmptyDashboardText({ text }: { text: string }) {
   return <p className="text-xs leading-6 text-[#9DA3C8]">{text}</p>;
+}
+
+function SmartGrowthInsightsPanel({
+  insights,
+}: {
+  insights: ReadonlyArray<SmartGrowthInsight>;
+}) {
+  if (insights.length === 0) {
+    return (
+      <EmptyDashboardText text="עדיין אין מספיק נתוני שימוש מהשבוע האחרון כדי להציע כיווני צמיחה מבוססים." />
+    );
+  }
+
+  const toneClasses: Record<SmartGrowthInsight["tone"], string> = {
+    amber: "border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)]",
+    indigo: "border-[rgba(79,111,232,0.28)] bg-[rgba(79,111,232,0.08)]",
+    teal: "border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.08)]",
+    rose: "border-[rgba(239,68,68,0.28)] bg-[rgba(239,68,68,0.08)]",
+  };
+
+  return (
+    <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+      {insights.map((insight) => (
+        <article
+          key={insight.title}
+          className={`rounded-xl border p-3 text-xs leading-6 ${toneClasses[insight.tone]}`}
+        >
+          <h4 className="text-sm font-semibold text-[#EEF0FF]">
+            {insight.title}
+          </h4>
+          <p className="mt-1 text-[#C3C8E8]">{insight.evidence}</p>
+          <p className="mt-2 font-semibold text-[#EEF0FF]">
+            {insight.recommendation}
+          </p>
+        </article>
+      ))}
+    </div>
+  );
 }
 
 function MetricTile({
@@ -1558,6 +1612,136 @@ function buildDashboardActionItems({
       tone: hotDemandCount > 0 ? "amber" : "teal",
     },
   ];
+}
+
+function buildSmartGrowthInsights({
+  businesses,
+  launchEvents,
+  searchEvents,
+}: {
+  businesses: ReadonlyArray<BusinessRow>;
+  launchEvents: ReadonlyArray<LaunchEventRow>;
+  searchEvents: ReadonlyArray<SearchEventRow>;
+}): SmartGrowthInsight[] {
+  const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const recentLaunchEvents = launchEvents.filter((event) =>
+    isAfterTimestamp(event.created_at, since)
+  );
+  const recentSearchEvents = searchEvents.filter((event) =>
+    isAfterTimestamp(event.created_at, since)
+  );
+  const recentBusinessActions = buildTopBusinessActions(
+    recentLaunchEvents,
+    businesses
+  );
+  const recentTopSearches = buildTopSearches(recentSearchEvents);
+  const recentZeroResultSearches = buildZeroResultSearches(recentSearchEvents);
+  const insights: SmartGrowthInsight[] = [];
+
+  const repeatedZeroSearch = recentZeroResultSearches.find(
+    (search) => search.count >= 2
+  );
+  if (repeatedZeroSearch) {
+    insights.push({
+      title: "יש ביקוש שלא מקבל מענה",
+      evidence: `החיפוש "${repeatedZeroSearch.label}" חזר ${repeatedZeroSearch.count} פעמים בלי תוצאות${
+        repeatedZeroSearch.category
+          ? ` בקטגוריית ${repeatedZeroSearch.category}`
+          : ""
+      }.`,
+      recommendation: "כדאי לגייס עוד בעלי מקצוע או כרטיסים רלוונטיים לנושא הזה.",
+      tone: "amber",
+    });
+  }
+
+  const repeatedSearch = recentTopSearches.find(
+    (search) => search.count >= 3 && search.zeroCount < search.count
+  );
+  if (repeatedSearch) {
+    insights.push({
+      title: "נושא אחד מושך תשומת לב",
+      evidence: `החיפוש "${repeatedSearch.label}" הופיע ${repeatedSearch.count} פעמים השבוע.`,
+      recommendation:
+        "כדאי לבדוק אם הכיסוי בתחום הזה מספיק, ואם לא לגייס עוד עסקים מתאימים.",
+      tone: "indigo",
+    });
+  }
+
+  const lowActionBusiness = [...recentBusinessActions]
+    .filter((business) => business.views >= 5)
+    .sort((a, b) => {
+      const aRatio = a.views > 0 ? a.actions / a.views : 0;
+      const bRatio = b.views > 0 ? b.actions / b.views : 0;
+      return aRatio - bRatio || b.views - a.views;
+    })
+    .find(
+      (business) =>
+        business.views > 0 && business.actions / business.views <= 0.2
+    );
+  if (lowActionBusiness) {
+    insights.push({
+      title: "יש כרטיס שנראה, אבל פחות מפעיל",
+      evidence: `${lowActionBusiness.name} קיבל ${lowActionBusiness.views} צפיות ורק ${lowActionBusiness.actions} פעולות (${formatPercent(
+        lowActionBusiness.actions,
+        lowActionBusiness.views
+      )}).`,
+      recommendation: "כדאי לשפר תיאור, CTA או וואטסאפ לפני שמגבירים הפצה.",
+      tone: "rose",
+    });
+  }
+
+  const highActionBusiness = [...recentBusinessActions]
+    .filter((business) => business.views >= 3 && business.actions >= 2)
+    .sort((a, b) => {
+      const aRatio = a.views > 0 ? a.actions / a.views : 0;
+      const bRatio = b.views > 0 ? b.actions / b.views : 0;
+      return bRatio - aRatio || b.actions - a.actions;
+    })
+    .find(
+      (business) =>
+        business.views > 0 && business.actions / business.views >= 0.5
+    );
+  if (highActionBusiness) {
+    insights.push({
+      title: "יש עסק שכבר ממיר יפה",
+      evidence: `${highActionBusiness.name} יצר ${highActionBusiness.actions} פעולות מתוך ${highActionBusiness.views} צפיות (${formatPercent(
+        highActionBusiness.actions,
+        highActionBusiness.views
+      )}).`,
+      recommendation: "כדאי לבקש מבעל העסק לשתף את הכרטיס לקהל שלו.",
+      tone: "teal",
+    });
+  }
+
+  const publishedBusinesses = businesses.filter(
+    (business) => business.status === "published"
+  );
+  const missingWhatsappCount = publishedBusinesses.filter(
+    (business) => !business.public_whatsapp?.trim()
+  ).length;
+  const missingStructuredHoursCount = publishedBusinesses.filter(
+    (business) =>
+      business.availability_mode === "regular_hours" &&
+      !hasAnyStructuredHours(business.opening_hours_structured)
+  ).length;
+  if (missingWhatsappCount > 0 || missingStructuredHoursCount > 0) {
+    const evidenceParts = [
+      missingWhatsappCount > 0
+        ? `${missingWhatsappCount} בלי וואטסאפ`
+        : null,
+      missingStructuredHoursCount > 0
+        ? `${missingStructuredHoursCount} בלי שעות מובנות`
+        : null,
+    ].filter((part): part is string => part !== null);
+    insights.push({
+      title: "יש עדיין חיכוך בסיסי בכרטיסים",
+      evidence: `מבין העסקים המפורסמים: ${evidenceParts.join(" · ")}.`,
+      recommendation: "כדאי להשלים פרטי פעולה שימושיים כדי להגדיל סיכוי לפנייה.",
+      tone: "amber",
+    });
+  }
+
+  return insights.slice(0, 5);
 }
 
 function countEvents(events: ReadonlyArray<LaunchEventRow>): Record<string, number> {
