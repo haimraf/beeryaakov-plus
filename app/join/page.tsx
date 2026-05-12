@@ -48,6 +48,14 @@ export default async function JoinPage() {
                         המליצו על עסק או הגישו עסק לבדיקה. ההופעה הבסיסית בחינם,
                         וכל פרט נבדק ידנית לפני פרסום.
                     </p>
+                    <div className="mt-5 max-w-2xl rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[rgba(45,212,191,0.08)] px-4 py-3 shadow-[0_12px_32px_rgba(4,8,24,0.24)]">
+                        <p className="text-sm font-black text-[#5EEAD4] sm:text-base">
+                            הופעה בסיסית ללא עלות
+                        </p>
+                        <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
+                            בלי דמי הצטרפות. בלי מנוי. כל עסק נבדק ידנית לפני פרסום.
+                        </p>
+                    </div>
                 </section>
 
                 <JoinForm publishedBusinesses={publishedBusinesses} />

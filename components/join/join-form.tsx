@@ -35,6 +35,8 @@ export default function JoinForm({ publishedBusinesses }: Props) {
     );
 
     const intentHandledRef = useRef(false);
+    const consentAreaRef = useRef<HTMLLabelElement | null>(null);
+    const consentInputRef = useRef<HTMLInputElement | null>(null);
     const [formData, setFormData] = useState<BusinessSubmissionFormState>(
         initialBusinessSubmissionFormState
     );
@@ -114,6 +116,18 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     request_details: `חיפשתי באתר ולא מצאתי: ${query}. אשמח שתבדקו אם יש עסק מתאים להוסיף למאגר.`,
                 }));
             }, 0);
+
+            return;
+        }
+
+        if (params.get("submitter") === "business") {
+            intentHandledRef.current = true;
+            window.setTimeout(() => {
+                setFormData((current) => ({
+                    ...current,
+                    submitter_type: "business",
+                }));
+            }, 0);
         }
     }, [businessesBySlug]);
 
@@ -142,8 +156,15 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
         if (!formData.consent_given) {
             setNotice(
-                "כדי לשלוח את הפרטים צריך לאשר שימוש בהם לצורך חזרה אליכם ובדיקת הפנייה."
+                "כדי לשלוח את הפנייה צריך לאשר שימוש בפרטים לצורך בדיקת הפנייה וחזרה אליכם."
             );
+            requestAnimationFrame(() => {
+                consentAreaRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center",
+                });
+                consentInputRef.current?.focus({ preventScroll: true });
+            });
             return;
         }
 
@@ -296,6 +317,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         <p className="text-sm leading-7 text-[#9DA3C8]">
                             מלאו את הפרטים, ונבדוק ידנית אם העסק מתאים למאגר.
                         </p>
+                        <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
+                            הכרטיס הבסיסי ב־BY+ הוא ללא עלות, בכפוף לבדיקה ואישור.
+                        </p>
                     </div>
 
                     <div className="space-y-2">
@@ -379,6 +403,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 ? "טלפון, וואטסאפ או אימייל כדי שנוכל לשאול שאלת המשך אם צריך."
                                 : "פרטי הקשר שלכם משמשים רק את BY+ לחזרה אליכם אם נצטרך להשלים משהו. הם לא פרטי העסק ולא יפורסמו."}
                         </p>
+                        {isBusinessSubmission ? (
+                            <p className="text-xs leading-6 text-[#C8D0F2]">
+                                זה מספר לחזרה אליכם. פרטי העסק שיופיעו בכרטיס אפשר למלא בהמשך או שנאמת ידנית.
+                            </p>
+                        ) : null}
                         <input
                             id="join-contact"
                             required
@@ -924,9 +953,13 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         />
                     </div>
 
-                    <label className="flex items-start gap-3 rounded-2xl border border-[rgba(99,108,200,0.25)] bg-[#111220] p-3 text-sm leading-7 text-[#9DA3C8]">
+                    <label
+                        ref={consentAreaRef}
+                        className="flex items-start gap-3 rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[linear-gradient(140deg,rgba(45,212,191,0.10),rgba(17,18,32,0.92))] p-4 text-sm leading-7 text-[#C8D0F2] shadow-[0_12px_32px_rgba(4,8,24,0.24)]"
+                    >
                         <input
-                            required
+                            id="join-consent"
+                            ref={consentInputRef}
                             type="checkbox"
                             checked={formData.consent_given}
                             onChange={(event) =>
@@ -934,10 +967,13 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             }
                             className="mt-1 h-4 w-4 rounded border-[rgba(99,108,200,0.45)] bg-[#1C1E33] accent-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                         />
-                        <span>
-                            אני מאשר/ת שימוש בפרטים לצורך חזרה אליי ובדיקת הפנייה במסגרת BY+.
-                            {" "}
-                            נשתמש בפרטים רק כדי לבדוק את הפנייה ולחזור אליכם אם צריך.
+                        <span className="block space-y-1">
+                            <span className="block font-semibold text-[#EEF0FF]">
+                                אני מאשר/ת שימוש בפרטים לצורך בדיקת הפנייה וחזרה אליי.
+                            </span>
+                            <span className="block text-xs leading-6 text-[#9DA3C8]">
+                                הפרטים לא מתפרסמים אוטומטית. כל עסק נבדק ידנית לפני פרסום.
+                            </span>
                         </span>
                     </label>
 
