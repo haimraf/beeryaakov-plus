@@ -34,6 +34,7 @@ import {
 } from "@/lib/availability";
 import {
   PUBLIC_CATEGORIES,
+  getCategoryByName,
   getVisibleCategories,
   normalizeBusinessCategoryName,
 } from "@/lib/categories";
@@ -1634,21 +1635,38 @@ function buildSmartGrowthInsights({
     recentLaunchEvents,
     businesses
   );
-  const recentTopSearches = buildTopSearches(recentSearchEvents);
-  const recentZeroResultSearches = buildZeroResultSearches(recentSearchEvents);
+  const knownBusinessNames = new Set(
+    businesses
+      .map((business) => normalizeSmartGrowthSearchLabel(business.name))
+      .filter((name) => name.length > 0)
+  );
+  const recentTopSearches = buildTopSearches(recentSearchEvents).filter(
+    (search) =>
+      isMeaningfulSmartGrowthSearchLabel(search.label, knownBusinessNames)
+  );
+  const recentZeroResultSearches = buildZeroResultSearches(
+    recentSearchEvents
+  ).filter((search) =>
+    isMeaningfulSmartGrowthSearchLabel(search.label, knownBusinessNames)
+  );
   const insights: SmartGrowthInsight[] = [];
 
   const repeatedZeroSearch = recentZeroResultSearches.find(
     (search) => search.count >= 2
   );
   if (repeatedZeroSearch) {
+    const repeatedZeroCategory = getSmartGrowthSearchCategoryLabel(
+      repeatedZeroSearch.label
+    );
     insights.push({
       title: "יש ביקוש שלא מקבל מענה",
-      evidence: `החיפוש "${repeatedZeroSearch.label}" חזר ${repeatedZeroSearch.count} פעמים בלי תוצאות${
-        repeatedZeroSearch.category
-          ? ` בקטגוריית ${repeatedZeroSearch.category}`
-          : ""
-      }.`,
+      evidence: repeatedZeroCategory
+        ? `קטגוריית ${repeatedZeroCategory} הופיעה ${repeatedZeroSearch.count} פעמים בלי תוצאות.`
+        : `החיפוש "${repeatedZeroSearch.label}" חזר ${repeatedZeroSearch.count} פעמים בלי תוצאות${
+            repeatedZeroSearch.category
+              ? ` בקטגוריית ${repeatedZeroSearch.category}`
+              : ""
+          }.`,
       recommendation: "כדאי לגייס עוד בעלי מקצוע או כרטיסים רלוונטיים לנושא הזה.",
       tone: "amber",
     });
@@ -1658,9 +1676,14 @@ function buildSmartGrowthInsights({
     (search) => search.count >= 3 && search.zeroCount < search.count
   );
   if (repeatedSearch) {
+    const repeatedSearchCategory = getSmartGrowthSearchCategoryLabel(
+      repeatedSearch.label
+    );
     insights.push({
       title: "נושא אחד מושך תשומת לב",
-      evidence: `החיפוש "${repeatedSearch.label}" הופיע ${repeatedSearch.count} פעמים השבוע.`,
+      evidence: repeatedSearchCategory
+        ? `קטגוריית ${repeatedSearchCategory} מושכת עניין השבוע (${repeatedSearch.count} חיפושים).`
+        : `החיפוש "${repeatedSearch.label}" הופיע ${repeatedSearch.count} פעמים השבוע.`,
       recommendation:
         "כדאי לבדוק אם הכיסוי בתחום הזה מספיק, ואם לא לגייס עוד עסקים מתאימים.",
       tone: "indigo",
@@ -1716,21 +1739,28 @@ function buildSmartGrowthInsights({
   const publishedBusinesses = businesses.filter(
     (business) => business.status === "published"
   );
-  const missingWhatsappCount = publishedBusinesses.filter(
+  const missingWhatsappBusinesses = publishedBusinesses.filter(
     (business) => !business.public_whatsapp?.trim()
-  ).length;
-  const missingStructuredHoursCount = publishedBusinesses.filter(
+  );
+  const missingStructuredHoursBusinesses = publishedBusinesses.filter(
     (business) =>
       business.availability_mode === "regular_hours" &&
       !hasAnyStructuredHours(business.opening_hours_structured)
-  ).length;
+  );
+  const missingWhatsappCount = missingWhatsappBusinesses.length;
+  const missingStructuredHoursCount =
+    missingStructuredHoursBusinesses.length;
   if (missingWhatsappCount > 0 || missingStructuredHoursCount > 0) {
     const evidenceParts = [
       missingWhatsappCount > 0
-        ? `${missingWhatsappCount} בלי וואטסאפ`
+        ? `${missingWhatsappCount} בלי וואטסאפ${formatSmartGrowthMissingExamples(
+            missingWhatsappBusinesses
+          )}`
         : null,
       missingStructuredHoursCount > 0
-        ? `${missingStructuredHoursCount} בלי שעות מובנות`
+        ? `${missingStructuredHoursCount} בלי שעות מובנות${formatSmartGrowthMissingExamples(
+            missingStructuredHoursBusinesses
+          )}`
         : null,
     ].filter((part): part is string => part !== null);
     insights.push({
@@ -1742,6 +1772,58 @@ function buildSmartGrowthInsights({
   }
 
   return insights.slice(0, 5);
+}
+
+const SMART_GROWTH_NOISE_LABELS = new Set(["test", "טסט", "בדיקה"]);
+
+function isMeaningfulSmartGrowthSearchLabel(
+  label: string,
+  knownBusinessNames: ReadonlySet<string>
+): boolean {
+  const normalizedLabel = normalizeSmartGrowthSearchLabel(label);
+  if (!normalizedLabel) {
+    return false;
+  }
+
+  if (SMART_GROWTH_NOISE_LABELS.has(normalizedLabel)) {
+    return false;
+  }
+
+  const compactLabel = normalizedLabel.replace(/\s+/g, "");
+  if (new Set(compactLabel).size === 1 && compactLabel.length >= 2) {
+    return false;
+  }
+
+  if (compactLabel.length < 3) {
+    return knownBusinessNames.has(normalizedLabel);
+  }
+
+  return true;
+}
+
+function normalizeSmartGrowthSearchLabel(label: string): string {
+  return label
+    .trim()
+    .toLowerCase()
+    .replace(/^קטגוריה:\s*/u, "")
+    .replace(/[.,;:!?'"׳״()[\]{}\-–—_/\\]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getSmartGrowthSearchCategoryLabel(label: string): string | null {
+  const normalizedLabel = normalizeSmartGrowthSearchLabel(label);
+  return getCategoryByName(normalizedLabel)?.name ?? null;
+}
+
+function formatSmartGrowthMissingExamples(
+  businesses: ReadonlyArray<BusinessRow>
+): string {
+  const names = businesses
+    .map((business) => business.name.trim())
+    .filter((name) => name.length > 0)
+    .slice(0, 3);
+  return names.length > 0 ? ` — למשל: ${names.join(", ")}` : "";
 }
 
 function countEvents(events: ReadonlyArray<LaunchEventRow>): Record<string, number> {
