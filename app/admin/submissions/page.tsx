@@ -491,34 +491,35 @@ export default async function AdminSubmissionsPage({
     : ((correctionRows ?? []) as BusinessCorrectionRow[]);
   const openCorrectionCount = countOpenCorrections(corrections);
 
-  const launchEventRows = await fetchPagedRows<LaunchEventRow>(() => {
-    let query = supabase
-      .from("launch_events")
-      .select(
-        "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
-      )
-      .order("created_at", { ascending: false });
-    if (analyticsRangeStartIso) {
-      query = query.gte("created_at", analyticsRangeStartIso);
-    }
-    return query;
-  });
+  const [launchEventRows, searchEventRows] = await Promise.all([
+    fetchPagedRows<LaunchEventRow>(() => {
+      let query = supabase
+        .from("launch_events")
+        .select(
+          "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
+        )
+        .order("created_at", { ascending: false });
+      if (analyticsRangeStartIso) {
+        query = query.gte("created_at", analyticsRangeStartIso);
+      }
+      return query;
+    }),
+    fetchPagedRows<SearchEventRow>(() => {
+      let query = supabase
+        .from("search_events")
+        .select(
+          "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
+        )
+        .order("created_at", { ascending: false });
+      if (analyticsRangeStartIso) {
+        query = query.gte("created_at", analyticsRangeStartIso);
+      }
+      return query;
+    }),
+  ]);
   const launchEvents = launchEventRows.filter(
     (event) => typeof event.event_name === "string"
   );
-
-  const searchEventRows = await fetchPagedRows<SearchEventRow>(() => {
-    let query = supabase
-      .from("search_events")
-      .select(
-        "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
-      )
-      .order("created_at", { ascending: false });
-    if (analyticsRangeStartIso) {
-      query = query.gte("created_at", analyticsRangeStartIso);
-    }
-    return query;
-  });
   const searchEvents = searchEventRows.filter(
     (event) =>
       typeof event.result_count === "number" &&
@@ -723,10 +724,25 @@ function ControlCenter({
 }) {
   const recentSubmissions = submissions.slice(0, 5);
   const draftRows = businesses.filter((business) => business.status === "draft");
-  const readyDrafts = draftRows.filter((business) => computeReadiness(business).ready);
-  const incompleteDrafts = draftRows.filter(
-    (business) => !computeReadiness(business).ready
-  );
+  const readyDrafts: BusinessRow[] = [];
+  const incompleteDrafts: BusinessRow[] = [];
+  for (const business of draftRows) {
+    if (computeReadiness(business).ready) {
+      readyDrafts.push(business);
+    } else {
+      incompleteDrafts.push(business);
+    }
+  }
+  const pendingSubmissionCount = submissions.filter(
+    (submission) => submission.status === "pending"
+  ).length;
+  const hotDemandGroups = demandGroups.filter((group) => group.count >= 3);
+  const draftPreviewRows = [
+    ...readyDrafts.slice(0, 3).map((business) => ({ business, ready: true })),
+    ...incompleteDrafts
+      .slice(0, 3)
+      .map((business) => ({ business, ready: false })),
+  ].slice(0, 5);
   const eventTotals = countEvents(launchEvents);
   const cardViews = eventTotals.business_card_view ?? 0;
   const detailViews = eventTotals.business_detail_view ?? 0;
@@ -742,22 +758,20 @@ function ControlCenter({
   const categoryCoverage = buildCategoryCoverage(businesses, demandGroups);
   const healthIssues = buildBusinessHealthIssues(businesses);
   const attentionItems = buildAttentionItems({
-    submissions,
     businesses,
     readyDrafts,
-    demandGroups,
+    pendingSubmissionCount,
+    hotDemandGroups,
   });
   const actionItems = buildDashboardActionItems({
     token,
     analyticsRange,
     openCorrectionCount,
-    pendingCount: submissions.filter((submission) => submission.status === "pending").length,
+    pendingCount: pendingSubmissionCount,
     readyDraftCount: readyDrafts.length,
-    hotDemandCount: demandGroups.filter((group) => group.count >= 3).length,
+    hotDemandCount: hotDemandGroups.length,
   });
-  const outreachTargets = demandGroups
-    .filter((group) => group.count >= 3)
-    .slice(0, 6);
+  const outreachTargets = hotDemandGroups.slice(0, 6);
   const weeklyReport = buildWeeklyReport({
     submissions,
     businesses,
@@ -911,15 +925,13 @@ function ControlCenter({
             <MetricTile label="חסר מידע" value={incompleteDrafts.length} tone="amber" />
           </div>
           <ul className="mt-3 space-y-2">
-            {[...readyDrafts.slice(0, 3), ...incompleteDrafts.slice(0, 3)].slice(0, 5).map(
-              (business) => (
-                <li key={business.id} className="text-xs leading-6 text-[#9DA3C8]">
-                  <span className="font-semibold text-[#EEF0FF]">{business.name}</span>
-                  {" · "}
-                  {computeReadiness(business).ready ? "מוכן" : "חסר מידע"}
-                </li>
-              )
-            )}
+            {draftPreviewRows.map(({ business, ready }) => (
+              <li key={business.id} className="text-xs leading-6 text-[#9DA3C8]">
+                <span className="font-semibold text-[#EEF0FF]">{business.name}</span>
+                {" · "}
+                {ready ? "מוכן" : "חסר מידע"}
+              </li>
+            ))}
           </ul>
         </DashboardPanel>
 
@@ -1513,15 +1525,15 @@ function ExportCsvPanel({
 }
 
 function buildAttentionItems({
-  submissions,
   businesses,
   readyDrafts,
-  demandGroups,
+  pendingSubmissionCount,
+  hotDemandGroups,
 }: {
-  submissions: ReadonlyArray<SubmissionRow>;
   businesses: ReadonlyArray<BusinessRow>;
   readyDrafts: ReadonlyArray<BusinessRow>;
-  demandGroups: ReadonlyArray<DemandGroup>;
+  pendingSubmissionCount: number;
+  hotDemandGroups: ReadonlyArray<DemandGroup>;
 }) {
   const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const newPublishedBusinesses = businesses.filter(
@@ -1530,11 +1542,6 @@ function buildAttentionItems({
       (isAfterTimestamp(business.published_at, since) ||
         isAfterTimestamp(business.updated_at, since))
   );
-  const pendingSubmissions = submissions.filter(
-    (submission) => submission.status === "pending"
-  );
-  const hotDemandGroups = demandGroups.filter((group) => group.count >= 3);
-
   return [
     {
       label: "עסקים חדשים/מעודכנים",
@@ -1544,7 +1551,7 @@ function buildAttentionItems({
     },
     {
       label: "עסקים ממתינים",
-      count: pendingSubmissions.length,
+      count: pendingSubmissionCount,
       description: "פניות במצב ממתין שדורשות סינון או חזרה לפונה.",
       toneClass: "text-[#9AA9FF]",
     },
