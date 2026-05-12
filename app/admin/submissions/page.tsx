@@ -52,6 +52,7 @@ import {
   submissionServiceModeOptions,
 } from "@/lib/submissions";
 import { buildBusinessPath, buildBusinessUrl } from "@/lib/share-links";
+import { CSV_ROW_LIMIT } from "./export-utils";
 
 // אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
 export const dynamic = "force-dynamic";
@@ -361,6 +362,26 @@ function buildAdminHref({
     params.set("q", query);
   }
   return `/admin/submissions?${params.toString()}`;
+}
+
+type AdminExportKind = "submissions" | "businesses" | "launch-events";
+
+function buildAdminExportHref({
+  token,
+  kind,
+  analyticsRange,
+}: {
+  token: string;
+  kind: AdminExportKind;
+  analyticsRange: AnalyticsRangeValue;
+}): string {
+  const params = new URLSearchParams();
+  params.set("token", token);
+  params.set("kind", kind);
+  if (kind === "launch-events") {
+    params.set("range", analyticsRange);
+  }
+  return `/admin/submissions/export?${params.toString()}`;
 }
 
 type PagedQuery<T> = {
@@ -797,11 +818,21 @@ function ControlCenter({
   const sourceBreakdown = buildSubmissionSourceBreakdown(submissions);
   const neighborhoodCoverage = buildNeighborhoodCoverage(businesses);
   const staleReviews = buildStaleReviews(businesses);
-  const submissionsCsvHref = buildCsvHref(buildSubmissionsCsv(submissions));
-  const businessesCsvHref = buildCsvHref(buildBusinessesCsv(businesses));
-  const launchEventsCsvHref = buildCsvHref(
-    buildLaunchEventsCsv(launchEvents)
-  );
+  const submissionsCsvHref = buildAdminExportHref({
+    token,
+    kind: "submissions",
+    analyticsRange,
+  });
+  const businessesCsvHref = buildAdminExportHref({
+    token,
+    kind: "businesses",
+    analyticsRange,
+  });
+  const launchEventsCsvHref = buildAdminExportHref({
+    token,
+    kind: "launch-events",
+    analyticsRange,
+  });
 
   return (
     <section aria-labelledby="control-center-title" className="mb-6 space-y-4">
@@ -2296,169 +2327,6 @@ ${topZeroSearches.length > 0 ? topZeroSearches.map((search) => `- ${search.label
 
 ביקושים חוזרים בולטים:
 ${hotDemand.length > 0 ? hotDemand.map((group) => `- ${group.label}: ${group.count}`).join("\n") : "- אין כרגע"}`;
-}
-
-function escapeCsvCell(
-  value: string | number | boolean | null | undefined
-): string {
-  if (value === null || value === undefined) {
-    return "";
-  }
-  const text = String(value);
-  if (/[,"\n\r]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`;
-  }
-  return text;
-}
-
-function rowsToCsv(
-  headers: ReadonlyArray<string>,
-  rows: ReadonlyArray<ReadonlyArray<string | number | boolean | null | undefined>>
-): string {
-  const lines = [headers.map(escapeCsvCell).join(",")];
-  for (const row of rows) {
-    lines.push(row.map(escapeCsvCell).join(","));
-  }
-  // BOM so Excel renders Hebrew correctly.
-  return `﻿${lines.join("\n")}`;
-}
-
-const CSV_ROW_LIMIT = 500;
-
-function buildSubmissionsCsv(
-  submissions: ReadonlyArray<SubmissionRow>
-): string {
-  const headers = [
-    "id",
-    "created_at",
-    "updated_at",
-    "status",
-    "submitter_type",
-    "submitter_name",
-    "contact_info",
-    "request_details",
-    "suggested_business_name",
-    "suggested_category",
-    "city",
-    "source",
-    "consent_given",
-    "admin_notes",
-    "business_address",
-    "neighborhood",
-    "service_area_type",
-    "service_mode",
-    "service_area_note",
-    "public_phone",
-    "public_whatsapp",
-    "opening_hours_text",
-    "website_url",
-    "social_url",
-  ];
-  const rows = submissions.slice(0, CSV_ROW_LIMIT).map((submission) => [
-    submission.id,
-    submission.created_at,
-    submission.updated_at,
-    submission.status,
-    submission.submitter_type,
-    submission.submitter_name,
-    submission.contact_info,
-    submission.request_details,
-    submission.suggested_business_name,
-    submission.suggested_category,
-    submission.city,
-    submission.source,
-    submission.consent_given,
-    submission.admin_notes,
-    submission.business_address,
-    submission.neighborhood,
-    submission.service_area_type,
-    submission.service_mode,
-    submission.service_area_note,
-    submission.public_phone,
-    submission.public_whatsapp,
-    submission.opening_hours_text,
-    submission.website_url,
-    submission.social_url,
-  ]);
-  return rowsToCsv(headers, rows);
-}
-
-function buildBusinessesCsv(
-  businesses: ReadonlyArray<BusinessRow>
-): string {
-  const headers = [
-    "id",
-    "created_at",
-    "updated_at",
-    "status",
-    "name",
-    "slug",
-    "category",
-    "city",
-    "neighborhood",
-    "address",
-    "public_phone",
-    "public_whatsapp",
-    "website_url",
-    "social_url",
-    "is_founder_business",
-    "founder_position",
-    "verified_at",
-    "published_at",
-    "last_reviewed_at",
-  ];
-  const rows = businesses.slice(0, CSV_ROW_LIMIT).map((business) => [
-    business.id,
-    business.created_at,
-    business.updated_at,
-    business.status,
-    business.name,
-    business.slug,
-    business.category,
-    business.city,
-    business.neighborhood,
-    business.address,
-    business.public_phone,
-    business.public_whatsapp,
-    business.website_url,
-    business.social_url,
-    business.is_founder_business,
-    business.founder_position,
-    business.verified_at,
-    business.published_at,
-    business.last_reviewed_at,
-  ]);
-  return rowsToCsv(headers, rows);
-}
-
-function buildLaunchEventsCsv(
-  events: ReadonlyArray<LaunchEventRow>
-): string {
-  const headers = [
-    "id",
-    "created_at",
-    "event_name",
-    "business_id",
-    "business_slug",
-    "category",
-    "source",
-    "ref",
-  ];
-  const rows = events.slice(0, CSV_ROW_LIMIT).map((event) => [
-    event.id,
-    event.created_at,
-    event.event_name,
-    event.business_id,
-    event.business_slug,
-    event.category,
-    event.source,
-    event.ref,
-  ]);
-  return rowsToCsv(headers, rows);
-}
-
-function buildCsvHref(csv: string): string {
-  return `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`;
 }
 
 function formatDelta(delta: number | null): {
