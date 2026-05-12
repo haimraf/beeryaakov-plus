@@ -196,6 +196,40 @@ export function countPublishedFounders(items: ReadonlyArray<BusinessRow>): numbe
   );
 }
 
+export type BusinessTrustBadge = {
+  tone: "founder" | "curated";
+  label: string;
+  title: string;
+};
+
+/**
+ * Public trust copy must be conservative: the public business query does not
+ * expose submission.submitter_type, so non-founder rows are labeled as manually
+ * reviewed/curated instead of implying owner approval or resident endorsement.
+ */
+export function getBusinessTrustBadge(
+  business: Pick<BusinessRow, "is_founder_business" | "founder_position">
+): BusinessTrustBadge {
+  if (business.is_founder_business) {
+    return {
+      tone: "founder",
+      label: business.founder_position
+        ? `מייסד #${business.founder_position} · נבחרת BY+`
+        : "מייסד · נבחרת BY+",
+      title: business.founder_position
+        ? `מספר ${business.founder_position} בנבחרת המייסדים של BY+`
+        : "עסק שסומן ידנית כעסק מייסד של BY+",
+    };
+  }
+
+  return {
+    tone: "curated",
+    label: "נבדק ידנית",
+    title:
+      "כרטיס שנבדק ונערך ידנית על ידי BY+. לא בהכרח הגשה רשמית של בעל העסק.",
+  };
+}
+
 function nonEmpty(value: string | null | undefined): boolean {
   return typeof value === "string" && value.trim().length > 0;
 }

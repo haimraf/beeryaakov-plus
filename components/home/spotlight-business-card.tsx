@@ -6,6 +6,7 @@ import TrackedLink from "@/components/shared/tracked-link";
 import { getAvailabilityBadge } from "@/lib/availability";
 import {
   getBusinessInitial,
+  getBusinessTrustBadge,
   getCategoryAccent,
   type BusinessRow,
 } from "@/lib/businesses";
@@ -27,6 +28,7 @@ type Props = {
 export default function SpotlightBusinessCard({ business }: Props) {
   const accent = getCategoryAccent(business.category);
   const initial = getBusinessInitial(business.name);
+  const trustBadge = getBusinessTrustBadge(business);
   const detailPath = buildBusinessPath(business.slug);
   const description = sanitizeDescription(business.description);
   const whatsapp = business.public_whatsapp?.trim() ?? "";
@@ -71,13 +73,19 @@ export default function SpotlightBusinessCard({ business }: Props) {
               <span className="rounded-full bg-[rgba(79,111,232,0.14)] px-2.5 py-0.5 text-xs font-medium text-[#9AA9FF]">
                 {business.category}
               </span>
-              {business.is_founder_business ? (
-                <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]">
-                  מייסדי BY+
+              {trustBadge.tone === "founder" ? (
+                <span
+                  className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]"
+                  title={trustBadge.title}
+                >
+                  {trustBadge.label}
                 </span>
               ) : (
-                <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
-                  חותמת איכות BY+
+                <span
+                  className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]"
+                  title={trustBadge.title}
+                >
+                  {trustBadge.label}
                 </span>
               )}
               {availabilityBadge ? (

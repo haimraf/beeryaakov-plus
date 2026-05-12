@@ -18,6 +18,7 @@ import {
   fetchRelatedBusinesses,
   getBusinessInitial,
   getBusinessShortName,
+  getBusinessTrustBadge,
   type BusinessRow,
 } from "@/lib/businesses";
 import {
@@ -132,10 +133,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const neighborhood = business.neighborhood?.trim() ?? "";
   const showNeighborhoodBadge =
     neighborhood.length > 0 && neighborhood !== "אחר / לא בטוח";
-  const founderPosition = business.founder_position;
-  const founderQuotaLabel = founderPosition
-    ? `מייסד #${founderPosition} · נבחרת BY+`
-    : "מייסדי BY+ · נבחרת ההשקה";
+  const trustBadge = getBusinessTrustBadge(business);
   const verifiedAtLabel = formatVerifiedDate(business.verified_at);
   const structuredHoursValue = normalizeStructuredHours(
     business.opening_hours_structured
@@ -263,17 +261,13 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 </nav>
 
                 <div className="mb-5 flex flex-wrap gap-2">
-                  {business.is_founder_business ? (
+                  {trustBadge.tone === "founder" ? (
                     <span
                       className="inline-flex items-center gap-2 rounded-full border border-[rgba(251,191,36,0.38)] bg-[rgba(251,191,36,0.11)] px-3 py-1.5 text-xs font-bold text-[#F8C95A] shadow-[0_0_22px_rgba(251,191,36,0.12)]"
-                      title={
-                        founderPosition
-                          ? `מספר ${founderPosition} בנבחרת המייסדים של BY+`
-                          : "עסק מייסד של BY+"
-                      }
+                      title={trustBadge.title}
                     >
                       <IconMark name="spark" />
-                      {founderQuotaLabel}
+                      {trustBadge.label}
                     </span>
                   ) : null}
                   <span
@@ -285,9 +279,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     }
                   >
                     <IconMark name="seal" />
-                    {verifiedAtLabel
-                      ? `אומת ב־${verifiedAtLabel} · BY+`
-                      : "חותמת איכות BY+"}
+                    {trustBadge.tone === "curated" ? trustBadge.label : "נבדק ידנית"}
                   </span>
                   {showNeighborhoodBadge ? (
                     <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(139,92,246,0.36)] bg-[rgba(139,92,246,0.1)] px-3 py-1.5 text-xs font-bold text-[#C4B5FD]">
@@ -344,16 +336,22 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
               <div className="rounded-3xl border border-[rgba(251,191,36,0.22)] bg-[linear-gradient(155deg,rgba(251,191,36,0.12),rgba(255,255,255,0.035)_42%,rgba(139,92,246,0.09))] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F8C95A]">
-                  BY+ Curated
+                  {trustBadge.tone === "founder" ? "BY+ Founder" : "BY+ Curated"}
                 </p>
                 <p className="mt-3 text-2xl font-black leading-tight text-white">
-                  כרטיס עסק מאומת מבית BY+
+                  {trustBadge.tone === "founder"
+                    ? "כרטיס עסק מייסד ב־BY+"
+                    : "כרטיס עסק שנבדק ידנית ב־BY+"}
                 </p>
                 <p className="mt-3 text-sm leading-7 text-[#C8D0F2]">
-                  כל הפרטים במקום אחד — נבדק ידנית כדי להבטיח מידע עדכני, אמין ונגיש עבור תושבי באר יעקב והסביבה.
+                  {trustBadge.tone === "founder"
+                    ? "העסק הצטרף לנבחרת המייסדים ועבר בדיקה ידנית לפני פרסום."
+                    : "כל הפרטים במקום אחד — נבדק ידנית כדי להציג מידע ברור ונגיש עבור תושבי באר יעקב והסביבה."}
                 </p>
                 <p className="mt-4 text-xs font-semibold text-[#9EA8D3]">
-                  נבדק ידנית ב־BY+ · מיועד לשיתוף בקהילה המקומית
+                  {trustBadge.tone === "founder"
+                    ? `${trustBadge.label} · נבדק ידנית`
+                    : "נבדק ידנית ב־BY+ · לא בהכרח הגשה רשמית של בעל העסק"}
                 </p>
               </div>
             </div>
@@ -703,13 +701,13 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                       <span className="rounded-full bg-[rgba(79,111,232,0.12)] px-3 py-1 text-xs font-semibold text-[#8EA2FF]">
                         {business.category}
                       </span>
-                      {business.is_founder_business ? (
+                      {trustBadge.tone === "founder" ? (
                         <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-                          מייסדי BY+ · נבחרת ההשקה
+                          {trustBadge.label}
                         </span>
                       ) : null}
                       <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
-                        חותמת איכות BY+
+                        {trustBadge.tone === "curated" ? trustBadge.label : "נבדק ידנית"}
                       </span>
                       {availabilityBadge ? (
                         <span

@@ -354,6 +354,7 @@ export type PublishBusinessResult =
 type SubmissionLookup = {
   id: string;
   status: string;
+  submitter_type: string;
   city: string;
   submitter_name: string;
   request_details: string;
@@ -394,8 +395,9 @@ function mapSubmissionServiceFields(submission: SubmissionLookup): {
  * - Token is validated before any DB call.
  * - The submission must exist and have status='approved'.
  * - We refuse to create a second business for the same source_submission_id.
- * - Founder fields are auto-assigned only if there are < FOUNDER_QUOTA
- *   existing founder businesses. Otherwise is_founder_business=false.
+ * - Founder fields are auto-assigned only for owner submissions while there
+ *   are < FOUNDER_QUOTA existing founder businesses. Resident recommendations
+ *   stay curated drafts unless an admin explicitly promotes them later.
  * - status starts at 'draft'; publishing is a separate step.
  */
 export async function createBusinessDraftFromSubmission(
@@ -436,7 +438,7 @@ export async function createBusinessDraftFromSubmission(
   const { data: submissionRow, error: submissionError } = await supabase
     .from("business_submissions")
     .select(
-      "id,status,city,submitter_name,request_details,suggested_business_name,suggested_category,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
+      "id,status,submitter_type,city,submitter_name,request_details,suggested_business_name,suggested_category,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
     )
     .eq("id", submissionId)
     .maybeSingle<SubmissionLookup>();
@@ -475,7 +477,8 @@ export async function createBusinessDraftFromSubmission(
   }
 
   const currentFounderCount = founderCount ?? 0;
-  const isFounder = currentFounderCount < FOUNDER_QUOTA;
+  const isOwnerSubmission = submissionRow.submitter_type === "business";
+  const isFounder = isOwnerSubmission && currentFounderCount < FOUNDER_QUOTA;
   const founderPosition = isFounder ? currentFounderCount + 1 : null;
 
   // Map submission fields to business draft fields.
