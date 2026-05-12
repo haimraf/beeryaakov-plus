@@ -65,6 +65,7 @@ type SearchParams = {
   range?: string | string[];
   view?: string | string[];
   limit?: string | string[];
+  debug?: string | string[];
 };
 
 type SubmitterType = "resident" | "business";
@@ -106,6 +107,55 @@ const SUBMISSION_RENDER_LIMIT_VALUES = [50, 200] as const;
 type SubmissionRenderLimit = (typeof SUBMISSION_RENDER_LIMIT_VALUES)[number];
 
 const DEFAULT_SUBMISSION_RENDER_LIMIT: SubmissionRenderLimit = 50;
+
+type AdminPerfTiming = {
+  label: string;
+  durationMs: number;
+};
+
+function roundPerfDuration(durationMs: number): number {
+  return Math.round(durationMs * 10) / 10;
+}
+
+function measurePerfSync<T>(
+  timings: AdminPerfTiming[] | null,
+  label: string,
+  task: () => T
+): T {
+  if (!timings) {
+    return task();
+  }
+
+  const startedAt = performance.now();
+  try {
+    return task();
+  } finally {
+    timings.push({
+      label,
+      durationMs: roundPerfDuration(performance.now() - startedAt),
+    });
+  }
+}
+
+async function measurePerfAsync<T>(
+  timings: AdminPerfTiming[] | null,
+  label: string,
+  task: () => PromiseLike<T>
+): Promise<T> {
+  if (!timings) {
+    return task();
+  }
+
+  const startedAt = performance.now();
+  try {
+    return await task();
+  } finally {
+    timings.push({
+      label,
+      durationMs: roundPerfDuration(performance.now() - startedAt),
+    });
+  }
+}
 
 const ANALYTICS_RANGE_LABEL: Record<AnalyticsRangeValue, string> = {
   "7d": "7 ימים",
@@ -369,6 +419,7 @@ function buildAdminHref({
   analyticsRange,
   view = DEFAULT_ADMIN_VIEW,
   submissionLimit = DEFAULT_SUBMISSION_RENDER_LIMIT,
+  debugPerf = false,
 }: {
   token: string;
   statusFilter: SubmissionFilterValue;
@@ -376,10 +427,14 @@ function buildAdminHref({
   analyticsRange: AnalyticsRangeValue;
   view?: AdminView;
   submissionLimit?: SubmissionRenderLimit;
+  debugPerf?: boolean;
 }): string {
   const params = new URLSearchParams();
   params.set("token", token);
   params.set("range", analyticsRange);
+  if (debugPerf) {
+    params.set("debug", "perf");
+  }
   if (view !== DEFAULT_ADMIN_VIEW) {
     params.set("view", view);
   }
@@ -481,8 +536,19 @@ export default async function AdminSubmissionsPage({
     isSubmissionRenderLimit(rawLimit)
       ? (Number(rawLimit) as SubmissionRenderLimit)
       : DEFAULT_SUBMISSION_RENDER_LIMIT;
+  const debugPerf =
+    typeof params.debug === "string" && params.debug.trim() === "perf";
+  const perfTimings = debugPerf ? [] as AdminPerfTiming[] : null;
   const analyticsRangeStartIso = getAnalyticsRangeStartIso(analyticsRange);
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  const { expectedToken, supabaseUrl, serviceRoleKey } = measurePerfSync(
+    perfTimings,
+    "token/config validation",
+    () => ({
+      expectedToken: process.env.ADMIN_PANEL_TOKEN?.trim() ?? "",
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL?.trim(),
+      serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY?.trim(),
+    })
+  );
   const loadedAt = new Date().toISOString();
 
   // טוקן חייב להיות מוגדר בסביבה ולהתאים בדיוק לערך שנשלח. אחרת — אין גישה,
@@ -499,9 +565,6 @@ export default async function AdminSubmissionsPage({
       </Shell>
     );
   }
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
   if (!supabaseUrl || !serviceRoleKey) {
     return (
@@ -520,10 +583,15 @@ export default async function AdminSubmissionsPage({
   // Aggregate counts for the top counters strip. We pull only the `status`
   // column with a generous limit so the totals reflect the full dataset
   // rather than just the 100 most recent submissions shown below.
-  const { data: submissionStatusRows } = await supabase
-    .from("business_submissions")
-    .select("status,created_at,request_details,suggested_business_name,suggested_category")
-    .limit(2000);
+  const { data: submissionStatusRows } = await measurePerfAsync(
+    perfTimings,
+    "submission status/count fetch",
+    () =>
+      supabase
+        .from("business_submissions")
+        .select("status,created_at,request_details,suggested_business_name,suggested_category")
+        .limit(2000)
+  );
   const submissionTotals = countByStatus(
     (submissionStatusRows ?? []) as Array<{ status: string }>
   );
@@ -534,10 +602,15 @@ export default async function AdminSubmissionsPage({
 
   // Same idea for businesses. If SQL 003 hasn't run yet, this fails silently
   // and we fall back to zeros so the admin UI still works for submissions.
-  const { data: businessRows } = await supabase
-    .from("businesses")
-    .select(PUBLIC_BUSINESS_SELECT)
-    .limit(2000);
+  const { data: businessRows } = await measurePerfAsync(
+    perfTimings,
+    "businesses fetch",
+    () =>
+      supabase
+        .from("businesses")
+        .select(PUBLIC_BUSINESS_SELECT)
+        .limit(2000)
+  );
   const allBusinesses = (businessRows ?? []) as BusinessRow[];
   const businessTotals = countByStatus(allBusinesses);
   const totalBusinesses = allBusinesses.length;
@@ -546,72 +619,80 @@ export default async function AdminSubmissionsPage({
     allBusinesses.map((business) => [business.slug, business])
   );
 
-  const { data: correctionRows, error: correctionRowsError } = await supabase
-    .from("business_corrections")
-    .select(
-      "id,created_at,business_id,business_slug,mistake_type,details,contact_info,status,admin_notes,resolved_at"
-    )
-    .order("created_at", { ascending: false })
-    .limit(200);
+  const { data: correctionRows, error: correctionRowsError } =
+    await measurePerfAsync(perfTimings, "corrections fetch", () =>
+      supabase
+        .from("business_corrections")
+        .select(
+          "id,created_at,business_id,business_slug,mistake_type,details,contact_info,status,admin_notes,resolved_at"
+        )
+        .order("created_at", { ascending: false })
+        .limit(200)
+    );
   const corrections = correctionRowsError
     ? []
     : ((correctionRows ?? []) as BusinessCorrectionRow[]);
   const openCorrectionCount = countOpenCorrections(corrections);
 
-  const [launchEventRows, searchEventRows] = await Promise.all([
-    shouldLoadExpandedAnalytics
-      ? fetchPagedRows<LaunchEventRow>(() => {
-          let query = supabase
-            .from("launch_events")
-            .select(
-              "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
-            )
-            .order("created_at", { ascending: false });
-          if (analyticsRangeStartIso) {
-            query = query.gte("created_at", analyticsRangeStartIso);
-          }
-          return query;
-        })
-      : (async () => {
-          let query = supabase
-            .from("launch_events")
-            .select(
-              "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
-            )
-            .order("created_at", { ascending: false });
-          if (analyticsRangeStartIso) {
-            query = query.gte("created_at", analyticsRangeStartIso);
-          }
-          const { data } = await query.limit(SMART_GROWTH_EVENT_LIMIT);
-          return (data ?? []) as LaunchEventRow[];
-        })(),
-    shouldLoadExpandedAnalytics
-      ? fetchPagedRows<SearchEventRow>(() => {
-          let query = supabase
-            .from("search_events")
-            .select(
-              "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
-            )
-            .order("created_at", { ascending: false });
-          if (analyticsRangeStartIso) {
-            query = query.gte("created_at", analyticsRangeStartIso);
-          }
-          return query;
-        })
-      : (async () => {
-          let query = supabase
-            .from("search_events")
-            .select(
-              "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
-            )
-            .order("created_at", { ascending: false });
-          if (analyticsRangeStartIso) {
-            query = query.gte("created_at", analyticsRangeStartIso);
-          }
-          const { data } = await query.limit(SMART_GROWTH_EVENT_LIMIT);
-          return (data ?? []) as SearchEventRow[];
-        })(),
-  ]);
+  const [launchEventRows, searchEventRows] = await measurePerfAsync(
+    perfTimings,
+    "launch/search analytics fetch",
+    () =>
+      Promise.all([
+        shouldLoadExpandedAnalytics
+          ? fetchPagedRows<LaunchEventRow>(() => {
+              let query = supabase
+                .from("launch_events")
+                .select(
+                  "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
+                )
+                .order("created_at", { ascending: false });
+              if (analyticsRangeStartIso) {
+                query = query.gte("created_at", analyticsRangeStartIso);
+              }
+              return query;
+            })
+          : (async () => {
+              let query = supabase
+                .from("launch_events")
+                .select(
+                  "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
+                )
+                .order("created_at", { ascending: false });
+              if (analyticsRangeStartIso) {
+                query = query.gte("created_at", analyticsRangeStartIso);
+              }
+              const { data } = await query.limit(SMART_GROWTH_EVENT_LIMIT);
+              return (data ?? []) as LaunchEventRow[];
+            })(),
+        shouldLoadExpandedAnalytics
+          ? fetchPagedRows<SearchEventRow>(() => {
+              let query = supabase
+                .from("search_events")
+                .select(
+                  "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
+                )
+                .order("created_at", { ascending: false });
+              if (analyticsRangeStartIso) {
+                query = query.gte("created_at", analyticsRangeStartIso);
+              }
+              return query;
+            })
+          : (async () => {
+              let query = supabase
+                .from("search_events")
+                .select(
+                  "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
+                )
+                .order("created_at", { ascending: false });
+              if (analyticsRangeStartIso) {
+                query = query.gte("created_at", analyticsRangeStartIso);
+              }
+              const { data } = await query.limit(SMART_GROWTH_EVENT_LIMIT);
+              return (data ?? []) as SearchEventRow[];
+            })(),
+      ])
+  );
   const launchEvents = launchEventRows.filter(
     (event) => typeof event.event_name === "string"
   );
@@ -623,13 +704,18 @@ export default async function AdminSubmissionsPage({
 
   let allSubmissions: SubmissionRow[] = [];
   if (shouldLoadReportSubmissions) {
-    const latestSubmissionRows = await supabase
-      .from("business_submissions")
-      .select(
-        "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
-      )
-      .order("created_at", { ascending: false })
-      .limit(2000);
+    const latestSubmissionRows = await measurePerfAsync(
+      perfTimings,
+      "report submissions fetch",
+      () =>
+        supabase
+          .from("business_submissions")
+          .select(
+            "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
+          )
+          .order("created_at", { ascending: false })
+          .limit(2000)
+    );
     allSubmissions = (latestSubmissionRows.data ?? []) as SubmissionRow[];
   }
 
@@ -648,7 +734,11 @@ export default async function AdminSubmissionsPage({
   if (statusFilter !== "all") {
     submissionsQuery = submissionsQuery.eq("status", statusFilter);
   }
-  const { data, error } = await submissionsQuery;
+  const { data, error } = await measurePerfAsync(
+    perfTimings,
+    "main submissions fetch",
+    () => submissionsQuery
+  );
 
   if (error) {
     return (
@@ -667,10 +757,15 @@ export default async function AdminSubmissionsPage({
   const submissionIds = submissions.map((submission) => submission.id);
   let businessBySubmissionId = new Map<string, BusinessRow>();
   if (submissionIds.length > 0) {
-    const { data: businessRows } = await supabase
-      .from("businesses")
-      .select(PUBLIC_BUSINESS_SELECT)
-      .in("source_submission_id", submissionIds);
+    const { data: businessRows } = await measurePerfAsync(
+      perfTimings,
+      "business-by-submission fetch",
+      () =>
+        supabase
+          .from("businesses")
+          .select(PUBLIC_BUSINESS_SELECT)
+          .in("source_submission_id", submissionIds)
+    );
     if (businessRows) {
       businessBySubmissionId = new Map(
         (businessRows as BusinessRow[])
@@ -708,6 +803,8 @@ export default async function AdminSubmissionsPage({
         pendingSubmissionCount={submissionTotals.pending ?? 0}
         view={adminView}
         submissionLimit={submissionRenderLimit}
+        debugPerf={debugPerf}
+        perfTimings={perfTimings}
       />
 
       <CorrectionsInbox
@@ -726,6 +823,7 @@ export default async function AdminSubmissionsPage({
         analyticsRange={analyticsRange}
         view={adminView}
         submissionLimit={submissionRenderLimit}
+        debugPerf={debugPerf}
       />
 
       <SubmissionsRenderLimitToggle
@@ -735,6 +833,7 @@ export default async function AdminSubmissionsPage({
         analyticsRange={analyticsRange}
         view={adminView}
         active={submissionRenderLimit}
+        debugPerf={debugPerf}
       />
 
       {submissions.length === 0 ? (
@@ -763,6 +862,7 @@ export default async function AdminSubmissionsPage({
             analyticsRange,
             view: adminView,
             submissionLimit: submissionRenderLimit,
+            debugPerf,
           });
           return (
             <LiveSubmissionsList
@@ -825,6 +925,8 @@ function ControlCenter({
   pendingSubmissionCount,
   view,
   submissionLimit,
+  debugPerf,
+  perfTimings,
 }: {
   submissions: SubmissionRow[];
   businesses: BusinessRow[];
@@ -840,99 +942,173 @@ function ControlCenter({
   pendingSubmissionCount: number;
   view: AdminView;
   submissionLimit: SubmissionRenderLimit;
+  debugPerf: boolean;
+  perfTimings: AdminPerfTiming[] | null;
 }) {
-  const recentSubmissions = submissions.slice(0, 5);
-  const draftRows = businesses.filter((business) => business.status === "draft");
-  const readyDrafts: BusinessRow[] = [];
-  const incompleteDrafts: BusinessRow[] = [];
-  for (const business of draftRows) {
-    if (computeReadiness(business).ready) {
-      readyDrafts.push(business);
-    } else {
-      incompleteDrafts.push(business);
-    }
-  }
-  const hotDemandGroups = demandGroups.filter((group) => group.count >= 3);
-  const draftPreviewRows = [
-    ...readyDrafts.slice(0, 3).map((business) => ({ business, ready: true })),
-    ...incompleteDrafts
-      .slice(0, 3)
-      .map((business) => ({ business, ready: false })),
-  ].slice(0, 5);
-  const eventTotals = countEvents(launchEvents);
-  const cardViews = eventTotals.business_card_view ?? 0;
-  const detailViews = eventTotals.business_detail_view ?? 0;
-  const totalViews = cardViews + detailViews;
-  const topBusinesses = buildTopBusinessActions(launchEvents, businesses);
-  const topSearches = buildTopSearches(searchEvents);
-  const zeroResultSearches = buildZeroResultSearches(searchEvents);
-  const smartGrowthInsights = buildSmartGrowthInsights({
-    businesses,
-    launchEvents,
-    searchEvents,
-  });
-  const categoryCoverage = buildCategoryCoverage(businesses, demandGroups);
-  const healthIssues = buildBusinessHealthIssues(businesses);
-  const attentionItems = buildAttentionItems({
-    businesses,
+  const {
+    recentSubmissions,
     readyDrafts,
-    pendingSubmissionCount,
-    hotDemandGroups,
+    incompleteDrafts,
+    draftPreviewRows,
+    eventTotals,
+    cardViews,
+    detailViews,
+    totalViews,
+    topBusinesses,
+    topSearches,
+    zeroResultSearches,
+    smartGrowthInsights,
+    categoryCoverage,
+    healthIssues,
+    attentionItems,
+    actionItems,
+    outreachTargets,
+    weeklyReport,
+    monthlyReport,
+    foundersStats,
+    responseTimeStats,
+    wowMetrics,
+    sourceBreakdown,
+    neighborhoodCoverage,
+    staleReviews,
+    submissionsCsvHref,
+    businessesCsvHref,
+    launchEventsCsvHref,
+  } = measurePerfSync(perfTimings, "derived dashboard calculations", () => {
+    const recentSubmissions = submissions.slice(0, 5);
+    const draftRows = businesses.filter((business) => business.status === "draft");
+    const readyDrafts: BusinessRow[] = [];
+    const incompleteDrafts: BusinessRow[] = [];
+    for (const business of draftRows) {
+      if (computeReadiness(business).ready) {
+        readyDrafts.push(business);
+      } else {
+        incompleteDrafts.push(business);
+      }
+    }
+    const hotDemandGroups = demandGroups.filter((group) => group.count >= 3);
+    const draftPreviewRows = [
+      ...readyDrafts.slice(0, 3).map((business) => ({ business, ready: true })),
+      ...incompleteDrafts
+        .slice(0, 3)
+        .map((business) => ({ business, ready: false })),
+    ].slice(0, 5);
+    const eventTotals = countEvents(launchEvents);
+    const cardViews = eventTotals.business_card_view ?? 0;
+    const detailViews = eventTotals.business_detail_view ?? 0;
+    const totalViews = cardViews + detailViews;
+    const topBusinesses = buildTopBusinessActions(launchEvents, businesses);
+    const topSearches = buildTopSearches(searchEvents);
+    const zeroResultSearches = buildZeroResultSearches(searchEvents);
+    const smartGrowthInsights = buildSmartGrowthInsights({
+      businesses,
+      launchEvents,
+      searchEvents,
+    });
+    const categoryCoverage = buildCategoryCoverage(businesses, demandGroups);
+    const healthIssues = buildBusinessHealthIssues(businesses);
+    const attentionItems = buildAttentionItems({
+      businesses,
+      readyDrafts,
+      pendingSubmissionCount,
+      hotDemandGroups,
+    });
+    const actionItems = buildDashboardActionItems({
+      token,
+      analyticsRange,
+      openCorrectionCount,
+      pendingCount: pendingSubmissionCount,
+      readyDraftCount: readyDrafts.length,
+      hotDemandCount: hotDemandGroups.length,
+      view,
+      submissionLimit,
+      debugPerf,
+    });
+    const outreachTargets = hotDemandGroups.slice(0, 6);
+    const weeklyReport = buildWeeklyReport({
+      submissions,
+      businesses,
+      launchEvents,
+      searchEvents,
+      demandGroups,
+    });
+    const monthlyReport = buildMonthlyReport({
+      submissions,
+      businesses,
+      launchEvents,
+      searchEvents,
+      demandGroups,
+    });
+    const foundersStats = buildFoundersStats(businesses);
+    const responseTimeStats = buildResponseTimeStats(submissions);
+    const wowMetrics = buildWoWMetrics({
+      submissions,
+      launchEvents,
+      searchEvents,
+      businesses,
+    });
+    const sourceBreakdown = buildSubmissionSourceBreakdown(submissions);
+    const neighborhoodCoverage = buildNeighborhoodCoverage(businesses);
+    const staleReviews = buildStaleReviews(businesses);
+    const submissionsCsvHref = buildAdminExportHref({
+      token,
+      kind: "submissions",
+      analyticsRange,
+    });
+    const businessesCsvHref = buildAdminExportHref({
+      token,
+      kind: "businesses",
+      analyticsRange,
+    });
+    const launchEventsCsvHref = buildAdminExportHref({
+      token,
+      kind: "launch-events",
+      analyticsRange,
+    });
+
+    return {
+      recentSubmissions,
+      readyDrafts,
+      incompleteDrafts,
+      draftPreviewRows,
+      eventTotals,
+      cardViews,
+      detailViews,
+      totalViews,
+      topBusinesses,
+      topSearches,
+      zeroResultSearches,
+      smartGrowthInsights,
+      categoryCoverage,
+      healthIssues,
+      attentionItems,
+      actionItems,
+      outreachTargets,
+      weeklyReport,
+      monthlyReport,
+      foundersStats,
+      responseTimeStats,
+      wowMetrics,
+      sourceBreakdown,
+      neighborhoodCoverage,
+      staleReviews,
+      submissionsCsvHref,
+      businessesCsvHref,
+      launchEventsCsvHref,
+    };
   });
-  const actionItems = buildDashboardActionItems({
-    token,
-    analyticsRange,
-    openCorrectionCount,
-    pendingCount: pendingSubmissionCount,
-    readyDraftCount: readyDrafts.length,
-    hotDemandCount: hotDemandGroups.length,
-    view,
-    submissionLimit,
-  });
-  const outreachTargets = hotDemandGroups.slice(0, 6);
-  const weeklyReport = buildWeeklyReport({
-    submissions,
-    businesses,
-    launchEvents,
-    searchEvents,
-    demandGroups,
-  });
-  const monthlyReport = buildMonthlyReport({
-    submissions,
-    businesses,
-    launchEvents,
-    searchEvents,
-    demandGroups,
-  });
-  const foundersStats = buildFoundersStats(businesses);
-  const responseTimeStats = buildResponseTimeStats(submissions);
-  const wowMetrics = buildWoWMetrics({
-    submissions,
-    launchEvents,
-    searchEvents,
-    businesses,
-  });
-  const sourceBreakdown = buildSubmissionSourceBreakdown(submissions);
-  const neighborhoodCoverage = buildNeighborhoodCoverage(businesses);
-  const staleReviews = buildStaleReviews(businesses);
-  const submissionsCsvHref = buildAdminExportHref({
-    token,
-    kind: "submissions",
-    analyticsRange,
-  });
-  const businessesCsvHref = buildAdminExportHref({
-    token,
-    kind: "businesses",
-    analyticsRange,
-  });
-  const launchEventsCsvHref = buildAdminExportHref({
-    token,
-    kind: "launch-events",
-    analyticsRange,
-  });
+  const diagnosticsTimings = perfTimings ?? [];
 
   return (
     <section aria-labelledby="control-center-title" className="mb-6 space-y-4">
+      {debugPerf ? (
+        <AdminPerfDiagnostics
+          timings={diagnosticsTimings}
+          view={view}
+          analyticsRange={analyticsRange}
+          submissionLimit={submissionLimit}
+        />
+      ) : null}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <p className="text-sm font-semibold text-[#4F6FE8]">מרכז שליטה</p>
@@ -948,6 +1124,7 @@ function ControlCenter({
             query={query}
             view={view}
             submissionLimit={submissionLimit}
+            debugPerf={debugPerf}
           />
           <AdminAnalyticsRefresh loadedAt={loadedAt} />
         </div>
@@ -960,6 +1137,7 @@ function ControlCenter({
         query={query}
         analyticsRange={analyticsRange}
         submissionLimit={submissionLimit}
+        debugPerf={debugPerf}
       />
 
       <section
@@ -1264,6 +1442,54 @@ function ControlCenter({
   );
 }
 
+function AdminPerfDiagnostics({
+  timings,
+  view,
+  analyticsRange,
+  submissionLimit,
+}: {
+  timings: ReadonlyArray<AdminPerfTiming>;
+  view: AdminView;
+  analyticsRange: AnalyticsRangeValue;
+  submissionLimit: SubmissionRenderLimit;
+}) {
+  return (
+    <section
+      aria-label="Admin performance diagnostics"
+      className="rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[rgba(45,212,191,0.08)] p-4"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold uppercase text-[#2DD4BF]">
+            Performance diagnostics
+          </p>
+          <h2 className="text-base font-semibold text-[#EEF0FF]">
+            Server timing snapshot
+          </h2>
+        </div>
+        <p className="text-xs leading-6 text-[#C3C8E8]">
+          view {view} / range {analyticsRange} / limit {submissionLimit}
+        </p>
+      </div>
+      <dl className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        {timings.map((timing) => (
+          <div
+            key={timing.label}
+            className="rounded-xl border border-[rgba(238,240,255,0.12)] bg-[#111220] px-3 py-2"
+          >
+            <dt className="text-xs leading-5 text-[#9DA3C8]">
+              {timing.label}
+            </dt>
+            <dd className="mt-1 text-sm font-semibold text-[#EEF0FF]">
+              {timing.durationMs.toFixed(1)} ms
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 function DashboardPanel({
   title,
   children,
@@ -1286,6 +1512,7 @@ function AnalyticsRangeTabs({
   query,
   view,
   submissionLimit,
+  debugPerf,
 }: {
   active: AnalyticsRangeValue;
   token: string;
@@ -1293,6 +1520,7 @@ function AnalyticsRangeTabs({
   query: string;
   view: AdminView;
   submissionLimit: SubmissionRenderLimit;
+  debugPerf: boolean;
 }) {
   const buildHref = (range: AnalyticsRangeValue): string =>
     buildAdminHref({
@@ -1302,6 +1530,7 @@ function AnalyticsRangeTabs({
       analyticsRange: range,
       view,
       submissionLimit,
+      debugPerf,
     });
 
   return (
@@ -1344,6 +1573,7 @@ function AdminDashboardViewTabs({
   query,
   analyticsRange,
   submissionLimit,
+  debugPerf,
 }: {
   active: AdminView;
   token: string;
@@ -1351,6 +1581,7 @@ function AdminDashboardViewTabs({
   query: string;
   analyticsRange: AnalyticsRangeValue;
   submissionLimit: SubmissionRenderLimit;
+  debugPerf: boolean;
 }) {
   return (
     <nav
@@ -1369,6 +1600,7 @@ function AdminDashboardViewTabs({
               analyticsRange,
               view,
               submissionLimit,
+              debugPerf,
             })}
             className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
               isActive
@@ -1800,6 +2032,7 @@ function buildDashboardActionItems({
   hotDemandCount,
   view,
   submissionLimit,
+  debugPerf,
 }: {
   token: string;
   analyticsRange: AnalyticsRangeValue;
@@ -1809,6 +2042,7 @@ function buildDashboardActionItems({
   hotDemandCount: number;
   view: AdminView;
   submissionLimit: SubmissionRenderLimit;
+  debugPerf: boolean;
 }): DashboardActionItem[] {
   return [
     {
@@ -1829,6 +2063,7 @@ function buildDashboardActionItems({
         analyticsRange,
         view,
         submissionLimit,
+        debugPerf,
       }),
       tone: pendingCount > 0 ? "amber" : "teal",
     },
@@ -3086,6 +3321,7 @@ function FilterStrip({
   analyticsRange,
   view,
   submissionLimit,
+  debugPerf,
 }: {
   token: string;
   active: SubmissionFilterValue;
@@ -3093,6 +3329,7 @@ function FilterStrip({
   analyticsRange: AnalyticsRangeValue;
   view: AdminView;
   submissionLimit: SubmissionRenderLimit;
+  debugPerf: boolean;
 }) {
   // Status pills only. The free-text search input lives inside
   // LiveSubmissionsList so it can filter live without round-tripping
@@ -3106,6 +3343,7 @@ function FilterStrip({
       analyticsRange,
       view,
       submissionLimit,
+      debugPerf,
     });
   };
 
@@ -3142,6 +3380,7 @@ function SubmissionsRenderLimitToggle({
   analyticsRange,
   view,
   active,
+  debugPerf,
 }: {
   token: string;
   statusFilter: SubmissionFilterValue;
@@ -3149,6 +3388,7 @@ function SubmissionsRenderLimitToggle({
   analyticsRange: AnalyticsRangeValue;
   view: AdminView;
   active: SubmissionRenderLimit;
+  debugPerf: boolean;
 }) {
   return (
     <nav
@@ -3168,6 +3408,7 @@ function SubmissionsRenderLimitToggle({
               analyticsRange,
               view,
               submissionLimit: limit,
+              debugPerf,
             })}
             className={`rounded-full border px-3 py-1.5 font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
               isActive
