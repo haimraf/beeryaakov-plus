@@ -166,8 +166,6 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     hours.length > 0 &&
     !isSameAvailabilityText(hours, availabilityBadge?.label) &&
     (!hasStructuredHours || isUsefulHoursContext(hours, availabilityBadge?.label));
-  const shouldShowAvailabilityNote =
-    availabilityNote.length > 0 && availabilityNote !== hours;
   const benefit = business.launch_benefit_text?.trim() ?? "";
   const location = getSafeLocationLabel(
     buildBusinessLocationQuery(business)?.query ?? "",
@@ -217,6 +215,15 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const statusLabel =
     availabilityBadge?.label ??
     (shouldShowHours ? hours : "זמינות תתעדכן לאחר בדיקה נוספת");
+  const isStatusLabelUsingHours =
+    !availabilityBadge &&
+    shouldShowHours &&
+    isSameAvailabilityText(statusLabel, hours);
+  const shouldShowHoursInDetails = shouldShowHours && !isStatusLabelUsingHours;
+  const shouldShowAvailabilityNote =
+    availabilityNote.length > 0 &&
+    !isSameAvailabilityText(availabilityNote, hours) &&
+    !isSameAvailabilityText(availabilityNote, statusLabel);
   const serviceMethod =
     serviceModeText ||
     (isServiceAreaBusiness ? "שירות לתושבי באר יעקב" : "שירות מקומי");
@@ -499,7 +506,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     </section>
                   ) : null}
 
-                  {shouldShowHours ? (
+                  {shouldShowHoursInDetails ? (
                     <p className="rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
                       {hours}
                     </p>
@@ -736,7 +743,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     {location ? (
                       <InfoRow label={locationLabel} value={location} />
                     ) : null}
-                    {shouldShowHours ? (
+                    {shouldShowHoursInDetails ? (
                       <InfoRow label="שעות פעילות" value={hours} />
                     ) : null}
                     {phone ? <InfoRow label="טלפון" value={phone} /> : null}
