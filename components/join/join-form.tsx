@@ -45,9 +45,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
     const isBusinessSubmission = formData.submitter_type === "business";
     const isOtherCategorySelected = formData.suggested_category === "אחר";
-    const showBusinessServiceModeFields = isBusinessSubmission;
     const publicPhoneLooksShort =
-        isBusinessSubmission &&
         formData.public_phone.trim().length > 0 &&
         !hasEnoughDigits(formData.public_phone);
     const publicWhatsappLooksShort =
@@ -166,14 +164,31 @@ export default function JoinForm({ publishedBusinesses }: Props) {
             return;
         }
 
-        if (isBusinessSubmission) {
-            if (!isLikelyValidUrl(formData.website_url)) {
-                setNotice(
-                    "הקישור לאתר / Wolt / Google נראה לא תקין. אפשר להשאיר ריק או לתקן ולנסות שוב."
-                );
-                return;
-            }
+        const hasResidentBusinessClue =
+            selectedCategory.length > 0 ||
+            formData.request_details.trim().length > 0 ||
+            formData.suggested_business_name.trim().length > 0 ||
+            formData.business_address.trim().length > 0 ||
+            formData.public_phone.trim().length > 0 ||
+            formData.website_url.trim().length > 0;
 
+        if (!isBusinessSubmission && !hasResidentBusinessClue) {
+            setNotice(
+                "כדי שנדע את מי לבדוק, הוסיפו לפחות שם עסק, קישור, טלפון או משפט קצר. לא צריך למלא הכל."
+            );
+            return;
+        }
+
+        if (!isLikelyValidUrl(formData.website_url)) {
+            setNotice(
+                isBusinessSubmission
+                    ? "הקישור לאתר / Wolt / Google נראה לא תקין. אפשר להשאיר ריק או לתקן ולנסות שוב."
+                    : "הקישור לעסק נראה לא תקין. אפשר להשאיר ריק או לתקן ולנסות שוב."
+            );
+            return;
+        }
+
+        if (isBusinessSubmission) {
             if (!isLikelyValidUrl(formData.social_url)) {
                 setNotice(
                     "הקישור לפייסבוק / אינסטגרם נראה לא תקין. אפשר להשאיר ריק או לתקן ולנסות שוב."
@@ -220,26 +235,24 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                 submitter_name: formData.submitter_name.trim(),
                 contact_info: formData.contact_info.trim(),
                 request_details: formData.request_details.trim(),
-                suggested_business_name: isBusinessSubmission
-                    ? formData.suggested_business_name.trim() || null
-                    : null,
+                suggested_business_name: formData.suggested_business_name.trim() || null,
                 suggested_category: selectedCategory || null,
                 city: "באר יעקב" as const,
                 status: "pending" as const,
                 source: "homepage" as const,
                 consent_given: formData.consent_given,
-                business_address: isBusinessSubmission ? formData.business_address.trim() || null : null,
+                business_address: formData.business_address.trim() || null,
                 neighborhood: isBusinessSubmission
                     ? normalizeNeighborhood(formData.neighborhood)
                     : null,
-                public_phone: isBusinessSubmission ? formData.public_phone.trim() || null : null,
+                public_phone: formData.public_phone.trim() || null,
                 public_whatsapp: isBusinessSubmission
                     ? formData.public_whatsapp.trim() || null
                     : null,
                 opening_hours_text: isBusinessSubmission
                     ? formData.opening_hours_text.trim() || null
                     : null,
-                website_url: isBusinessSubmission ? normalizeUrl(formData.website_url) : null,
+                website_url: normalizeUrl(formData.website_url),
                 social_url: isBusinessSubmission ? normalizeUrl(formData.social_url) : null,
                 service_area_type: isBusinessSubmission
                     ? formData.service_mode === "nearby_location"
@@ -300,10 +313,6 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 updateFormData({
                                     submitter_type:
                                         event.target.value as BusinessSubmissionFormState["submitter_type"],
-                                    suggested_business_name:
-                                        event.target.value === "resident"
-                                            ? ""
-                                            : formData.suggested_business_name,
                                 })
                             }
                         >
@@ -366,7 +375,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             איך חוזרים אליכם?
                         </label>
                         <p className="text-xs leading-6 text-[#9DA3C8]">
-                            טלפון, וואטסאפ או אימייל כדי שנוכל לשאול שאלת המשך אם צריך.
+                            {isBusinessSubmission
+                                ? "טלפון, וואטסאפ או אימייל כדי שנוכל לשאול שאלת המשך אם צריך."
+                                : "פרטי הקשר שלכם משמשים רק את BY+ לחזרה אליכם אם נצטרך להשלים משהו. הם לא פרטי העסק ולא יפורסמו."}
                         </p>
                         <input
                             id="join-contact"
@@ -380,6 +391,117 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                         />
                     </div>
+
+                    {!isBusinessSubmission ? (
+                        <section
+                            aria-labelledby="resident-known-business-title"
+                            className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4"
+                        >
+                            <div className="space-y-1">
+                                <h3
+                                    id="resident-known-business-title"
+                                    className="text-sm font-semibold text-[#EEF0FF]"
+                                >
+                                    פרטי העסק המומלץ, אם ידוע
+                                </h3>
+                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                    אם ידוע לכם — הוסיפו. אם לא, נשלים ידנית. הפרטים האלה משמשים לבדיקה ידנית לפני פרסום.
+                                </p>
+                                <p className="text-xs leading-6 text-[#5B6080]">
+                                    זו המלצה של תושב/ת, לא פנייה רשמית של בעל העסק.
+                                </p>
+                            </div>
+
+                            <div className="space-y-2">
+                                <label
+                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    htmlFor="join-resident-business-name"
+                                >
+                                    שם העסק / שם בעל המקצוע
+                                </label>
+                                <input
+                                    id="join-resident-business-name"
+                                    type="text"
+                                    value={formData.suggested_business_name}
+                                    onChange={(event) =>
+                                        updateFormData({
+                                            suggested_business_name: event.target.value,
+                                        })
+                                    }
+                                    placeholder="לדוגמה: המספרה של דנה, יוסי טכנאי מזגנים"
+                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                />
+                            </div>
+
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <div className="space-y-2">
+                                    <label
+                                        className="block text-sm font-medium text-[#EEF0FF]"
+                                        htmlFor="join-resident-business-phone"
+                                    >
+                                        טלפון או וואטסאפ של העסק
+                                    </label>
+                                    <input
+                                        id="join-resident-business-phone"
+                                        type="tel"
+                                        value={formData.public_phone}
+                                        onChange={(event) =>
+                                            updateFormData({ public_phone: event.target.value })
+                                        }
+                                        placeholder="אם ידוע"
+                                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    />
+                                    {publicPhoneLooksShort ? (
+                                        <p className="text-xs leading-6 text-[#FBBF24]">
+                                            המספר נראה קצר מדי. אפשר להשאיר ריק או לתקן.
+                                        </p>
+                                    ) : null}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label
+                                        className="block text-sm font-medium text-[#EEF0FF]"
+                                        htmlFor="join-resident-business-area"
+                                    >
+                                        כתובת / אזור שירות
+                                    </label>
+                                    <input
+                                        id="join-resident-business-area"
+                                        type="text"
+                                        value={formData.business_address}
+                                        onChange={(event) =>
+                                            updateFormData({
+                                                business_address: event.target.value,
+                                            })
+                                        }
+                                        placeholder="כתובת, שכונה או אזור פעילות"
+                                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <label
+                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    htmlFor="join-resident-business-link"
+                                >
+                                    קישור לגוגל / וולט / אינסטגרם / פייסבוק / אתר
+                                </label>
+                                <input
+                                    id="join-resident-business-link"
+                                    type="text"
+                                    inputMode="url"
+                                    autoComplete="url"
+                                    value={formData.website_url}
+                                    onChange={(event) =>
+                                        updateFormData({ website_url: event.target.value })
+                                    }
+                                    placeholder="אם יש קישור שמצאתם"
+                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                />
+                            </div>
+                        </section>
+                    ) : null}
 
                     <div className="space-y-2">
                         <label
@@ -448,7 +570,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         >
                             {isBusinessSubmission
                                 ? "מה העסק עושה, בקצרה?"
-                                : "על איזה עסק, שירות או בעל מקצוע תרצו להמליץ?"}
+                                : "למה אתם ממליצים על העסק?"}
                         </label>
                         {isBusinessSubmission ? (
                             <p className="text-xs leading-6 text-[#9DA3C8]">
@@ -461,7 +583,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         )}
                         <textarea
                             id="join-request"
-                            required
+                            required={isBusinessSubmission}
                             value={formData.request_details}
                             onChange={(event) =>
                                 updateFormData({ request_details: event.target.value })
@@ -469,39 +591,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             placeholder={
                                 isBusinessSubmission
                                     ? "ספרו בקצרה מה העסק מציע, למי השירות מתאים, ואיפה הוא ניתן."
-                                    : "לדוגמה: מספרה, טכנאי מזגנים, חוג ילדים, קפה שכונתי..."
+                                    : "לדוגמה: שירות מצוין ומהיר, מחיר הוגן, מגיעים עד הבית, מומלץ לילדים..."
                             }
                             className="min-h-32 w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                         />
                     </div>
-
-                    {!isBusinessSubmission ? (
-                        <label className="block space-y-2">
-                            <span className="block text-sm font-semibold text-[#EEF0FF]">
-                                אם ידוע לכם: איך מקבלים שירות מהעסק?
-                            </span>
-                            <span className="block text-xs leading-6 text-[#9DA3C8]">
-                                לא חובה. אם אתם לא בטוחים, נשלים את זה ידנית.
-                            </span>
-                            <select
-                                value={formData.service_mode}
-                                onChange={(event) =>
-                                    updateFormData({
-                                        service_mode: event.target
-                                            .value as SubmissionServiceMode | "",
-                                    })
-                                }
-                                className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                            >
-                                <option value="">בחרו אפשרות אם ידוע</option>
-                                {submissionServiceModeOptions.map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                        {option.label}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                    ) : null}
 
                     {isBusinessSubmission ? (
                         <section
@@ -576,7 +670,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     ))}
                                 </fieldset>
 
-                                {showBusinessServiceModeFields ? (
+                                {isBusinessSubmission ? (
                                     <div className="space-y-3">
                                         <label className="block space-y-2">
                                             <span className="block text-sm font-medium text-[#EEF0FF]">

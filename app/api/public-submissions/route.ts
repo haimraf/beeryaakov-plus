@@ -70,7 +70,7 @@ export async function POST(request: Request) {
 
   const websiteUrlRaw = String((body as Record<string, unknown>).website_url ?? "").trim();
   const socialUrlRaw = String((body as Record<string, unknown>).social_url ?? "").trim();
-  if (isBusinessSubmission && (!isLikelyValidUrl(websiteUrlRaw) || !isLikelyValidUrl(socialUrlRaw))) {
+  if (!isLikelyValidUrl(websiteUrlRaw) || (isBusinessSubmission && !isLikelyValidUrl(socialUrlRaw))) {
     return NextResponse.json({ ok: false, reason: "invalid" }, { status: 400 });
   }
 
@@ -89,27 +89,38 @@ export async function POST(request: Request) {
       ? "serves_beer_yaakov"
       : serviceAreaType;
 
+  const suggestedBusinessName = toNullableText((body as Record<string, unknown>).suggested_business_name);
+  const suggestedCategory = toNullableText((body as Record<string, unknown>).suggested_category);
+  const requestDetails = String((body as Record<string, unknown>).request_details ?? "").trim();
+  const businessAddress = toNullableText((body as Record<string, unknown>).business_address);
+  const publicPhone = toNullableText((body as Record<string, unknown>).public_phone);
+  const hasResidentBusinessClue =
+    Boolean(suggestedBusinessName) ||
+    Boolean(suggestedCategory) ||
+    requestDetails.length > 0 ||
+    Boolean(businessAddress) ||
+    Boolean(publicPhone) ||
+    websiteUrlRaw.length > 0;
+
   const submission: BusinessSubmissionInsert = {
     submitter_type: submitterTypeRaw,
     submitter_name: String((body as Record<string, unknown>).submitter_name ?? "").trim(),
     contact_info: contactInfo,
-    request_details: String((body as Record<string, unknown>).request_details ?? "").trim(),
-    suggested_business_name: isBusinessSubmission
-      ? toNullableText((body as Record<string, unknown>).suggested_business_name)
-      : null,
-    suggested_category: toNullableText((body as Record<string, unknown>).suggested_category),
+    request_details: requestDetails,
+    suggested_business_name: suggestedBusinessName,
+    suggested_category: suggestedCategory,
     city: "באר יעקב",
     status: "pending",
     source: "homepage",
     consent_given: consentGiven,
-    business_address: isBusinessSubmission ? toNullableText((body as Record<string, unknown>).business_address) : null,
+    business_address: businessAddress,
     neighborhood: isBusinessSubmission
       ? normalizeNeighborhood(String((body as Record<string, unknown>).neighborhood ?? ""))
       : null,
-    public_phone: isBusinessSubmission ? toNullableText((body as Record<string, unknown>).public_phone) : null,
+    public_phone: publicPhone,
     public_whatsapp: isBusinessSubmission ? toNullableText((body as Record<string, unknown>).public_whatsapp) : null,
     opening_hours_text: isBusinessSubmission ? toNullableText((body as Record<string, unknown>).opening_hours_text) : null,
-    website_url: isBusinessSubmission ? normalizeUrl(websiteUrlRaw) : null,
+    website_url: normalizeUrl(websiteUrlRaw),
     social_url: isBusinessSubmission ? normalizeUrl(socialUrlRaw) : null,
     service_area_type: isBusinessSubmission ? effectiveServiceAreaType : null,
     service_mode: isBusinessSubmission ? serviceMode : null,
@@ -118,7 +129,11 @@ export async function POST(request: Request) {
       : null,
   };
 
-  if (!submission.submitter_name || !submission.request_details) {
+  if (
+    !submission.submitter_name ||
+    (isBusinessSubmission && !submission.request_details) ||
+    (!isBusinessSubmission && !hasResidentBusinessClue)
+  ) {
     return NextResponse.json({ ok: false, reason: "invalid" }, { status: 400 });
   }
 

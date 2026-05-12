@@ -34,6 +34,7 @@ import {
   buildBusinessUrl,
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
+import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
 import {
   formatStructuredHoursRows,
   getAvailabilityDisclaimer,
@@ -123,6 +124,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const phone = business.public_phone?.trim() ?? "";
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
+  const externalLinkMeta = getBusinessExternalLinkMeta(website);
   const social = business.social_url?.trim() ?? "";
   const hours = business.opening_hours_text?.trim() ?? "";
   const availabilityNote = business.availability_note?.trim() ?? "";
@@ -357,7 +359,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
             </div>
           </section>
 
-          <section className="grid gap-3 border-y border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 p-4 sm:grid-cols-3 sm:p-5">
+          <section className="grid gap-3 border-y border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
             {whatsapp ? (
               <TrackedLink
                 href={buildBusinessWhatsappContactUrl(whatsapp, business.name)}
@@ -419,6 +421,27 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 <span>
                   <span className="block text-lg font-black">{navigationLabel ?? "ניווט"}</span>
                   <span className="block text-sm font-semibold text-[#DED7FF]">{navigationSubtitle ?? "פתיחה במפה"}</span>
+                </span>
+              </TrackedLink>
+            ) : null}
+
+            {website ? (
+              <TrackedLink
+                href={website}
+                eventName="website_click"
+                businessId={business.id}
+                businessSlug={business.slug}
+                category={business.category}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex min-h-24 items-center gap-3 rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[linear-gradient(135deg,rgba(45,212,191,0.16),rgba(126,139,230,0.08))] px-4 py-4 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.72)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#D7FFF8] text-[#071018]">
+                  <IconMark name="external" />
+                </span>
+                <span>
+                  <span className="block text-lg font-black">{externalLinkMeta.label}</span>
+                  <span className="block text-sm font-semibold text-[#D7FFF8]">{externalLinkMeta.subtitle}</span>
                 </span>
               </TrackedLink>
             ) : null}
@@ -500,49 +523,14 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     </p>
                   ) : null}
 
-                  {(website || social) ? (
+                  {social ? (
                     <div className="flex flex-wrap gap-2.5">
-                      {website ? (
-                        <TrackedLink
-                          href={website}
-                          eventName="website_click"
-                          businessId={business.id}
-                          businessSlug={business.slug}
-                          category={business.category}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group inline-flex items-center gap-2.5 rounded-2xl border border-[rgba(126,139,230,0.34)] bg-[linear-gradient(135deg,rgba(126,139,230,0.18),rgba(45,212,191,0.12))] px-4 py-2.5 text-sm font-bold text-[#EEF0FF] shadow-[0_14px_28px_rgba(45,212,191,0.18)] transition hover:-translate-y-0.5 hover:shadow-[0_20px_38px_rgba(45,212,191,0.28)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/12 text-[#C7F4EC]"
-                          >
-                            <svg
-                              width="14"
-                              height="14"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <circle cx="12" cy="12" r="10" />
-                              <path d="M2 12h20" />
-                              <path d="M12 2c2.5 3.2 4 7 4 10s-1.5 6.8-4 10c-2.5-3.2-4-7-4-10s1.5-6.8 4-10z" />
-                            </svg>
-                          </span>
-                          אתר העסק
-                        </TrackedLink>
-                      ) : null}
-                      {social ? (
-                        <SocialLinkButton
-                          url={social}
-                          businessId={business.id}
-                          businessSlug={business.slug}
-                          category={business.category}
-                        />
-                      ) : null}
+                      <SocialLinkButton
+                        url={social}
+                        businessId={business.id}
+                        businessSlug={business.slug}
+                        category={business.category}
+                      />
                     </div>
                   ) : null}
                 </div>
@@ -890,9 +878,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         category={business.category}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.36)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-[#D7FFF8] transition hover:bg-[rgba(45,212,191,0.14)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       >
-                        אתר העסק
+                        {externalLinkMeta.label}
                       </TrackedLink>
                     ) : null}
                     {social ? (
@@ -1030,6 +1018,7 @@ function InlineInfoRow({ label, value }: { label: string; value: string }) {
 
 type IconName =
   | "clock"
+  | "external"
   | "navigate"
   | "phone"
   | "pin"
@@ -1122,6 +1111,16 @@ function IconMark({ name }: { name: IconName }) {
       <svg {...sharedProps}>
         <path d="m3 11 18-8-8 18-2-8-8-2Z" />
         <path d="m13 11 8-8" />
+      </svg>
+    );
+  }
+
+  if (name === "external") {
+    return (
+      <svg {...sharedProps}>
+        <path d="M14 3h7v7" />
+        <path d="M10 14 21 3" />
+        <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
       </svg>
     );
   }

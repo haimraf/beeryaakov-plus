@@ -26,6 +26,7 @@ import {
   buildBusinessUpdateIntentPath,
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
+import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
 import {
   getPublicServiceAreaBadgeText,
   getPublicServiceModeText,
@@ -79,6 +80,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
   const phone = business.public_phone?.trim() ?? "";
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
+  const externalLinkMeta = getBusinessExternalLinkMeta(website);
   const social = business.social_url?.trim() ?? "";
   const benefit = business.launch_benefit_text?.trim() ?? "";
   const detailPath = buildBusinessPath(business.slug);
@@ -324,10 +326,10 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.36)] bg-[rgba(45,212,191,0.08)] px-3 py-2.5 text-[#D7FFF8] shadow-sm transition hover:border-[rgba(94,234,212,0.72)] hover:bg-[rgba(45,212,191,0.14)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:col-span-1"
               >
                 <span aria-hidden="true">🌐</span>
-                <span>אתר</span>
+                <span>{externalLinkMeta.label}</span>
               </TrackedLink>
             ) : null}
             {social.length > 0 ? (
