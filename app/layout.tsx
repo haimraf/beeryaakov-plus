@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import Analytics from "@/components/shared/analytics";
 import ConsoleBranding from "@/components/shared/console-branding";
@@ -86,6 +88,8 @@ export default function RootLayout({
         />
         <ConsoleBranding />
         <Analytics />
+        <VercelAnalytics />
+        <SpeedInsights />
         {children}
       </body>
     </html>
