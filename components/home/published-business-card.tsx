@@ -1,5 +1,6 @@
 import {
   getBusinessInitial,
+  getBusinessTrustBadge,
   getCategoryAccent,
   type BusinessRow,
 } from "@/lib/businesses";
@@ -56,6 +57,7 @@ type Props = {
 export default function PublishedBusinessCard({ business, featured = false, source }: Props) {
   const accent = getCategoryAccent(business.category);
   const initial = getBusinessInitial(business.name);
+  const trustBadge = getBusinessTrustBadge(business);
 
   const locationQuery = buildBusinessLocationQuery(business);
   const location = locationQuery?.query ?? "";
@@ -127,23 +129,24 @@ export default function PublishedBusinessCard({ business, featured = false, sour
               <span className="rounded-full bg-[rgba(79,111,232,0.12)] px-2.5 py-0.5 text-xs font-medium text-[#4F6FE8]">
                 {business.category}
               </span>
-              {business.is_founder_business ? (
+              {trustBadge.tone === "founder" ? (
                 <span
                   className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]"
-                  title={
-                    business.founder_position
-                      ? `מספר ${business.founder_position} בנבחרת המייסדים של BY+`
-                      : "עסק מייסד של BY+"
-                  }
+                  title={trustBadge.title}
                 >
-                  {business.founder_position
-                    ? `מייסד #${business.founder_position} · BY+`
-                    : "מייסדי BY+ · נבחרת עוגן"}
+                  {trustBadge.label}
                 </span>
               ) : null}
-              <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
+              <span
+                className="inline-flex items-center gap-1 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]"
+                title={
+                  trustBadge.tone === "curated"
+                    ? trustBadge.title
+                    : "הכרטיס נבדק ידנית לפני פרסום."
+                }
+              >
                 <QualitySealIcon className="h-3.5 w-3.5" />
-                חותמת איכות BY+
+                {trustBadge.tone === "curated" ? trustBadge.label : "נבדק ידנית"}
               </span>
               {availabilityBadge ? (
                 <span

@@ -982,6 +982,9 @@ function FounderProgressBanner({
           <span className="font-semibold text-[#FBBF24]">{headline}</span>
           <span className="text-xs text-slate-500 dark:text-[#9DA3C8]">{subline}</span>
         </div>
+        <p className="text-xs leading-6 text-slate-500 dark:text-[#9DA3C8]">
+          נבחרת המייסדים מוגבלת ל־50 עסקים ראשונים, אבל הופעה בסיסית ב־BY+ תישאר בחינם גם בהמשך.
+        </p>
         <div
           aria-hidden="true"
           className="h-1.5 w-full overflow-hidden rounded-full bg-[rgba(251,191,36,0.15)]"
@@ -1005,7 +1008,7 @@ function FounderProgressBanner({
           <p className="text-sm font-semibold text-[#F5C451]">{headline}</p>
           <p className="text-xs text-[#9DA3C8]">{subline}</p>
           <p className="text-xs text-[#5B6080]">
-            רק עסקים שעוברים סינון ידני מקבלים מקום בנבחרת.
+            נבחרת המייסדים מוגבלת ל־50 עסקים ראשונים, אבל הופעה בסיסית ב־BY+ תישאר בחינם גם בהמשך.
           </p>
         </div>
         <div className="min-w-[84px] rounded-2xl border border-[rgba(245,196,81,0.45)] bg-[rgba(245,196,81,0.12)] px-3 py-2 text-center">

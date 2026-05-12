@@ -182,7 +182,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
         if (!isLikelyValidUrl(formData.website_url)) {
             setNotice(
                 isBusinessSubmission
-                    ? "כתובת אתר אינטרנט נראית לא תקינה. אפשר להשאיר ריק או לתקן ולנסות שוב."
+                    ? "הקישור לאתר / Wolt / Google נראה לא תקין. אפשר להשאיר ריק או לתקן ולנסות שוב."
                     : "הקישור לעסק נראה לא תקין. אפשר להשאיר ריק או לתקן ולנסות שוב."
             );
             return;
@@ -578,7 +578,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             </p>
                         ) : (
                             <p className="text-xs leading-6 text-[#9DA3C8]">
-                                לא חובה אם כבר הוספתם שם, קישור או טלפון. משפט קצר עוזר לנו להבין מה טוב בשירות, במקצועיות או בזמינות.
+                                אפשר לצרף בתיאור קישור לגוגל / וולט / אינסטגרם / פייסבוק / אתר — אם יש.
                             </p>
                         )}
                         <textarea
@@ -867,8 +867,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     className="block text-sm font-medium text-[#EEF0FF]"
                                     htmlFor="join-website"
                                 >
-                                    אתר אינטרנט, אם יש
+                                    אתר / קישור להזמנות, אם יש
                                 </label>
+                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                    אפשר לצרף אתר, עמוד Wolt, Google, Instagram או Facebook — אם יש.
+                                </p>
                                 <input
                                     id="join-website"
                                     type="text"
@@ -878,7 +881,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     onChange={(event) =>
                                         updateFormData({ website_url: event.target.value })
                                     }
-                                    placeholder="example.co.il"
+                                    placeholder="example.co.il או wolt.com/..."
                                     className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                 />
                             </div>
