@@ -1,3 +1,8 @@
+import {
+  appendMarketingUtmParams,
+  MARKETING_LINK_PRESETS,
+} from "@/lib/marketing-links";
+
 export const SITE_URL = "https://beeryaakovplus.co.il";
 
 export function buildBusinessPath(slug: string): string {
@@ -53,7 +58,10 @@ export function buildWhatsappShareUrl(message: string): string {
 }
 
 export function buildBusinessShareUrl(name: string, slug: string): string {
-  const businessUrl = buildBusinessUrl(slug, "whatsapp_share");
+  const businessUrl = appendMarketingUtmParams(
+    buildBusinessUrl(slug, "whatsapp_share"),
+    MARKETING_LINK_PRESETS.whatsappBusinessCardShare()
+  );
   return buildWhatsappShareUrl(
     `מצאתי את ${name} בבאר יעקב+!
 הנה הפרטים:
@@ -80,11 +88,16 @@ export function buildBusinessReportIntentPath(slug: string): string {
 }
 
 export function buildBusinessOwnerInviteShareUrl(): string {
+  const ownerInviteJoinUrl = appendMarketingUtmParams(
+    `${SITE_URL}/join?submitter=business&source=owner-invite`,
+    MARKETING_LINK_PRESETS.whatsappOwnerInvite()
+  );
+
   return buildWhatsappShareUrl(
     `היי, יש מדריך מקומי חדש לבאר יעקב (BY+).
 ההופעה הבסיסית בחינם, וכל עסק נבדק ידנית לפני פרסום.
 חשבתי שכדאי שהעסק שלך יופיע שם:
-${SITE_URL}/join?submitter=business&source=owner-invite`
+${ownerInviteJoinUrl}`
   );
 }
 
