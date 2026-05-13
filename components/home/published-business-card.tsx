@@ -31,6 +31,7 @@ import {
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
 import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
+import { getBusinessExternalLinkTheme } from "@/lib/business-external-link-theme";
 import {
   getPublicServiceAreaBadgeText,
   getPublicServiceModeText,
@@ -87,8 +88,13 @@ export default function PublishedBusinessCard({ business, featured = false, sour
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
   const externalLinkMeta = getBusinessExternalLinkMeta(website);
+  const externalLinkTheme = getBusinessExternalLinkTheme(
+    website,
+    externalLinkMeta
+  );
   const social = business.social_url?.trim() ?? "";
   const socialLinkMeta = getBusinessExternalLinkMeta(social);
+  const socialLinkTheme = getBusinessExternalLinkTheme(social, socialLinkMeta);
   const benefit = business.launch_benefit_text?.trim() ?? "";
   const detailPath = buildBusinessPath(business.slug);
   const updateDetailsPath = buildBusinessUpdateIntentPath(business.slug);
@@ -341,9 +347,14 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="col-span-2 inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.07)] px-2.5 py-2 text-[#D7FFF8] shadow-sm transition hover:border-[rgba(94,234,212,0.72)] hover:bg-[rgba(45,212,191,0.13)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:col-span-1"
+                className={`col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:col-span-1 ${externalLinkTheme.buttonClassName}`}
               >
-                <PublicIcon name={externalLinkMeta.icon} className="h-4 w-4" />
+                <span
+                  aria-hidden="true"
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${externalLinkTheme.iconWrapperClassName}`}
+                >
+                  <PublicIcon name={externalLinkMeta.icon} className="h-3.5 w-3.5" />
+                </span>
                 <span>{externalLinkMeta.label}</span>
               </TrackedLink>
             ) : null}
@@ -356,9 +367,14 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#1C1E33]/75 px-2.5 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] ${socialLinkTheme.buttonClassName}`}
               >
-                <PublicIcon name="external-link" className="h-4 w-4" />
+                <span
+                  aria-hidden="true"
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${socialLinkTheme.iconWrapperClassName}`}
+                >
+                  <PublicIcon name="external-link" className="h-3.5 w-3.5" />
+                </span>
                 <span>
                   {socialLinkMeta.kind === "social"
                     ? socialLinkMeta.label
