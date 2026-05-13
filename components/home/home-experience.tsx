@@ -273,7 +273,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 BY+ | המדריך המקומי של באר יעקב
               </p>
               <p className="by-fade-up text-sm font-medium text-[#9DA3C8]">
-                יוזמה פרטית ועצמאית, מחוץ לאתרי העירייה
+                יוזמה פרטית ועצמאית, לא שירות עירוני
               </p>
               <h1 className="by-fade-up-2 max-w-2xl text-4xl font-black leading-tight tracking-tight text-[#EEF0FF] sm:text-5xl">
                 <TextHighlight>התשובה שלכם ב-10 שניות</TextHighlight>. בלי חפירות, בלי רעש.
