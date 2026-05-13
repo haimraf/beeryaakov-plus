@@ -106,7 +106,7 @@ export default async function BusinessesIndexPage() {
               המדריך המקומי
             </p>
 
-            <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div className="max-w-3xl space-y-4">
               <div className="space-y-4">
                 <h1 className="text-3xl font-black leading-[1.08] text-white sm:text-4xl lg:text-5xl">
                   כל העסקים בבאר יעקב
@@ -117,14 +117,6 @@ export default async function BusinessesIndexPage() {
                   לשתף כשמישהו שואל בקבוצה.
                 </p>
               </div>
-
-              <Link
-                href="/join?source=businesses-hero"
-                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                <PublicIcon name="plus-circle" className="h-4 w-4" />
-                הוספת עסק / המלצה
-              </Link>
             </div>
 
             <ul className="flex flex-wrap gap-2 text-xs font-bold">
