@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import PublicIcon from "@/components/shared/public-icon";
+
 const LOGO_SRC = "/logo.png";
 
 const navLinks = [
@@ -57,8 +59,12 @@ export default function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-full px-4 py-2 font-semibold text-[#9DA3C8] transition hover:bg-[rgba(79,111,232,0.16)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#081122]"
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-semibold text-[#9DA3C8] transition hover:bg-[rgba(79,111,232,0.16)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#081122]"
             >
+              <PublicIcon
+                name={getHeaderNavIcon(link.href)}
+                className="h-3.5 w-3.5"
+              />
               {link.label}
             </Link>
           ))}
@@ -70,6 +76,10 @@ export default function SiteHeader() {
             className="group relative inline-flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-3.5 py-2.5 text-sm font-black text-white shadow-[0_14px_35px_rgba(79,111,232,0.30)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(79,111,232,0.42)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#081122] active:scale-95 sm:px-5"
           >
             <span className="pointer-events-none absolute inset-0 bg-white/0 transition group-hover:bg-white/10" />
+            <PublicIcon
+              name="plus-circle"
+              className="relative h-4 w-4 sm:ml-1"
+            />
             <span className="relative sm:hidden">הוספה</span>
             <span className="relative hidden sm:inline lg:hidden">הוספת עסק</span>
             <span className="relative hidden whitespace-nowrap lg:inline">
@@ -80,4 +90,14 @@ export default function SiteHeader() {
       </div>
     </header>
   );
+}
+
+function getHeaderNavIcon(href: string) {
+  if (href === "/businesses") {
+    return "layout-grid";
+  }
+  if (href === "/how-it-works") {
+    return "help-circle";
+  }
+  return "heart-handshake";
 }

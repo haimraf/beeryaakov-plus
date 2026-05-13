@@ -5,6 +5,7 @@ import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import JoinForm from "@/components/join/join-form";
+import PublicIcon from "@/components/shared/public-icon";
 import { fetchPublishedBusinesses } from "@/lib/businesses";
 import { SITE_URL } from "@/lib/share-links";
 
@@ -48,13 +49,16 @@ export default async function JoinPage() {
                         המליצו על עסק או הגישו עסק לבדיקה. ההופעה הבסיסית בחינם,
                         וכל פרט נבדק ידנית לפני פרסום.
                     </p>
-                    <div className="mt-5 max-w-2xl rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[rgba(45,212,191,0.08)] px-4 py-3 shadow-[0_12px_32px_rgba(4,8,24,0.24)]">
+                    <div className="mt-5 flex max-w-2xl items-start gap-3 rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[rgba(45,212,191,0.08)] px-4 py-3 shadow-[0_12px_32px_rgba(4,8,24,0.24)]">
+                        <PublicIcon name="gift" className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" />
+                        <div>
                         <p className="text-sm font-black text-[#5EEAD4] sm:text-base">
                             הופעה בסיסית ללא עלות
                         </p>
                         <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
                             בלי דמי הצטרפות. בלי מנוי. כל עסק נבדק ידנית לפני פרסום.
                         </p>
+                        </div>
                     </div>
                 </section>
 

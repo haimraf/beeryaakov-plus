@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import PublishedBusinessCard from "@/components/home/published-business-card";
 import SearchForm from "@/components/home/search-form";
 import SpotlightBusinessCard from "@/components/home/spotlight-business-card";
+import PublicIcon from "@/components/shared/public-icon";
 import {
   countPublishedFounders,
   FOUNDER_QUOTA,
@@ -44,6 +45,8 @@ const trustSignals = [
   "לא אתר עירייה רשמי",
   "לעסקים מקומיים: הופעה בסיסית ללא עלות",
 ];
+
+const trustSignalIcons = ["map-pin", "shield-check", "sparkles"] as const;
 
 const howItWorksSteps = [
   {
@@ -292,8 +295,12 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 {trustSignals.map((signal) => (
                   <li
                     key={signal}
-                    className="rounded-full border border-[rgba(99,108,200,0.26)] bg-[rgba(22,23,40,0.78)] px-3.5 py-2 shadow-[0_6px_20px_rgba(8,12,30,0.35)]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.26)] bg-[rgba(22,23,40,0.78)] px-3.5 py-2 shadow-[0_6px_20px_rgba(8,12,30,0.35)]"
                   >
+                    <PublicIcon
+                      name={getTrustSignalIcon(signal)}
+                      className="h-3.5 w-3.5 text-[#2DD4BF]"
+                    />
                     {signal}
                   </li>
                 ))}
@@ -437,7 +444,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                       }`}
                     aria-current={isActive ? "page" : undefined}
                   >
-                    <span className="block text-[11px] text-[#94A3B8] transition group-hover:text-[#C7D2FE]">קטגוריה</span>
+                    <span className="flex items-center gap-1.5 text-[11px] text-[#94A3B8] transition group-hover:text-[#C7D2FE]">
+                      <PublicIcon name="tags" className="h-3.5 w-3.5" />
+                      קטגוריה
+                    </span>
                     <span className="mt-0.5 block text-base">{category.name}</span>
                   </Link>
                 );
@@ -785,17 +795,20 @@ function LaunchTrustStrip({ count }: { count: number }) {
             className="flex flex-wrap gap-2 pt-1"
           >
             <li>
-              <span className="inline-flex items-center rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.10)] px-3 py-2 text-xs font-bold text-[#5EEAD4] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.10)] px-3 py-2 text-xs font-bold text-[#5EEAD4] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+                <PublicIcon name="award" className="h-3.5 w-3.5" />
                 {safeCount} מתוך {FOUNDER_QUOTA} עסקים ראשונים
               </span>
             </li>
             <li>
-              <span className="inline-flex items-center rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-3 py-2 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-3 py-2 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+                <PublicIcon name="shield-check" className="h-3.5 w-3.5 text-[#2DD4BF]" />
                 נבדקו ידנית
               </span>
             </li>
             <li>
-              <span className="inline-flex items-center rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-3 py-2 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-3 py-2 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
+                <PublicIcon name="send" className="h-3.5 w-3.5 text-[#9AA9FF]" />
                 מוכנים לשיתוף
               </span>
             </li>
@@ -835,7 +848,8 @@ function NewThisWeekCard({ business }: { business: BusinessRow }) {
             {business.name}
           </h3>
         </div>
-        <span className="shrink-0 rounded-full border border-[rgba(45,212,191,0.35)] bg-[radial-gradient(circle_at_30%_20%,rgba(45,212,191,0.22),rgba(79,111,232,0.12))] px-2.5 py-1 text-xs font-semibold text-[#2DD4BF]">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(45,212,191,0.35)] bg-[radial-gradient(circle_at_30%_20%,rgba(45,212,191,0.22),rgba(79,111,232,0.12))] px-2.5 py-1 text-xs font-semibold text-[#2DD4BF]">
+          <PublicIcon name="sparkles" className="h-3 w-3" />
           חדש
         </span>
       </div>
@@ -848,6 +862,11 @@ function NewThisWeekCard({ business }: { business: BusinessRow }) {
 
 function getZeroStateSearchTerm(query: string, selectedCategory: string): string {
   return query.trim() || selectedCategory || "החיפוש הזה";
+}
+
+function getTrustSignalIcon(signal: string) {
+  const index = trustSignals.indexOf(signal);
+  return trustSignalIcons[index] ?? "shield-check";
 }
 
 function ZeroSearchLoop({

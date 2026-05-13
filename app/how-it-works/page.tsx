@@ -4,6 +4,7 @@ import Link from "next/link";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
+import PublicIcon from "@/components/shared/public-icon";
 import { SITE_URL } from "@/lib/share-links";
 
 const PAGE_PATH = "/how-it-works";
@@ -154,9 +155,7 @@ export default function HowItWorksPage() {
                   key={item}
                   className="flex items-start gap-2 text-sm leading-6 text-[#E8EBFF]"
                 >
-                  <span aria-hidden="true" className="mt-0.5 text-[#2DD4BF]">
-                    ✓
-                  </span>
+                  <PublicIcon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -214,8 +213,11 @@ export default function HowItWorksPage() {
                   key={step.title}
                   className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4"
                 >
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(79,111,232,0.16)] text-sm font-semibold text-[#EEF0FF]">
-                    {index + 1}
+                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(79,111,232,0.16)] text-[#2DD4BF]">
+                    <PublicIcon
+                      name={getJoinStepIcon(index)}
+                      className="h-4 w-4"
+                    />
                   </div>
                   <h3 className="text-lg font-semibold text-[#EEF0FF]">
                     {step.title}
@@ -263,9 +265,7 @@ export default function HowItWorksPage() {
             <ul className="space-y-3 text-sm leading-7 text-[#C9FFF7]">
               {includedInFreeListing.map((item) => (
                 <li key={item} className="flex gap-2">
-                  <span aria-hidden="true" className="mt-0.5 text-[#2DD4BF]">
-                    ✓
-                  </span>
+                  <PublicIcon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
                   <span className="text-[#E8EBFF]">{item}</span>
                 </li>
               ))}
@@ -448,4 +448,14 @@ export default function HowItWorksPage() {
       <PrivacyBanner />
     </div>
   );
+}
+
+function getJoinStepIcon(index: number) {
+  if (index === 0) {
+    return "plus-circle";
+  }
+  if (index === 1) {
+    return "shield-check";
+  }
+  return "badge-check";
 }
