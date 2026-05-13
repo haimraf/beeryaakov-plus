@@ -1,4 +1,9 @@
 import type { BusinessRow } from "@/lib/businesses";
+import {
+  isSamePublicNoteText,
+  normalizePublicNoteText,
+  publicNoteContainsSameText,
+} from "@/lib/public-note-dedupe";
 
 export type AvailabilityMode =
   | "unknown"
@@ -57,6 +62,39 @@ const EN_WEEKDAY_TO_KEY: Record<string, WeekdayKey> = {
   Fri: "fri",
   Sat: "sat",
 };
+
+const GENERIC_AVAILABILITY_WORDS = new Set([
+  "את",
+  "בדיקה",
+  "הגעה",
+  "ההגעה",
+  "המידע",
+  "העסק",
+  "השעות",
+  "זמינות",
+  "ישירות",
+  "כדאי",
+  "לאמת",
+  "לבדוק",
+  "לברר",
+  "לוודא",
+  "לפי",
+  "לפני",
+  "לתאם",
+  "מול",
+  "מומלץ",
+  "מוצגת",
+  "מוצגות",
+  "מראש",
+  "עם",
+  "פעילות",
+  "פרטים",
+  "קשר",
+  "רצוי",
+  "שעות",
+  "שנבדק",
+  "תיאום",
+]);
 
 export const AVAILABILITY_MODE_LABEL: Record<AvailabilityMode, string> = {
   unknown: "לא ידוע",
@@ -327,16 +365,20 @@ export function getAvailabilityDisclaimer(
     | "availability_note"
   >
 ): string | null {
-  if (hasAnyStructuredHours(business.opening_hours_structured)) {
-    return "השעות מוצגות לפי המידע שנבדק. מומלץ לוודא זמינות מול העסק לפני ההגעה.";
-  }
-
   const mode = normalizeAvailabilityMode(business.availability_mode);
   const hoursText = business.opening_hours_text?.trim() ?? "";
   const availabilityNote = business.availability_note?.trim() ?? "";
 
   if (availabilityNote.length > 0) {
     return null;
+  }
+
+  if (hasAvailabilityVerifyRecommendation(hoursText)) {
+    return null;
+  }
+
+  if (hasAnyStructuredHours(business.opening_hours_structured)) {
+    return "השעות מוצגות לפי המידע שנבדק. מומלץ לוודא זמינות מול העסק לפני ההגעה.";
   }
 
   if (mode === "by_appointment" || hoursText.includes("בתיאום")) {
@@ -352,6 +394,55 @@ export function getAvailabilityDisclaimer(
   }
 
   return "הזמינות מוצגת לפי המידע שנבדק. מומלץ לוודא מול העסק לפני הגעה.";
+}
+
+export function shouldShowPublicAvailabilityNote(
+  note: string,
+  relatedTexts: Array<string | null | undefined>
+): boolean {
+  const normalizedNote = normalizePublicNoteText(note);
+
+  if (normalizedNote.length === 0) {
+    return false;
+  }
+
+  return !relatedTexts.some((relatedText) =>
+    isDuplicateAvailabilityNote(note, relatedText)
+  );
+}
+
+export function isSameAvailabilityText(
+  value: string,
+  availabilityLabel: string | undefined
+): boolean {
+  return isSamePublicNoteText(value, availabilityLabel);
+}
+
+export function isUsefulHoursContext(
+  value: string,
+  availabilityLabel: string | undefined
+): boolean {
+  const trimmed = value.trim();
+  if (trimmed.length === 0 || isSameAvailabilityText(trimmed, availabilityLabel)) {
+    return false;
+  }
+
+  return !looksLikeScheduleOnly(trimmed);
+}
+
+export function hasAvailabilityVerifyRecommendation(value: string): boolean {
+  const normalized = normalizePublicNoteText(value);
+
+  if (normalized.length === 0) {
+    return false;
+  }
+
+  return (
+    /(מומלץ|כדאי|רצוי).*(לוודא|לבדוק|לברר|לאמת|לתאם|ליצור קשר)/.test(
+      normalized
+    ) ||
+    /(לפני הגעה|לפני ההגעה)/.test(normalized)
+  );
 }
 
 export function normalizeAvailabilityMode(value: unknown): AvailabilityMode {
@@ -381,6 +472,55 @@ function getAvailabilitySortRank(business: BusinessRow, now: Date): number {
     return 4;
   }
   return 3;
+}
+
+function isDuplicateAvailabilityNote(
+  note: string,
+  relatedText: string | null | undefined
+): boolean {
+  if (!relatedText) {
+    return false;
+  }
+
+  if (
+    isSamePublicNoteText(note, relatedText) ||
+    publicNoteContainsSameText(note, relatedText)
+  ) {
+    return true;
+  }
+
+  return (
+    hasAvailabilityVerifyRecommendation(note) &&
+    hasAvailabilityVerifyRecommendation(relatedText) &&
+    isGenericAvailabilityVerifyNote(note)
+  );
+}
+
+function isGenericAvailabilityVerifyNote(value: string): boolean {
+  const normalized = normalizePublicNoteText(value);
+
+  if (!hasAvailabilityVerifyRecommendation(normalized)) {
+    return false;
+  }
+
+  const uniqueWords = normalized
+    .split(" ")
+    .filter((word) => word.length > 0)
+    .filter((word) => !GENERIC_AVAILABILITY_WORDS.has(word));
+
+  return uniqueWords.length <= 1;
+}
+
+function looksLikeScheduleOnly(value: string): boolean {
+  const withoutTimes = value
+    .replace(/\d{1,2}:\d{2}/g, "")
+    .replace(
+      /ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|יום|ימים|א|ב|ג|ד|ה|ו|ש|עד|סגור/g,
+      ""
+    )
+    .replace(/[0-9\s:.,;'"׳״/\\|()[\]{}+\-–—_]+/g, "");
+
+  return withoutTimes.trim().length === 0;
 }
 
 function findNextOpening(

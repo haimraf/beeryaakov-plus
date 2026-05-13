@@ -1,3 +1,9 @@
+import {
+  isSamePublicNoteText,
+  normalizePublicNoteText,
+  publicNoteContainsSameText,
+} from "@/lib/public-note-dedupe";
+
 export type ServiceAreaType = "local" | "serves_beer_yaakov" | "unknown";
 
 export type ServiceMode =
@@ -103,4 +109,45 @@ export function getPublicServiceModeText(
   }
 
   return SERVICE_MODE_LABEL[mode];
+}
+
+export function shouldShowPublicServiceAreaNote(
+  note: string,
+  relatedTexts: Array<string | null | undefined>
+): boolean {
+  const normalizedNote = normalizePublicNoteText(note);
+
+  if (normalizedNote.length === 0) {
+    return false;
+  }
+
+  return !relatedTexts.some((relatedText) => {
+    if (!relatedText) {
+      return false;
+    }
+
+    return (
+      isSamePublicNoteText(note, relatedText) ||
+      publicNoteContainsSameText(note, relatedText) ||
+      isSameGenericServiceAreaMeaning(note, relatedText)
+    );
+  });
+}
+
+function isSameGenericServiceAreaMeaning(
+  note: string,
+  relatedText: string
+): boolean {
+  const normalizedNote = normalizePublicNoteText(note);
+  const normalizedRelatedText = normalizePublicNoteText(relatedText);
+
+  if (!hasServiceAreaMeaning(normalizedNote)) {
+    return false;
+  }
+
+  return hasServiceAreaMeaning(normalizedRelatedText);
+}
+
+function hasServiceAreaMeaning(value: string): boolean {
+  return /שירות/.test(value) && /(באר יעקב|תושבי|אזור|אזורי)/.test(value);
 }
