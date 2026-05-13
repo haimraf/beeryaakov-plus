@@ -1,5 +1,7 @@
 "use client";
 
+import PublicIcon from "@/components/shared/public-icon";
+
 type SearchFormProps = {
   query: string;
   selectedCategoryLabel?: string;
@@ -45,6 +47,10 @@ export default function SearchForm({
 
       <div className="group relative flex items-center gap-2.5 rounded-2xl border border-[rgba(99,102,241,0.38)] bg-[linear-gradient(150deg,rgba(13,22,43,0.92),rgba(18,30,58,0.82))] px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_34px_rgba(5,9,20,0.4)] backdrop-blur-xl transition focus-within:-translate-y-0.5 focus-within:border-[#22E6D2] focus-within:ring-2 focus-within:ring-[rgba(34,230,210,0.3)] sm:px-4">
         <span className="pointer-events-none absolute inset-y-2 right-3 w-px bg-gradient-to-b from-transparent via-[rgba(99,102,241,0.45)] to-transparent" />
+        <PublicIcon
+          name="search"
+          className="h-5 w-5 shrink-0 text-[#2DD4BF]"
+        />
         <input
           id="byplus-search"
           type="search"
@@ -75,12 +81,14 @@ export default function SearchForm({
               onChange={(event) => onOpenNowOnlyChange(event.target.checked)}
               className="h-4 w-4 accent-teal-600 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
             />
+            <PublicIcon name="clock" className="h-3.5 w-3.5" />
             <span>פתוחים עכשיו</span>
           </label>
         ) : null}
 
         {selectedCategoryLabel ? (
-          <span className="rounded-full border border-[rgba(79,111,232,0.3)] bg-[rgba(79,111,232,0.1)] px-2.5 py-1.5 text-[#4F6FE8]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(79,111,232,0.3)] bg-[rgba(79,111,232,0.1)] px-2.5 py-1.5 text-[#4F6FE8]">
+            <PublicIcon name="tags" className="h-3.5 w-3.5" />
             קטגוריה: {selectedCategoryLabel}
           </span>
         ) : null}

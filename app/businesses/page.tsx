@@ -5,6 +5,7 @@ import PublishedBusinessCard from "@/components/home/published-business-card";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
+import PublicIcon from "@/components/shared/public-icon";
 import TrackedLink from "@/components/shared/tracked-link";
 import { compareBusinessesByAvailability } from "@/lib/availability";
 import { fetchPublishedBusinesses } from "@/lib/businesses";
@@ -118,8 +119,9 @@ export default async function BusinessesIndexPage() {
 
               <Link
                 href="/join?source=businesses-hero"
-                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-4 py-2 text-sm font-black text-white shadow-[0_8px_22px_rgba(79,111,232,0.22)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(79,111,232,0.32)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
               >
+                <PublicIcon name="plus-circle" className="h-4 w-4" />
                 הוספת עסק / המלצה
               </Link>
             </div>
@@ -198,6 +200,7 @@ export default async function BusinessesIndexPage() {
                       href={`/category/${category.slug}`}
                       className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(126,139,230,0.24)] bg-[#0B1020]/64 px-3 py-1.5 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                     >
+                      <PublicIcon name="tags" className="h-3.5 w-3.5 text-[#2DD4BF]" />
                       <span>{category.name}</span>
                       <span className="rounded-full bg-[rgba(79,111,232,0.18)] px-2 py-0.5 text-[11px] font-black text-[#AFC0FF]">
                         {category.count}
@@ -219,7 +222,7 @@ export default async function BusinessesIndexPage() {
                 >
                   {additionalCategories.map((category) => (
                     <li key={category.name}>
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[rgba(126,139,230,0.28)] bg-white/[0.025] px-3 py-1.5 text-sm font-semibold text-[#9EA8D3]">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-[rgba(126,139,230,0.28)] bg-white/[0.025] px-3.5 py-2 text-sm font-semibold text-[#9EA8D3]">
                         <span>{category.name}</span>
                         <span className="rounded-full bg-[rgba(79,111,232,0.14)] px-2 py-0.5 text-[11px] font-black text-[#AFC0FF]">
                           {category.count}

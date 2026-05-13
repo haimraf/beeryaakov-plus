@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import PublicIcon from "@/components/shared/public-icon";
 import { FACEBOOK_PAGE_URL } from "@/lib/social-links";
 
 const LOGO_SRC = "/logo.png";
@@ -41,7 +42,7 @@ export default function SiteFooter() {
         aria-label="שאלה נקודתית על BY+ בוואטסאפ"
         className="by-wave-trigger fixed bottom-24 left-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-teal-400/45 bg-[#0F2F2A] px-3.5 py-2.5 text-xs font-semibold text-[#EFFFFB] shadow-[0_14px_34px_rgba(45,212,191,0.2)] transition hover:-translate-y-0.5 hover:bg-[#123A34] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#081122] sm:bottom-6 sm:text-sm"
       >
-        <WhatsAppIcon className="by-wave-icon h-4 w-4 text-[#2DD4BF]" />
+        <PublicIcon name="whatsapp" className="by-wave-icon h-4 w-4 text-[#2DD4BF]" />
         <span>שאלה נקודתית</span>
       </a>
 
@@ -100,8 +101,9 @@ export default function SiteFooter() {
               <div className="flex flex-wrap gap-2">
                 <Link
                   href="/join?source=footer-brand-cta"
-                  className="inline-flex w-fit items-center rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-2.5 py-1.5 text-xs font-black text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-2.5 py-1.5 text-xs font-black text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
                 >
+                  <PublicIcon name="plus-circle" className="h-3.5 w-3.5" />
                   הוספת עסק / המלצה
                 </Link>
 
@@ -127,8 +129,12 @@ export default function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex rounded-lg px-0 py-2 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
+                      className="inline-flex items-center gap-2 rounded-lg px-0 py-2 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
                     >
+                      <PublicIcon
+                        name={getFooterLinkIcon(link.href)}
+                        className="h-3.5 w-3.5 text-[#5B6080]"
+                      />
                       {link.label}
                     </Link>
                   </li>
@@ -145,8 +151,12 @@ export default function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex rounded-lg px-0 py-2 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
+                      className="inline-flex items-center gap-2 rounded-lg px-0 py-2 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
                     >
+                      <PublicIcon
+                        name={getFooterHelpIcon(link.href)}
+                        className="h-3.5 w-3.5 text-[#5B6080]"
+                      />
                       {link.label}
                     </Link>
                   </li>
@@ -163,8 +173,12 @@ export default function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex rounded-lg px-0 py-2 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
+                      className="inline-flex items-center gap-2 rounded-lg px-0 py-2 text-sm font-medium text-[#9DA3C8] transition hover:translate-x-[-2px] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#9DA3C8] dark:hover:text-[#EEF0FF] dark:focus:ring-offset-[#111220]"
                     >
+                      <PublicIcon
+                        name={getFooterLegalIcon(link.href)}
+                        className="h-3.5 w-3.5 text-[#5B6080]"
+                      />
                       {link.label}
                     </Link>
                   </li>
@@ -199,6 +213,45 @@ export default function SiteFooter() {
   );
 }
 
+function getFooterLinkIcon(href: string) {
+  if (href.startsWith("/businesses")) {
+    return "layout-grid";
+  }
+  if (href.startsWith("/join")) {
+    return "plus-circle";
+  }
+  if (href.startsWith("/how-it-works")) {
+    return "help-circle";
+  }
+  if (href.startsWith("/about")) {
+    return "info";
+  }
+  if (href.startsWith("/contact")) {
+    return "mail";
+  }
+  return "heart-handshake";
+}
+
+function getFooterHelpIcon(href: string) {
+  if (href.startsWith("/join")) {
+    return "shield-check";
+  }
+  if (href.startsWith("/businesses")) {
+    return "search";
+  }
+  return "info";
+}
+
+function getFooterLegalIcon(href: string) {
+  if (href.startsWith("/privacy")) {
+    return "shield-check";
+  }
+  if (href.startsWith("/accessibility")) {
+    return "heart-handshake";
+  }
+  return "info";
+}
+
 function FacebookIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -212,29 +265,3 @@ function FacebookIcon({ className }: { className?: string }) {
   );
 }
 
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-    >
-      <path
-        d="M5.2 18.8 6 15.7a7.3 7.3 0 1 1 2.8 2.6l-3.6.5Z"
-        className="fill-current opacity-20"
-      />
-      <path
-        d="M8.9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.3.1.5-.1.7l-.4.5c-.1.2-.2.3 0 .5.4.8 1.1 1.5 2 2 .2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.7-.1l1.8.8c.3.1.4.3.4.6 0 .6-.4 1.6-1.1 1.9-.7.4-2.1.3-3.8-.6-2.3-1.2-4.1-3.1-5.1-5.1-.6-1.2-.4-2.1-.1-2.7Z"
-        className="fill-current"
-      />
-      <path
-        d="M5.2 18.8 6 15.7a7.3 7.3 0 1 1 2.8 2.6l-3.6.5Z"
-        className="stroke-current"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
