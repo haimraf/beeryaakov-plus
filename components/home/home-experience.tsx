@@ -43,7 +43,7 @@ const FALLBACK_QUICK_SUGGESTIONS = [
 const trustSignals = [
   "יוזמה פרטית ועצמאית",
   "נבדק ידנית",
-  "לא אתר עירייה רשמי",
+  "מדריך מקומי עצמאי",
   "לעסקים מקומיים: הופעה בסיסית ללא עלות",
 ];
 
@@ -273,10 +273,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 BY+ | המדריך המקומי של באר יעקב
               </p>
               <p className="by-fade-up text-sm font-medium text-[#9DA3C8]">
-                יוזמה פרטית ועצמאית, לא אתר עירייה רשמי
+                יוזמה פרטית ועצמאית, מחוץ לאתרי העירייה
               </p>
               <h1 className="by-fade-up-2 max-w-2xl text-4xl font-black leading-tight tracking-tight text-[#EEF0FF] sm:text-5xl">
-                <TextHighlight>התשובה שלכם ב-10 שניות</TextHighlight>. בלי חפירות, בלי קבוצות.
+                <TextHighlight>התשובה שלכם ב-10 שניות</TextHighlight>. בלי חפירות, בלי רעש.
               </h1>
               <p className="by-fade-up-2 max-w-xl text-base leading-7 text-[#9DA3C8] sm:text-lg">
                 BY+ הוא הפורטל המקומי והעצמאי החדש של העיר. המטרה שלנו פשוטה:
@@ -381,11 +381,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               פה תמצאו את התשובה — מסודרת, מאומתת, במקום אחד.
             </p>
             <p className="text-sm leading-7 text-[#9DA3C8] sm:text-base">
-              בלי לחכות לפוסט השבועי, בלי לגלול בקבוצות, בלי{" "}
-              <span className="font-semibold text-[#C3C8E8]">
-                &quot;מישהו מכיר?&quot;
-              </span>
-              .
+              יש מקומות שטובים לשיחה של הרגע. BY+ נבנה בשביל התשובה שנשארת:
+              כרטיסים מסודרים, מידע שנבדק ידנית, וחיפוש שאפשר לחזור אליו גם מחר.
             </p>
           </div>
           <ul
@@ -503,6 +500,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             <p className="text-sm leading-6 text-[#9DA3C8]">
               שלחו לו את BY+ —{" "}
               <TextHighlight>ההופעה הבסיסית בחינם</TextHighlight> ונבדקת ידנית.
+            </p>
+            <p className="text-xs leading-6 text-[#9DA3C8]">
+              כושר, תנועה ואורח חיים: מאמני כושר, פילאטיס, יוגה, תזונה,
+              טיפולי גוף וסטודיו מקומי יכולים לקבל כרטיס מסודר שאפשר למצוא ולשתף.
             </p>
             <p className="text-xs leading-6 text-[#7C8499]">
               המאגר המקומי נבנה עכשיו — עסק שחסר כאן היום יכול להיות העסק שתושב יחפש מחר.
@@ -709,6 +710,12 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 className="font-semibold text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF]"
               >
                 על המיזם
+              </Link>
+              <Link
+                href="/join?source=health-fitness-invite"
+                className="font-semibold text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF]"
+              >
+                כושר ותנועה
               </Link>
             </div>
           </div>
