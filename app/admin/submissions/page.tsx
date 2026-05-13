@@ -580,10 +580,9 @@ export default async function AdminSubmissionsPage({
   const shouldLoadExpandedAnalytics = adminView !== DEFAULT_ADMIN_VIEW;
   const shouldLoadReportSubmissions = adminView !== DEFAULT_ADMIN_VIEW;
 
-  // Aggregate counts for the top counters strip. We pull only the `status`
-  // column with a generous limit so the totals reflect the full dataset
-  // rather than just the 100 most recent submissions shown below.
-  const { data: submissionStatusRows } = await measurePerfAsync(
+  // Start independent admin reads eagerly so Supabase/network wait overlaps.
+  // The diagnostics keep per-query labels for before/after comparison.
+  const submissionStatusRowsPromise = measurePerfAsync(
     perfTimings,
     "submission status/count fetch",
     () =>
@@ -592,17 +591,8 @@ export default async function AdminSubmissionsPage({
         .select("status,created_at,request_details,suggested_business_name,suggested_category")
         .limit(2000)
   );
-  const submissionTotals = countByStatus(
-    (submissionStatusRows ?? []) as Array<{ status: string }>
-  );
-  const totalSubmissions = (submissionStatusRows ?? []).length;
-  const demandGroups = buildDemandGroups(
-    (submissionStatusRows ?? []) as DemandSourceRow[]
-  );
 
-  // Same idea for businesses. If SQL 003 hasn't run yet, this fails silently
-  // and we fall back to zeros so the admin UI still works for submissions.
-  const { data: businessRows } = await measurePerfAsync(
+  const businessRowsPromise = measurePerfAsync(
     perfTimings,
     "businesses fetch",
     () =>
@@ -611,16 +601,11 @@ export default async function AdminSubmissionsPage({
         .select(PUBLIC_BUSINESS_SELECT)
         .limit(2000)
   );
-  const allBusinesses = (businessRows ?? []) as BusinessRow[];
-  const businessTotals = countByStatus(allBusinesses);
-  const totalBusinesses = allBusinesses.length;
-  const businessById = new Map(allBusinesses.map((business) => [business.id, business]));
-  const businessBySlug = new Map(
-    allBusinesses.map((business) => [business.slug, business])
-  );
 
-  const { data: correctionRows, error: correctionRowsError } =
-    await measurePerfAsync(perfTimings, "corrections fetch", () =>
+  const correctionRowsPromise = measurePerfAsync(
+    perfTimings,
+    "corrections fetch",
+    () =>
       supabase
         .from("business_corrections")
         .select(
@@ -628,13 +613,9 @@ export default async function AdminSubmissionsPage({
         )
         .order("created_at", { ascending: false })
         .limit(200)
-    );
-  const corrections = correctionRowsError
-    ? []
-    : ((correctionRows ?? []) as BusinessCorrectionRow[]);
-  const openCorrectionCount = countOpenCorrections(corrections);
+  );
 
-  const [launchEventRows, searchEventRows] = await measurePerfAsync(
+  const analyticsRowsPromise = measurePerfAsync(
     perfTimings,
     "launch/search analytics fetch",
     () =>
@@ -693,18 +674,9 @@ export default async function AdminSubmissionsPage({
             })(),
       ])
   );
-  const launchEvents = launchEventRows.filter(
-    (event) => typeof event.event_name === "string"
-  );
-  const searchEvents = searchEventRows.filter(
-    (event) =>
-      typeof event.result_count === "number" &&
-      (Boolean(event.query?.trim()) || Boolean(event.selected_category?.trim()))
-  );
 
-  let allSubmissions: SubmissionRow[] = [];
-  if (shouldLoadReportSubmissions) {
-    const latestSubmissionRows = await measurePerfAsync(
+  const reportSubmissionsPromise = shouldLoadReportSubmissions
+    ? measurePerfAsync(
       perfTimings,
       "report submissions fetch",
       () =>
@@ -715,9 +687,8 @@ export default async function AdminSubmissionsPage({
           )
           .order("created_at", { ascending: false })
           .limit(2000)
-    );
-    allSubmissions = (latestSubmissionRows.data ?? []) as SubmissionRow[];
-  }
+      )
+    : Promise.resolve({ data: [] as SubmissionRow[] | null });
 
   // SQL filter is status-only. Free-text search is handled client-side
   // by LiveSubmissionsList so typing in the search box doesn't hit the
@@ -734,10 +705,29 @@ export default async function AdminSubmissionsPage({
   if (statusFilter !== "all") {
     submissionsQuery = submissionsQuery.eq("status", statusFilter);
   }
-  const { data, error } = await measurePerfAsync(
+
+  const mainSubmissionsPromise = measurePerfAsync(
     perfTimings,
     "main submissions fetch",
     () => submissionsQuery
+  );
+
+  const [
+    { data: submissionStatusRows },
+    { data: businessRows },
+    { data: correctionRows, error: correctionRowsError },
+    [launchEventRows, searchEventRows],
+    latestSubmissionRows,
+    { data, error },
+  ] = await measurePerfAsync(perfTimings, "parallel dashboard fetch wait", () =>
+    Promise.all([
+      submissionStatusRowsPromise,
+      businessRowsPromise,
+      correctionRowsPromise,
+      analyticsRowsPromise,
+      reportSubmissionsPromise,
+      mainSubmissionsPromise,
+    ])
   );
 
   if (error) {
@@ -748,32 +738,50 @@ export default async function AdminSubmissionsPage({
     );
   }
 
+  const submissionTotals = countByStatus(
+    (submissionStatusRows ?? []) as Array<{ status: string }>
+  );
+  const totalSubmissions = (submissionStatusRows ?? []).length;
+  const demandGroups = buildDemandGroups(
+    (submissionStatusRows ?? []) as DemandSourceRow[]
+  );
+
+  const allBusinesses = (businessRows ?? []) as BusinessRow[];
+  const businessTotals = countByStatus(allBusinesses);
+  const totalBusinesses = allBusinesses.length;
+  const businessById = new Map(allBusinesses.map((business) => [business.id, business]));
+  const businessBySlug = new Map(
+    allBusinesses.map((business) => [business.slug, business])
+  );
+
+  const corrections = correctionRowsError
+    ? []
+    : ((correctionRows ?? []) as BusinessCorrectionRow[]);
+  const openCorrectionCount = countOpenCorrections(corrections);
+
+  const launchEvents = launchEventRows.filter(
+    (event) => typeof event.event_name === "string"
+  );
+  const searchEvents = searchEventRows.filter(
+    (event) =>
+      typeof event.result_count === "number" &&
+      (Boolean(event.query?.trim()) || Boolean(event.selected_category?.trim()))
+  );
+  const allSubmissions = (latestSubmissionRows.data ?? []) as SubmissionRow[];
   const submissions = (data ?? []) as SubmissionRow[];
 
-  // Step 1.12: also fetch any business drafts/published rows that originate
-  // from these submissions, so we can show draft state inside each card.
-  // If the businesses table does not exist yet (SQL 003 not run), this fails
-  // silently and the admin still sees submissions normally.
-  const submissionIds = submissions.map((submission) => submission.id);
-  let businessBySubmissionId = new Map<string, BusinessRow>();
-  if (submissionIds.length > 0) {
-    const { data: businessRows } = await measurePerfAsync(
-      perfTimings,
-      "business-by-submission fetch",
-      () =>
-        supabase
-          .from("businesses")
-          .select(PUBLIC_BUSINESS_SELECT)
-          .in("source_submission_id", submissionIds)
-    );
-    if (businessRows) {
-      businessBySubmissionId = new Map(
-        (businessRows as BusinessRow[])
+  // PUBLIC_BUSINESS_SELECT includes source_submission_id, so the per-card
+  // submission business map can be derived from the already fetched businesses.
+  const businessBySubmissionId = measurePerfSync(
+    perfTimings,
+    "business-by-submission fetch removed (derived from businesses fetch)",
+    () =>
+      new Map(
+        allBusinesses
           .filter((row) => row.source_submission_id !== null)
           .map((row) => [row.source_submission_id as string, row])
-      );
-    }
-  }
+      )
+  );
 
   return (
     <Shell>
