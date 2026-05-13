@@ -4,6 +4,7 @@ import Link from "next/link";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
+import PublicIcon from "@/components/shared/public-icon";
 
 export const metadata: Metadata = {
   title: "מי אנחנו | BY+ באר יעקב פלוס",
@@ -146,8 +147,11 @@ export default function AboutPage() {
                   key={step.title}
                   className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4"
                 >
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(79,111,232,0.16)] text-sm font-semibold text-[#EEF0FF]">
-                    {index + 1}
+                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(79,111,232,0.16)] text-[#2DD4BF]">
+                    <PublicIcon
+                      name={getAboutStepIcon(index)}
+                      className="h-4 w-4"
+                    />
                   </div>
                   <h3 className="text-lg font-semibold text-[#EEF0FF]">
                     {step.title}
@@ -218,9 +222,7 @@ export default function AboutPage() {
             <ul className="space-y-3 text-base leading-7 text-[#EEF0FF]">
               {transparencyPoints.map((point) => (
                 <li key={point.title} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-0.5 text-[#FBBF24]">
-                    ✓
-                  </span>
+                  <PublicIcon name="shield-check" className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" />
                   <span>
                     <strong className="font-semibold">{point.title}:</strong>{" "}
                     <span className="text-[#9DA3C8]">{point.text}</span>
@@ -332,4 +334,14 @@ export default function AboutPage() {
       <PrivacyBanner />
     </div>
   );
+}
+
+function getAboutStepIcon(index: number) {
+  if (index === 0) {
+    return "plus-circle";
+  }
+  if (index === 1) {
+    return "shield-check";
+  }
+  return "badge-check";
 }

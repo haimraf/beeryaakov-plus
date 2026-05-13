@@ -9,6 +9,7 @@ import LaunchEventOnView from "@/components/shared/launch-event-on-view";
 import BusinessCardClickTracker from "@/components/shared/business-card-click-tracker";
 import ReportMistakeForm from "@/components/shared/report-mistake-form";
 import TrackedLink from "@/components/shared/tracked-link";
+import PublicIcon from "@/components/shared/public-icon";
 import type { FunnelEventSource } from "@/lib/funnel-events";
 import {
   formatStructuredHoursSummary,
@@ -164,7 +165,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 business.neighborhood.trim().length > 0 &&
                 business.neighborhood !== "אחר / לא בטוח" ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(139,92,246,0.36)] bg-[rgba(139,92,246,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#C4B5FD]">
-                  <span aria-hidden="true">📍</span>
+                  <PublicIcon name="map-pin" className="h-3.5 w-3.5" />
                   {business.neighborhood}
                 </span>
               ) : null}
@@ -208,12 +209,14 @@ export default function PublishedBusinessCard({ business, featured = false, sour
             <dl className="by-business-card__meta space-y-1.5 text-sm text-[#9DA3C8]">
               {location.length > 0 ? (
                 <div className="flex items-start gap-2">
+                  <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
                   <dt className="shrink-0 font-medium text-[#EEF0FF]">כתובת / אזור:</dt>
                   <dd>{getSafeLocationLabel(location, serviceAreaBadge)}</dd>
                 </div>
               ) : null}
               {hoursDisplay.length > 0 ? (
                 <div className="flex items-start gap-2">
+                  <PublicIcon name="clock" className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" />
                   <dt className="shrink-0 font-medium text-[#EEF0FF]">שעות:</dt>
                   <dd className="whitespace-pre-line">{hoursDisplay}</dd>
                 </div>
@@ -222,7 +225,8 @@ export default function PublishedBusinessCard({ business, featured = false, sour
           </div>
         ) : null}
         {serviceModeText ? (
-          <p className="text-xs leading-5 text-[#9DA3C8]">
+          <p className="inline-flex items-start gap-1.5 text-xs leading-5 text-[#9DA3C8]">
+            <PublicIcon name="users" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9AA9FF]" />
             שירות לתושבים: {serviceModeText}
           </p>
         ) : null}
@@ -238,7 +242,8 @@ export default function PublishedBusinessCard({ business, featured = false, sour
         ) : null}
 
         {benefit.length > 0 ? (
-          <p className="rounded-xl border border-[rgba(251,191,36,0.32)] bg-[rgba(251,191,36,0.10)] px-3 py-2 text-xs leading-6 text-[#FBBF24]">
+          <p className="inline-flex items-start gap-2 rounded-xl border border-[rgba(251,191,36,0.32)] bg-[rgba(251,191,36,0.10)] px-3 py-2 text-xs leading-6 text-[#FBBF24]">
+            <PublicIcon name="gift" className="mt-1 h-3.5 w-3.5 shrink-0" />
             הטבת השקה: {benefit}
           </p>
         ) : null}
@@ -266,7 +271,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3 py-2 text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <WhatsAppIcon className="h-4 w-4" />
+                <PublicIcon name="whatsapp" className="h-4 w-4" />
                 <span>WhatsApp</span>
               </TrackedLink>
             ) : null}
@@ -281,7 +286,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 source={source}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <span aria-hidden="true">📞</span>
+                <PublicIcon name="phone" className="h-4 w-4" />
                 <span>חיוג</span>
               </TrackedLink>
             ) : null}
@@ -298,7 +303,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-3 py-2 text-[#2DD4BF] shadow-sm transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <span aria-hidden="true">🧭</span>
+                <PublicIcon name="navigation" className="h-4 w-4" />
                 <span>{navigationLabel ?? "ניווט"}</span>
               </TrackedLink>
             ) : null}
@@ -313,7 +318,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <span aria-hidden="true">🗺️</span>
+                <PublicIcon name="map-pin" className="h-4 w-4" />
                 <span>{navigationLabel ?? "ניווט"}</span>
               </TrackedLink>
             ) : null}
@@ -328,7 +333,10 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 rel="noopener noreferrer"
                 className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.36)] bg-[rgba(45,212,191,0.08)] px-3 py-2.5 text-[#D7FFF8] shadow-sm transition hover:border-[rgba(94,234,212,0.72)] hover:bg-[rgba(45,212,191,0.14)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:col-span-1"
               >
-                <span aria-hidden="true">🌐</span>
+                <PublicIcon
+                  name={externalLinkMeta.kind === "wolt" ? "shopping-bag" : "globe"}
+                  className="h-4 w-4"
+                />
                 <span>{externalLinkMeta.label}</span>
               </TrackedLink>
             ) : null}
@@ -343,7 +351,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <span aria-hidden="true">◎</span>
+                <PublicIcon name="external-link" className="h-4 w-4" />
                 <span>רשת חברתית</span>
               </TrackedLink>
             ) : null}
@@ -416,33 +424,6 @@ export default function PublishedBusinessCard({ business, featured = false, sour
  */
 function buildWhatsappLink(rawWhatsapp: string, businessName: string): string {
   return buildBusinessWhatsappContactUrl(rawWhatsapp, businessName);
-}
-
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-    >
-      <path
-        d="M5.2 18.8 6 15.7a7.3 7.3 0 1 1 2.8 2.6l-3.6.5Z"
-        className="fill-current opacity-20"
-      />
-      <path
-        d="M8.9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.3.1.5-.1.7l-.4.5c-.1.2-.2.3 0 .5.4.8 1.1 1.5 2 2 .2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.7-.1l1.8.8c.3.1.4.3.4.6 0 .6-.4 1.6-1.1 1.9-.7.4-2.1.3-3.8-.6-2.3-1.2-4.1-3.1-5.1-5.1-.6-1.2-.4-2.1-.1-2.7Z"
-        className="fill-current"
-      />
-      <path
-        d="M5.2 18.8 6 15.7a7.3 7.3 0 1 1 2.8 2.6l-3.6.5Z"
-        className="stroke-current"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 function QualitySealIcon({ className }: { className?: string }) {

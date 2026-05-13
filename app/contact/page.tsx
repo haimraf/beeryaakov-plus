@@ -4,6 +4,7 @@ import Link from "next/link";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
+import PublicIcon from "@/components/shared/public-icon";
 
 export const metadata: Metadata = {
   title: "יצירת קשר | BY+ באר יעקב פלוס",
@@ -105,12 +106,16 @@ export default function ContactPage() {
             </div>
 
             <div className="mt-5 grid gap-3 md:grid-cols-3">
-              {contactTopics.map((topic) => (
+              {contactTopics.map((topic, index) => (
                 <Link
                   key={topic.title}
                   href={topic.href}
                   className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 transition hover:-translate-y-0.5 hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
                 >
+                  <PublicIcon
+                    name={getContactTopicIcon(index)}
+                    className="mb-3 h-5 w-5 text-[#2DD4BF]"
+                  />
                   <h3 className="text-base font-semibold text-[#EEF0FF]">
                     {topic.title}
                   </h3>
@@ -139,9 +144,7 @@ export default function ContactPage() {
             <ul className="space-y-3 text-sm leading-7 text-[#EEF0FF]">
               {quickNotes.map((note) => (
                 <li key={note} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-0.5 text-[#FBBF24]">
-                    ✓
-                  </span>
+                  <PublicIcon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" />
                   <span className="text-[#C8D0F2]">{note}</span>
                 </li>
               ))}
@@ -184,4 +187,14 @@ export default function ContactPage() {
       <PrivacyBanner />
     </div>
   );
+}
+
+function getContactTopicIcon(index: number) {
+  if (index === 0) {
+    return "plus-circle";
+  }
+  if (index === 1) {
+    return "clock";
+  }
+  return "help-circle";
 }
