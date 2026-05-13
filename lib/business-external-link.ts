@@ -8,7 +8,7 @@ export type BusinessExternalLinkKind =
 
 export type BusinessExternalLinkIcon = "external-link" | "globe" | "map-pin" | "shopping-bag";
 
-type BusinessExternalLinkMeta = {
+export type BusinessExternalLinkMeta = {
   kind: BusinessExternalLinkKind;
   label: string;
   subtitle: string;

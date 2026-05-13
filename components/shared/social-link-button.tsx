@@ -92,51 +92,51 @@ function getNetworkMeta(network: Network): NetworkMeta {
       return {
         label: "Instagram",
         buttonClass:
-          "border-transparent bg-[linear-gradient(135deg,#7037A6_0%,#C13584_42%,#E1306C_70%,#F77737_100%)] text-white shadow-[0_14px_30px_rgba(225,48,108,0.3)] hover:shadow-[0_20px_40px_rgba(225,48,108,0.42)]",
-        glyphBg: "bg-white/14 text-white",
+          "border-[rgba(236,72,153,0.3)] bg-[linear-gradient(135deg,rgba(236,72,153,0.14),rgba(139,92,246,0.1),rgba(17,18,32,0.92))] text-[#FCE7F3] shadow-[0_14px_30px_rgba(236,72,153,0.14)] hover:border-[rgba(244,114,182,0.62)] hover:shadow-[0_20px_40px_rgba(236,72,153,0.2)]",
+        glyphBg: "bg-[rgba(236,72,153,0.17)] text-[#F9A8D4]",
         shineClass:
-          "bg-[radial-gradient(circle_at_82%_18%,rgba(255,255,255,0.28),transparent_46%)]",
+          "bg-[radial-gradient(circle_at_82%_18%,rgba(244,114,182,0.2),transparent_46%)]",
         icon: <InstagramGlyph />,
       };
     case "facebook":
       return {
         label: "Facebook",
         buttonClass:
-          "border-[rgba(24,119,242,0.45)] bg-[linear-gradient(135deg,rgba(24,119,242,0.95),rgba(20,93,200,0.95))] text-white shadow-[0_14px_28px_rgba(24,119,242,0.32)] hover:shadow-[0_20px_38px_rgba(24,119,242,0.45)]",
-        glyphBg: "bg-white/14 text-white",
+          "border-[rgba(59,130,246,0.34)] bg-[linear-gradient(135deg,rgba(37,99,235,0.15),rgba(17,24,39,0.92))] text-[#DBEAFE] shadow-[0_14px_28px_rgba(37,99,235,0.14)] hover:border-[rgba(96,165,250,0.66)] hover:shadow-[0_20px_38px_rgba(37,99,235,0.22)]",
+        glyphBg: "bg-[rgba(59,130,246,0.18)] text-[#93C5FD]",
         shineClass:
-          "bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.24),transparent_44%)]",
+          "bg-[radial-gradient(circle_at_80%_20%,rgba(96,165,250,0.2),transparent_44%)]",
         icon: <FacebookGlyph />,
       };
     case "tiktok":
       return {
         label: "TikTok",
         buttonClass:
-          "border border-white/15 bg-[linear-gradient(135deg,#101015,#1a1a23)] text-white shadow-[0_14px_28px_rgba(0,0,0,0.45)] hover:shadow-[0_20px_38px_rgba(254,44,85,0.32)]",
+          "border-white/15 bg-[linear-gradient(135deg,#101015,#1a1a23)] text-white shadow-[0_14px_28px_rgba(0,0,0,0.34)] hover:border-[rgba(254,44,85,0.36)] hover:shadow-[0_20px_38px_rgba(254,44,85,0.18)]",
         glyphBg:
-          "bg-[linear-gradient(135deg,#25F4EE,#FE2C55)] text-[#101015]",
+          "bg-[linear-gradient(135deg,rgba(37,244,238,0.24),rgba(254,44,85,0.22))] text-white",
         shineClass:
-          "bg-[radial-gradient(circle_at_82%_18%,rgba(254,44,85,0.32),transparent_46%)]",
+          "bg-[radial-gradient(circle_at_82%_18%,rgba(254,44,85,0.2),transparent_46%)]",
         icon: <TikTokGlyph />,
       };
     case "youtube":
       return {
         label: "YouTube",
         buttonClass:
-          "border-[rgba(255,0,0,0.45)] bg-[linear-gradient(135deg,#FF0000,#C20000)] text-white shadow-[0_14px_28px_rgba(255,0,0,0.32)] hover:shadow-[0_20px_38px_rgba(255,0,0,0.45)]",
-        glyphBg: "bg-white/14 text-white",
+          "border-[rgba(239,68,68,0.34)] bg-[linear-gradient(135deg,rgba(239,68,68,0.15),rgba(17,24,39,0.92))] text-[#FEE2E2] shadow-[0_14px_28px_rgba(239,68,68,0.14)] hover:border-[rgba(248,113,113,0.62)] hover:shadow-[0_20px_38px_rgba(239,68,68,0.22)]",
+        glyphBg: "bg-[rgba(239,68,68,0.18)] text-[#FCA5A5]",
         shineClass:
-          "bg-[radial-gradient(circle_at_82%_18%,rgba(255,255,255,0.26),transparent_46%)]",
+          "bg-[radial-gradient(circle_at_82%_18%,rgba(248,113,113,0.2),transparent_46%)]",
         icon: <YouTubeGlyph />,
       };
     case "linkedin":
       return {
         label: "LinkedIn",
         buttonClass:
-          "border-[rgba(10,102,194,0.45)] bg-[linear-gradient(135deg,#0A66C2,#084A8C)] text-white shadow-[0_14px_28px_rgba(10,102,194,0.32)] hover:shadow-[0_20px_38px_rgba(10,102,194,0.42)]",
-        glyphBg: "bg-white/14 text-white",
+          "border-[rgba(14,165,233,0.34)] bg-[linear-gradient(135deg,rgba(14,165,233,0.14),rgba(17,24,39,0.92))] text-[#E0F2FE] shadow-[0_14px_28px_rgba(14,165,233,0.14)] hover:border-[rgba(56,189,248,0.62)] hover:shadow-[0_20px_38px_rgba(14,165,233,0.22)]",
+        glyphBg: "bg-[rgba(14,165,233,0.18)] text-[#7DD3FC]",
         shineClass:
-          "bg-[radial-gradient(circle_at_82%_18%,rgba(255,255,255,0.24),transparent_46%)]",
+          "bg-[radial-gradient(circle_at_82%_18%,rgba(56,189,248,0.2),transparent_46%)]",
         icon: <LinkedInGlyph />,
       };
     case "x":

@@ -36,8 +36,9 @@ import {
 } from "@/lib/share-links";
 import {
   getBusinessExternalLinkMeta,
-  type BusinessExternalLinkKind,
+  type BusinessExternalLinkIcon,
 } from "@/lib/business-external-link";
+import { getBusinessExternalLinkTheme } from "@/lib/business-external-link-theme";
 import {
   formatStructuredHoursRows,
   getAvailabilityDisclaimer,
@@ -133,7 +134,13 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
   const externalLinkMeta = getBusinessExternalLinkMeta(website);
+  const externalLinkTheme = getBusinessExternalLinkTheme(
+    website,
+    externalLinkMeta
+  );
   const social = business.social_url?.trim() ?? "";
+  const socialLinkMeta = getBusinessExternalLinkMeta(social);
+  const socialLinkTheme = getBusinessExternalLinkTheme(social, socialLinkMeta);
   const hours = business.opening_hours_text?.trim() ?? "";
   const availabilityNote = business.availability_note?.trim() ?? "";
   const availabilityBadge = getAvailabilityBadge(business);
@@ -455,14 +462,18 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   category={business.category}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[linear-gradient(135deg,rgba(45,212,191,0.13),rgba(126,139,230,0.07))] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.66)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                  className={`group flex min-h-20 items-center gap-2.5 rounded-2xl border px-3 py-3 text-right transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${externalLinkTheme.prominentButtonClassName}`}
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D7FFF8] text-[#071018]">
-                    <IconMark name={getExternalLinkIconName(externalLinkMeta.kind)} />
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${externalLinkTheme.iconWrapperClassName}`}
+                  >
+                    <IconMark name={getExternalLinkIconName(externalLinkMeta.icon)} />
                   </span>
                   <span>
                     <span className="block text-lg font-black">{externalLinkMeta.label}</span>
-                    <span className="block text-sm font-semibold text-[#D7FFF8]">{externalLinkMeta.subtitle}</span>
+                    <span className={`block text-sm font-semibold ${externalLinkTheme.subtitleClassName}`}>
+                      {externalLinkMeta.subtitle}
+                    </span>
                   </span>
                 </TrackedLink>
               ) : null}
@@ -904,9 +915,14 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         category={business.category}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.07)] px-3.5 py-2.5 text-[#D7FFF8] transition hover:bg-[rgba(45,212,191,0.13)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2.5 transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${externalLinkTheme.buttonClassName}`}
                       >
-                        <IconMark name={getExternalLinkIconName(externalLinkMeta.kind)} />
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${externalLinkTheme.iconWrapperClassName}`}
+                        >
+                          <IconMark name={getExternalLinkIconName(externalLinkMeta.icon)} />
+                        </span>
                         {externalLinkMeta.label}
                       </TrackedLink>
                     ) : null}
@@ -919,10 +935,17 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         category={business.category}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#1C1E33]/75 px-3.5 py-2.5 text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2.5 transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${socialLinkTheme.buttonClassName}`}
                       >
-                        <IconMark name="external" />
-                        רשת חברתית
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${socialLinkTheme.iconWrapperClassName}`}
+                        >
+                          <IconMark name={getExternalLinkIconName(socialLinkMeta.icon)} />
+                        </span>
+                        {socialLinkMeta.kind === "social"
+                          ? socialLinkMeta.label
+                          : "רשת חברתית"}
                       </TrackedLink>
                     ) : null}
                   </div>
@@ -1010,6 +1033,7 @@ function InlineInfoRow({ label, value }: { label: string; value: string }) {
 type IconName =
   | "clock"
   | "external"
+  | "globe"
   | "navigate"
   | "phone"
   | "pin"
@@ -1020,13 +1044,17 @@ type IconName =
   | "spark"
   | "whatsapp";
 
-function getExternalLinkIconName(kind: BusinessExternalLinkKind): IconName {
-  if (kind === "wolt") {
+function getExternalLinkIconName(icon: BusinessExternalLinkIcon): IconName {
+  if (icon === "shopping-bag") {
     return "shopping-bag";
   }
 
-  if (kind === "map") {
+  if (icon === "map-pin") {
     return "pin";
+  }
+
+  if (icon === "globe") {
+    return "globe";
   }
 
   return "external";
@@ -1100,6 +1128,16 @@ function IconMark({ name }: { name: IconName }) {
         <path d="M14 3h7v7" />
         <path d="M10 14 21 3" />
         <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+      </svg>
+    );
+  }
+
+  if (name === "globe") {
+    return (
+      <svg {...sharedProps}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18" />
+        <path d="M12 3c2.2 2.4 3.4 5.4 3.4 9s-1.2 6.6-3.4 9c-2.2-2.4-3.4-5.4-3.4-9S9.8 5.4 12 3Z" />
       </svg>
     );
   }
