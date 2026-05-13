@@ -264,7 +264,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 source={source}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3 py-2 text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-2.5 py-2 text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <WhatsAppIcon className="h-4 w-4" />
                 <span>WhatsApp</span>
@@ -279,7 +279,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 businessName={business.name}
                 category={business.category}
                 source={source}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className="inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-2.5 py-2 text-[#DDE3FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">📞</span>
                 <span>חיוג</span>
@@ -296,7 +296,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 source={source}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-3 py-2 text-[#2DD4BF] shadow-sm transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className="inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(45,212,191,0.34)] bg-[rgba(45,212,191,0.07)] px-2.5 py-2 text-[#2DD4BF] shadow-sm transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">🧭</span>
                 <span>{navigationLabel ?? "ניווט"}</span>
@@ -311,7 +311,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-3 py-2 text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className="inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-2.5 py-2 text-[#DDE3FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">🗺️</span>
                 <span>{navigationLabel ?? "ניווט"}</span>
@@ -326,7 +326,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.36)] bg-[rgba(45,212,191,0.08)] px-3 py-2.5 text-[#D7FFF8] shadow-sm transition hover:border-[rgba(94,234,212,0.72)] hover:bg-[rgba(45,212,191,0.14)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:col-span-1"
+                className="col-span-2 inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.07)] px-2.5 py-2 text-[#D7FFF8] shadow-sm transition hover:border-[rgba(94,234,212,0.72)] hover:bg-[rgba(45,212,191,0.13)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:col-span-1"
               >
                 <span aria-hidden="true">🌐</span>
                 <span>{externalLinkMeta.label}</span>
@@ -341,7 +341,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className="inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#1C1E33]/75 px-2.5 py-2 text-[#9DA3C8] transition hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
                 <span aria-hidden="true">◎</span>
                 <span>רשת חברתית</span>
@@ -369,7 +369,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
             businessName={business.name}
             category={business.category}
             source={source}
-            className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-3 py-2.5 text-sm font-semibold text-[#EEF0FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-3 py-2 text-sm font-semibold text-[#DDE3FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
             צפייה בכרטיס
           </BusinessCardClickTracker>
@@ -380,7 +380,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
             category={business.category}
             source={source}
             label="שתפו ב־WhatsApp"
-            className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] hover:text-[#CCFFFA] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.07)] px-3 py-2 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] hover:text-[#CCFFFA] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           />
         </div>
 

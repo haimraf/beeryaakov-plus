@@ -43,12 +43,12 @@ export default function SocialLinkButton({
       category={category}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group relative inline-flex items-center gap-2.5 overflow-hidden rounded-2xl border px-4 py-2.5 text-sm font-bold transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${meta.buttonClass}`}
+      className={`group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl border px-3.5 py-2 text-sm font-bold transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${meta.buttonClass}`}
       aria-label={`${meta.label} של העסק (נפתח בחלון חדש)`}
     >
       <span
         aria-hidden="true"
-        className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${meta.glyphBg}`}
+        className={`relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${meta.glyphBg}`}
       >
         {meta.icon}
       </span>

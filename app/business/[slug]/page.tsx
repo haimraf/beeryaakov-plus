@@ -379,9 +379,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex min-h-24 items-center gap-3 rounded-2xl border border-[rgba(45,212,191,0.36)] bg-[linear-gradient(135deg,rgba(45,212,191,0.22),rgba(45,212,191,0.08))] px-4 py-4 text-right text-white shadow-[0_16px_34px_rgba(45,212,191,0.12)] transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.78)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[linear-gradient(135deg,rgba(45,212,191,0.18),rgba(45,212,191,0.07))] px-3 py-3 text-right text-white shadow-[0_12px_26px_rgba(45,212,191,0.1)] transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.72)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#2DD4BF] text-[#071018]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2DD4BF] text-[#071018]">
                   <IconMark name="whatsapp" />
                 </span>
                 <span>
@@ -400,9 +400,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 businessId={business.id}
                 businessSlug={business.slug}
                 category={business.category}
-                className="group flex min-h-24 items-center gap-3 rounded-2xl border border-[rgba(126,139,230,0.34)] bg-white/[0.055] px-4 py-4 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(175,192,255,0.72)] hover:bg-white/[0.075] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(126,139,230,0.3)] bg-white/[0.045] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(175,192,255,0.66)] hover:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#0A1021]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF0FF] text-[#0A1021]">
                   <IconMark name="phone" />
                 </span>
                 <span>
@@ -423,9 +423,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex min-h-24 items-center gap-3 rounded-2xl border border-[rgba(139,92,246,0.38)] bg-[linear-gradient(135deg,rgba(139,92,246,0.2),rgba(79,111,232,0.08))] px-4 py-4 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(196,181,253,0.74)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(139,92,246,0.34)] bg-[linear-gradient(135deg,rgba(139,92,246,0.17),rgba(79,111,232,0.07))] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(196,181,253,0.68)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#8B5CF6] text-white">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8B5CF6] text-white">
                   <IconMark name="navigate" />
                 </span>
                 <span>
@@ -444,9 +444,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex min-h-24 items-center gap-3 rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[linear-gradient(135deg,rgba(45,212,191,0.16),rgba(126,139,230,0.08))] px-4 py-4 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.72)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[linear-gradient(135deg,rgba(45,212,191,0.13),rgba(126,139,230,0.07))] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.66)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#D7FFF8] text-[#071018]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D7FFF8] text-[#071018]">
                   <IconMark name="external" />
                 </span>
                 <span>
@@ -834,7 +834,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         category={business.category}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3.5 py-2.5 text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       >
                         WhatsApp
                       </TrackedLink>
@@ -846,7 +846,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         businessId={business.id}
                         businessSlug={business.slug}
                         category={business.category}
-                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-3.5 py-2.5 text-[#DDE3FF] transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       >
                         חיוג
                       </TrackedLink>
@@ -860,7 +860,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         category={business.category}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.34)] bg-[rgba(45,212,191,0.07)] px-3.5 py-2.5 text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       >
                         {navigationLabel ?? "ניווט"}
                       </TrackedLink>
@@ -874,7 +874,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         category={business.category}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-3.5 py-2.5 text-[#DDE3FF] transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       >
                         {navigationLabel ?? "ניווט"}
                       </TrackedLink>
@@ -888,7 +888,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         category={business.category}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.36)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-[#D7FFF8] transition hover:bg-[rgba(45,212,191,0.14)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.07)] px-3.5 py-2.5 text-[#D7FFF8] transition hover:bg-[rgba(45,212,191,0.13)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       >
                         {externalLinkMeta.label}
                       </TrackedLink>
@@ -902,7 +902,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         category={business.category}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                        className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#1C1E33]/75 px-3.5 py-2.5 text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       >
                         רשת חברתית
                       </TrackedLink>
@@ -919,7 +919,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                       businessId={business.id}
                       category={business.category}
                       source="business_detail"
-                      className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.07)] px-3.5 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.13)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                     />
                     <TrackedLink
                       href={buildBusinessReportIntentPath(business.slug)}
@@ -927,7 +927,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                       businessId={business.id}
                       businessSlug={business.slug}
                       category={business.category}
-                      className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] px-4 py-3 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(99,108,200,0.22)] px-3.5 py-2.5 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                     >
                       דווחו על טעות
                     </TrackedLink>
@@ -937,7 +937,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                       businessId={business.id}
                       businessSlug={business.slug}
                       category={business.category}
-                      className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(99,108,200,0.25)] px-4 py-3 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(99,108,200,0.22)] px-3.5 py-2.5 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                     >
                       עדכון פרטים
                     </TrackedLink>
@@ -1050,9 +1050,9 @@ function PremiumUnavailableAction({
   return (
     <div
       aria-disabled="true"
-      className="flex min-h-24 items-center gap-3 rounded-2xl border border-[rgba(126,139,230,0.14)] bg-white/[0.025] px-4 py-4 text-right text-[#8089B8]"
+      className="flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(126,139,230,0.14)] bg-white/[0.025] px-3 py-3 text-right text-[#8089B8]"
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/[0.055] text-[#A8B0D8]">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.055] text-[#A8B0D8]">
         <IconMark name={icon} />
       </span>
       <span>
