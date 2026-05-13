@@ -6,6 +6,7 @@ import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import JoinForm from "@/components/join/join-form";
 import PublicIcon from "@/components/shared/public-icon";
+import TextHighlight from "@/components/shared/text-highlight";
 import { fetchPublishedBusinesses } from "@/lib/businesses";
 import { SITE_URL } from "@/lib/share-links";
 
@@ -53,7 +54,7 @@ export default async function JoinPage() {
                         <PublicIcon name="gift" className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" />
                         <div>
                         <p className="text-sm font-black text-[#5EEAD4] sm:text-base">
-                            הופעה בסיסית ללא עלות
+                            <TextHighlight tone="gold">הופעה בסיסית ללא עלות</TextHighlight>
                         </p>
                         <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
                             בלי דמי הצטרפות. בלי מנוי. כל עסק נבדק ידנית לפני פרסום.
