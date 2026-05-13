@@ -40,7 +40,10 @@ import {
   getAvailabilityDisclaimer,
   getAvailabilityBadge,
   hasAnyStructuredHours,
+  isSameAvailabilityText,
+  isUsefulHoursContext,
   normalizeStructuredHours,
+  shouldShowPublicAvailabilityNote,
 } from "@/lib/availability";
 import { getCategoryByName } from "@/lib/categories";
 import {
@@ -54,6 +57,7 @@ import {
   getPublicServiceAreaBadgeText,
   getPublicServiceModeText,
   normalizeServiceMode,
+  shouldShowPublicServiceAreaNote,
   shouldShowServiceAreaBadge,
 } from "@/lib/service-area";
 
@@ -133,6 +137,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const serviceAreaBadge = getPublicServiceAreaBadgeText(business);
   const isServiceAreaBusiness = shouldShowServiceAreaBadge(business);
   const serviceModeText = getPublicServiceModeText(business);
+  const serviceAreaNote = business.service_area_note?.trim() ?? "";
   const neighborhood = business.neighborhood?.trim() ?? "";
   const showNeighborhoodBadge =
     neighborhood.length > 0 && neighborhood !== "אחר / לא בטוח";
@@ -223,13 +228,17 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     shouldShowHours &&
     isSameAvailabilityText(statusLabel, hours);
   const shouldShowHoursInDetails = shouldShowHours && !isStatusLabelUsingHours;
-  const shouldShowAvailabilityNote =
-    availabilityNote.length > 0 &&
-    !isSameAvailabilityText(availabilityNote, hours) &&
-    !isSameAvailabilityText(availabilityNote, statusLabel);
+  const shouldShowAvailabilityNote = shouldShowPublicAvailabilityNote(
+    availabilityNote,
+    [hours, statusLabel, availabilityDisclaimer]
+  );
   const serviceMethod =
     serviceModeText ||
     (isServiceAreaBusiness ? "שירות לתושבי באר יעקב" : "שירות מקומי");
+  const shouldShowServiceAreaNote = shouldShowPublicServiceAreaNote(
+    serviceAreaNote,
+    [serviceModeText, serviceMethod, serviceAreaBadge]
+  );
   const phoneInfo = phone || (whatsapp ? "זמין בוואטסאפ" : "לא פורסם");
   const showLegacyDetailLayout = false;
 
@@ -481,9 +490,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                       <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
                         העסק אינו בהכרח ממוקם בבאר יעקב, אך נותן שירות גם לתושבי העיר.
                       </p>
-                      {business.service_area_note?.trim() ? (
+                      {shouldShowServiceAreaNote ? (
                         <p className="mt-2 text-sm leading-7 text-[#AEB7DA]">
-                          {business.service_area_note.trim()}
+                          {serviceAreaNote}
                         </p>
                       ) : null}
                     </div>
@@ -769,10 +778,10 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         {serviceModeText ? (
                           <InlineInfoRow label="אופן שירות" value={serviceModeText} />
                         ) : null}
-                        {business.service_area_note?.trim() ? (
+                        {shouldShowServiceAreaNote ? (
                           <InlineInfoRow
                             label="הערת שירות"
-                            value={business.service_area_note.trim()}
+                            value={serviceAreaNote}
                           />
                         ) : null}
                       </dl>
@@ -958,43 +967,6 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
       <PrivacyBanner />
     </div>
   );
-}
-
-function isSameAvailabilityText(
-  value: string,
-  availabilityLabel: string | undefined
-): boolean {
-  const normalizedValue = value.trim().replace(/\s+/g, " ");
-  const normalizedLabel = availabilityLabel?.trim().replace(/\s+/g, " ") ?? "";
-  return (
-    normalizedValue.length > 0 &&
-    normalizedLabel.length > 0 &&
-    normalizedValue === normalizedLabel
-  );
-}
-
-function isUsefulHoursContext(
-  value: string,
-  availabilityLabel: string | undefined
-): boolean {
-  const trimmed = value.trim();
-  if (trimmed.length === 0 || isSameAvailabilityText(trimmed, availabilityLabel)) {
-    return false;
-  }
-
-  return !looksLikeScheduleOnly(trimmed);
-}
-
-function looksLikeScheduleOnly(value: string): boolean {
-  const withoutTimes = value
-    .replace(/\d{1,2}:\d{2}/g, "")
-    .replace(
-      /ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|יום|ימים|א|ב|ג|ד|ה|ו|ש|עד|סגור/g,
-      ""
-    )
-    .replace(/[0-9\s:.,;'"׳״/\\|()[\]{}+\-–—_]+/g, "");
-
-  return withoutTimes.trim().length === 0;
 }
 
 function getAvailabilityBadgeClass(tone: "open" | "closed" | "neutral" | "warning"): string {

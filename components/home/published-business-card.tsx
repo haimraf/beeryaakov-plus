@@ -15,6 +15,9 @@ import {
   formatStructuredHoursSummary,
   getAvailabilityDisclaimer,
   getAvailabilityBadge,
+  isSameAvailabilityText,
+  isUsefulHoursContext,
+  shouldShowPublicAvailabilityNote,
 } from "@/lib/availability";
 import {
   buildBusinessLocationQuery,
@@ -76,8 +79,10 @@ export default function PublishedBusinessCard({ business, featured = false, sour
     structuredHoursSummary,
     availabilityBadge?.label
   );
-  const shouldShowAvailabilityNote =
-    availabilityNote.length > 0 && availabilityNote !== hoursDisplay;
+  const shouldShowAvailabilityNote = shouldShowPublicAvailabilityNote(
+    availabilityNote,
+    [hoursDisplay, availabilityBadge?.label, availabilityDisclaimer]
+  );
   const phone = business.public_phone?.trim() ?? "";
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
@@ -513,43 +518,6 @@ function getNonDuplicateHoursDisplay(
     return hours;
   }
   return "";
-}
-
-function isSameAvailabilityText(
-  value: string,
-  availabilityLabel: string | undefined
-): boolean {
-  const normalizedValue = value.trim().replace(/\s+/g, " ");
-  const normalizedLabel = availabilityLabel?.trim().replace(/\s+/g, " ") ?? "";
-  return (
-    normalizedValue.length > 0 &&
-    normalizedLabel.length > 0 &&
-    normalizedValue === normalizedLabel
-  );
-}
-
-function isUsefulHoursContext(
-  value: string,
-  availabilityLabel: string | undefined
-): boolean {
-  const trimmed = value.trim();
-  if (trimmed.length === 0 || isSameAvailabilityText(trimmed, availabilityLabel)) {
-    return false;
-  }
-
-  return !looksLikeScheduleOnly(trimmed);
-}
-
-function looksLikeScheduleOnly(value: string): boolean {
-  const withoutTimes = value
-    .replace(/\d{1,2}:\d{2}/g, "")
-    .replace(
-      /ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|יום|ימים|א|ב|ג|ד|ה|ו|ש|עד|סגור/g,
-      ""
-    )
-    .replace(/[0-9\s:.,;'"׳״/\\|()[\]{}+\-–—_]+/g, "");
-
-  return withoutTimes.trim().length === 0;
 }
 
 function getAvailabilityBadgeClass(tone: "open" | "closed" | "neutral" | "warning"): string {
