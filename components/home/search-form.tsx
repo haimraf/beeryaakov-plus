@@ -45,7 +45,7 @@ export default function SearchForm({
         </p>
       </div>
 
-      <div className="group relative flex items-center gap-3 rounded-2xl border border-[rgba(99,102,241,0.38)] bg-[linear-gradient(150deg,rgba(13,22,43,0.92),rgba(18,30,58,0.82))] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_45px_rgba(5,9,20,0.45)] backdrop-blur-xl transition focus-within:-translate-y-0.5 focus-within:border-[#22E6D2] focus-within:ring-2 focus-within:ring-[rgba(34,230,210,0.3)]">
+      <div className="group relative flex items-center gap-2.5 rounded-2xl border border-[rgba(99,102,241,0.38)] bg-[linear-gradient(150deg,rgba(13,22,43,0.92),rgba(18,30,58,0.82))] px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_34px_rgba(5,9,20,0.4)] backdrop-blur-xl transition focus-within:-translate-y-0.5 focus-within:border-[#22E6D2] focus-within:ring-2 focus-within:ring-[rgba(34,230,210,0.3)] sm:px-4">
         <span className="pointer-events-none absolute inset-y-2 right-3 w-px bg-gradient-to-b from-transparent via-[rgba(99,102,241,0.45)] to-transparent" />
         <PublicIcon
           name="search"
@@ -74,7 +74,7 @@ export default function SearchForm({
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {showOpenNowFilter ? (
-          <label className="inline-flex items-center gap-2 rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-[#9DA3C8] shadow-sm has-checked:border-[#2DD4BF] has-checked:text-[#2DD4BF]">
+          <label className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-2.5 py-1.5 text-[#9DA3C8] shadow-sm has-checked:border-[#2DD4BF] has-checked:text-[#2DD4BF]">
             <input
               type="checkbox"
               checked={openNowOnly}
@@ -87,7 +87,7 @@ export default function SearchForm({
         ) : null}
 
         {selectedCategoryLabel ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(79,111,232,0.3)] bg-[rgba(79,111,232,0.1)] px-3 py-2 text-[#4F6FE8]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(79,111,232,0.3)] bg-[rgba(79,111,232,0.1)] px-2.5 py-1.5 text-[#4F6FE8]">
             <PublicIcon name="tags" className="h-3.5 w-3.5" />
             קטגוריה: {selectedCategoryLabel}
           </span>
@@ -97,7 +97,7 @@ export default function SearchForm({
           <button
             type="button"
             onClick={onClearFilters}
-            className="rounded-full px-3 py-2 text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            className="rounded-full px-2.5 py-1.5 text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
           >
             איפוס חיפוש
           </button>

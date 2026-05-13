@@ -119,7 +119,7 @@ export default async function BusinessesIndexPage() {
 
               <Link
                 href="/join?source=businesses-hero"
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
               >
                 <PublicIcon name="plus-circle" className="h-4 w-4" />
                 הוספת עסק / המלצה
@@ -157,7 +157,7 @@ export default async function BusinessesIndexPage() {
 
               <Link
                 href="/join?source=businesses-inline"
-                className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(79,111,232,0.38)] bg-[rgba(79,111,232,0.14)] px-4 py-3 text-sm font-semibold text-[#C7D2FE] transition hover:bg-[rgba(79,111,232,0.2)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:w-auto sm:py-2.5"
+                className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(79,111,232,0.34)] bg-[rgba(79,111,232,0.12)] px-3.5 py-2.5 text-sm font-semibold text-[#C7D2FE] transition hover:bg-[rgba(79,111,232,0.18)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:w-auto sm:py-2"
               >
                 הוספת עסק / המלצה
               </Link>
@@ -167,7 +167,7 @@ export default async function BusinessesIndexPage() {
                 eventName="invite_business_click"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:w-auto sm:py-2.5"
+                className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3.5 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:w-auto sm:py-2"
               >
                 שלחו את BY+ לעסק
               </TrackedLink>
@@ -198,7 +198,7 @@ export default async function BusinessesIndexPage() {
                   <li key={category.slug}>
                     <Link
                       href={`/category/${category.slug}`}
-                      className="inline-flex items-center gap-2 rounded-full border border-[rgba(126,139,230,0.24)] bg-[#0B1020]/64 px-3.5 py-2 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(126,139,230,0.24)] bg-[#0B1020]/64 px-3 py-1.5 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                     >
                       <PublicIcon name="tags" className="h-3.5 w-3.5 text-[#2DD4BF]" />
                       <span>{category.name}</span>
@@ -223,7 +223,6 @@ export default async function BusinessesIndexPage() {
                   {additionalCategories.map((category) => (
                     <li key={category.name}>
                       <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-[rgba(126,139,230,0.28)] bg-white/[0.025] px-3.5 py-2 text-sm font-semibold text-[#9EA8D3]">
-                        <PublicIcon name="tags" className="h-3.5 w-3.5 text-[#5B6080]" />
                         <span>{category.name}</span>
                         <span className="rounded-full bg-[rgba(79,111,232,0.14)] px-2 py-0.5 text-[11px] font-black text-[#AFC0FF]">
                           {category.count}
@@ -298,7 +297,7 @@ export default async function BusinessesIndexPage() {
                 <TrackedLink
                   href="/join?source=businesses-empty-recommend"
                   eventName="zero_search_invite_click"
-                  className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
+                  className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2"
                 >
                   המליצו על עסק
                 </TrackedLink>
@@ -307,13 +306,13 @@ export default async function BusinessesIndexPage() {
                   eventName="invite_business_click"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
+                  className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3.5 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2"
                 >
                   שלחו את BY+ לעסק
                 </TrackedLink>
                 <Link
                   href="/join?source=businesses-empty-owner"
-                  className="inline-flex justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-3 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
+                  className="inline-flex justify-center rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-3.5 py-2.5 text-sm font-semibold text-[#DDE3FF] transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2"
                 >
                   הוספת עסק בחינם
                 </Link>
@@ -341,13 +340,13 @@ export default async function BusinessesIndexPage() {
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/how-it-works"
-              className="inline-flex rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-2.5 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              className="inline-flex rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-3.5 py-2 text-sm font-semibold text-[#DDE3FF] transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
             >
               איך זה עובד?
             </Link>
             <Link
               href="/join?source=businesses-bottom"
-              className="inline-flex rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              className="inline-flex rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3.5 py-2 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
             >
               הוספת עסק / המלצה
             </Link>

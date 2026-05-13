@@ -986,7 +986,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="inline-flex min-h-10 w-full items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.22)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.32)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+                            className="inline-flex min-h-10 w-full items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-4 py-2 text-sm font-black text-white shadow-[0_8px_22px_rgba(79,111,232,0.2)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(79,111,232,0.3)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
                         >
                             {loading
                                 ? "שולחים..."
@@ -1028,13 +1028,13 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 href={FACEBOOK_PAGE_URL}
                                 target="_blank"
                                 rel="noreferrer noopener"
-                                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[rgba(79,111,232,0.45)] bg-[rgba(79,111,232,0.16)] px-4 py-2 text-xs font-black text-[#EEF0FF] transition hover:-translate-y-0.5 hover:bg-[rgba(79,111,232,0.26)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.14)] px-3.5 py-1.5 text-xs font-black text-[#EEF0FF] transition hover:-translate-y-0.5 hover:bg-[rgba(79,111,232,0.22)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                             >
                                 עקבו אחרי BY+ בפייסבוק
                             </a>
                             <a
                                 href="/businesses"
-                                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[rgba(99,108,200,0.26)] bg-[#161728] px-4 py-2 text-xs font-semibold text-[#C3C8E8] transition hover:-translate-y-0.5 hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[rgba(99,108,200,0.22)] bg-[#161728] px-3.5 py-1.5 text-xs font-semibold text-[#C3C8E8] transition hover:-translate-y-0.5 hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                             >
                                 חזרה למדריך
                             </a>

@@ -40,9 +40,9 @@ export default function SiteFooter() {
         target="_blank"
         rel="noreferrer noopener"
         aria-label="שאלה נקודתית על BY+ בוואטסאפ"
-        className="by-wave-trigger fixed bottom-24 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-teal-400/45 bg-[#0F2F2A] px-4 py-3 text-sm font-semibold text-[#EFFFFB] shadow-[0_18px_45px_rgba(45,212,191,0.22)] transition hover:-translate-y-0.5 hover:bg-[#123A34] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#081122] sm:bottom-6"
+        className="by-wave-trigger fixed bottom-24 left-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-teal-400/45 bg-[#0F2F2A] px-3.5 py-2.5 text-xs font-semibold text-[#EFFFFB] shadow-[0_14px_34px_rgba(45,212,191,0.2)] transition hover:-translate-y-0.5 hover:bg-[#123A34] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#081122] sm:bottom-6 sm:text-sm"
       >
-        <PublicIcon name="whatsapp" className="by-wave-icon h-5 w-5 text-[#2DD4BF]" />
+        <PublicIcon name="whatsapp" className="by-wave-icon h-4 w-4 text-[#2DD4BF]" />
         <span>שאלה נקודתית</span>
       </a>
 
@@ -101,7 +101,7 @@ export default function SiteFooter() {
               <div className="flex flex-wrap gap-2">
                 <Link
                   href="/join?source=footer-brand-cta"
-                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-3 py-2 text-xs font-black text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
+                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-2.5 py-1.5 text-xs font-black text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]"
                 >
                   <PublicIcon name="plus-circle" className="h-3.5 w-3.5" />
                   הוספת עסק / המלצה
@@ -112,7 +112,7 @@ export default function SiteFooter() {
                   target="_blank"
                   rel="noreferrer noopener"
                   aria-label="עמוד הפייסבוק של באר יעקב פלוס"
-                  className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgba(99,108,200,0.2)] bg-[#111220] px-3 py-2 text-xs font-bold text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:border-[rgba(24,119,242,0.45)] hover:bg-[rgba(24,119,242,0.08)] hover:text-[#1877F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(157,163,200,0.16)] dark:bg-[#15162A] dark:text-[#9DA3C8] dark:hover:border-[rgba(24,119,242,0.55)] dark:hover:bg-[rgba(24,119,242,0.10)] dark:hover:text-[#1877F2] dark:focus:ring-offset-[#111220]"
+                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.2)] bg-[#111220] px-2.5 py-1.5 text-xs font-bold text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:border-[rgba(24,119,242,0.45)] hover:bg-[rgba(24,119,242,0.08)] hover:text-[#1877F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:border-[rgba(157,163,200,0.16)] dark:bg-[#15162A] dark:text-[#9DA3C8] dark:hover:border-[rgba(24,119,242,0.55)] dark:hover:bg-[rgba(24,119,242,0.10)] dark:hover:text-[#1877F2] dark:focus:ring-offset-[#111220]"
                 >
                   <FacebookIcon className="h-4 w-4" />
                   <span>עקבו בפייסבוק</span>
