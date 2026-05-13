@@ -114,7 +114,7 @@ export default async function BusinessesIndexPage() {
                 <p className="max-w-3xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
                   מדריך מקומי קצר, נקי ומעודכן לעסקים ושירותים בבאר יעקב. כל מה
                   שצריך — בוואטסאפ, בחיוג או בניווט לבית העסק, עם כרטיסים שנוח
-                  לשתף כשמישהו שואל בקבוצה.
+                  לשתף כשמישהו מבקש המלצה.
                 </p>
               </div>
             </div>
@@ -132,7 +132,7 @@ export default async function BusinessesIndexPage() {
             </ul>
 
             <p className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-4 py-2 text-sm font-bold text-[#5EEAD4]">
-              מישהו שאל בקבוצה? שולחים כרטיס BY+.
+              מישהו ביקש המלצה? שולחים כרטיס BY+.
             </p>
           </div>
 
@@ -146,6 +146,10 @@ export default async function BusinessesIndexPage() {
                   אפשר להמליץ עליו לבדיקה, או לשלוח לו את BY+.{" "}
                   <TextHighlight>ההופעה הבסיסית בחינם</TextHighlight> ונבדקת
                   ידנית.
+                </p>
+                <p className="text-xs leading-6 text-[#9EA8D3]">
+                  מתאים גם למאמני כושר, פילאטיס, יוגה, תזונה, טיפולי גוף
+                  ונותני שירותים באזור באר יעקב.
                 </p>
               </div>
 
