@@ -66,16 +66,16 @@ export default async function JoinPage() {
                         className="mt-5 flex max-w-3xl flex-wrap gap-2 text-xs font-semibold text-[#C8D0F2]"
                     >
                         <li className="rounded-full border border-[rgba(45,212,191,0.26)] bg-[rgba(45,212,191,0.07)] px-3 py-1.5 text-[#5EEAD4]">
-                            כושר, תנועה ואורח חיים
+                            עסקים מקומיים ונותני שירותים
                         </li>
                         <li className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5">
-                            מאמני כושר, פילאטיס ויוגה
+                            כושר, אוכל, טיפוח, ילדים, אירועים ועוד
                         </li>
                         <li className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5">
-                            תזונה, טיפולי גוף וסטודיו מקומי
+                            בעלי מקצוע, סטודיו, קליניקות ושירות עד הבית
                         </li>
                         <li className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5">
-                            נותני שירותים באזור באר יעקב
+                            מתאים לעסקים בבאר יעקב והסביבה
                         </li>
                     </ul>
                 </section>
