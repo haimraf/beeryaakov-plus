@@ -34,7 +34,10 @@ import {
   buildBusinessUrl,
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
-import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
+import {
+  getBusinessExternalLinkMeta,
+  type BusinessExternalLinkKind,
+} from "@/lib/business-external-link";
 import {
   formatStructuredHoursRows,
   getAvailabilityDisclaimer,
@@ -455,7 +458,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[linear-gradient(135deg,rgba(45,212,191,0.13),rgba(126,139,230,0.07))] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.66)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D7FFF8] text-[#071018]">
-                    <IconMark name="external" />
+                    <IconMark name={getExternalLinkIconName(externalLinkMeta.kind)} />
                   </span>
                   <span>
                     <span className="block text-lg font-black">{externalLinkMeta.label}</span>
@@ -903,7 +906,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.07)] px-3.5 py-2.5 text-[#D7FFF8] transition hover:bg-[rgba(45,212,191,0.13)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                       >
-                        <IconMark name="external" />
+                        <IconMark name={getExternalLinkIconName(externalLinkMeta.kind)} />
                         {externalLinkMeta.label}
                       </TrackedLink>
                     ) : null}
@@ -1013,8 +1016,21 @@ type IconName =
   | "seal"
   | "service"
   | "share"
+  | "shopping-bag"
   | "spark"
   | "whatsapp";
+
+function getExternalLinkIconName(kind: BusinessExternalLinkKind): IconName {
+  if (kind === "wolt") {
+    return "shopping-bag";
+  }
+
+  if (kind === "map") {
+    return "pin";
+  }
+
+  return "external";
+}
 
 function PremiumInfoTile({
   icon,
@@ -1113,6 +1129,15 @@ function IconMark({ name }: { name: IconName }) {
         <path d="M6 8h12" />
         <path d="M8 16h8" />
         <path d="M12 4v16" />
+      </svg>
+    );
+  }
+
+  if (name === "shopping-bag") {
+    return (
+      <svg {...sharedProps}>
+        <path d="M6 8.5h12l-1 11H7L6 8.5Z" />
+        <path d="M9 8.5a3 3 0 0 1 6 0" />
       </svg>
     );
   }
