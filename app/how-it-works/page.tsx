@@ -5,6 +5,7 @@ import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import PublicIcon from "@/components/shared/public-icon";
+import TextHighlight from "@/components/shared/text-highlight";
 import { SITE_URL } from "@/lib/share-links";
 
 const PAGE_PATH = "/how-it-works";
@@ -114,9 +115,9 @@ export default function HowItWorksPage() {
             </h1>
 
             <p className="mt-4 text-base leading-8 text-[#9DA3C8] sm:text-lg">
-              <strong className="font-semibold text-[#EEF0FF]">
+              <TextHighlight>
                 הופעה בסיסית בחינם
-              </strong>{" "}
+              </TextHighlight>{" "}
               לעסקים מקומיים, נותני שירותים ובעלי מקצוע בבאר יעקב והסביבה.
               בלי דמי הצטרפות, בלי דמי מנוי, ובלי להעלות עסק לאתר לפני בדיקה
               ידנית.
@@ -196,9 +197,9 @@ export default function HowItWorksPage() {
               </h2>
               <p className="text-base leading-7 text-[#9DA3C8]">
                 כל עסק יכול להגיש פרטים{" "}
-                <strong className="font-semibold text-[#EEF0FF]">
+                <TextHighlight>
                   לבדיקה ידנית
-                </strong>
+                </TextHighlight>
                 . אם העסק מתאים למאגר, יעלה לו כרטיס בסיסי עם{" "}
                 <strong className="font-semibold text-[#EEF0FF]">
                   פרטי קשר, וואטסאפ, ניווט ושיתוף

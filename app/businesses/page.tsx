@@ -6,6 +6,7 @@ import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import PublicIcon from "@/components/shared/public-icon";
+import TextHighlight from "@/components/shared/text-highlight";
 import TrackedLink from "@/components/shared/tracked-link";
 import { compareBusinessesByAvailability } from "@/lib/availability";
 import { fetchPublishedBusinesses } from "@/lib/businesses";
@@ -150,8 +151,9 @@ export default async function BusinessesIndexPage() {
                   מכירים עסק שחייב להופיע כאן?
                 </p>
                 <p className="text-xs leading-6 text-[#9EA8D3]">
-                  אפשר להמליץ עליו לבדיקה, או לשלוח לו את BY+. ההופעה הבסיסית
-                  בחינם ונבדקת ידנית.
+                  אפשר להמליץ עליו לבדיקה, או לשלוח לו את BY+.{" "}
+                  <TextHighlight>ההופעה הבסיסית בחינם</TextHighlight> ונבדקת
+                  ידנית.
                 </p>
               </div>
 

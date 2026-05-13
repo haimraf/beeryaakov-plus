@@ -371,93 +371,91 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
             </div>
           </section>
 
-          <section className="grid gap-3 border-y border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
-            {whatsapp ? (
-              <TrackedLink
-                href={buildBusinessWhatsappContactUrl(whatsapp, business.name)}
-                eventName="whatsapp_click"
-                businessId={business.id}
-                businessSlug={business.slug}
-                category={business.category}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[linear-gradient(135deg,rgba(45,212,191,0.18),rgba(45,212,191,0.07))] px-3 py-3 text-right text-white shadow-[0_12px_26px_rgba(45,212,191,0.1)] transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.72)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2DD4BF] text-[#071018]">
-                  <IconMark name="whatsapp" />
-                </span>
-                <span>
-                  <span className="block text-lg font-black">WhatsApp</span>
-                  <span className="block text-sm font-semibold text-[#D7FFF8]">שליחת הודעה מהירה</span>
-                </span>
-              </TrackedLink>
-            ) : (
-              <PremiumUnavailableAction icon="whatsapp" title="WhatsApp" note="לא פורסם וואטסאפ" />
-            )}
+          {whatsapp || phone || navigateUrl || website ? (
+            <section className="grid gap-3 border-y border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+              {whatsapp ? (
+                <TrackedLink
+                  href={buildBusinessWhatsappContactUrl(whatsapp, business.name)}
+                  eventName="whatsapp_click"
+                  businessId={business.id}
+                  businessSlug={business.slug}
+                  category={business.category}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[linear-gradient(135deg,rgba(45,212,191,0.18),rgba(45,212,191,0.07))] px-3 py-3 text-right text-white shadow-[0_12px_26px_rgba(45,212,191,0.1)] transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.72)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2DD4BF] text-[#071018]">
+                    <IconMark name="whatsapp" />
+                  </span>
+                  <span>
+                    <span className="block text-lg font-black">WhatsApp</span>
+                    <span className="block text-sm font-semibold text-[#D7FFF8]">שליחת הודעה מהירה</span>
+                  </span>
+                </TrackedLink>
+              ) : null}
 
-            {phone ? (
-              <TrackedLink
-                href={`tel:${phone}`}
-                eventName="phone_click"
-                businessId={business.id}
-                businessSlug={business.slug}
-                category={business.category}
-                className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(126,139,230,0.3)] bg-white/[0.045] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(175,192,255,0.66)] hover:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF0FF] text-[#0A1021]">
-                  <IconMark name="phone" />
-                </span>
-                <span>
-                  <span className="block text-lg font-black">חיוג</span>
-                  <span className="block text-sm font-semibold text-[#C8D0F2]">שיחה ישירה לעסק</span>
-                </span>
-              </TrackedLink>
-            ) : (
-              <PremiumUnavailableAction icon="phone" title="חיוג" note="לא פורסם טלפון" />
-            )}
+              {phone ? (
+                <TrackedLink
+                  href={`tel:${phone}`}
+                  eventName="phone_click"
+                  businessId={business.id}
+                  businessSlug={business.slug}
+                  category={business.category}
+                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(126,139,230,0.3)] bg-white/[0.045] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(175,192,255,0.66)] hover:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF0FF] text-[#0A1021]">
+                    <IconMark name="phone" />
+                  </span>
+                  <span>
+                    <span className="block text-lg font-black">חיוג</span>
+                    <span className="block text-sm font-semibold text-[#C8D0F2]">שיחה ישירה לעסק</span>
+                  </span>
+                </TrackedLink>
+              ) : null}
 
-            {navigateUrl ? (
-              <TrackedLink
-                href={navigateUrl}
-                eventName={navigateEventName}
-                businessId={business.id}
-                businessSlug={business.slug}
-                category={business.category}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(139,92,246,0.34)] bg-[linear-gradient(135deg,rgba(139,92,246,0.17),rgba(79,111,232,0.07))] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(196,181,253,0.68)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8B5CF6] text-white">
-                  <IconMark name="navigate" />
-                </span>
-                <span>
-                  <span className="block text-lg font-black">{navigationLabel ?? "ניווט"}</span>
-                  <span className="block text-sm font-semibold text-[#DED7FF]">{navigationSubtitle ?? "פתיחה במפה"}</span>
-                </span>
-              </TrackedLink>
-            ) : null}
+              {navigateUrl ? (
+                <TrackedLink
+                  href={navigateUrl}
+                  eventName={navigateEventName}
+                  businessId={business.id}
+                  businessSlug={business.slug}
+                  category={business.category}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(139,92,246,0.34)] bg-[linear-gradient(135deg,rgba(139,92,246,0.17),rgba(79,111,232,0.07))] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(196,181,253,0.68)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8B5CF6] text-white">
+                    <IconMark name="navigate" />
+                  </span>
+                  <span>
+                    <span className="block text-lg font-black">{navigationLabel ?? "ניווט"}</span>
+                    <span className="block text-sm font-semibold text-[#DED7FF]">{navigationSubtitle ?? "פתיחה במפה"}</span>
+                  </span>
+                </TrackedLink>
+              ) : null}
 
-            {website ? (
-              <TrackedLink
-                href={website}
-                eventName="website_click"
-                businessId={business.id}
-                businessSlug={business.slug}
-                category={business.category}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[linear-gradient(135deg,rgba(45,212,191,0.13),rgba(126,139,230,0.07))] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.66)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D7FFF8] text-[#071018]">
-                  <IconMark name="external" />
-                </span>
-                <span>
-                  <span className="block text-lg font-black">{externalLinkMeta.label}</span>
-                  <span className="block text-sm font-semibold text-[#D7FFF8]">{externalLinkMeta.subtitle}</span>
-                </span>
-              </TrackedLink>
-            ) : null}
-          </section>
+              {website ? (
+                <TrackedLink
+                  href={website}
+                  eventName="website_click"
+                  businessId={business.id}
+                  businessSlug={business.slug}
+                  category={business.category}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[linear-gradient(135deg,rgba(45,212,191,0.13),rgba(126,139,230,0.07))] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.66)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D7FFF8] text-[#071018]">
+                    <IconMark name="external" />
+                  </span>
+                  <span>
+                    <span className="block text-lg font-black">{externalLinkMeta.label}</span>
+                    <span className="block text-sm font-semibold text-[#D7FFF8]">{externalLinkMeta.subtitle}</span>
+                  </span>
+                </TrackedLink>
+              ) : null}
+            </section>
+          ) : null}
 
           <section className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="space-y-5">
@@ -1045,31 +1043,6 @@ type IconName =
   | "share"
   | "spark"
   | "whatsapp";
-
-function PremiumUnavailableAction({
-  icon,
-  title,
-  note,
-}: {
-  icon: IconName;
-  title: string;
-  note: string;
-}) {
-  return (
-    <div
-      aria-disabled="true"
-      className="flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(126,139,230,0.14)] bg-white/[0.025] px-3 py-3 text-right text-[#8089B8]"
-    >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.055] text-[#A8B0D8]">
-        <IconMark name={icon} />
-      </span>
-      <span>
-        <span className="block text-lg font-black text-[#A8B0D8]">{title}</span>
-        <span className="block text-sm font-semibold">{note}</span>
-      </span>
-    </div>
-  );
-}
 
 function PremiumInfoTile({
   icon,

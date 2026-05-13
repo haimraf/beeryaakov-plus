@@ -7,6 +7,7 @@ import PublishedBusinessCard from "@/components/home/published-business-card";
 import SearchForm from "@/components/home/search-form";
 import SpotlightBusinessCard from "@/components/home/spotlight-business-card";
 import PublicIcon from "@/components/shared/public-icon";
+import TextHighlight from "@/components/shared/text-highlight";
 import {
   countPublishedFounders,
   FOUNDER_QUOTA,
@@ -275,7 +276,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 יוזמה פרטית ועצמאית, לא אתר עירייה רשמי
               </p>
               <h1 className="by-fade-up-2 max-w-2xl text-4xl font-black leading-tight tracking-tight text-[#EEF0FF] sm:text-5xl">
-                התשובה שלכם ב-10 שניות. בלי חפירות, בלי קבוצות.
+                <TextHighlight>התשובה שלכם ב-10 שניות</TextHighlight>. בלי חפירות, בלי קבוצות.
               </h1>
               <p className="by-fade-up-2 max-w-xl text-base leading-7 text-[#9DA3C8] sm:text-lg">
                 BY+ הוא הפורטל המקומי והעצמאי החדש של העיר. המטרה שלנו פשוטה:
@@ -500,7 +501,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               מכירים עסק שחייב להופיע כאן?
             </h2>
             <p className="text-sm leading-6 text-[#9DA3C8]">
-              שלחו לו את BY+ — ההופעה הבסיסית בחינם ונבדקת ידנית.
+              שלחו לו את BY+ —{" "}
+              <TextHighlight>ההופעה הבסיסית בחינם</TextHighlight> ונבדקת ידנית.
             </p>
             <p className="text-xs leading-6 text-[#7C8499]">
               המאגר המקומי נבנה עכשיו — עסק שחסר כאן היום יכול להיות העסק שתושב יחפש מחר.

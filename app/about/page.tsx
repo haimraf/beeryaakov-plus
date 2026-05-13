@@ -5,6 +5,7 @@ import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import PublicIcon from "@/components/shared/public-icon";
+import TextHighlight from "@/components/shared/text-highlight";
 
 export const metadata: Metadata = {
   title: "מי אנחנו | BY+ באר יעקב פלוס",
@@ -120,9 +121,9 @@ export default function AboutPage() {
 
             <p>
               המאגר נבנה בהדרגה. עדיף עסק אחד מאומת ומדויק אחרי{" "}
-              <strong className="font-semibold text-[#EEF0FF]">
+              <TextHighlight>
                 בדיקה ידנית
-              </strong>
+              </TextHighlight>
               , מאשר עשרות כרטיסים לא מעודכנים שלא באמת עוזרים לתושב שמחפש
               תשובה עכשיו.
             </p>
