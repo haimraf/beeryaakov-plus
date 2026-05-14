@@ -65,6 +65,7 @@ export default function BusinessPromoKit({
   badge,
 }: BusinessPromoKitProps) {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
   const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -256,7 +257,7 @@ export default function BusinessPromoKit({
         title="תמונת שיתוף"
         description="תמונה רחבה ומיתוגית של הכרטיס — מתאימה לפוסט, קבוצה או שיתוף עם לקוחות."
       >
-        {ogPath ? (
+        {ogPath && !imageFailed ? (
           <div className="overflow-hidden rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64">
             {/* The OG route returns a dynamically rendered 1200x630 image
                 that does not benefit from next/image optimization. */}
@@ -268,10 +269,25 @@ export default function BusinessPromoKit({
               className="block h-auto w-full"
               width={1200}
               height={630}
+              onLoad={() => setImageFailed(false)}
+              onError={() => setImageFailed(true)}
             />
           </div>
-        ) : null}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        ) : (
+          <div
+            role="status"
+            className="rounded-2xl border border-dashed border-[rgba(126,139,230,0.32)] bg-[#0B1020]/64 p-4 text-sm leading-7 text-[#C8D0F2]"
+          >
+            <p className="font-bold text-white">
+              התצוגה המקדימה של תמונת השיתוף לא נטענה כאן.
+            </p>
+            <p className="mt-1.5 text-[#9EA8D3]">
+              עדיין אפשר לפתוח את תמונת השיתוף בכרטיסייה חדשה או להעתיק את
+              קישור הכרטיס.
+            </p>
+          </div>
+        )}
+        <div className="grid grid-cols-1 gap-2">
           {ogImageUrl ? (
             <PromoLinkButton
               variant="primary"
@@ -332,7 +348,7 @@ function PromoCard({
           {text}
         </pre>
       ) : null}
-      <div className="mt-auto grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="mt-auto grid grid-cols-1 gap-2">
         {children}
       </div>
     </section>
@@ -344,15 +360,15 @@ type ButtonIcon = "copy" | "native" | "whatsapp" | "link" | "image";
 
 const BUTTON_VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "border border-[rgba(45,212,191,0.4)] bg-[#2DD4BF] text-[#071018] hover:bg-[#5EEAD4]",
+    "border border-[rgba(94,234,212,0.55)] bg-[linear-gradient(135deg,#5EEAD4_0%,#2DD4BF_55%,#22B8A5_100%)] text-[#06121A] shadow-[0_12px_28px_rgba(45,212,191,0.28)] hover:shadow-[0_16px_36px_rgba(94,234,212,0.4)] hover:brightness-[1.05]",
   secondary:
-    "border border-[rgba(126,139,230,0.24)] bg-white/[0.04] text-[#DDE3FF] hover:border-[rgba(175,192,255,0.55)] hover:bg-white/[0.07]",
+    "border border-[rgba(175,192,255,0.28)] bg-[linear-gradient(135deg,rgba(255,255,255,0.06)_0%,rgba(255,255,255,0.02)_100%)] text-[#EEF0FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-[rgba(175,192,255,0.6)] hover:bg-[linear-gradient(135deg,rgba(255,255,255,0.1)_0%,rgba(255,255,255,0.05)_100%)] hover:text-white",
   whatsapp:
-    "border border-[rgba(45,212,191,0.3)] bg-[rgba(45,212,191,0.1)] text-[#5EEAD4] hover:bg-[rgba(45,212,191,0.18)]",
+    "border border-[rgba(94,234,212,0.4)] bg-[linear-gradient(135deg,rgba(45,212,191,0.22)_0%,rgba(45,212,191,0.08)_100%)] text-[#5EEAD4] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-[rgba(94,234,212,0.7)] hover:bg-[linear-gradient(135deg,rgba(45,212,191,0.3)_0%,rgba(45,212,191,0.14)_100%)] hover:text-[#A5F0E1]",
 };
 
 const BASE_BUTTON_CLASSES =
-  "inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18]";
+  "group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-black leading-tight tracking-[-0.005em] transition-all duration-150 ease-out hover:-translate-y-px focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18] active:translate-y-0";
 
 function PromoActionButton({
   variant,
@@ -411,12 +427,12 @@ function PromoLinkButton({
 function PromoIcon({ name }: { name: ButtonIcon }) {
   const props = {
     "aria-hidden": true,
-    className: "h-4 w-4",
+    className: "h-[1.125rem] w-[1.125rem] shrink-0",
     fill: "none",
     stroke: "currentColor",
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
-    strokeWidth: 2,
+    strokeWidth: 2.2,
     viewBox: "0 0 24 24",
   };
 
