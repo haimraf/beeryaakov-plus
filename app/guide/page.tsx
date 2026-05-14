@@ -179,6 +179,13 @@ export default function GuidePage() {
               >
                 כלים לתושבים ולעסקים
               </Link>
+              . מחפשים חוג, מפעיל יום הולדת או שירות משפחתי?{" "}
+              <Link
+                href="/tools/family-kids"
+                className="font-semibold text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.45)] underline-offset-4 transition hover:text-[#5EEAD4]"
+              >
+                צ׳קליסטים לשירותי ילדים ומשפחה
+              </Link>
               .
             </p>
           </section>
