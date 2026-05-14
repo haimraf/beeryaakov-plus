@@ -538,6 +538,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               שלחו לו את BY+ —{" "}
               <TextHighlight>ההופעה הבסיסית בחינם</TextHighlight> ונבדקת ידנית.
             </p>
+            <p className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-xs font-bold text-[#A5F0E1]">
+              <PublicIcon name="sparkles" className="h-3.5 w-3.5" />
+              עסק שעולה ל־BY+ מקבל גם ערכת פרסום מוכנה - טקסטים ונכסי שיתוף להפצה קלה.
+            </p>
             <p className="text-xs leading-6 text-[#9DA3C8]">
               כושר, תנועה ואורח חיים: מאמני כושר, פילאטיס, יוגה, תזונה,
               טיפולי גוף וסטודיו מקומי יכולים לקבל כרטיס מסודר שאפשר למצוא ולשתף.

@@ -152,6 +152,9 @@ export default function GuidePage() {
                 </li>
               ))}
             </ol>
+            <p className="text-xs leading-6 text-[#9DA3C8]">
+              לבעלי עסקים שמופיעים ב־BY+ יש גם ערכת פרסום מוכנה עם טקסטים ותמונות שיתוף, כדי שיהיה קל לשלוח את הכרטיס ללקוחות ולקבוצות.
+            </p>
           </section>
 
           <section

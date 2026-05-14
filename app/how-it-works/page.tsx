@@ -60,14 +60,15 @@ const includedInFreeListing = [
   "פרטי קשר וכפתור וואטסאפ ישיר",
   "ניווט מהיר לבית העסק או לאזור הפעילות",
   "קישור לשיתוף הכרטיס בקבוצות וואטסאפ",
-  "עמוד ציבורי שיכול להופיע בחיפושים מקומיים בגוגל",
+  "ערכת פרסום מוכנה עם טקסטים ונכסי שיתוף לעסק",
+  "עמוד ציבורי עם כתובת קבועה שאפשר לשתף ולחזור אליה",
 ];
 
 const tenSecondHighlights = [
   "הופעה בסיסית בחינם",
   "בדיקה ידנית לפני פרסום",
   "כרטיס עם וואטסאפ, ניווט ושיתוף",
-  "מיזם עצמאי — לא אתר רשמי של העירייה",
+  "מיזם עצמאי — לא שירות עירוני",
 ];
 
 const notInDirectory = [
@@ -274,6 +275,24 @@ export default function HowItWorksPage() {
           </section>
 
           <section
+            aria-labelledby="promo-kit-tool"
+            className="rounded-2xl border border-[rgba(126,139,230,0.22)] bg-[#11172B] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-6"
+          >
+            <p className="text-sm font-semibold text-[#2DD4BF]">
+              ערכת פרסום
+            </p>
+            <h2
+              id="promo-kit-tool"
+              className="mt-2 text-2xl font-semibold leading-tight text-[#EEF0FF]"
+            >
+              לא רק כרטיס - גם כלי שיתוף
+            </h2>
+            <p className="mt-2 leading-7 text-[#9DA3C8]">
+              עסק שאושר ל־BY+ מקבל עמוד ערכת פרסום עם הודעות מוכנות, קישורים ותמונות שיתוף שאפשר לפתוח ולשמור.
+            </p>
+          </section>
+
+          <section
             aria-labelledby="manual-review"
             className="space-y-3 rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] p-5 sm:p-6"
           >
@@ -375,7 +394,7 @@ export default function HowItWorksPage() {
             <p className="leading-7 text-[#9DA3C8]">
               BY+ הוא{" "}
               <strong className="font-semibold text-[#EEF0FF]">
-                לא אתר רשמי של עיריית באר יעקב
+                לא שירות עירוני של עיריית באר יעקב
               </strong>{" "}
               ואינו קשור אליה. זהו מיזם פרטי ועצמאי שנבנה עבור התושבים, עם דגש
               על איכות המידע ועל אמון מקומי.

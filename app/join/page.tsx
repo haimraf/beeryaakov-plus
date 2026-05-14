@@ -61,6 +61,17 @@ export default async function JoinPage() {
                         </p>
                         </div>
                     </div>
+                    <div className="mt-3 flex max-w-2xl items-start gap-3 rounded-2xl border border-[rgba(126,139,230,0.24)] bg-white/[0.04] px-4 py-3 shadow-[0_12px_32px_rgba(4,8,24,0.2)]">
+                        <PublicIcon name="send" className="mt-1 h-5 w-5 shrink-0 text-[#9AA9FF]" />
+                        <div>
+                        <p className="text-sm font-black text-[#EEF0FF] sm:text-base">
+                            כולל ערכת פרסום לעסק
+                        </p>
+                        <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
+                            אחרי שהכרטיס עולה לאתר, בעל העסק מקבל טקסטים ונכסי שיתוף מוכנים כדי לפרסם את הכרטיס ללקוחות ולקבוצות.
+                        </p>
+                        </div>
+                    </div>
                     <ul
                         aria-label="דוגמאות לעסקים ושירותים שאפשר להגיש"
                         className="mt-5 flex max-w-3xl flex-wrap gap-2 text-xs font-semibold text-[#C8D0F2]"
