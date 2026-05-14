@@ -53,6 +53,55 @@ export function buildBusinessOgImagePath({
   return `/api/og/business?${params.toString()}`;
 }
 
+export type BusinessSocialAssetFormat = "square" | "story";
+
+export function buildBusinessSocialAssetPath({
+  format,
+  name,
+  category,
+  serviceAreaLabel,
+  badge,
+  slug,
+}: {
+  format: BusinessSocialAssetFormat;
+  name: string;
+  category: string;
+  serviceAreaLabel?: string | null;
+  badge?: string | null;
+  slug: string;
+}): string | null {
+  const cleanName = name.trim();
+  const cleanCategory = category.trim();
+  const cleanSlug = slug.trim();
+  if (!cleanName || !cleanCategory || !cleanSlug) {
+    return null;
+  }
+
+  const params = new URLSearchParams({
+    format,
+    name: cleanName,
+    category: cleanCategory,
+    slug: cleanSlug,
+  });
+  const cleanServiceAreaLabel = serviceAreaLabel?.trim();
+  const cleanBadge = badge?.trim();
+  if (cleanServiceAreaLabel) {
+    params.set("serviceAreaLabel", cleanServiceAreaLabel);
+  }
+  if (cleanBadge) {
+    params.set("badge", cleanBadge);
+  }
+
+  return `/api/social/business?${params.toString()}`;
+}
+
+export function buildBusinessSocialAssetUrl(
+  args: Parameters<typeof buildBusinessSocialAssetPath>[0]
+): string | null {
+  const path = buildBusinessSocialAssetPath(args);
+  return path ? `${SITE_URL}${path}` : null;
+}
+
 export function buildWhatsappShareUrl(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }

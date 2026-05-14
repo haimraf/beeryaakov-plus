@@ -384,7 +384,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 <p className="mt-4 text-xs font-semibold text-[#9EA8D3]">
                   {trustBadge.tone === "founder"
                     ? `${trustBadge.label} · נבדק ידנית`
-                    : "נבדק ידנית ב־BY+ · לא בהכרח הגשה רשמית של בעל העסק"}
+                    : "נבדק ידנית ב־BY+ · לא בהכרח הגשה מטעם בעל העסק"}
                 </p>
               </div>
             </div>
@@ -598,7 +598,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   בעל העסק? קבלו ערכת פרסום מוכנה
                 </h2>
                 <p className="mt-1.5 text-sm leading-7 text-[#C8D0F2]">
-                  הכנו לכם טקסטים, קישור ותמונת שיתוף כדי לפרסם את הכרטיס בקלות
+                  הכנו לכם טקסטים, קישורים ונכסי שיתוף כדי לפרסם את הכרטיס בקלות
                   ללקוחות ולקבוצות.
                 </p>
                 <Link
