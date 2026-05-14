@@ -741,6 +741,16 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               המליצו על עסק או הגישו עסק לבדיקה. ההופעה הבסיסית בחינם,
               וכל פרט נבדק ידנית לפני פרסום.
             </p>
+            <Link
+              href="/tools"
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-xs font-semibold text-[#A7F3D0] transition hover:-translate-y-0.5 hover:border-[rgba(45,212,191,0.5)] hover:text-[#5EEAD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            >
+              <PublicIcon name="sparkles" className="h-3.5 w-3.5" />
+              <span>
+                חדש: כלים קצרים לתושבים ולעסקים - צ׳קליסטים, מדריכים וערכת
+                פרסום לעסק.
+              </span>
+            </Link>
             <div className="flex flex-wrap gap-3 text-sm">
               <Link
                 href="/how-it-works"

@@ -290,6 +290,14 @@ export default function HowItWorksPage() {
             <p className="mt-2 leading-7 text-[#9DA3C8]">
               עסק שאושר ל־BY+ מקבל עמוד ערכת פרסום עם הודעות מוכנות, קישורים ותמונות שיתוף שאפשר לפתוח ולשמור.
             </p>
+            <p className="mt-3 text-sm leading-7 text-[#9DA3C8]">
+              <Link
+                href="/tools/business-promo-kit"
+                className="font-semibold text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.45)] underline-offset-4 transition hover:text-[#5EEAD4]"
+              >
+                מה כוללת ערכת הפרסום לעסק?
+              </Link>
+            </p>
           </section>
 
           <section

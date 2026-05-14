@@ -171,6 +171,16 @@ export default function GuidePage() {
               במקום לאסוף המלצות ידנית בכל פעם מחדש, BY+ מרכז עסקים מקומיים
               שנבדקו ידנית — מסודר, מהיר, ונשאר זמין גם מחר.
             </p>
+            <p className="text-xs leading-6 text-[#9DA3C8]">
+              רוצים גם צ׳קליסט לפני שפונים לבעל מקצוע?{" "}
+              <Link
+                href="/tools"
+                className="font-semibold text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.45)] underline-offset-4 transition hover:text-[#5EEAD4]"
+              >
+                כלים לתושבים ולעסקים
+              </Link>
+              .
+            </p>
           </section>
 
           <section
