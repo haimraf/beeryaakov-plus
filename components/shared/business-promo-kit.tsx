@@ -254,7 +254,7 @@ export default function BusinessPromoKit({
 
       <PromoCard
         title="תמונת שיתוף"
-        description="תמונה רחבה ומיתוגית של הכרטיס — מתאימה לסטוריז, פוסט או קבוצה."
+        description="תמונה רחבה ומיתוגית של הכרטיס — מתאימה לפוסט, קבוצה או שיתוף עם לקוחות."
       >
         {ogPath ? (
           <div className="overflow-hidden rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64">
