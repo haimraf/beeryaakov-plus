@@ -288,7 +288,7 @@ export default async function BusinessesIndexPage() {
                 פרסום.
               </p>
               <p className="text-xs leading-6 text-[#5B6080]">
-                המאגר המקומי נבנה עכשיו — עסק שחסר כאן היום יכול להיות העסק
+                המאגר המקומי ממשיך לגדול — עסק שחסר כאן היום יכול להיות העסק
                 שתושב יחפש מחר.
               </p>
               <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
