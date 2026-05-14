@@ -74,12 +74,16 @@ export default function SearchForm({
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {showOpenNowFilter ? (
-          <label className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-2.5 py-1.5 text-[#9DA3C8] shadow-sm has-checked:border-[#2DD4BF] has-checked:text-[#2DD4BF]">
+          <label
+            className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-2.5 py-1.5 text-[#9DA3C8] shadow-sm has-checked:border-[#2DD4BF] has-checked:text-[#2DD4BF]"
+            title="מציג רק עסקים עם שעות מובנות שנמצאו פתוחים כרגע"
+          >
             <input
               type="checkbox"
               checked={openNowOnly}
               onChange={(event) => onOpenNowOnlyChange(event.target.checked)}
               className="h-4 w-4 accent-teal-600 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+              aria-label="הצג רק עסקים עם שעות מובנות שנמצאו פתוחים כרגע"
             />
             <PublicIcon name="clock" className="h-3.5 w-3.5" />
             <span>פתוחים עכשיו</span>
@@ -103,6 +107,13 @@ export default function SearchForm({
           </button>
         ) : null}
       </div>
+
+      {showOpenNowFilter && openNowOnly ? (
+        <p className="text-xs leading-5 text-[#7C8499]">
+          הסינון מבוסס על שעות שנבדקו והוזנו במערכת. מומלץ לוודא מול העסק לפני
+          הגעה.
+        </p>
+      ) : null}
     </form>
   );
 }
