@@ -254,8 +254,8 @@ export default function BusinessPromoKit({
       </PromoCard>
 
       <PromoCard
-        title="תמונת שיתוף"
-        description="תמונה רחבה ומיתוגית של הכרטיס — מתאימה לפוסט, קבוצה או שיתוף עם לקוחות."
+        title="תמונת כרטיס לשיתוף"
+        description="תמונה רחבה שמלווה את כרטיס העסק בשיתופים וקישורים. לתמונה פרסומית מעוצבת יותר נוסיף בהמשך נכס ייעודי."
       >
         {ogPath && !imageFailed ? (
           <div className="overflow-hidden rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64">
@@ -279,11 +279,11 @@ export default function BusinessPromoKit({
             className="rounded-2xl border border-dashed border-[rgba(126,139,230,0.32)] bg-[#0B1020]/64 p-4 text-sm leading-7 text-[#C8D0F2]"
           >
             <p className="font-bold text-white">
-              התצוגה המקדימה של תמונת השיתוף לא נטענה כאן.
+              תמונת הכרטיס מוכנה לפתיחה בכרטיסייה חדשה.
             </p>
             <p className="mt-1.5 text-[#9EA8D3]">
-              עדיין אפשר לפתוח את תמונת השיתוף בכרטיסייה חדשה או להעתיק את
-              קישור הכרטיס.
+              אם התצוגה המקדימה לא מופיעה כאן, אפשר עדיין לפתוח את התמונה או
+              להעתיק את קישור הכרטיס.
             </p>
           </div>
         )}
@@ -297,7 +297,7 @@ export default function BusinessPromoKit({
               rel="noopener noreferrer"
               onClick={() => track("share_cta_click", "image")}
             >
-              פתיחת תמונת שיתוף
+              פתיחת תמונת כרטיס
             </PromoLinkButton>
           ) : null}
           <PromoActionButton
