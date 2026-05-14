@@ -13,7 +13,10 @@ import {
   FOUNDER_QUOTA,
   type BusinessRow,
 } from "@/lib/businesses";
-import { compareBusinessesByAvailability } from "@/lib/availability";
+import {
+  compareBusinessesByAvailability,
+  isBusinessOpenNow,
+} from "@/lib/availability";
 import {
   getVisibleCategories,
   normalizeBusinessCategoryName,
@@ -155,12 +158,14 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   );
   const hasPublishedBusinesses = publishedBusinesses.length > 0;
   const hasActiveFilters =
-    query.trim().length > 0 || selectedCategory !== "";
-  const filteredBusinesses = useMemo(
-    () =>
-      applyFilters(sortedPublishedBusinesses, query, selectedCategory),
-    [sortedPublishedBusinesses, query, selectedCategory]
-  );
+    query.trim().length > 0 || selectedCategory !== "" || openNowOnly;
+  const filteredBusinesses = useMemo(() => {
+    const base = applyFilters(sortedPublishedBusinesses, query, selectedCategory);
+    if (!openNowOnly) {
+      return base;
+    }
+    return base.filter((business) => isBusinessOpenNow(business));
+  }, [sortedPublishedBusinesses, query, selectedCategory, openNowOnly]);
   const publishedFounderCount = useMemo(
     () => countPublishedFounders(publishedBusinesses),
     [publishedBusinesses]
@@ -187,6 +192,27 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
       const top =
         node.getBoundingClientRect().top + window.scrollY - headerOffset;
       window.scrollTo({ top, behavior: "smooth" });
+    });
+  };
+  const scrollToResultsArea = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const node = resultsRef.current;
+        if (!node) return;
+
+        const prefersReducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        const headerOffset = window.innerWidth < 640 ? 72 : 88;
+        const top =
+          node.getBoundingClientRect().top + window.scrollY - headerOffset;
+
+        window.scrollTo({
+          top: Math.max(top, 0),
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      });
     });
   };
   useEffect(() => {
@@ -328,9 +354,14 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               selectedCategoryLabel={selectedCategory || undefined}
               openNowOnly={openNowOnly}
               resultCount={filteredBusinesses.length}
-              showOpenNowFilter={false}
+              showOpenNowFilter={true}
               onQueryChange={setQuery}
-              onOpenNowOnlyChange={setOpenNowOnly}
+              onOpenNowOnlyChange={(nextValue) => {
+                setOpenNowOnly(nextValue);
+                if (nextValue) {
+                  scrollToResultsArea();
+                }
+              }}
               onClearFilters={() => {
                 setQuery("");
                 setSelectedCategory("");
@@ -555,6 +586,8 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               <ZeroSearchLoop
                 query={query}
                 selectedCategory={selectedCategory}
+                openNowOnly={openNowOnly}
+                onTurnOffOpenNow={() => setOpenNowOnly(false)}
                 onRecommend={handleZeroSearchSuggestion}
                 onBusinessOwner={handleZeroSearchBusinessOwner}
               />
@@ -1003,20 +1036,33 @@ function getTrustSignalIcon(signal: string) {
 function ZeroSearchLoop({
   query,
   selectedCategory,
+  openNowOnly,
+  onTurnOffOpenNow,
   onRecommend,
   onBusinessOwner,
 }: {
   query: string;
   selectedCategory: string;
+  openNowOnly: boolean;
+  onTurnOffOpenNow: () => void;
   onRecommend: () => void;
   onBusinessOwner: () => void;
 }) {
   const trimmedQuery = query.trim();
-  const contextLine = trimmedQuery
-    ? `לא מצאנו עדיין עסק שמתאים ל"${trimmedQuery}".`
-    : selectedCategory
-      ? `לא מצאנו עדיין עסק בקטגוריה "${selectedCategory}".`
-      : null;
+  const eyebrow = openNowOnly ? "סינון פתוחים עכשיו" : "המאגר עוד נבנה";
+  const headline = openNowOnly
+    ? "לא מצאנו עסק פתוח עכשיו לפי שעות מובנות."
+    : "לא מצאתם? זה בדיוק מה שאנחנו בונים.";
+  const contextLine = openNowOnly
+    ? "יכול להיות שיש עסקים שפועלים בתיאום מראש — נסו לכבות את הסינון או לשלוח לנו עסק חסר לבדיקה."
+    : trimmedQuery
+      ? `לא מצאנו עדיין עסק שמתאים ל"${trimmedQuery}".`
+      : selectedCategory
+        ? `לא מצאנו עדיין עסק בקטגוריה "${selectedCategory}".`
+        : null;
+  const supportingLine = openNowOnly
+    ? "הסינון מבוסס על שעות שנבדקו והוזנו במערכת. מומלץ לוודא מול העסק לפני הגעה."
+    : "שלחו לנו איזה עסק, שירות או בעל מקצוע חסר — ונבדוק ידנית אם מתאים למאגר.";
 
   return (
     <section
@@ -1025,20 +1071,31 @@ function ZeroSearchLoop({
     >
       <div className="mx-auto max-w-xl space-y-4 text-center">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
-          המאגר עוד נבנה
+          {eyebrow}
         </p>
         <h2
           id="zero-search-loop-title"
           className="text-xl font-semibold leading-tight text-[#EEF0FF] sm:text-2xl"
         >
-          לא מצאתם? זה בדיוק מה שאנחנו בונים.
+          {headline}
         </h2>
         {contextLine ? (
           <p className="text-sm leading-7 text-[#9DA3C8]">{contextLine}</p>
         ) : null}
         <p className="text-sm leading-7 text-[#C8D0F2] sm:text-base">
-          שלחו לנו איזה עסק, שירות או בעל מקצוע חסר — ונבדוק ידנית אם מתאים למאגר.
+          {supportingLine}
         </p>
+        {openNowOnly ? (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={onTurnOffOpenNow}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            >
+              כיבוי הסינון &quot;פתוחים עכשיו&quot;
+            </button>
+          </div>
+        ) : null}
         <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
           <span className="font-semibold text-[#5EEAD4]">בעל עסק?</span>{" "}
           ההופעה הבסיסית ב־BY+ היא בחינם. כל כרטיס עובר בדיקה ידנית לפני פרסום.

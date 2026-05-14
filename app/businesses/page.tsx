@@ -134,6 +134,23 @@ export default async function BusinessesIndexPage() {
             <p className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-4 py-2 text-sm font-bold text-[#5EEAD4]">
               מישהו ביקש המלצה? שולחים כרטיס BY+.
             </p>
+
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[rgba(126,139,230,0.22)] bg-white/[0.035] px-4 py-3 text-xs leading-6 text-[#C8D0F2] sm:text-sm">
+              <PublicIcon
+                name="clock"
+                className="h-4 w-4 shrink-0 text-[#2DD4BF]"
+              />
+              <p className="min-w-0 flex-1">
+                מחפשים עסק שפועל עכשיו? בעמוד הבית אפשר לסנן לפי עסקים עם שעות
+                מובנות.
+              </p>
+              <Link
+                href="/"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1 text-xs font-bold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              >
+                עברו לחיפוש בעמוד הבית
+              </Link>
+            </div>
           </div>
 
           <div className="border-t border-[rgba(126,139,230,0.16)] bg-white/[0.035] px-5 py-4 sm:px-8">
