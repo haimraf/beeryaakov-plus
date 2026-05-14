@@ -590,6 +590,25 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 />
               </section>
 
+              <section className="rounded-3xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7F89B5]">
+                  לבעלי העסק
+                </p>
+                <h2 className="mt-2 text-base font-black leading-tight text-white sm:text-lg">
+                  בעל העסק? קבלו ערכת פרסום מוכנה
+                </h2>
+                <p className="mt-1.5 text-sm leading-7 text-[#C8D0F2]">
+                  הכנו לכם טקסטים, קישור ותמונת שיתוף כדי לפרסם את הכרטיס בקלות
+                  ללקוחות ולקבוצות.
+                </p>
+                <Link
+                  href={`/business/${business.slug}/promo`}
+                  className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(126,139,230,0.24)] bg-white/[0.04] px-3.5 py-2 text-sm font-bold text-[#DDE3FF] transition hover:border-[rgba(175,192,255,0.55)] hover:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18]"
+                >
+                  פתיחת ערכת הפרסום
+                </Link>
+              </section>
+
               <section className="rounded-3xl border border-[rgba(126,139,230,0.16)] bg-white/[0.035] p-4">
                 <h2 className="px-1 text-xs font-black uppercase tracking-[0.18em] text-[#7F89B5]">
                   אפשרויות נוספות
