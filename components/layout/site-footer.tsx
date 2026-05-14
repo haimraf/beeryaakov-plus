@@ -20,6 +20,7 @@ const navLinks = [
 
 const helpLinks = [
   { href: "/how-it-works", label: "הסבר מלא על BY+" },
+  { href: "/guide", label: "מדריך קצר לתושב" },
   { href: "/join?source=footer-help", label: "שליחת עסק לבדיקה" },
   { href: "/businesses", label: "צפייה בכל העסקים" },
 ];
@@ -238,6 +239,9 @@ function getFooterHelpIcon(href: string) {
   }
   if (href.startsWith("/businesses")) {
     return "search";
+  }
+  if (href.startsWith("/guide")) {
+    return "map-pin";
   }
   return "info";
 }
