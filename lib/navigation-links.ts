@@ -8,10 +8,13 @@
  * URL. We just hand them the same string.
  */
 
+import type { ServiceAreaType } from "@/lib/service-area";
+
 export type NavigableBusinessFields = {
   address: string | null;
   neighborhood: string | null;
   city: string;
+  service_area_type?: ServiceAreaType | null;
 };
 
 export type LocationQuery = {
@@ -65,6 +68,12 @@ function appendCityIfNeeded(value: string, city: string | null): string {
     : value;
 }
 
+function shouldUseAddressAsEntered(
+  business: NavigableBusinessFields
+): boolean {
+  return business.service_area_type === "serves_beer_yaakov";
+}
+
 /**
  * Build the destination query for a business. Prefers full address + city.
  * Falls back to neighborhood + city. Returns null when neither is present
@@ -83,7 +92,9 @@ export function buildBusinessLocationQuery(
 
   if (address) {
     return {
-      query: appendCityIfNeeded(address, city),
+      query: shouldUseAddressAsEntered(business)
+        ? address
+        : appendCityIfNeeded(address, city),
       precision: "address",
     };
   }

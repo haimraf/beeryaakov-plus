@@ -219,6 +219,9 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   const street = business.address?.trim();
   const phone = business.public_phone?.trim();
   const whatsapp = business.public_whatsapp?.trim();
+  const isServiceAreaBusiness =
+    business.service_area_type === "serves_beer_yaakov";
+  const serviceAreaNote = business.service_area_note?.trim();
   // Use the brand-only short form in question and answer text. The full
   // registered name often carries a tagline that would repeat awkwardly.
   const shortName = getBusinessShortName(business.name);
@@ -228,17 +231,31 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
 
   // Where: prefer street address, fall back to neighborhood.
   if (street) {
-    entries.push({
-      question: `איפה ${shortName} ממוקם?`,
-      answer: `${shortName} ממוקם ב${street}${
-        neighborhood ? `, באזור ${neighborhood}` : ""
-      }, ${locality}.`,
-    });
+    if (isServiceAreaBusiness) {
+      entries.push({
+        question: `איפה ${shortName} נמצא?`,
+        answer: `${shortName} נמצא ב${street} ונותן שירות לתושבי באר יעקב.`,
+      });
+    } else {
+      entries.push({
+        question: `איפה ${shortName} ממוקם?`,
+        answer: `${shortName} ממוקם ב${street}${
+          neighborhood ? `, באזור ${neighborhood}` : ""
+        }, ${locality}.`,
+      });
+    }
   } else if (neighborhood) {
-    entries.push({
-      question: `באיזה אזור פועל ${shortName}?`,
-      answer: `${shortName} פועל באזור ${neighborhood}, ${locality}.`,
-    });
+    if (isServiceAreaBusiness) {
+      entries.push({
+        question: `באיזה אזור פועל ${shortName}?`,
+        answer: `${shortName} פועל באזור ${neighborhood} ונותן שירות לתושבי באר יעקב.`,
+      });
+    } else {
+      entries.push({
+        question: `באיזה אזור פועל ${shortName}?`,
+        answer: `${shortName} פועל באזור ${neighborhood}, ${locality}.`,
+      });
+    }
   }
 
   // How to contact.
@@ -253,13 +270,12 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   }
 
   // Service style.
-  if (business.service_area_type === "serves_beer_yaakov") {
-    const note = business.service_area_note?.trim();
+  if (isServiceAreaBusiness) {
     entries.push({
-      question: `האם ${shortName} משרת את תושבי באר יעקב?`,
-      answer: note
-        ? `כן, ${shortName} משרת את תושבי באר יעקב. ${note}`
-        : `כן, ${shortName} משרת את תושבי באר יעקב.`,
+      question: `האם אפשר לקבל שירות מ־${shortName} בבאר יעקב?`,
+      answer: serviceAreaNote
+        ? `כן, אפשר לקבל שירות מ־${shortName} בבאר יעקב. ${serviceAreaNote}`
+        : `כן, אפשר לקבל שירות מ־${shortName} בבאר יעקב.`,
     });
   }
 
