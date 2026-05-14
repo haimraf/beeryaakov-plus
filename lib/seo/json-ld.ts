@@ -256,10 +256,10 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   if (business.service_area_type === "serves_beer_yaakov") {
     const note = business.service_area_note?.trim();
     entries.push({
-      question: `האם ${shortName} משרת את תושבי באר יעקב?`,
+      question: `האם אפשר לקבל שירות מ־${shortName} בבאר יעקב?`,
       answer: note
-        ? `כן, ${shortName} משרת את תושבי באר יעקב. ${note}`
-        : `כן, ${shortName} משרת את תושבי באר יעקב.`,
+        ? `כן, אפשר לקבל שירות מ־${shortName} בבאר יעקב. ${note}`
+        : `כן, אפשר לקבל שירות מ־${shortName} בבאר יעקב.`,
     });
   }
 
