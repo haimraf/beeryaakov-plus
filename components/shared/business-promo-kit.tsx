@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 
 import {
   buildBusinessOgImagePath,
@@ -69,9 +69,6 @@ export default function BusinessPromoKit({
   badge,
 }: BusinessPromoKitProps) {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const [cardImageFailed, setCardImageFailed] = useState(false);
-  const [squareImageFailed, setSquareImageFailed] = useState(false);
-  const [storyImageFailed, setStoryImageFailed] = useState(false);
   const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -313,16 +310,13 @@ export default function BusinessPromoKit({
             description="תמונה מרובעת שמתאימה לפוסט בעמוד העסק, קבוצה מקומית או שיתוף עם לקוחות."
             assetPath={squareAssetPath}
             assetUrl={squareAssetUrl}
-            previewFailed={squareImageFailed}
-            onPreviewLoad={() => setSquareImageFailed(false)}
-            onPreviewError={() => setSquareImageFailed(true)}
             previewClassName="aspect-square"
             imageClassName="h-full w-full object-cover"
             width={1080}
             height={1080}
             alt={`תמונת פוסט עבור ${businessName} ב־BY+`}
             fallbackTitle="תמונת הפוסט מוכנה לפתיחה בכרטיסייה חדשה."
-            fallbackBody="אם התצוגה המקדימה לא מופיעה כאן, אפשר עדיין לפתוח את התמונה או להעתיק את הקישור."
+            fallbackBody="אפשר לפתוח את התמונה בכרטיסייה חדשה או להעתיק את הקישור."
             openLabel="פתיחת תמונת פוסט"
             copyLabel={
               feedback?.variant === "square_post" && feedback.kind === "link"
@@ -341,16 +335,13 @@ export default function BusinessPromoKit({
             description="תמונה אנכית שמתאימה לסטטוס וואטסאפ או סטורי. פותחים, שומרים ומשתפים מהטלפון."
             assetPath={storyAssetPath}
             assetUrl={storyAssetUrl}
-            previewFailed={storyImageFailed}
-            onPreviewLoad={() => setStoryImageFailed(false)}
-            onPreviewError={() => setStoryImageFailed(true)}
-            previewClassName="mx-auto aspect-[9/16] max-h-[24rem] w-full max-w-[13.5rem]"
+            previewClassName="mx-auto aspect-[9/16] w-full max-w-[16rem]"
             imageClassName="h-full w-full object-cover"
             width={1080}
             height={1920}
             alt={`תמונת סטטוס עבור ${businessName} ב־BY+`}
             fallbackTitle="תמונת הסטטוס מוכנה לפתיחה בכרטיסייה חדשה."
-            fallbackBody="אם התצוגה המקדימה לא מופיעה כאן, אפשר עדיין לפתוח את התמונה או להעתיק את הקישור."
+            fallbackBody="אפשר לפתוח את התמונה בכרטיסייה חדשה או להעתיק את הקישור."
             openLabel="פתיחת תמונת סטטוס"
             copyLabel={
               feedback?.variant === "story_status" && feedback.kind === "link"
@@ -372,8 +363,8 @@ export default function BusinessPromoKit({
         badge="תצוגת קישור"
         description="תמונה רחבה שמלווה את כרטיס העסק כשמשתפים קישור. נכסי הפוסט והסטטוס למעלה מיועדים לשמירה ושיתוף כתמונה."
       >
-        {ogPath && !cardImageFailed ? (
-          <div className="overflow-hidden rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64">
+        {ogPath ? (
+          <div className="overflow-hidden rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 shadow-[0_18px_44px_rgba(4,8,24,0.28)]">
             {/* The OG route returns a dynamically rendered 1200x630 image
                 that does not benefit from next/image optimization. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -381,31 +372,30 @@ export default function BusinessPromoKit({
               src={ogPath}
               alt={`תמונת שיתוף עבור ${businessName} ב־BY+`}
               loading="lazy"
+              decoding="async"
               className="block h-auto w-full"
               width={1200}
               height={630}
-              onLoad={() => setCardImageFailed(false)}
-              onError={() => setCardImageFailed(true)}
+              onError={hideOnError}
             />
           </div>
         ) : (
           <div
             role="status"
-            className="rounded-2xl border border-dashed border-[rgba(126,139,230,0.32)] bg-[#0B1020]/64 p-4 text-sm leading-7 text-[#C8D0F2]"
+            className="rounded-2xl border border-dashed border-[rgba(126,139,230,0.32)] bg-[#080C18]/72 p-4 text-sm leading-7 text-[#C8D0F2]"
           >
             <p className="font-bold text-white">
               תמונת הכרטיס מוכנה לפתיחה בכרטיסייה חדשה.
             </p>
             <p className="mt-1.5 text-[#9EA8D3]">
-              אם התצוגה המקדימה לא מופיעה כאן, אפשר עדיין לפתוח את התמונה או
-              להעתיק את קישור הכרטיס.
+              אפשר לפתוח את התמונה בכרטיסייה חדשה או להעתיק את קישור הכרטיס.
             </p>
           </div>
         )}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {ogImageUrl ? (
             <PromoLinkButton
-              variant="secondary"
+              variant="primary"
               icon="image"
               href={ogImageUrl}
               target="_blank"
@@ -485,9 +475,6 @@ function SocialAssetCard({
   description,
   assetPath,
   assetUrl,
-  previewFailed,
-  onPreviewLoad,
-  onPreviewError,
   previewClassName,
   imageClassName,
   width,
@@ -505,9 +492,6 @@ function SocialAssetCard({
   description: string;
   assetPath: string | null;
   assetUrl: string | null;
-  previewFailed: boolean;
-  onPreviewLoad: () => void;
-  onPreviewError: () => void;
   previewClassName: string;
   imageClassName: string;
   width: number;
@@ -522,7 +506,7 @@ function SocialAssetCard({
 }) {
   return (
     <PromoCard title={title} badge={badge} description={description}>
-      {assetPath && !previewFailed ? (
+      {assetPath ? (
         <div
           className={`overflow-hidden rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 shadow-[0_18px_44px_rgba(4,8,24,0.28)] ${previewClassName}`}
         >
@@ -532,11 +516,11 @@ function SocialAssetCard({
             src={assetPath}
             alt={alt}
             loading="lazy"
+            decoding="async"
             width={width}
             height={height}
             className={`block ${imageClassName}`}
-            onLoad={onPreviewLoad}
-            onError={onPreviewError}
+            onError={hideOnError}
           />
         </div>
       ) : (
@@ -548,31 +532,33 @@ function SocialAssetCard({
           <p className="mt-1.5 text-[#9EA8D3]">{fallbackBody}</p>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-2">
-        {assetUrl ? (
-          <PromoLinkButton
-            variant="primary"
-            icon="image"
-            href={assetUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onOpen}
-          >
-            {openLabel}
-          </PromoLinkButton>
-        ) : null}
-        {assetUrl ? (
-          <PromoActionButton
-            variant="copy"
-            icon="link"
-            onClick={() => onCopy(assetUrl)}
-          >
-            {copyLabel}
-          </PromoActionButton>
-        ) : null}
-      </div>
+      {assetUrl ? (
+        <PromoLinkButton
+          variant="primary"
+          icon="image"
+          href={assetUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onOpen}
+        >
+          {openLabel}
+        </PromoLinkButton>
+      ) : null}
+      {assetUrl ? (
+        <PromoActionButton
+          variant="copy"
+          icon="link"
+          onClick={() => onCopy(assetUrl)}
+        >
+          {copyLabel}
+        </PromoActionButton>
+      ) : null}
     </PromoCard>
   );
+}
+
+function hideOnError(event: SyntheticEvent<HTMLImageElement>) {
+  event.currentTarget.style.visibility = "hidden";
 }
 
 type ButtonVariant = "primary" | "copy" | "secondary" | "whatsapp";
@@ -580,17 +566,17 @@ type ButtonIcon = "copy" | "native" | "whatsapp" | "link" | "image";
 
 const BUTTON_VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "border border-[rgba(94,234,212,0.48)] bg-[#2DD4BF] text-[#06121A] shadow-[0_14px_30px_rgba(45,212,191,0.26)] hover:bg-[#5EEAD4] hover:shadow-[0_18px_38px_rgba(94,234,212,0.34)]",
+    "border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] text-[#A5F0E1] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-[rgba(45,212,191,0.7)] hover:bg-[rgba(45,212,191,0.2)] hover:text-[#D7FFF8]",
   copy:
-    "border border-[rgba(175,192,255,0.36)] bg-[#151A32] text-[#EEF0FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_22px_rgba(4,8,24,0.18)] hover:border-[rgba(175,192,255,0.62)] hover:bg-[#1C2442] hover:text-white",
+    "border border-[rgba(175,192,255,0.28)] bg-[#151A32] text-[#EEF0FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-[rgba(175,192,255,0.52)] hover:bg-[#1C2442] hover:text-white",
   secondary:
-    "border border-[rgba(175,192,255,0.28)] bg-white/[0.045] text-[#DDE3FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-[rgba(175,192,255,0.52)] hover:bg-white/[0.08] hover:text-white",
+    "border border-[rgba(175,192,255,0.24)] bg-white/[0.04] text-[#DDE3FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-[rgba(175,192,255,0.46)] hover:bg-white/[0.07] hover:text-white",
   whatsapp:
-    "border border-[rgba(37,211,102,0.42)] bg-[rgba(37,211,102,0.13)] text-[#7CFFB2] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-[rgba(37,211,102,0.72)] hover:bg-[rgba(37,211,102,0.2)] hover:text-[#B9FFD4]",
+    "border border-[rgba(37,211,102,0.38)] bg-[rgba(37,211,102,0.12)] text-[#7CFFB2] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-[rgba(37,211,102,0.66)] hover:bg-[rgba(37,211,102,0.2)] hover:text-[#B9FFD4]",
 };
 
 const BASE_BUTTON_CLASSES =
-  "group inline-flex min-h-[3.15rem] w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-black leading-tight transition-all duration-150 ease-out hover:-translate-y-px focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18] active:translate-y-0";
+  "group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold leading-tight transition-all duration-150 ease-out hover:-translate-y-px focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18] active:translate-y-0";
 
 function PromoActionButton({
   variant,
@@ -649,7 +635,7 @@ function PromoLinkButton({
 function PromoIcon({ name }: { name: ButtonIcon }) {
   const props = {
     "aria-hidden": true,
-    className: "h-[1.125rem] w-[1.125rem] shrink-0",
+    className: "h-4 w-4 shrink-0",
     fill: "none",
     stroke: "currentColor",
     strokeLinecap: "round" as const,
