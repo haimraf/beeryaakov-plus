@@ -194,6 +194,27 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
       window.scrollTo({ top, behavior: "smooth" });
     });
   };
+  const scrollToResultsArea = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const node = resultsRef.current;
+        if (!node) return;
+
+        const prefersReducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        const headerOffset = window.innerWidth < 640 ? 72 : 88;
+        const top =
+          node.getBoundingClientRect().top + window.scrollY - headerOffset;
+
+        window.scrollTo({
+          top: Math.max(top, 0),
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      });
+    });
+  };
   useEffect(() => {
     const trimmedQuery = query.trim();
     const trimmedCategory = selectedCategory.trim();
@@ -335,7 +356,12 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               resultCount={filteredBusinesses.length}
               showOpenNowFilter={true}
               onQueryChange={setQuery}
-              onOpenNowOnlyChange={setOpenNowOnly}
+              onOpenNowOnlyChange={(nextValue) => {
+                setOpenNowOnly(nextValue);
+                if (nextValue) {
+                  scrollToResultsArea();
+                }
+              }}
               onClearFilters={() => {
                 setQuery("");
                 setSelectedCategory("");
