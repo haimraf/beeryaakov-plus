@@ -402,7 +402,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         </div>
       </section>
 
-      <CityPulseSection />
+      <LocalPulseSection
+        publishedBusinesses={publishedBusinesses}
+        publishedFounderCount={publishedFounderCount}
+      />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
         {visibleCategories.length > 0 ? (
@@ -454,8 +457,11 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           </section>
         ) : null}
 
-        {hasPublishedBusinesses && publishedFounderCount > 0 ? (
-          <FounderProgressBanner count={publishedFounderCount} />
+        {hasPublishedBusinesses ? (
+          <FounderMilestoneV2
+            totalCount={publishedBusinesses.length}
+            founderCount={publishedFounderCount}
+          />
         ) : null}
 
         {!hasActiveFilters && newThisWeekBusinesses.length > 0 ? (
@@ -737,42 +743,148 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   );
 }
 
-function CityPulseSection() {
+function LocalPulseSection({
+  publishedBusinesses,
+  publishedFounderCount,
+}: {
+  publishedBusinesses: BusinessRow[];
+  publishedFounderCount: number;
+}) {
+  const totalCount = publishedBusinesses.length;
+  const safeFounderCount = Math.max(
+    0,
+    Math.min(publishedFounderCount, FOUNDER_QUOTA)
+  );
+  const founderRemaining = Math.max(0, FOUNDER_QUOTA - safeFounderCount);
+  const founderCardCopy =
+    founderRemaining > 0
+      ? `${safeFounderCount}/${FOUNDER_QUOTA} מקומות נתפסו. עסקים מתאימים עדיין יכולים להצטרף בחינם לאחר בדיקה. נשארו עוד ${founderRemaining} מקומות לנבחרת המייסדים הראשונה.`
+      : `${safeFounderCount}/${FOUNDER_QUOTA} מקומות נתפסו. עסקים מתאימים עדיין יכולים להצטרף בחינם לאחר בדיקה.`;
+
   return (
     <section
-      className="border-b border-slate-200 bg-slate-50 px-4 py-6 transition-colors dark:border-[rgba(99,108,200,0.14)] dark:bg-[#0D0E1A] sm:px-8"
-      aria-labelledby="city-pulse-title"
+      className="border-b border-[rgba(99,108,200,0.14)] bg-[#0D0E1A] px-4 py-8 transition-colors sm:px-8"
+      aria-labelledby="local-pulse-title"
     >
-      <div className="mx-auto grid w-full max-w-6xl gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_18px_50px_rgba(15,23,42,0.06)] transition-colors dark:border-[rgba(79,111,232,0.24)] dark:bg-gradient-to-l dark:from-[rgba(79,111,232,0.24)] dark:via-[#161728] dark:to-[rgba(45,212,191,0.14)] dark:shadow-[0_18px_50px_rgba(0,0,0,0.22)] md:grid-cols-[1fr_auto] md:items-center">
+      <div className="mx-auto w-full max-w-6xl space-y-5">
         <div className="space-y-2">
-          <p className="text-sm font-black text-[#4F6FE8] dark:text-[#2DD4BF]">
-            הדופק של באר יעקב
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+            הדופק המקומי
           </p>
-
           <h2
-            id="city-pulse-title"
-            className="text-2xl font-black leading-tight text-slate-950 dark:text-[#EEF0FF]"
+            id="local-pulse-title"
+            className="text-2xl font-black leading-tight text-[#EEF0FF] sm:text-3xl"
           >
-            בקרוב: עדכונים, המלצות והזדמנויות מקומיות במקום אחד
+            הדופק המקומי של BY+
           </h2>
-
-          <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-[#C3C8E8]">
-            BY+ נבנה לא רק כדי למצוא עסק ברגע האחרון, אלא גם כדי לעזור לתושבים
-            לגלות מה קורה בעיר — עסקים חדשים, הטבות, המלצות ועדכונים מקומיים.
+          <p className="max-w-2xl text-sm leading-7 text-[#9DA3C8] sm:text-base">
+            מה חדש, מה חסר, ומה כדאי לשלוח לעסק הבא — בלי רעש ובלי לחפש מחדש כל פעם.
           </p>
         </div>
 
-        <Link
-          href="/join?source=city-pulse"
-          onClick={() =>
-            trackFunnelEvent("submit_business_click", {
-              source: "homepage",
-            })
-          }
-          className="inline-flex w-full justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3.5 py-2.5 text-sm font-semibold text-[#0F766E] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-white dark:text-[#2DD4BF] dark:focus:ring-offset-[#161728] md:w-auto md:py-2"
-        >
-          המליצו על עסק מקומי
-        </Link>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <article className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(150deg,rgba(13,22,43,0.86),rgba(20,30,58,0.7))] p-4 shadow-[0_14px_40px_rgba(4,8,24,0.32)] backdrop-blur-xl">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-[#C8D0F2]">
+                <PublicIcon name="layout-grid" className="h-3 w-3 text-[#9AA9FF]" />
+                המאגר
+              </span>
+              <h3 className="text-base font-black leading-6 text-[#EEF0FF]">
+                {totalCount} עסקים כבר במאגר
+              </h3>
+              <p className="text-xs leading-6 text-[#9DA3C8]">
+                מאגר מקומי שנבנה ידנית, עסק אחרי עסק — כדי שתושבים ימצאו תשובה מהר.
+              </p>
+            </div>
+            <Link
+              href="/businesses"
+              className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-[rgba(99,102,241,0.32)] bg-[rgba(79,111,232,0.10)] px-3 py-1.5 text-xs font-semibold text-[#9AA9FF] transition hover:-translate-y-0.5 hover:bg-[rgba(79,111,232,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            >
+              <PublicIcon name="search" className="h-3.5 w-3.5" />
+              לכל העסקים
+            </Link>
+          </article>
+
+          <article className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-[rgba(245,196,81,0.34)] bg-[linear-gradient(150deg,rgba(38,27,6,0.55),rgba(17,24,39,0.72))] p-4 shadow-[0_14px_40px_rgba(4,8,24,0.32)] backdrop-blur-xl">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-[#F5C451]">
+                <PublicIcon name="award" className="h-3 w-3" />
+                נבחרת המייסדים
+              </span>
+              <h3 className="text-base font-black leading-6 text-[#EEF0FF]">
+                נבחרת המייסדים
+              </h3>
+              <p className="text-xs leading-6 text-[#9DA3C8]">{founderCardCopy}</p>
+            </div>
+            <Link
+              href="/join?source=local-pulse-founder"
+              onClick={() =>
+                trackFunnelEvent("submit_business_click", {
+                  source: "homepage",
+                })
+              }
+              className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-3 py-1.5 text-xs font-semibold text-[#F5C451] transition hover:-translate-y-0.5 hover:bg-[rgba(245,196,81,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            >
+              <PublicIcon name="plus-circle" className="h-3.5 w-3.5" />
+              הצטרפות לנבחרת
+            </Link>
+          </article>
+
+          <article className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(150deg,rgba(13,22,43,0.86),rgba(20,30,58,0.7))] p-4 shadow-[0_14px_40px_rgba(4,8,24,0.32)] backdrop-blur-xl">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-[#C8D0F2]">
+                <PublicIcon name="search" className="h-3 w-3 text-[#9AA9FF]" />
+                חסר במאגר?
+              </span>
+              <h3 className="text-base font-black leading-6 text-[#EEF0FF]">
+                חסר במאגר?
+              </h3>
+              <p className="text-xs leading-6 text-[#9DA3C8]">
+                חיפשתם עסק, שירות או בעל מקצוע ולא מצאתם? שלחו לנו שם, תחום או קישור — ונבדוק ידנית.
+              </p>
+            </div>
+            <Link
+              href="/join?source=local-pulse-missing"
+              onClick={() =>
+                trackFunnelEvent("submit_business_click", {
+                  source: "homepage",
+                })
+              }
+              className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-[rgba(99,102,241,0.32)] bg-[rgba(79,111,232,0.10)] px-3 py-1.5 text-xs font-semibold text-[#9AA9FF] transition hover:-translate-y-0.5 hover:bg-[rgba(79,111,232,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            >
+              <PublicIcon name="send" className="h-3.5 w-3.5" />
+              דווחו מה חסר
+            </Link>
+          </article>
+
+          <article className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-[rgba(45,212,191,0.32)] bg-[linear-gradient(150deg,rgba(20,184,166,0.12),rgba(13,22,43,0.86))] p-4 shadow-[0_14px_40px_rgba(4,8,24,0.32)] backdrop-blur-xl">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.10)] px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-[#5EEAD4]">
+                <PublicIcon name="send" className="h-3 w-3" />
+                מכירים עסק טוב?
+              </span>
+              <h3 className="text-base font-black leading-6 text-[#EEF0FF]">
+                מכירים עסק טוב?
+              </h3>
+              <p className="text-xs leading-6 text-[#9DA3C8]">
+                פוסט נעלם. כרטיס BY+ נשאר. שלחו לבעל העסק הצטרפות בסיסית בחינם.
+              </p>
+            </div>
+            <a
+              href={buildBusinessOwnerInviteShareUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                trackLaunchEvent({ eventName: "invite_business_click" });
+                trackLaunchEvent({ eventName: "send_to_business_owner_click" });
+              }}
+              className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            >
+              <PublicIcon name="whatsapp" className="h-3.5 w-3.5" />
+              שלחו לעסק
+            </a>
+          </article>
+        </div>
       </div>
     </section>
   );
@@ -890,11 +1002,11 @@ function ZeroSearchLoop({
   onBusinessOwner: () => void;
 }) {
   const trimmedQuery = query.trim();
-  const headline = trimmedQuery
+  const contextLine = trimmedQuery
     ? `לא מצאנו עדיין עסק שמתאים ל"${trimmedQuery}".`
     : selectedCategory
       ? `לא מצאנו עדיין עסק בקטגוריה "${selectedCategory}".`
-      : "לא מצאנו עדיין עסק שמתאים לחיפוש הזה.";
+      : null;
 
   return (
     <section
@@ -909,10 +1021,13 @@ function ZeroSearchLoop({
           id="zero-search-loop-title"
           className="text-xl font-semibold leading-tight text-[#EEF0FF] sm:text-2xl"
         >
-          {headline}
+          לא מצאתם? זה בדיוק מה שאנחנו בונים.
         </h2>
+        {contextLine ? (
+          <p className="text-sm leading-7 text-[#9DA3C8]">{contextLine}</p>
+        ) : null}
         <p className="text-sm leading-7 text-[#C8D0F2] sm:text-base">
-          מכירים עסק כזה בבאר יעקב? שלחו לו את BY+ או המליצו עליו — נבדוק ידנית.
+          שלחו לנו איזה עסק, שירות או בעל מקצוע חסר — ונבדוק ידנית אם מתאים למאגר.
         </p>
         <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
           <span className="font-semibold text-[#5EEAD4]">בעל עסק?</span>{" "}
@@ -933,7 +1048,7 @@ function ZeroSearchLoop({
             }}
             className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2"
           >
-            המליצו על עסק
+            המלצה על עסק חסר
           </button>
           <a
             href={buildBusinessOwnerInviteShareUrl()}
@@ -1053,6 +1168,117 @@ function FounderProgressBanner({
           className="h-full rounded-full bg-gradient-to-l from-[#FBBF24] to-[#F97316] transition-[width] duration-700"
           style={{ width: `${percent}%` }}
         />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * V2 milestone block: a premium "local launch dashboard" card combining the
+ * real database count with the founder cohort progress. Replaces the older
+ * default-variant FounderProgressBanner on the homepage once businesses
+ * exist in the catalog.
+ */
+function FounderMilestoneV2({
+  totalCount,
+  founderCount,
+}: {
+  totalCount: number;
+  founderCount: number;
+}) {
+  const safeFounderCount = Math.max(
+    0,
+    Math.min(founderCount, FOUNDER_QUOTA)
+  );
+  const founderRemaining = Math.max(0, FOUNDER_QUOTA - safeFounderCount);
+  const percent = Math.round((safeFounderCount / FOUNDER_QUOTA) * 100);
+  const fomoLine =
+    founderRemaining > 0
+      ? `נשארו עוד ${founderRemaining} מקומות לנבחרת המייסדים הראשונה.`
+      : "נבחרת המייסדים הראשונה הושלמה — עסקים מתאימים עדיין יכולים להצטרף למאגר לאחר בדיקה ידנית.";
+
+  return (
+    <section
+      aria-labelledby="founder-milestone-v2-title"
+      className="relative overflow-hidden rounded-3xl border border-[rgba(245,196,81,0.36)] bg-[linear-gradient(150deg,rgba(38,27,6,0.55),rgba(13,22,43,0.86),rgba(9,13,31,0.92))] p-5 shadow-[0_22px_60px_rgba(4,8,24,0.45)] backdrop-blur-xl sm:p-6"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#F5C451]/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[#4F6FE8]/10 blur-3xl"
+      />
+
+      <div className="relative grid gap-5 sm:grid-cols-[1fr_auto] sm:items-start">
+        <div className="space-y-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] text-[#F5C451]">
+            <PublicIcon name="award" className="h-3 w-3" />
+            אבן דרך
+          </span>
+          <h2
+            id="founder-milestone-v2-title"
+            className="text-2xl font-black leading-tight text-[#EEF0FF] sm:text-3xl"
+          >
+            <TextHighlight>{totalCount}</TextHighlight> עסקים כבר במאגר המקומי
+          </h2>
+          <p className="text-sm leading-7 text-[#C8CEDA] sm:text-base">
+            BY+ כבר מרכז עסקים ושירותים שנבדקו ידנית — כדי שתושבים ימצאו תשובה מהר, בלי לחפש מחדש כל פעם.
+          </p>
+          <p className="text-sm leading-7 text-[#F5C451]">
+            {safeFounderCount} מתוך {FOUNDER_QUOTA} מקומות בנבחרת המייסדים כבר נתפסו.
+          </p>
+          <p className="text-sm leading-7 text-[#9DA3C8]">{fomoLine}</p>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:min-w-[200px]">
+          <div className="rounded-2xl border border-[rgba(245,196,81,0.45)] bg-[rgba(245,196,81,0.10)] p-4 text-center shadow-[0_14px_40px_rgba(245,196,81,0.08)]">
+            <p className="text-3xl font-black leading-none text-[#F5C451]">
+              {safeFounderCount}
+              <span className="text-xl text-[#D8C187]">/{FOUNDER_QUOTA}</span>
+            </p>
+            <p className="mt-1 text-[11px] font-semibold tracking-[0.14em] text-[#D8C187]">
+              נבחרת המייסדים
+            </p>
+            <div
+              aria-hidden="true"
+              className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[rgba(251,191,36,0.18)]"
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-l from-[#FBBF24] to-[#F97316] transition-[width] duration-700"
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+          </div>
+
+          <Link
+            href="/join?source=founder-progress-v2"
+            onClick={() =>
+              trackFunnelEvent("submit_business_click", {
+                source: "homepage",
+              })
+            }
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-4 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+          >
+            <PublicIcon name="plus-circle" className="h-4 w-4" />
+            הוספת עסק / המלצה
+          </Link>
+
+          <a
+            href={buildBusinessOwnerInviteShareUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              trackLaunchEvent({ eventName: "invite_business_click" });
+              trackLaunchEvent({ eventName: "send_to_business_owner_click" });
+            }}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3.5 py-2 text-xs font-semibold text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+          >
+            <PublicIcon name="whatsapp" className="h-3.5 w-3.5" />
+            שלחו את BY+ לעסק
+          </a>
+        </div>
       </div>
     </section>
   );
