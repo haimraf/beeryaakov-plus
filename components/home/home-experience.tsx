@@ -284,7 +284,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               </p>
               <div className="by-fade-up-3 max-w-xl rounded-2xl border border-[rgba(45,212,191,0.24)] bg-[linear-gradient(130deg,rgba(45,212,191,0.10),rgba(79,111,232,0.08))] px-4 py-3 text-sm leading-7 text-[#C3C8E8] shadow-[0_18px_40px_rgba(13,17,42,0.38)] backdrop-blur">
                 <span className="font-semibold text-[#2DD4BF]">
-                  נפתח בהדרגה:
+                  גדל בהדרגה:
                 </span>{" "}
                 קודם איכות, אחר כך כמות. עסקים מוצגים באתר רק לאחר בדיקה ואישור.
               </div>
@@ -891,6 +891,17 @@ function LocalPulseSection({
 }
 function LaunchTrustStrip({ count }: { count: number }) {
   const safeCount = Math.max(0, count);
+  const hasReachedMilestone = safeCount >= FOUNDER_QUOTA;
+  const eyebrow = hasReachedMilestone ? "המאגר המקומי" : "נבחרת ההשקה";
+  const title = hasReachedMilestone
+    ? "היעד הראשון הושלם"
+    : "נבחרת ההשקה של BY+";
+  const body = hasReachedMilestone
+    ? "המאגר המקומי כבר עומד על רגליו וממשיך לגדול. כל עסק נבדק ידנית לפני פרסום, והכרטיס שלו מוכן לשיתוף בקהילה."
+    : "העסקים הראשונים שעלו לבאר יעקב פלוס ועוזרים לבנות את המאגר המקומי. כל עסק נבדק ידנית לפני פרסום, והכרטיס שלו מוכן לשיתוף בקהילה.";
+  const trustBadgeLabel = hasReachedMilestone
+    ? `${safeCount} עסקים כבר במאגר`
+    : `${safeCount} מתוך ${FOUNDER_QUOTA} עסקים ראשונים`;
   return (
     <section
       aria-labelledby="launch-trust-title"
@@ -899,17 +910,16 @@ function LaunchTrustStrip({ count }: { count: number }) {
       <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
         <div className="space-y-3">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
-            נבחרת ההשקה
+            {eyebrow}
           </p>
           <h2
             id="launch-trust-title"
             className="text-xl font-black leading-tight text-[#EEF0FF] sm:text-2xl"
           >
-            נבחרת ההשקה של BY+
+            {title}
           </h2>
           <p className="max-w-2xl text-sm leading-7 text-[#C8CEDA] sm:text-base">
-            העסקים הראשונים שעלו לבאר יעקב פלוס ועוזרים לבנות את המאגר המקומי.
-            כל עסק נבדק ידנית לפני פרסום, והכרטיס שלו מוכן לשיתוף בקהילה.
+            {body}
           </p>
           <ul
             aria-label="סימני אמון של נבחרת ההשקה"
@@ -918,7 +928,7 @@ function LaunchTrustStrip({ count }: { count: number }) {
             <li>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.10)] px-2.5 py-1.5 text-xs font-bold text-[#5EEAD4] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
                 <PublicIcon name="award" className="h-3.5 w-3.5" />
-                {safeCount} מתוך {FOUNDER_QUOTA} עסקים ראשונים
+                {trustBadgeLabel}
               </span>
             </li>
             <li>
@@ -1034,7 +1044,7 @@ function ZeroSearchLoop({
           ההופעה הבסיסית ב־BY+ היא בחינם. כל כרטיס עובר בדיקה ידנית לפני פרסום.
         </p>
         <p className="text-xs leading-6 text-[#5B6080]">
-          המאגר המקומי נבנה עכשיו — עסק שחסר כאן היום יכול להיות העסק שתושב יחפש מחר.
+          המאגר המקומי ממשיך לגדול — עסק שחסר כאן היום יכול להיות העסק שתושב יחפש מחר.
         </p>
         <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:items-center sm:flex-wrap sm:justify-center">
           <button
