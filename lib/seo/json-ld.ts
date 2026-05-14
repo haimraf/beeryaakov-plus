@@ -234,9 +234,7 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
     if (isServiceAreaBusiness) {
       entries.push({
         question: `איפה ${shortName} נמצא?`,
-        answer: serviceAreaNote
-          ? `${shortName} נמצא ב${street} ונותן שירות לתושבי באר יעקב. ${serviceAreaNote}`
-          : `${shortName} נמצא ב${street} ונותן שירות לתושבי באר יעקב.`,
+        answer: `${shortName} נמצא ב${street} ונותן שירות לתושבי באר יעקב.`,
       });
     } else {
       entries.push({
@@ -250,9 +248,7 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
     if (isServiceAreaBusiness) {
       entries.push({
         question: `באיזה אזור פועל ${shortName}?`,
-        answer: serviceAreaNote
-          ? `${shortName} פועל באזור ${neighborhood} ונותן שירות לתושבי באר יעקב. ${serviceAreaNote}`
-          : `${shortName} פועל באזור ${neighborhood} ונותן שירות לתושבי באר יעקב.`,
+        answer: `${shortName} פועל באזור ${neighborhood} ונותן שירות לתושבי באר יעקב.`,
       });
     } else {
       entries.push({
