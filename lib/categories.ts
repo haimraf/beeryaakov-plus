@@ -1,4 +1,5 @@
 import type { BusinessRow } from "@/lib/businesses";
+import { createBusinessSlug } from "@/lib/slugs";
 
 export type PublicCategory = {
   name: string;
@@ -11,8 +12,36 @@ export type VisibleCategory = PublicCategory & {
 
 export type AdditionalCategory = {
   name: string;
+  /**
+   * URL-safe slug for `/category/[slug]`. `null` when the category should
+   * not be linked — either because it is deferred to a future area (see
+   * `deferred`) or because the transliterated slug is empty or would
+   * collide with a canonical category.
+   */
+  slug: string | null;
   count: number;
+  /**
+   * Marked `true` when the category is intentionally held back from a
+   * regular category page (e.g. שימושי בעיר, which will become a separate
+   * Local Essentials area). Deferred categories never receive a slug.
+   */
+  deferred: boolean;
 };
+
+/**
+ * Hebrew category names that BY+ treats as future "Local Essentials"
+ * style areas rather than regular business categories. We keep them in
+ * the additional-categories list so counts stay honest, but we never
+ * render them as clickable category pages.
+ */
+export const DEFERRED_ADDITIONAL_CATEGORY_NAMES: readonly string[] = [
+  "שימושי בעיר",
+] as const;
+
+export const DEFERRED_ADDITIONAL_CATEGORY_NOTE =
+  "שימושי בעיר הוא תחום עזר מקומי, ובהמשך יטופל כאזור מסודר ונפרד.";
+
+const DEFERRED_NAME_SET = new Set(DEFERRED_ADDITIONAL_CATEGORY_NAMES);
 
 export const PUBLIC_CATEGORIES: readonly PublicCategory[] = [
   { name: "קפה ואוכל", slug: "food" },
@@ -34,6 +63,9 @@ const CATEGORY_BY_NAME = new Map(
 );
 const CATEGORY_BY_SLUG = new Map(
   PUBLIC_CATEGORIES.map((category) => [category.slug, category])
+);
+const CANONICAL_SLUG_SET = new Set(
+  PUBLIC_CATEGORIES.map((category) => category.slug)
 );
 const CATEGORY_ALIASES = new Map<string, string>([
   ["קוסמטיקה וטיפוח", "יופי וטיפוח"],
@@ -118,9 +150,44 @@ export function getVisibleCategories(
 }
 
 /**
+ * Whether an additional category should be deferred from the regular
+ * `/category/[slug]` flow because BY+ plans to surface it as its own
+ * dedicated area later.
+ */
+export function isDeferredAdditionalCategory(name: string): boolean {
+  return DEFERRED_NAME_SET.has(name.trim());
+}
+
+/**
+ * Compute a URL-safe slug for a non-canonical category name using the
+ * same Hebrew → Latin transliteration as business slugs. Returns `null`
+ * when the slug would be empty, collide with a canonical category, or
+ * the category is intentionally deferred to a future area.
+ */
+export function getAdditionalCategorySlug(name: string): string | null {
+  const trimmed = name.trim();
+  if (trimmed.length === 0 || isDeferredAdditionalCategory(trimmed)) {
+    return null;
+  }
+  const slug = createBusinessSlug(trimmed);
+  if (slug.length === 0 || slug === "business") {
+    return null;
+  }
+  if (CANONICAL_SLUG_SET.has(slug)) {
+    return null;
+  }
+  return slug;
+}
+
+/**
  * Categories present on published businesses that don't match any known
  * `PUBLIC_CATEGORIES` entry. Used to surface coverage gaps on /businesses
  * without inventing broken /category/[slug] links for unknown labels.
+ *
+ * Each entry carries a transliterated `slug` when the category can be
+ * safely linked, or `null` for deferred / unsafe categories. `deferred`
+ * marks the future Local Essentials style names that should never be
+ * rendered as a standalone category page.
  */
 export function getAdditionalBusinessCategories(
   businesses: ReadonlyArray<BusinessRow>
@@ -136,11 +203,44 @@ export function getAdditionalBusinessCategories(
     }
     counts.set(trimmed, (counts.get(trimmed) ?? 0) + 1);
   }
+  const usedSlugs = new Set<string>();
   return Array.from(counts.entries())
-    .map(([name, count]) => ({ name, count }))
+    .map(([name, count]): AdditionalCategory => {
+      const deferred = isDeferredAdditionalCategory(name);
+      let slug = deferred ? null : getAdditionalCategorySlug(name);
+      // Two distinct Hebrew names could transliterate to the same Latin
+      // slug. Keep the first one that wins and null out the rest so we
+      // never produce ambiguous /category/[slug] URLs.
+      if (slug && usedSlugs.has(slug)) {
+        slug = null;
+      }
+      if (slug) {
+        usedSlugs.add(slug);
+      }
+      return { name, slug, count, deferred };
+    })
     .sort(
       (a, b) => b.count - a.count || a.name.localeCompare(b.name, "he")
     );
+}
+
+/**
+ * Resolve a `/category/[slug]` URL slug against the additional (non-canonical)
+ * categories present on published businesses. Used as a fallback after the
+ * canonical lookup fails. Deferred categories are intentionally excluded.
+ */
+export function getAdditionalCategoryBySlug(
+  businesses: ReadonlyArray<BusinessRow>,
+  slug: string
+): AdditionalCategory | null {
+  const trimmed = slug.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+  const found = getAdditionalBusinessCategories(businesses).find(
+    (category) => category.slug !== null && category.slug === trimmed
+  );
+  return found ?? null;
 }
 
 export function filterBusinessesByCategorySlug(
@@ -154,4 +254,21 @@ export function filterBusinessesByCategorySlug(
   return businesses.filter(
     (business) => getCategoryByName(business.category)?.slug === category.slug
   );
+}
+
+/**
+ * Filter businesses by an exact (trimmed) Hebrew category name. Used by
+ * the category page when rendering an additional (non-canonical)
+ * category, where matching is by the raw name rather than a canonical
+ * bucket.
+ */
+export function filterBusinessesByExactCategoryName(
+  businesses: ReadonlyArray<BusinessRow>,
+  name: string
+): BusinessRow[] {
+  const trimmed = name.trim();
+  if (trimmed.length === 0) {
+    return [];
+  }
+  return businesses.filter((business) => business.category.trim() === trimmed);
 }

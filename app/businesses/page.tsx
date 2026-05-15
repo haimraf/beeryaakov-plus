@@ -11,6 +11,7 @@ import TrackedLink from "@/components/shared/tracked-link";
 import { compareBusinessesByAvailability } from "@/lib/availability";
 import { fetchPublishedBusinesses } from "@/lib/businesses";
 import {
+  DEFERRED_ADDITIONAL_CATEGORY_NOTE,
   getAdditionalBusinessCategories,
   getVisibleCategories,
 } from "@/lib/categories";
@@ -229,23 +230,53 @@ export default async function BusinessesIndexPage() {
             {additionalCategories.length > 0 ? (
               <div className="mt-5 border-t border-[rgba(126,139,230,0.14)] pt-4">
                 <p className="text-xs font-semibold text-[#9EA8D3]">
-                  קטגוריות נוספות שעלו מהעסקים במאגר
+                  תחומים נוספים שעלו מתוך עסקים שכבר במאגר
                 </p>
                 <ul
                   aria-label="קטגוריות נוספות"
                   className="mt-3 flex flex-wrap gap-2"
                 >
-                  {additionalCategories.map((category) => (
-                    <li key={category.name}>
-                      <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-[rgba(126,139,230,0.28)] bg-white/[0.025] px-3.5 py-2 text-sm font-semibold text-[#9EA8D3]">
-                        <span>{category.name}</span>
-                        <span className="rounded-full bg-[rgba(79,111,232,0.14)] px-2 py-0.5 text-[11px] font-black text-[#AFC0FF]">
-                          {category.count}
+                  {additionalCategories.map((category) => {
+                    if (category.slug && !category.deferred) {
+                      return (
+                        <li key={category.name}>
+                          <Link
+                            href={`/category/${category.slug}`}
+                            className="inline-flex items-center gap-2 rounded-full border border-[rgba(126,139,230,0.24)] bg-white/[0.04] px-3.5 py-2 text-sm font-semibold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                          >
+                            <span>{category.name}</span>
+                            <span className="rounded-full bg-[rgba(79,111,232,0.18)] px-2 py-0.5 text-[11px] font-black text-[#AFC0FF]">
+                              {category.count}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    }
+                    return (
+                      <li key={category.name}>
+                        <span
+                          aria-disabled="true"
+                          title={
+                            category.deferred
+                              ? DEFERRED_ADDITIONAL_CATEGORY_NOTE
+                              : undefined
+                          }
+                          className="inline-flex items-center gap-2 rounded-full border border-dashed border-[rgba(126,139,230,0.28)] bg-white/[0.025] px-3.5 py-2 text-sm font-semibold text-[#9EA8D3]"
+                        >
+                          <span>{category.name}</span>
+                          <span className="rounded-full bg-[rgba(79,111,232,0.14)] px-2 py-0.5 text-[11px] font-black text-[#AFC0FF]">
+                            {category.count}
+                          </span>
                         </span>
-                      </span>
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
+                {additionalCategories.some((category) => category.deferred) ? (
+                  <p className="mt-3 text-xs leading-6 text-[#7A82A8]">
+                    {DEFERRED_ADDITIONAL_CATEGORY_NOTE}
+                  </p>
+                ) : null}
               </div>
             ) : null}
           </section>
