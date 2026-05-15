@@ -97,19 +97,19 @@ export default async function BusinessPromoPage({
           </span>
         </nav>
 
-        <article className="overflow-hidden rounded-[2rem] border border-[rgba(126,139,230,0.22)] bg-[linear-gradient(145deg,rgba(20,24,43,0.94),rgba(9,12,25,0.98)_62%,rgba(15,18,36,0.96))] p-5 shadow-[0_28px_90px_rgba(0,0,0,0.42)] backdrop-blur-xl sm:p-8">
+        <article className="overflow-hidden rounded-[1.5rem] border border-[rgba(126,139,230,0.22)] bg-[linear-gradient(145deg,rgba(20,24,43,0.94),rgba(9,12,25,0.98)_62%,rgba(15,18,36,0.96))] p-4 shadow-[0_28px_90px_rgba(0,0,0,0.42)] backdrop-blur-xl sm:rounded-[2rem] sm:p-8">
           <header className="space-y-4">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5EEAD4] sm:text-xs">
               BY+ Promo Kit
             </p>
-            <h1 className="text-3xl font-black leading-[1.1] text-white sm:text-4xl lg:text-5xl">
+            <h1 className="text-2xl font-black leading-[1.15] text-white sm:text-4xl lg:text-5xl">
               ערכת פרסום ל־{business.name}
             </h1>
-            <p className="max-w-2xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
+            <p className="max-w-2xl text-sm leading-7 text-[#C8D0F2] sm:text-lg sm:leading-8">
               הכרטיס שלכם ב־BY+ הוא לא רק לינק, הוא כלי שיווקי מוכן לשיתוף עם
               לקוחות, סטטוסים וקבוצות מקומיות, עם טקסטים ותמונות שאפשר לפתוח ולשמור.
             </p>
-            <p className="rounded-2xl border border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-sm leading-7 text-[#A5F0E1]">
+            <p className="rounded-2xl border border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.08)] px-3.5 py-2.5 text-xs leading-6 text-[#A5F0E1] sm:px-4 sm:py-3 sm:text-sm sm:leading-7">
               המידע מבוסס על הכרטיס הציבורי שנבדק ידנית ב־BY+.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
@@ -119,12 +119,17 @@ export default async function BusinessPromoPage({
               >
                 לצפייה בכרטיס הציבורי
               </Link>
-              {/* Compact, mobile-safe label. Full URL stays the source of
-                  truth for share/copy actions inside BusinessPromoKit. */}
+            </div>
+            {/* Compact, mobile-safe label. Full URL stays the source of
+                truth for share/copy actions inside BusinessPromoKit. */}
+            <div className="flex items-center gap-2 overflow-hidden rounded-xl border border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 px-3 py-2">
+              <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.14em] text-[#9EA8D3]">
+                קישור הכרטיס
+              </span>
               <span
                 dir="ltr"
                 title={businessUrl}
-                className="inline-flex min-w-0 max-w-full items-center justify-start overflow-hidden truncate rounded-xl border border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 px-3.5 py-2 text-left text-sm font-mono text-[#9EA8D3]"
+                className="min-w-0 flex-1 truncate text-left font-mono text-xs text-[#C8D0F2]"
               >
                 {`beeryaakovplus.co.il/business/${business.slug}`}
               </span>
