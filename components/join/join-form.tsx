@@ -44,6 +44,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
     const [submitted, setSubmitted] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState("");
+    // Captured at submit time so the success view can branch on flow type
+    // even after we reset formData.
+    const [submittedAsBusiness, setSubmittedAsBusiness] = useState(false);
 
     const isBusinessSubmission = formData.submitter_type === "business";
     const isOtherCategorySelected = formData.suggested_category === "אחר";
@@ -287,6 +290,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
             };
 
             setSuccessMessage(buildSubmissionSuccessMessage(successPayload));
+            setSubmittedAsBusiness(isBusinessSubmission);
             setSubmitted(true);
             setFormData(initialBusinessSubmissionFormState);
         } catch (error) {
@@ -1016,6 +1020,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     <p className="mx-auto max-w-md text-xs leading-6 text-[#9DA3C8]">
                         הפרטים לא יפורסמו באתר לפני בדיקה ואישור.
                     </p>
+                    {submittedAsBusiness ? (
+                        <p className="mx-auto max-w-md rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-xs leading-6 text-[#C8D0F2]">
+                            אם העסק יאושר ויפורסם באתר, תקבלו גם ערכת פרסום מוכנה ללא עלות - טקסטים ותמונות שיתוף שיעזרו להפיץ את הכרטיס בקלות.
+                        </p>
+                    ) : null}
                     <div className="mx-auto w-full max-w-md rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#111220] p-4 text-right shadow-[0_12px_28px_rgba(0,0,0,0.22)]">
                         <p className="text-sm font-semibold text-[#EEF0FF]">
                             רוצים לעקוב אחרי עסקים ועדכונים מקומיים?

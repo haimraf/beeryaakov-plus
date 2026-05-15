@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import PublishedBusinessCard from "@/components/home/published-business-card";
 import SearchForm from "@/components/home/search-form";
@@ -71,8 +71,30 @@ function normalize(value: string): string {
   return value.trim().toLowerCase();
 }
 
-function applyFilters(
-  items: BusinessRow[],
+type SearchableBusiness = {
+  business: BusinessRow;
+  haystack: string;
+  normalizedCategory: string;
+};
+
+function buildSearchableBusiness(business: BusinessRow): SearchableBusiness {
+  return {
+    business,
+    haystack: normalize(
+      [
+        business.name,
+        business.description,
+        business.address ?? "",
+        business.neighborhood ?? "",
+        business.category,
+      ].join(" ")
+    ),
+    normalizedCategory: normalizeBusinessCategoryName(business.category),
+  };
+}
+
+function filterSearchableBusinesses(
+  items: SearchableBusiness[],
   query: string,
   selectedCategory: string
 ): BusinessRow[] {
@@ -81,25 +103,20 @@ function applyFilters(
     selectedCategory.length > 0
       ? normalizeBusinessCategoryName(selectedCategory)
       : "";
-  return items.filter((business) => {
-    const matchesCategory =
-      normalizedSelectedCategory === "" ||
-      normalizeBusinessCategoryName(business.category) ===
-        normalizedSelectedCategory;
-    if (!q) {
-      return matchesCategory;
+  const result: BusinessRow[] = [];
+  for (const entry of items) {
+    if (
+      normalizedSelectedCategory !== "" &&
+      entry.normalizedCategory !== normalizedSelectedCategory
+    ) {
+      continue;
     }
-    const haystack = normalize(
-      [
-        business.name,
-        business.description,
-        business.address ?? "",
-        business.neighborhood ?? "",
-        business.category,
-      ].join(" ")
-    );
-    return matchesCategory && haystack.includes(q);
-  });
+    if (q.length > 0 && !entry.haystack.includes(q)) {
+      continue;
+    }
+    result.push(entry.business);
+  }
+  return result;
 }
 
 function getNewThisWeekBusinesses(items: BusinessRow[]): BusinessRow[] {
@@ -132,6 +149,9 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [openNowOnly, setOpenNowOnly] = useState(false);
+  // Deferring the query lets the input update immediately while filtering
+  // runs at lower priority — keystrokes feel snappy on older devices.
+  const deferredQuery = useDeferredValue(query);
   const resultsRef = useRef<HTMLElement | null>(null);
   const assignResultsRef = (node: HTMLElement | null) => {
     resultsRef.current = node;
@@ -145,6 +165,12 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const sortedPublishedBusinesses = useMemo(
     () => [...publishedBusinesses].sort(compareBusinessesByAvailability),
     [publishedBusinesses]
+  );
+  // Build the per-business normalized haystack once per list — rebuilding it
+  // on every keystroke is the main source of typing lag on older devices.
+  const searchableBusinesses = useMemo(
+    () => sortedPublishedBusinesses.map(buildSearchableBusiness),
+    [sortedPublishedBusinesses]
   );
   const recentBusinesses = useMemo(
     () => sortedPublishedBusinesses.slice(0, 6),
@@ -160,12 +186,16 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   const hasActiveFilters =
     query.trim().length > 0 || selectedCategory !== "" || openNowOnly;
   const filteredBusinesses = useMemo(() => {
-    const base = applyFilters(sortedPublishedBusinesses, query, selectedCategory);
+    const base = filterSearchableBusinesses(
+      searchableBusinesses,
+      deferredQuery,
+      selectedCategory
+    );
     if (!openNowOnly) {
       return base;
     }
     return base.filter((business) => isBusinessOpenNow(business));
-  }, [sortedPublishedBusinesses, query, selectedCategory, openNowOnly]);
+  }, [searchableBusinesses, deferredQuery, selectedCategory, openNowOnly]);
   const publishedFounderCount = useMemo(
     () => countPublishedFounders(publishedBusinesses),
     [publishedBusinesses]
@@ -540,14 +570,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             </p>
             <p className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-xs font-bold text-[#A5F0E1]">
               <PublicIcon name="sparkles" className="h-3.5 w-3.5" />
-              עסק שעולה ל־BY+ מקבל גם ערכת פרסום מוכנה - טקסטים ונכסי שיתוף להפצה קלה.
-            </p>
-            <p className="text-xs leading-6 text-[#9DA3C8]">
-              כושר, תנועה ואורח חיים: מאמני כושר, פילאטיס, יוגה, תזונה,
-              טיפולי גוף וסטודיו מקומי יכולים לקבל כרטיס מסודר שאפשר למצוא ולשתף.
-            </p>
-            <p className="text-xs leading-6 text-[#7C8499]">
-              אלפי כניסות כבר עברו ב־BY+ — והמספר עולה. פרסום רגעי נעלם מהר; כרטיס מסודר נשאר זמין לחיפוש, שיתוף וחזרה גם מחר.
+              עסק שאושר מקבל גם ערכת פרסום מוכנה - טקסטים ונכסים לשיתוף.
             </p>
           </div>
           <a
@@ -1305,10 +1328,7 @@ function FounderMilestoneV2({
             <TextHighlight>{totalCount}</TextHighlight> עסקים כבר במאגר המקומי
           </h2>
           <p className="text-sm leading-7 text-[#C8CEDA] sm:text-base">
-            BY+ כבר מרכז עסקים ושירותים שנבדקו ידנית — כדי שתושבים ימצאו תשובה מהר, בלי לחפש מחדש כל פעם.
-          </p>
-          <p className="text-sm leading-7 text-[#F5C451]">
-            {safeFounderCount} מתוך {FOUNDER_QUOTA} מקומות בנבחרת המייסדים כבר נתפסו.
+            כל עסק נבדק ידנית לפני פרסום, כדי שתושבים ימצאו תשובה מהר.
           </p>
           <p className="text-sm leading-7 text-[#9DA3C8]">{fomoLine}</p>
         </div>
