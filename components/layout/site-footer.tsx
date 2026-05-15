@@ -14,6 +14,7 @@ const navLinks = [
   { href: "/join?source=footer", label: "הוספת עסק / המלצה" },
   { href: "/how-it-works", label: "איך זה עובד" },
   { href: "/about", label: "מי אנחנו" },
+  { href: "/founders", label: "נבחרת המייסדים" },
   { href: "/partnerships", label: "שיתופי פעולה" },
   { href: "/contact", label: "יצירת קשר" },
 ];
@@ -227,6 +228,9 @@ function getFooterLinkIcon(href: string) {
   }
   if (href.startsWith("/about")) {
     return "info";
+  }
+  if (href.startsWith("/founders")) {
+    return "award";
   }
   if (href.startsWith("/contact")) {
     return "mail";

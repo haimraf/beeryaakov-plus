@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import MobileNavMenu from "@/components/layout/mobile-nav-menu";
 import PublicIcon from "@/components/shared/public-icon";
 
 const LOGO_SRC = "/logo.png";
@@ -71,6 +72,8 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center justify-end gap-2">
+          <MobileNavMenu />
+
           <Link
             href="/join?submitter=business&source=header"
             className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-3 py-2 text-sm font-black text-white shadow-[0_10px_26px_rgba(79,111,232,0.26)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(79,111,232,0.36)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#081122] active:scale-95 sm:px-4"
