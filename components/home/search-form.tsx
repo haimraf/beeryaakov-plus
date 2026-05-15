@@ -11,6 +11,9 @@ type SearchFormProps = {
   onQueryChange: (value: string) => void;
   onOpenNowOnlyChange: (value: boolean) => void;
   onClearFilters: () => void;
+  // Fired when the user presses Enter / the mobile Search key. Lets the
+  // parent jump to the results area without forcing a page navigation.
+  onSubmitSearch?: () => void;
 };
 
 export default function SearchForm({
@@ -22,6 +25,7 @@ export default function SearchForm({
   onQueryChange,
   onOpenNowOnlyChange,
   onClearFilters,
+  onSubmitSearch,
 }: SearchFormProps) {
   const hasFilters =
     query.trim().length > 0 ||
@@ -29,7 +33,22 @@ export default function SearchForm({
     Boolean(selectedCategoryLabel);
 
   return (
-    <form className="space-y-6" onSubmit={(event) => event.preventDefault()} role="search">
+    <form
+      className="space-y-6"
+      onSubmit={(event) => {
+        event.preventDefault();
+        // Drop the mobile keyboard so the upcoming scroll actually lands
+        // visibly — otherwise the keyboard covers half the viewport.
+        if (typeof document !== "undefined") {
+          const active = document.activeElement;
+          if (active instanceof HTMLElement) {
+            active.blur();
+          }
+        }
+        onSubmitSearch?.();
+      }}
+      role="search"
+    >
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
           <label className="block text-lg font-black text-[#F8FAFC]" htmlFor="byplus-search">

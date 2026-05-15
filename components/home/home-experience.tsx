@@ -397,6 +397,15 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 setSelectedCategory("");
                 setOpenNowOnly(false);
               }}
+              onSubmitSearch={() => {
+                // Enter / mobile Search key. With an active filter we scroll
+                // to the results section (which also wraps the zero-search
+                // state when no business matches). Empty-state no-op so we
+                // don't surprise users with an unexpected jump.
+                if (hasActiveFilters) {
+                  scrollToResultsArea();
+                }
+              }}
             />
 
             {quickSuggestions.length > 0 ? (
