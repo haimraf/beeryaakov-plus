@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import BusinessShareKit from "@/components/shared/business-share-kit";
 import HoursHeatmap from "@/components/shared/hours-heatmap";
@@ -34,6 +34,7 @@ import {
   buildBusinessUrl,
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
+import { resolveBusinessSlugRedirect } from "@/lib/business-slug-redirects";
 import {
   getBusinessExternalLinkMeta,
   type BusinessExternalLinkIcon,
@@ -76,9 +77,27 @@ export async function generateMetadata({
   params,
 }: BusinessPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const business = await fetchPublishedBusinessBySlug(decodeURIComponent(slug));
+  const requestedSlug = decodeURIComponent(slug);
+  const business = await fetchPublishedBusinessBySlug(requestedSlug);
 
   if (!business) {
+    // If this is a known old slug for a still-published business, the page
+    // itself will issue a 308 to the canonical URL. Return minimal,
+    // non-indexable metadata pointing at the new slug so any HEAD/preview
+    // that does see it can't compete with the real card in search results.
+    const redirectTarget = resolveBusinessSlugRedirect(requestedSlug);
+    if (redirectTarget && redirectTarget !== requestedSlug) {
+      const targetBusiness =
+        await fetchPublishedBusinessBySlug(redirectTarget);
+      if (targetBusiness) {
+        return {
+          title: `${targetBusiness.name} | BY+`,
+          alternates: { canonical: buildBusinessUrl(targetBusiness.slug) },
+          robots: { index: false, follow: true },
+        };
+      }
+    }
+
     return {
       title: "עסק לא נמצא · באר יעקב פלוס",
     };
@@ -124,9 +143,20 @@ export async function generateMetadata({
 
 export default async function BusinessPage({ params }: BusinessPageProps) {
   const { slug } = await params;
-  const business = await fetchPublishedBusinessBySlug(decodeURIComponent(slug));
+  const requestedSlug = decodeURIComponent(slug);
+  const business = await fetchPublishedBusinessBySlug(requestedSlug);
 
   if (!business) {
+    const redirectTarget = resolveBusinessSlugRedirect(requestedSlug);
+    if (redirectTarget && redirectTarget !== requestedSlug) {
+      // Verify the target actually resolves to a published business — we
+      // never want to redirect a real visitor onto a broken page.
+      const targetBusiness =
+        await fetchPublishedBusinessBySlug(redirectTarget);
+      if (targetBusiness) {
+        permanentRedirect(`/business/${targetBusiness.slug}`);
+      }
+    }
     notFound();
   }
 
