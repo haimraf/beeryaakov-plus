@@ -165,10 +165,6 @@ export default async function BusinessesIndexPage() {
                   <TextHighlight>ההופעה הבסיסית בחינם</TextHighlight> ונבדקת
                   ידנית.
                 </p>
-                <p className="text-xs leading-6 text-[#9EA8D3]">
-                  מתאים גם למאמני כושר, פילאטיס, יוגה, תזונה, טיפולי גוף
-                  ונותני שירותים באזור באר יעקב.
-                </p>
               </div>
 
               <Link

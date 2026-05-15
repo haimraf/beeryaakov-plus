@@ -547,7 +547,12 @@ html[data-theme="light"] .by-founder-progress :where([class*="text-[#9DA3C8]"], 
   display: inline-flex;
   align-items: center;
   border-radius: 9999px !important;
-  backdrop-filter: blur(10px);
+}
+
+@media (min-width: 640px) {
+  .by-business-card__tags>span {
+    backdrop-filter: blur(10px);
+  }
 }
 
 .by-business-card__title {

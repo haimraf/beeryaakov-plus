@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import {
   getBusinessInitial,
   getBusinessTrustBadge,
@@ -59,7 +61,7 @@ type Props = {
  * launch_benefit_text shows only when the business is published AND the
  * field is non-empty, so we never produce fake offers.
  */
-export default function PublishedBusinessCard({ business, featured = false, source }: Props) {
+function PublishedBusinessCardComponent({ business, featured = false, source }: Props) {
   const accent = getCategoryAccent(business.category);
   const initial = getBusinessInitial(business.name);
   const trustBadge = getBusinessTrustBadge(business);
@@ -115,7 +117,7 @@ export default function PublishedBusinessCard({ business, featured = false, sour
   const navigationLabel = getNavigationLabel(business);
 
   return (
-    <article className={`by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,102,241,0.32)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(7,11,26,0.96))] p-5 shadow-[0_14px_36px_rgba(2,6,20,0.45)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(34,230,210,0.4)] hover:shadow-[0_18px_44px_rgba(99,102,241,0.18)] ${featured ? "lg:p-6" : ""}`}>
+    <article className={`by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,102,241,0.32)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(7,11,26,0.96))] p-5 shadow-[0_14px_36px_rgba(2,6,20,0.45)] transition duration-300 sm:backdrop-blur-xl hover:-translate-y-0.5 hover:border-[rgba(34,230,210,0.4)] hover:shadow-[0_18px_44px_rgba(99,102,241,0.18)] ${featured ? "lg:p-6" : ""}`}>
       <LaunchEventOnView
         eventName="business_card_view"
         businessId={business.id}
@@ -443,6 +445,12 @@ export default function PublishedBusinessCard({ business, featured = false, sour
     </article>
   );
 }
+
+// Memoized so that typing in the homepage search doesn't re-render every
+// card while the deferred query is settling. Props are stable references
+// from the parent's memoized filter output, so shallow compare is enough.
+const PublishedBusinessCard = memo(PublishedBusinessCardComponent);
+export default PublishedBusinessCard;
 
 /**
  * Build a wa.me link from a free-text phone field. Strips everything that's

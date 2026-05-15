@@ -119,11 +119,14 @@ export default async function BusinessPromoPage({
               >
                 לצפייה בכרטיס הציבורי
               </Link>
+              {/* Compact, mobile-safe label. Full URL stays the source of
+                  truth for share/copy actions inside BusinessPromoKit. */}
               <span
                 dir="ltr"
-                className="inline-flex max-w-full items-center justify-center rounded-xl border border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 px-3.5 py-2 text-sm font-mono text-[#9EA8D3]"
+                title={businessUrl}
+                className="inline-flex min-w-0 max-w-full items-center justify-start overflow-hidden truncate rounded-xl border border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 px-3.5 py-2 text-left text-sm font-mono text-[#9EA8D3]"
               >
-                {businessUrl}
+                {`beeryaakovplus.co.il/business/${business.slug}`}
               </span>
             </div>
           </header>
