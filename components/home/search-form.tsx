@@ -52,15 +52,15 @@ export default function SearchForm({
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
           <label className="block text-lg font-black text-[#F8FAFC]" htmlFor="byplus-search">
-            מי ראוי להיכנס לנבחרת של באר יעקב?
+            מה מחפשים בבאר יעקב?
           </label>
           <span className="rounded-full border border-[rgba(34,230,210,0.38)] bg-[linear-gradient(135deg,rgba(20,184,166,0.24),rgba(99,102,241,0.2))] px-3 py-1 text-xs font-semibold text-[#CCFFFA] shadow-[0_10px_30px_rgba(20,184,166,0.2)]">
-            {hasFilters ? `${resultCount} תוצאות` : "נבחרת המייסדים"}
+            {hasFilters ? `${resultCount} תוצאות` : "המאגר המקומי"}
           </span>
         </div>
         <p className="text-sm leading-6 text-[#9DA3C8]">
-          חפשו עסק, שירות או בעל מקצוע. אם הוא עדיין לא מופיע, המליצו עליו
-          כמועמד לנבחרת.
+          חפשו עסק, שירות או בעל מקצוע. אם הוא עדיין לא מופיע, אפשר להמליץ עליו
+          ונבדוק אם מתאים למאגר.
         </p>
       </div>
 

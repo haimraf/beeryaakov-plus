@@ -3215,7 +3215,7 @@ function buildDemandOutreachCopy(group: DemandGroup): string {
       : `${group.label} — כמה תושבים בבאר יעקב כבר חיפשו אתכם ב־BY+.`;
 
   return `${countLine}${categoryLine}
-רוצים להיכנס לנבחרת המקומית?
+רוצים להופיע במאגר המקומי?
 השאירו פרטים כאן:
 https://beeryaakovplus.co.il`;
 }

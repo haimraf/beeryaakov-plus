@@ -11,9 +11,9 @@ import { fetchPublishedBusinesses } from "@/lib/businesses";
 import { SITE_URL } from "@/lib/share-links";
 
 export const metadata: Metadata = {
-    title: "הצטרפות ל־BY+ | באר יעקב פלוס",
+    title: "הוספת עסק ל־BY+ | באר יעקב פלוס",
     description:
-        "המליצו או הגישו עסק, בעל מקצוע או נותן שירות לבדיקה ידנית במדריך המקומי של באר יעקב.",
+        "נבחרת המייסדים הראשונה הושלמה. עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף למאגר המקומי של באר יעקב לאחר בדיקה ידנית.",
     alternates: {
         canonical: `${SITE_URL}/join`,
     },
@@ -44,11 +44,13 @@ export default async function JoinPage() {
                         BY+ | באר יעקב פלוס
                     </p>
                     <h1 className="mt-3 text-3xl font-black leading-tight text-[#EEF0FF] sm:text-5xl">
-                        הצטרפות ל־BY+
+                        הוספת עסק ל־BY+
                     </h1>
                     <p className="mt-4 max-w-2xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
-                        אפשר להגיש עסק, בעל מקצוע או נותן שירות שמתאים לתושבי באר יעקב והסביבה.
-                        כל פרסום עובר בדיקה ידנית לפני שהוא עולה לאתר.
+                        נבחרת המייסדים הראשונה הושלמה, אבל עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף למאגר המקומי לאחר בדיקה ידנית.
+                    </p>
+                    <p className="mt-3 max-w-2xl text-sm leading-7 text-[#9DA3C8] sm:text-base">
+                        אפשר להגיש עסק, בעל מקצוע או נותן שירות שמתאים לתושבי באר יעקב והסביבה. כל פרסום עובר בדיקה ידנית לפני שהוא עולה לאתר.
                     </p>
                     <div className="mt-5 flex max-w-2xl items-start gap-3 rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[rgba(45,212,191,0.08)] px-4 py-3 shadow-[0_12px_32px_rgba(4,8,24,0.24)]">
                         <PublicIcon name="gift" className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" />
