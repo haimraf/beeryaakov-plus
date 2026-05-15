@@ -377,7 +377,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           <div className="by-fade-up-2 space-y-5 rounded-3xl border border-[rgba(99,102,241,0.42)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(9,13,31,0.92))] p-5 shadow-[0_30px_80px_rgba(5,9,20,0.62)] backdrop-blur-2xl">
             <div className="rounded-2xl border border-[rgba(34,230,210,0.26)] bg-[linear-gradient(140deg,rgba(20,184,166,0.1),rgba(99,102,241,0.1))] px-4 py-3">
               <p className="text-xs font-semibold tracking-[0.16em] text-[#CCFFFA]">חיפוש מקומי חכם</p>
-              <p className="mt-1 text-sm text-[#94A3B8]">התחילו מחיפוש — זו הדרך המהירה ביותר להגיע לעסק מתאים.</p>
+              <p className="mt-1 text-sm text-[#94A3B8]">התחילו מחיפוש. זו הדרך המהירה ביותר להגיע לעסק מתאים.</p>
             </div>
             <SearchForm
               query={query}
@@ -448,7 +448,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               מחפשים עסק, שירות או בעל מקצוע בבאר יעקב והסביבה?
             </h2>
             <p className="text-base leading-7 text-[#C8CEDA] sm:text-lg">
-              פה תמצאו את התשובה — מסודרת, מאומתת, במקום אחד.
+              פה תמצאו את התשובה: מסודרת, מאומתת, במקום אחד.
             </p>
             <p className="text-sm leading-7 text-[#9DA3C8] sm:text-base">
               יש מקומות שטובים לשיחה של הרגע. BY+ נבנה בשביל התשובה שנשארת:
@@ -574,7 +574,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               מכירים עסק או נותן שירות שחייבים להופיע כאן?
             </h2>
             <p className="text-sm leading-6 text-[#9DA3C8]">
-              שלחו להם את BY+ —{" "}
+              שלחו להם את BY+.{" "}
               <TextHighlight>ההופעה הבסיסית בחינם</TextHighlight> ונבדקת ידנית.
             </p>
             <p className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-xs font-bold text-[#A5F0E1]">
@@ -648,7 +648,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               העסקים המקומיים שכבר קיבלו חותמת BY+
             </h2>
             <p className="text-sm leading-7 text-[#9DA3C8]">
-              מציגים טעימה מהעסקים ונותני השירותים שעלו ל־BY+. לרשימה המלאה — לחצו על &quot;לכל
+              מציגים טעימה מהעסקים ונותני השירותים שעלו ל־BY+. לרשימה המלאה, לחצו על &quot;לכל
               העסקים&quot;.
             </p>
             {featuredBusiness ? (
@@ -857,7 +857,7 @@ function LocalPulseSection({
             הדופק המקומי של BY+
           </h2>
           <p className="max-w-2xl text-sm leading-7 text-[#9DA3C8] sm:text-base">
-            מה חדש, מה חסר, ומה כדאי לשלוח לעסק או לנותן השירות הבא — בלי רעש ובלי לחפש מחדש כל פעם.
+            מה חדש, מה חסר, ומה כדאי לשלוח לעסק או לנותן השירות הבא, בלי רעש ובלי לחפש מחדש כל פעם.
           </p>
         </div>
 
@@ -872,7 +872,7 @@ function LocalPulseSection({
                 {totalCount} עסקים ונותני שירותים כבר במאגר
               </h3>
               <p className="text-xs leading-6 text-[#9DA3C8]">
-                מאגר מקומי שנבנה ידנית, כרטיס אחרי כרטיס — כדי שתושבים ימצאו תשובה מהר.
+                מאגר מקומי שנבנה ידנית, כרטיס אחרי כרטיס, כדי שתושבים ימצאו תשובה מהר.
               </p>
             </div>
             <Link
@@ -919,7 +919,7 @@ function LocalPulseSection({
                 חסר במאגר?
               </h3>
               <p className="text-xs leading-6 text-[#9DA3C8]">
-                חיפשתם עסק, נותן שירות או בעל מקצוע ולא מצאתם? שלחו לנו שם, תחום או קישור — ונבדוק ידנית.
+                חיפשתם עסק, נותן שירות או בעל מקצוע ולא מצאתם? שלחו לנו שם, תחום או קישור ונבדוק ידנית.
               </p>
             </div>
             <Link
@@ -1100,7 +1100,7 @@ function ZeroSearchLoop({
     ? "לא מצאנו עסק פתוח עכשיו לפי שעות מובנות."
     : "לא מצאתם? זה בדיוק מה שאנחנו בונים.";
   const contextLine = openNowOnly
-    ? "יכול להיות שיש עסקים שפועלים בתיאום מראש — נסו לכבות את הסינון או לשלוח לנו עסק חסר לבדיקה."
+    ? "יכול להיות שיש עסקים שפועלים בתיאום מראש. נסו לכבות את הסינון או לשלוח לנו עסק חסר לבדיקה."
     : trimmedQuery
       ? `לא מצאנו עדיין עסק שמתאים ל"${trimmedQuery}".`
       : selectedCategory
@@ -1108,7 +1108,7 @@ function ZeroSearchLoop({
         : null;
   const supportingLine = openNowOnly
     ? "הסינון מבוסס על שעות שנבדקו והוזנו במערכת. מומלץ לוודא מול העסק לפני הגעה."
-    : "שלחו לנו איזה עסק, נותן שירות או בעל מקצוע חסר — ונבדוק ידנית אם מתאים למאגר.";
+    : "שלחו לנו איזה עסק, נותן שירות או בעל מקצוע חסר ונבדוק ידנית אם מתאים למאגר.";
 
   return (
     <section
@@ -1147,7 +1147,7 @@ function ZeroSearchLoop({
           ההופעה הבסיסית ב־BY+ היא בחינם. כל כרטיס עובר בדיקה ידנית לפני פרסום.
         </p>
         <p className="text-xs leading-6 text-[#5B6080]">
-          המאגר המקומי ממשיך לגדול — עסק או נותן שירות שחסר כאן היום יכול להיות מה שתושב יחפש מחר.
+          המאגר המקומי ממשיך לגדול. עסק או נותן שירות שחסר כאן היום יכול להיות מה שתושב יחפש מחר.
         </p>
         <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:items-center sm:flex-wrap sm:justify-center">
           <button
@@ -1308,7 +1308,7 @@ function FounderMilestoneV2({
   const fomoLine =
     founderRemaining > 0
       ? `נשארו עוד ${founderRemaining} מקומות לנבחרת המייסדים הראשונה.`
-      : "נבחרת המייסדים הראשונה הושלמה — עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף למאגר לאחר בדיקה ידנית.";
+      : "נבחרת המייסדים הראשונה הושלמה. עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף למאגר לאחר בדיקה ידנית.";
 
   return (
     <section

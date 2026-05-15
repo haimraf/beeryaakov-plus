@@ -184,7 +184,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                 : formData.suggested_category;
 
         if (isOtherCategorySelected && selectedCategory.length === 0) {
-            setNotice("בחרתם “אחר” — כתבו לנו בקצרה איזו קטגוריה מתאימה.");
+            setNotice("בחרתם “אחר”, כתבו לנו בקצרה איזו קטגוריה מתאימה.");
             return;
         }
 
@@ -438,7 +438,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     פרטי העסק המומלץ, אם ידוע
                                 </h3>
                                 <p className="text-xs leading-6 text-[#9DA3C8]">
-                                    אם ידוע לכם — הוסיפו. אם לא, נשלים ידנית. הפרטים האלה משמשים לבדיקה ידנית לפני פרסום.
+                                    אם ידוע לכם, הוסיפו. אם לא, נשלים ידנית. הפרטים האלה משמשים לבדיקה ידנית לפני פרסום.
                                 </p>
                                 <p className="text-xs leading-6 text-[#5B6080]">
                                     זו המלצה של תושב/ת, לא פנייה רשמית של בעל העסק.
@@ -611,7 +611,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             </p>
                         ) : (
                             <p className="text-xs leading-6 text-[#9DA3C8]">
-                                אפשר לצרף בתיאור קישור לגוגל / וולט / אינסטגרם / פייסבוק / אתר — אם יש.
+                                אפשר לצרף בתיאור קישור לגוגל / וולט / אינסטגרם / פייסבוק / אתר, אם יש.
                             </p>
                         )}
                         <textarea
@@ -903,7 +903,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     אתר / קישור להזמנות, אם יש
                                 </label>
                                 <p className="text-xs leading-6 text-[#9DA3C8]">
-                                    אפשר לצרף אתר, עמוד Wolt, Google, Instagram או Facebook — אם יש.
+                                    אפשר לצרף אתר, עמוד Wolt, Google, Instagram או Facebook, אם יש.
                                 </p>
                                 <input
                                     id="join-website"

@@ -90,7 +90,7 @@ export default function AboutPage() {
 
             <div className="grid gap-3 rounded-3xl border border-[rgba(45,212,191,0.26)] bg-[linear-gradient(140deg,rgba(45,212,191,0.08),rgba(79,111,232,0.08))] p-4 sm:grid-cols-[1fr_auto] sm:items-center">
               <p className="text-sm leading-7 text-[#C3C8E8]">
-                מחפשים להוסיף עסק או לשלוח המלצה? אין צורך לשלוח הודעה —
+                מחפשים להוסיף עסק או לשלוח המלצה? אין צורך לשלוח הודעה,
                 הטופס נמצא בעמוד ההצטרפות.
               </p>
               <Link
@@ -130,7 +130,7 @@ export default function AboutPage() {
 
             <p>
               BY+ הוא מדריך עצמאי שנבנה כדי שתושבים יוכלו למצוא, לשתף ולחזור
-              למידע גם מחר: עסק, כתובת, וואטסאפ, ניווט ושיתוף — במקום אחד.
+              למידע גם מחר: עסק, כתובת, וואטסאפ, ניווט ושיתוף, במקום אחד.
             </p>
           </section>
 

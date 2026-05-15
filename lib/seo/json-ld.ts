@@ -11,7 +11,7 @@ import { SITE_URL, buildBusinessUrl } from "@/lib/share-links";
 const SITE_NAME = "באר יעקב פלוס";
 const SITE_ALT_NAME = "BY+";
 const SITE_DESCRIPTION =
-  "מדריך מקומי פרטי ועצמאי לבאר יעקב — נבחרת עסקים, שירותים ובעלי מקצוע שמתעדכנת בהדרגה לאחר בדיקה ידנית.";
+  "מדריך מקומי פרטי ועצמאי לבאר יעקב: נבחרת עסקים, שירותים ובעלי מקצוע שמתעדכנת בהדרגה לאחר בדיקה ידנית.";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;

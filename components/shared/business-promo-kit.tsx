@@ -41,7 +41,7 @@ const CUSTOMER_MESSAGE_TEMPLATE = (businessUrl: string) =>
 נשמח שתשמרו ותשתפו למי שמחפש אותנו 🙏`;
 
 const GROUP_POST_TEMPLATE = (businessName: string, businessUrl: string) =>
-  `מחפשים את ${businessName} בבאר יעקב?  הכרטיס שלנו מופיע עכשיו ב־BY+ — עם פרטי קשר, ניווט ועדכונים במקום אחד:
+  `מחפשים את ${businessName} בבאר יעקב?  הכרטיס שלנו מופיע עכשיו ב־BY+, עם פרטי קשר, ניווט ועדכונים במקום אחד:
 ${businessUrl}
 BY+ | תשובה מקומית ב־10 שניות`;
 

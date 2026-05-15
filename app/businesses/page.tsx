@@ -27,7 +27,7 @@ export const revalidate = 0;
 const PAGE_PATH = "/businesses";
 const PAGE_TITLE = "עסקים בבאר יעקב | BY+ באר יעקב פלוס";
 const PAGE_DESCRIPTION =
-  "מדריך מקומי קצר ומעודכן לעסקים בבאר יעקב — שירותים מקומיים, כרטיסי עסק עם וואטסאפ, חיוג וניווט. כל עסק נבדק ידנית לפני פרסום.";
+  "מדריך מקומי קצר ומעודכן לעסקים בבאר יעקב: שירותים מקומיים, כרטיסי עסק עם וואטסאפ, חיוג וניווט. כל עסק נבדק ידנית לפני פרסום.";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -114,7 +114,7 @@ export default async function BusinessesIndexPage() {
                 </h1>
                 <p className="max-w-3xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
                   מדריך מקומי קצר, נקי ומעודכן לעסקים ושירותים בבאר יעקב. כל מה
-                  שצריך — בוואטסאפ, בחיוג או בניווט לבית העסק, עם כרטיסים שנוח
+                  שצריך: בוואטסאפ, בחיוג או בניווט לבית העסק, עם כרטיסים שנוח
                   לשתף כשמישהו מבקש המלצה.
                 </p>
               </div>
@@ -332,7 +332,7 @@ export default async function BusinessesIndexPage() {
                 פרסום.
               </p>
               <p className="text-xs leading-6 text-[#5B6080]">
-                המאגר המקומי ממשיך לגדול — עסק שחסר כאן היום יכול להיות העסק
+                המאגר המקומי ממשיך לגדול. עסק שחסר כאן היום יכול להיות העסק
                 שתושב יחפש מחר.
               </p>
               <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
@@ -375,7 +375,7 @@ export default async function BusinessesIndexPage() {
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-[#C8D0F2]">
             הפלטפורמה נבנתה כדי לעזור לתושבי באר יעקב למצוא במהירות עסקים,
-            נותני שירות ומקומות בילוי — בלי רעשי רקע, בלי דירוגים מזויפים ובלי
+            נותני שירות ומקומות בילוי, בלי רעשי רקע, בלי דירוגים מזויפים ובלי
             עומס מיותר. כל כרטיס עסק מרכז את פרטי הקשר, הניווט ואפשרויות
             השיתוף במקום אחד נקי ונוח.
           </p>

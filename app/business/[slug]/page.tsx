@@ -418,7 +418,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 <p className="mt-3 text-sm leading-7 text-[#C8D0F2]">
                   {trustBadge.tone === "founder"
                     ? "העסק הצטרף לנבחרת המייסדים ועבר בדיקה ידנית לפני פרסום."
-                    : "כל הפרטים במקום אחד — נבדק ידנית כדי להציג מידע ברור ונגיש עבור תושבי באר יעקב והסביבה."}
+                    : "כל הפרטים במקום אחד, נבדק ידנית כדי להציג מידע ברור ונגיש עבור תושבי באר יעקב והסביבה."}
                 </p>
                 <p className="mt-4 text-xs font-semibold text-[#9EA8D3]">
                   {trustBadge.tone === "founder"

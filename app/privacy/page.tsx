@@ -118,12 +118,12 @@ export default function PrivacyPage() {
               </p>
               <ul className="list-disc space-y-1 pr-5">
                 <li>
-                  <strong>Google Analytics</strong> — לאיסוף נתוני שימוש
+                  <strong>Google Analytics</strong> - לאיסוף נתוני שימוש
                   כלליים, כמו עמודים נצפים ומקורות תנועה, כדי להבין כיצד
                   משתמשים באתר ולשפר אותו.
                 </li>
                 <li>
-                  <strong>Meta Pixel</strong> — למדידה של קמפיינים שיווקיים,
+                  <strong>Meta Pixel</strong> - למדידה של קמפיינים שיווקיים,
                   אם וכאשר ירוצו, ולאופטימיזציה שלהם בהמשך.
                 </li>
               </ul>
