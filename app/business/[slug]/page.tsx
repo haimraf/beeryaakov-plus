@@ -216,10 +216,16 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const benefit = business.launch_benefit_text?.trim() ?? "";
   const locationQuery = buildBusinessLocationQuery(business);
   const shouldShowNavigationAction = shouldShowBusinessNavigationAction(business);
-  const location = getSafeLocationLabel(
-    locationQuery?.query ?? "",
-    isServiceAreaBusiness
-  );
+  const hasExactAddress = hasExactBusinessAddress(business);
+  // External providers without an exact street address: prefer showing the
+  // service area (BY) rather than their out-of-town base. The base is not the
+  // useful info here — coverage of BY is — and the dedicated service-area
+  // section already explains the nuance.
+  const shouldShowServiceAreaInsteadOfBase =
+    isServiceAreaBusiness && !hasExactAddress;
+  const location = shouldShowServiceAreaInsteadOfBase
+    ? "באר יעקב"
+    : getSafeLocationLabel(locationQuery?.query ?? "", isServiceAreaBusiness);
   const locationLabel = getBusinessLocationDetailLabel(business);
   const wazeUrl = shouldShowNavigationAction ? buildWazeUrl(business) : null;
   const googleMapsUrl = shouldShowNavigationAction ? buildGoogleMapsUrl(business) : null;
@@ -1319,10 +1325,18 @@ function getBusinessLocationDetailLabel(business: BusinessRow): string {
     return "כתובת / אזור";
   }
 
-  // For service providers who serve at the customer's location, any stored
-  // neighborhood is their *base of operation*, not their service-coverage
-  // area. Labelling it "אזור שירות" misleads visitors into thinking the
-  // provider only serves that one neighborhood — use a clarifying label.
+  // External providers (based outside BY but serving BY residents) don't have
+  // a meaningful BY "base" — the relevant info is the service area, not where
+  // they're physically based. "אזור / בסיס פעילות" wrongly implies BY is their
+  // home turf, so we surface the service area instead.
+  if (shouldShowServiceAreaBadge(business)) {
+    return "אזור שירות";
+  }
+
+  // For local service providers who serve at the customer's location, any
+  // stored neighborhood is their *base of operation*, not their service-
+  // coverage area. Labelling it "אזור שירות" misleads visitors into thinking
+  // the provider only serves that one neighborhood — use a clarifying label.
   return isCustomerLocationServiceMode(business)
     ? "אזור / בסיס פעילות"
     : "כתובת / אזור";
