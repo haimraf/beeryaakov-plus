@@ -158,7 +158,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
     [sortedPublishedBusinesses]
   );
   const recentBusinesses = useMemo(
-    () => sortedPublishedBusinesses.slice(0, 6),
+    () => sortedPublishedBusinesses.slice(0, 7),
     [sortedPublishedBusinesses]
   );
   const featuredBusiness = recentBusinesses[0] ?? null;
@@ -617,7 +617,14 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               העסקים המקומיים שכבר קיבלו חותמת BY+
             </h2>
             <p className="text-sm leading-7 text-[#9DA3C8]">
-              טעימה מהמאגר. לרשימה המלאה לחצו על &quot;לכל העסקים&quot;.
+              טעימה מהמאגר. לרשימה המלאה לחצו על{" "}
+              <Link
+                href="/businesses"
+                className="font-medium text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.32)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              >
+                לכל העסקים
+              </Link>
+              .
             </p>
             {featuredBusiness ? (
               <div className="space-y-4">
