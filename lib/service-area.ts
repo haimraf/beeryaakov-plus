@@ -56,6 +56,13 @@ const SERVICE_MODES = new Set<ServiceMode>([
   "other",
 ]);
 
+const CUSTOMER_LOCATION_SERVICE_MODES = new Set<ServiceMode>([
+  "by_appointment",
+  "delivery",
+  "home_visit",
+  "online",
+]);
+
 export function normalizeServiceAreaType(value: unknown): ServiceAreaType {
   return typeof value === "string" &&
     SERVICE_AREA_TYPES.has(value as ServiceAreaType)
@@ -68,6 +75,18 @@ export function normalizeServiceMode(value: unknown): ServiceMode | null {
   return SERVICE_MODES.has(normalized as ServiceMode)
     ? (normalized as ServiceMode)
     : null;
+}
+
+// True when the service mode implies the business serves the customer at the
+// customer's location (or remotely) rather than at a fixed shop/clinic. For
+// these modes any address/neighborhood we store is the provider's base of
+// operations — NOT the service-coverage area — so the public card must avoid
+// labels like "אזור שירות" that imply the neighborhood is the full service area.
+export function isCustomerLocationServiceMode(
+  business: ServiceAreaFields
+): boolean {
+  const mode = normalizeServiceMode(business.service_mode);
+  return mode !== null && CUSTOMER_LOCATION_SERVICE_MODES.has(mode);
 }
 
 export function shouldShowServiceAreaBadge(

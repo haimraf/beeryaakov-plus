@@ -61,6 +61,7 @@ import {
 import {
   getPublicServiceAreaBadgeText,
   getPublicServiceModeText,
+  isCustomerLocationServiceMode,
   normalizeServiceMode,
   shouldShowPublicServiceAreaNote,
   shouldShowServiceAreaBadge,
@@ -279,6 +280,14 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     serviceAreaNote,
     [serviceModeText, serviceMethod, serviceAreaBadge]
   );
+  // For locally-based service providers (renovation, plumbers, lessons at the
+  // customer's home, etc.), we want to show a separate "אזור שירות" line when
+  // the admin has provided a meaningful note — so visitors don't read the
+  // neighborhood tile as a service-coverage area.
+  const shouldShowLocalServiceAreaNote =
+    !isServiceAreaBusiness &&
+    isCustomerLocationServiceMode(business) &&
+    shouldShowServiceAreaNote;
   const phoneInfo = phone || (whatsapp ? "זמין בוואטסאפ" : "לא פורסם");
   const showLegacyDetailLayout = false;
 
@@ -513,7 +522,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
           <section className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="space-y-5">
               <div className="grid gap-3 sm:grid-cols-2">
-                <PremiumInfoTile icon="pin" label={locationLabel} value={location || "בתיאום מראש"} />
+                <PremiumInfoTile icon="pin" label={locationLabel} value={location} />
                 <PremiumInfoTile icon="phone" label="טלפון" value={phoneInfo} />
                 <PremiumInfoTile icon="clock" label="עודכן לאחרונה" value={lastUpdated} />
                 <PremiumInfoTile icon="service" label="אופן שירות" value={serviceMethod} />
@@ -539,6 +548,15 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                           {serviceAreaNote}
                         </p>
                       ) : null}
+                    </div>
+                  ) : null}
+
+                  {shouldShowLocalServiceAreaNote ? (
+                    <div className="rounded-2xl border border-[rgba(79,111,232,0.24)] bg-[rgba(79,111,232,0.08)] px-4 py-3">
+                      <h3 className="text-sm font-bold text-white">אזור שירות</h3>
+                      <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
+                        {serviceAreaNote}
+                      </p>
                     </div>
                   ) : null}
 
@@ -1298,14 +1316,13 @@ function getBusinessLocationDetailLabel(business: BusinessRow): string {
     return "כתובת / אזור";
   }
 
-  const mode = normalizeServiceMode(business.service_mode);
-  const isClearlyServiceBased =
-    mode === "online" ||
-    mode === "home_visit" ||
-    mode === "delivery" ||
-    mode === "by_appointment";
-
-  return isClearlyServiceBased ? "אזור שירות" : "כתובת / אזור";
+  // For service providers who serve at the customer's location, any stored
+  // neighborhood is their *base of operation*, not their service-coverage
+  // area. Labelling it "אזור שירות" misleads visitors into thinking the
+  // provider only serves that one neighborhood — use a clarifying label.
+  return isCustomerLocationServiceMode(business)
+    ? "אזור / בסיס פעילות"
+    : "כתובת / אזור";
 }
 
 function formatVerifiedDate(iso: string | null | undefined): string | null {
@@ -1378,7 +1395,11 @@ function getSafeLocationLabel(location: string, isServiceAreaBusiness: boolean):
   const withoutPunctuation = cleaned.replace(/[\s,\-]/g, "");
   const cityOnly = withoutPunctuation === "באריעקב";
   if (!cleaned || cleaned === "-" || cityOnly) {
-    return isServiceAreaBusiness ? "שירות באזור באר יעקב" : "בתיאום מראש";
+    // "בתיאום מראש" is availability/scheduling copy and shouldn't appear under
+    // the location tile. When we genuinely have no address/neighborhood, fall
+    // back to the city so visitors still see *where* the business is rather
+    // than a scheduling phrase that answers a different question.
+    return isServiceAreaBusiness ? "שירות באזור באר יעקב" : "באר יעקב";
   }
   return cleaned;
 }
