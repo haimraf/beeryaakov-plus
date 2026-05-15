@@ -52,21 +52,6 @@ const trustSignals = [
 
 const trustSignalIcons = ["map-pin", "shield-check", "sparkles"] as const;
 
-const howItWorksSteps = [
-  {
-    title: "מגישים מועמדות",
-    text: "עסק, נותן שירות או תושב ממליצים על עסק או בעל מקצוע מקומי שראוי להופיע במאגר.",
-  },
-  {
-    title: "מסננים בקפידה",
-    text: "מוודאים שהמידע אמיתי, ברור ורלוונטי לתושבי באר יעקב.",
-  },
-  {
-    title: "מקבלים חותמת BY+",
-    text: "עסקים ונותני שירותים שעברו בדיקה מקבלים נראות, פרטי קשר ונוכחות מקומית שאפשר לסמוך עליה.",
-  },
-];
-
 function normalize(value: string): string {
   return value.trim().toLowerCase();
 }
@@ -363,18 +348,6 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
                 ))}
               </ul>
             </div>
-            <div className="by-fade-up-3 grid grid-cols-[auto_1fr] items-center gap-3 rounded-2xl border border-[rgba(245,196,81,0.36)] bg-[linear-gradient(140deg,rgba(38,27,6,0.5),rgba(17,24,39,0.66))] px-4 py-3">
-              <div className="flex items-center gap-1.5 rounded-xl border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-3 py-2 text-center">
-                <PublicIcon name="award" className="h-4 w-4 text-[#F5C451]" />
-                <p className="text-[11px] font-bold tracking-[0.14em] text-[#D8C187]">
-                  אבן דרך
-                </p>
-              </div>
-              <p className="text-sm leading-6 text-[#C8CEDA]">
-                <span className="font-semibold text-[#F5C451]">נבחרת המייסדים הראשונה הושלמה.</span>{" "}
-                המאגר המקומי ממשיך לקבל עסקים ונותני שירותים מתאימים לאחר בדיקה ידנית.
-              </p>
-            </div>
           </div>
 
           <div className="by-fade-up-2 space-y-5 rounded-3xl border border-[rgba(99,102,241,0.42)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(9,13,31,0.92))] p-5 shadow-[0_30px_80px_rgba(5,9,20,0.62)] backdrop-blur-2xl">
@@ -475,10 +448,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         </div>
       </section>
 
-      <LocalPulseSection
-        publishedBusinesses={publishedBusinesses}
-        publishedFounderCount={publishedFounderCount}
-      />
+      <LocalPulseSection publishedBusinesses={publishedBusinesses} />
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10">
         {visibleCategories.length > 0 ? (
@@ -635,10 +605,6 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
         ) : null}
 
         {!hasActiveFilters && hasPublishedBusinesses ? (
-          <LaunchTrustStrip count={publishedBusinesses.length} />
-        ) : null}
-
-        {!hasActiveFilters && hasPublishedBusinesses ? (
           <section
             className="space-y-4"
             aria-labelledby="recent-businesses-title"
@@ -651,8 +617,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               העסקים המקומיים שכבר קיבלו חותמת BY+
             </h2>
             <p className="text-sm leading-7 text-[#9DA3C8]">
-              מציגים טעימה מהעסקים ונותני השירותים שעלו ל־BY+. לרשימה המלאה, לחצו על &quot;לכל
-              העסקים&quot;.
+              טעימה מהמאגר. לרשימה המלאה לחצו על &quot;לכל העסקים&quot;.
             </p>
             {featuredBusiness ? (
               <div className="space-y-4">
@@ -682,79 +647,6 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               </div>
             ) : null}
           </section>
-        ) : null}
-
-        {!hasPublishedBusinesses && !hasActiveFilters ? (
-          <>
-            <section
-              className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)]"
-              aria-labelledby="founder-offer-title"
-            >
-              <div className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-                <div className="space-y-3">
-                  <p className="text-sm font-semibold text-[#4F6FE8]">
-                    הצעת השקה לעסקים
-                  </p>
-                  <h2
-                    id="founder-offer-title"
-                    className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
-                  >
-                    50 עסקים בלבד יפתחו את נבחרת המייסדים
-                  </h2>
-                </div>
-                <div className="space-y-3 text-base leading-7 text-[#9DA3C8]">
-                  <p>
-                    בתקופת ההשקה, 50 עסקים מקומיים שיעברו סינון ידני יקבלו
-                    חותמת איכות BY+, עדיפות בהופעה ואפשרות להציע הטבת פתיחה
-                    לתושבים.
-                  </p>
-                  <FounderProgressBanner
-                    count={publishedFounderCount}
-                    variant="inline"
-                  />
-                  <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
-                    הפרסום באתר יתבצע רק לאחר בדיקה ואישור.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            <section
-              id="how-it-works"
-              className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)]"
-              aria-labelledby="how-it-works-title"
-            >
-              <div className="space-y-2">
-                <p className="text-sm font-semibold text-[#4F6FE8]">
-                  תהליך ההצטרפות
-                </p>
-                <h2
-                  id="how-it-works-title"
-                  className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
-                >
-                  איך זה עובד?
-                </h2>
-              </div>
-              <div className="grid gap-3 md:grid-cols-3">
-                {howItWorksSteps.map((step, index) => (
-                  <article
-                    key={step.title}
-                    className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4"
-                  >
-                    <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(79,111,232,0.16)] text-sm font-semibold text-[#EEF0FF]">
-                      {index + 1}
-                    </div>
-                    <h3 className="text-lg font-semibold text-[#EEF0FF]">
-                      {step.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-7 text-[#9DA3C8]">
-                      {step.text}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            </section>
-          </>
         ) : null}
 
         <section
@@ -827,33 +719,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
 
 function LocalPulseSection({
   publishedBusinesses,
-  publishedFounderCount,
 }: {
   publishedBusinesses: BusinessRow[];
-  publishedFounderCount: number;
 }) {
   const totalCount = publishedBusinesses.length;
-  const safeFounderCount = Math.max(
-    0,
-    Math.min(publishedFounderCount, FOUNDER_QUOTA)
-  );
-  const founderRemaining = Math.max(0, FOUNDER_QUOTA - safeFounderCount);
-  const founderCohortClosed = founderRemaining === 0;
-  const founderCardEyebrow = founderCohortClosed
-    ? "אבן דרך"
-    : "נבחרת המייסדים";
-  const founderCardTitle = founderCohortClosed
-    ? "המחזור הראשון הושלם"
-    : "נבחרת המייסדים";
-  const founderCardCopy = founderCohortClosed
-    ? "נבחרת המייסדים הראשונה הושלמה. המאגר המקומי ממשיך לקבל עסקים ונותני שירותים מתאימים לאחר בדיקה ידנית."
-    : `${safeFounderCount}/${FOUNDER_QUOTA} מקומות נתפסו. עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף בחינם לאחר בדיקה. נשארו עוד ${founderRemaining} מקומות לנבחרת המייסדים הראשונה.`;
-  const founderCardCtaLabel = founderCohortClosed
-    ? "הוספת עסק למאגר המקומי"
-    : "הצטרפות לנבחרת";
-  const founderCardCtaHref = founderCohortClosed
-    ? "/join?source=local-pulse-directory"
-    : "/join?source=local-pulse-founder";
 
   return (
     <section
@@ -876,7 +745,7 @@ function LocalPulseSection({
           </p>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 md:grid-cols-3">
           <article className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(150deg,rgba(13,22,43,0.86),rgba(20,30,58,0.7))] p-4 shadow-[0_14px_40px_rgba(4,8,24,0.32)] backdrop-blur-xl">
             <div className="space-y-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-[#C8D0F2]">
@@ -896,31 +765,6 @@ function LocalPulseSection({
             >
               <PublicIcon name="search" className="h-3.5 w-3.5" />
               לכל העסקים
-            </Link>
-          </article>
-
-          <article className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-[rgba(245,196,81,0.34)] bg-[linear-gradient(150deg,rgba(38,27,6,0.55),rgba(17,24,39,0.72))] p-4 shadow-[0_14px_40px_rgba(4,8,24,0.32)] backdrop-blur-xl">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-[#F5C451]">
-                <PublicIcon name="award" className="h-3 w-3" />
-                {founderCardEyebrow}
-              </span>
-              <h3 className="text-base font-black leading-6 text-[#EEF0FF]">
-                {founderCardTitle}
-              </h3>
-              <p className="text-xs leading-6 text-[#9DA3C8]">{founderCardCopy}</p>
-            </div>
-            <Link
-              href={founderCardCtaHref}
-              onClick={() =>
-                trackFunnelEvent("submit_business_click", {
-                  source: "homepage",
-                })
-              }
-              className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-3 py-1.5 text-xs font-semibold text-[#F5C451] transition hover:-translate-y-0.5 hover:bg-[rgba(245,196,81,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-            >
-              <PublicIcon name="plus-circle" className="h-3.5 w-3.5" />
-              {founderCardCtaLabel}
             </Link>
           </article>
 
@@ -979,72 +823,6 @@ function LocalPulseSection({
             </a>
           </article>
         </div>
-      </div>
-    </section>
-  );
-}
-function LaunchTrustStrip({ count }: { count: number }) {
-  const safeCount = Math.max(0, count);
-  const hasReachedMilestone = safeCount >= FOUNDER_QUOTA;
-  const eyebrow = hasReachedMilestone ? "המאגר המקומי" : "נבחרת ההשקה";
-  const title = hasReachedMilestone
-    ? "היעד הראשון הושלם"
-    : "נבחרת ההשקה של BY+";
-  const body = hasReachedMilestone
-    ? "המאגר המקומי כבר עומד על רגליו וממשיך לגדול. כל עסק או נותן שירות נבדק ידנית לפני פרסום, והכרטיס שלו מוכן לשיתוף בקבוצות מקומיות."
-    : "העסקים ונותני השירותים הראשונים שעלו לבאר יעקב פלוס ועוזרים לבנות את המאגר המקומי. כל פרסום עובר בדיקה ידנית, והכרטיס מוכן לשיתוף בקבוצות מקומיות.";
-  const trustBadgeLabel = hasReachedMilestone
-    ? `${safeCount} עסקים כבר במאגר`
-    : `${safeCount} מתוך ${FOUNDER_QUOTA} עסקים ראשונים`;
-  return (
-    <section
-      aria-labelledby="launch-trust-title"
-      className="rounded-3xl border border-[rgba(99,108,200,0.28)] bg-[linear-gradient(150deg,rgba(13,22,43,0.86),rgba(20,30,58,0.7),rgba(9,13,31,0.94))] p-5 shadow-[0_18px_55px_rgba(4,8,24,0.42)] backdrop-blur-xl sm:p-6"
-    >
-      <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
-        <div className="space-y-3">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
-            {eyebrow}
-          </p>
-          <h2
-            id="launch-trust-title"
-            className="text-xl font-black leading-tight text-[#EEF0FF] sm:text-2xl"
-          >
-            {title}
-          </h2>
-          <p className="max-w-2xl text-sm leading-7 text-[#C8CEDA] sm:text-base">
-            {body}
-          </p>
-          <ul
-            aria-label="סימני אמון של נבחרת ההשקה"
-            className="flex flex-wrap gap-2 pt-1"
-          >
-            <li>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.10)] px-2.5 py-1.5 text-xs font-bold text-[#5EEAD4] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
-                <PublicIcon name="award" className="h-3.5 w-3.5" />
-                {trustBadgeLabel}
-              </span>
-            </li>
-            <li>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-2.5 py-1.5 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
-                <PublicIcon name="shield-check" className="h-3.5 w-3.5 text-[#2DD4BF]" />
-                נבדקו ידנית
-              </span>
-            </li>
-            <li>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,108,200,0.32)] bg-[rgba(22,23,40,0.78)] px-2.5 py-1.5 text-xs font-bold text-[#C8D0F2] shadow-[0_6px_20px_rgba(8,12,30,0.35)]">
-                <PublicIcon name="send" className="h-3.5 w-3.5 text-[#9AA9FF]" />
-                מוכנים לשיתוף
-              </span>
-            </li>
-          </ul>
-        </div>
-        <Link
-          href="/businesses"
-          className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:w-auto sm:py-2"
-        >
-          לכל העסקים
-        </Link>
       </div>
     </section>
   );
@@ -1213,100 +991,6 @@ function ZeroSearchLoop({
   );
 }
 
-/**
- * Founder offer progress bar.
- *
- * - "default" variant renders a standalone banner card, used above the
- *   recently-published list once at least one founder business is live.
- * - "inline" variant renders a slim element used inside the pre-launch
- *   founder offer panel; in that state count is usually 0 and we frame
- *   it as an invitation to the founder cohort rather than a tense "0 / 50".
- */
-function FounderProgressBanner({
-  count,
-  variant = "default",
-}: {
-  count: number;
-  variant?: "default" | "inline";
-}) {
-  const safeCount = Math.max(0, Math.min(count, FOUNDER_QUOTA));
-  const remaining = Math.max(0, FOUNDER_QUOTA - safeCount);
-  const percent = Math.round((safeCount / FOUNDER_QUOTA) * 100);
-
-  const headline =
-    safeCount === 0
-      ? `נבחרת המייסדים נפתחה: ${FOUNDER_QUOTA} מקומות בלבד`
-      : `נבחרת המייסדים נפתחה. ${safeCount}/${FOUNDER_QUOTA} מקומות נתפסו`;
-  const subline =
-    safeCount === 0
-      ? "העסקים הראשונים שיאושרו יקבלו חותמת איכות BY+ ונראות מייסדים."
-      : remaining > 0
-        ? `נשארו ${remaining} מקומות לנבחרת העוגן.`
-        : "נבחרת המייסדים נסגרה.";
-
-  if (variant === "inline") {
-    return (
-      <div
-        className="by-founder-progress space-y-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 dark:border-[rgba(251,191,36,0.25)] dark:bg-[rgba(251,191,36,0.06)]"
-        aria-label="התקדמות נבחרת המייסדים"
-      >
-        <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-          <span className="font-semibold text-[#FBBF24]">{headline}</span>
-          <span className="text-xs text-slate-500 dark:text-[#9DA3C8]">{subline}</span>
-        </div>
-        <p className="text-xs leading-6 text-slate-500 dark:text-[#9DA3C8]">
-          נבחרת המייסדים מוגבלת ל־50 עסקים ראשונים, אבל הופעה בסיסית ב־BY+ תישאר בחינם גם בהמשך.
-        </p>
-        <div
-          aria-hidden="true"
-          className="h-1.5 w-full overflow-hidden rounded-full bg-[rgba(251,191,36,0.15)]"
-        >
-          <div
-            className="h-full rounded-full bg-gradient-to-l from-[#FBBF24] to-[#F97316] transition-[width] duration-700"
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <section
-      className="by-founder-progress rounded-3xl border border-[rgba(245,196,81,0.35)] bg-[linear-gradient(145deg,rgba(38,27,6,0.55),rgba(99,69,8,0.22),rgba(17,24,39,0.72))] p-5 shadow-[0_18px_42px_rgba(251,191,36,0.08)] backdrop-blur"
-      aria-label="התקדמות נבחרת המייסדים"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-0.5">
-          <p className="text-sm font-semibold text-[#F5C451]">{headline}</p>
-          <p className="text-xs text-[#9DA3C8]">{subline}</p>
-          <p className="text-xs text-[#5B6080]">
-            נבחרת המייסדים מוגבלת ל־50 עסקים ראשונים, אבל הופעה בסיסית ב־BY+ תישאר בחינם גם בהמשך.
-          </p>
-        </div>
-        <div className="min-w-[84px] rounded-2xl border border-[rgba(245,196,81,0.45)] bg-[rgba(245,196,81,0.12)] px-3 py-2 text-center">
-          <p className="text-xl font-black text-[#F5C451]">{safeCount}/50</p>
-          <p className="text-[11px] text-[#D8C187]">מקומות נתפסו</p>
-        </div>
-      </div>
-      <div
-        aria-hidden="true"
-        className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[rgba(251,191,36,0.15)]"
-      >
-        <div
-          className="h-full rounded-full bg-gradient-to-l from-[#FBBF24] to-[#F97316] transition-[width] duration-700"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-    </section>
-  );
-}
-
-/**
- * V2 milestone block: a premium "local launch dashboard" card combining the
- * real database count with the founder cohort progress. Replaces the older
- * default-variant FounderProgressBanner on the homepage once businesses
- * exist in the catalog.
- */
 function FounderMilestoneV2({
   totalCount,
   founderCount,
