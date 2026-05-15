@@ -8,16 +8,18 @@ import {
     hasValidContact,
     initialBusinessSubmissionFormState,
     isLikelyValidUrl,
+    looksLikeDigitOnlyAddress,
+    looksLikePlaceholderUrl,
     normalizeUrl,
     submissionCategories,
     submissionServiceModeOptions,
     type BusinessSubmissionFormState,
     type SubmissionServiceAreaType,
     type SubmissionServiceMode,
+    type SubmitterType,
 } from "@/lib/submissions";
 import {
     ALL_NEIGHBORHOOD_VALUES,
-    NEIGHBORHOOD_FIELD_HELPER,
     NEIGHBORHOOD_FIELD_LABEL,
     normalizeNeighborhood,
 } from "@/lib/neighborhoods";
@@ -27,6 +29,27 @@ import { FACEBOOK_PAGE_URL } from "@/lib/social-links";
 type Props = {
     publishedBusinesses: BusinessRow[];
 };
+
+type FieldHintTone = "required" | "optional" | "recommended";
+
+const FIELD_HINT_STYLES: Record<FieldHintTone, string> = {
+    required:
+        "border-[rgba(45,212,191,0.42)] bg-[rgba(45,212,191,0.1)] text-[#5EEAD4]",
+    optional:
+        "border-[rgba(99,108,200,0.32)] bg-white/[0.04] text-[#9DA3C8]",
+    recommended:
+        "border-[rgba(251,191,36,0.32)] bg-[rgba(251,191,36,0.08)] text-[#FBBF24]",
+};
+
+function FieldHint({ tone, children }: { tone: FieldHintTone; children: string }) {
+    return (
+        <span
+            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold leading-none ${FIELD_HINT_STYLES[tone]}`}
+        >
+            {children}
+        </span>
+    );
+}
 
 export default function JoinForm({ publishedBusinesses }: Props) {
     const hasLeadCaptureConfig = Boolean(
@@ -57,6 +80,14 @@ export default function JoinForm({ publishedBusinesses }: Props) {
         isBusinessSubmission &&
         formData.public_whatsapp.trim().length > 0 &&
         !hasEnoughDigits(formData.public_whatsapp);
+    const addressLooksLikeDigits = looksLikeDigitOnlyAddress(
+        formData.business_address
+    );
+    const websiteLooksLikePlaceholder = looksLikePlaceholderUrl(
+        formData.website_url
+    );
+    const socialLooksLikePlaceholder =
+        isBusinessSubmission && looksLikePlaceholderUrl(formData.social_url);
 
     const businessesBySlug = useMemo(() => {
         const map = new Map<string, BusinessRow>();
@@ -326,28 +357,61 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         </p>
                     </div>
 
-                    <div className="space-y-2">
-                        <label
-                            className="block text-sm font-semibold text-[#EEF0FF]"
-                            htmlFor="join-type"
-                        >
-                            מי ממלא/ת את הטופס?
-                        </label>
-                        <select
-                            id="join-type"
-                            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                            value={formData.submitter_type}
-                            onChange={(event) =>
-                                updateFormData({
-                                    submitter_type:
-                                        event.target.value as BusinessSubmissionFormState["submitter_type"],
-                                })
-                            }
-                        >
-                            <option value="resident">תושב/ת</option>
-                            <option value="business">בעל/ת עסק / נותן שירות</option>
-                        </select>
-                    </div>
+                    <fieldset className="space-y-3">
+                        <legend className="block text-sm font-semibold text-[#EEF0FF]">
+                            מה אתם רוצים לשלוח?
+                        </legend>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                            {[
+                                {
+                                    value: "resident" as SubmitterType,
+                                    title: "אני תושב/ת שממליץ/ה על עסק",
+                                    helper:
+                                        "ממליצים על עסק או נותן שירות שאתם מכירים. גם פרטים חלקיים מספיקים.",
+                                },
+                                {
+                                    value: "business" as SubmitterType,
+                                    title: "אני בעל/ת עסק או נותן שירות",
+                                    helper:
+                                        "שולחים את העסק או השירות שלכם לבדיקה לקראת פרסום.",
+                                },
+                            ].map((option) => {
+                                const selected =
+                                    formData.submitter_type === option.value;
+                                return (
+                                    <label
+                                        key={option.value}
+                                        className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-right transition ${
+                                            selected
+                                                ? "border-[#2DD4BF] bg-[rgba(45,212,191,0.08)] shadow-[0_10px_26px_rgba(45,212,191,0.16)]"
+                                                : "border-[rgba(99,108,200,0.22)] bg-[#111220] hover:border-[rgba(45,212,191,0.4)]"
+                                        }`}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="submitter_type"
+                                            value={option.value}
+                                            checked={selected}
+                                            onChange={() =>
+                                                updateFormData({
+                                                    submitter_type: option.value,
+                                                })
+                                            }
+                                            className="mt-1 h-4 w-4 accent-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                        />
+                                        <span className="block space-y-1">
+                                            <span className="block text-sm font-semibold text-[#EEF0FF]">
+                                                {option.title}
+                                            </span>
+                                            <span className="block text-xs leading-6 text-[#9DA3C8]">
+                                                {option.helper}
+                                            </span>
+                                        </span>
+                                    </label>
+                                );
+                            })}
+                        </div>
+                    </fieldset>
 
                     <div className="space-y-2">
                         <label
@@ -374,10 +438,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     {isBusinessSubmission ? (
                         <div className="space-y-2">
                             <label
-                                className="block text-sm font-semibold text-[#EEF0FF]"
+                                className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
                                 htmlFor="join-business-name"
                             >
-                                שם העסק / נותן השירות
+                                <span>שם העסק / נותן השירות</span>
+                                <FieldHint tone="required">חובה</FieldHint>
                             </label>
                             <input
                                 id="join-business-name"
@@ -397,10 +462,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                     <div className="space-y-2">
                         <label
-                            className="block text-sm font-semibold text-[#EEF0FF]"
+                            className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
                             htmlFor="join-contact"
                         >
-                            איך חוזרים אליכם?
+                            <span>איך חוזרים אליכם?</span>
+                            <FieldHint tone="required">חובה</FieldHint>
                         </label>
                         <p className="text-xs leading-6 text-[#9DA3C8]">
                             {isBusinessSubmission
@@ -430,15 +496,18 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             aria-labelledby="resident-known-business-title"
                             className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4"
                         >
-                            <div className="space-y-1">
-                                <h3
-                                    id="resident-known-business-title"
-                                    className="text-sm font-semibold text-[#EEF0FF]"
-                                >
-                                    פרטי העסק המומלץ, אם ידוע
-                                </h3>
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                    <h3
+                                        id="resident-known-business-title"
+                                        className="text-sm font-semibold text-[#EEF0FF]"
+                                    >
+                                        פרטי העסק המומלץ, אם ידוע
+                                    </h3>
+                                    <FieldHint tone="optional">לא חובה</FieldHint>
+                                </div>
                                 <p className="text-xs leading-6 text-[#9DA3C8]">
-                                    אם ידוע לכם, הוסיפו. אם לא, נשלים ידנית. הפרטים האלה משמשים לבדיקה ידנית לפני פרסום.
+                                    גם שם חלקי, טלפון, קישור או משפט קצר יכולים להספיק כדי שנתחיל בדיקה.
                                 </p>
                                 <p className="text-xs leading-6 text-[#5B6080]">
                                     זו המלצה של תושב/ת, לא פנייה רשמית של בעל העסק.
@@ -510,6 +579,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         placeholder="כתובת, שכונה או אזור פעילות"
                                         className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                     />
+                                    {addressLooksLikeDigits ? (
+                                        <p className="text-xs leading-6 text-[#FBBF24]">
+                                            זה נראה כמו מספר ולא כתובת. אם אין כתובת לפרסום, אפשר להשאיר ריק ולציין אזור פעילות.
+                                        </p>
+                                    ) : null}
                                 </div>
                             </div>
 
@@ -532,16 +606,26 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     placeholder="אם יש קישור שמצאתם"
                                     className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                 />
+                                {websiteLooksLikePlaceholder ? (
+                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                        זה נראה כמו דוגמה ולא קישור אמיתי. אפשר להשאיר ריק.
+                                    </p>
+                                ) : null}
                             </div>
                         </section>
                     ) : null}
 
                     <div className="space-y-2">
                         <label
-                            className="block text-sm font-semibold text-[#EEF0FF]"
+                            className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
                             htmlFor="join-category"
                         >
-                            {isBusinessSubmission ? "קטגוריה" : "קטגוריה משוערת"}
+                            <span>{isBusinessSubmission ? "קטגוריה" : "קטגוריה משוערת"}</span>
+                            {isBusinessSubmission ? (
+                                <FieldHint tone="required">חובה</FieldHint>
+                            ) : (
+                                <FieldHint tone="optional">לא חובה</FieldHint>
+                            )}
                         </label>
                         <select
                             id="join-category"
@@ -598,12 +682,17 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                     <div className="space-y-2">
                         <label
-                            className="block text-sm font-semibold text-[#EEF0FF]"
+                            className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
                             htmlFor="join-request"
                         >
-                            {isBusinessSubmission
-                                ? "מה העסק או השירות מציע, בקצרה?"
-                                : "למה אתם ממליצים על העסק?"}
+                            <span>
+                                {isBusinessSubmission
+                                    ? "מה העסק או השירות מציע, בקצרה?"
+                                    : "למה אתם ממליצים על העסק?"}
+                            </span>
+                            {isBusinessSubmission ? (
+                                <FieldHint tone="required">חובה</FieldHint>
+                            ) : null}
                         </label>
                         {isBusinessSubmission ? (
                             <p className="text-xs leading-6 text-[#9DA3C8]">
@@ -635,15 +724,18 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             aria-labelledby="business-optional-title"
                             className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4"
                         >
-                            <div className="space-y-1">
-                                <h3
-                                    id="business-optional-title"
-                                    className="text-sm font-semibold text-[#EEF0FF]"
-                                >
-                                    פרטים שיעזרו לנו לאשר מהר יותר
-                                </h3>
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                    <h3
+                                        id="business-optional-title"
+                                        className="text-sm font-semibold text-[#EEF0FF]"
+                                    >
+                                        פרטים שיעזרו לנו לאשר מהר יותר
+                                    </h3>
+                                    <FieldHint tone="optional">לא חובה</FieldHint>
+                                </div>
                                 <p className="text-xs leading-6 text-[#9DA3C8]">
-                                    לא חייבים לדעת הכל עכשיו. אנחנו בודקים ידנית לפני פרסום.
+                                    לא חייבים לדעת הכל עכשיו. כל פרט שתוסיפו פותח לנו את הבדיקה הידנית. הפרטים האלה יוצגו לציבור רק אחרי אישור.
                                 </p>
                             </div>
 
@@ -753,7 +845,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                                         service_area_note: event.target.value,
                                                     })
                                                 }
-                                                placeholder="לדוגמה: מקבלת לקוחות מבאר יעקב בתיאום מראש / משלוחים לבאר יעקב / מגיע עד בית הלקוח"
+                                                placeholder="לדוגמה: מגיע לבית הלקוח בבאר יעקב והסביבה / משלוחים לבאר יעקב / מקבל לקוחות בתיאום מראש"
                                                 className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                             />
                                         </div>
@@ -763,13 +855,14 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                             <div className="space-y-2">
                                 <label
-                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    className="flex items-center gap-2 text-sm font-medium text-[#EEF0FF]"
                                     htmlFor="join-business-address"
                                 >
-                                    כתובת העסק, אם יש
+                                    <span>כתובת העסק, אם יש</span>
+                                    <FieldHint tone="optional">לא חובה</FieldHint>
                                 </label>
                                 <p className="text-xs leading-6 text-[#9DA3C8]">
-                                    כתובת מדויקת רק אם לקוחות יכולים להגיע לשם.
+                                    כתובת מדויקת רק אם לקוחות יכולים להגיע לשם. אם אתם מגיעים ללקוח, אפשר להשאיר ריק ולבחור אזור.
                                 </p>
                                 <input
                                     id="join-business-address"
@@ -783,20 +876,26 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     placeholder="הרצל 12, באר יעקב"
                                     className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                 />
+                                {addressLooksLikeDigits ? (
+                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                        זה נראה כמו מספר ולא כתובת. אם אין כתובת לפרסום, אפשר להשאיר ריק ולציין אזור פעילות.
+                                    </p>
+                                ) : null}
                             </div>
 
                             <div className="space-y-2">
                                 <label
-                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    className="flex items-center gap-2 text-sm font-medium text-[#EEF0FF]"
                                     htmlFor="join-neighborhood"
                                 >
-                                    {NEIGHBORHOOD_FIELD_LABEL}
+                                    <span>{NEIGHBORHOOD_FIELD_LABEL}</span>
+                                    <FieldHint tone="recommended">מומלץ</FieldHint>
                                 </label>
                                 <p
                                     id="join-neighborhood-helper"
                                     className="text-xs leading-6 text-[#9DA3C8]"
                                 >
-                                    {NEIGHBORHOOD_FIELD_HELPER} אם אין כתובת מדויקת, אזור כללי עוזר לנו להציג ניווט לאזור.
+                                    אזור / בסיס פעילות עוזר לנו להציג את הכרטיס נכון. לא חובה אם לא בטוחים.
                                 </p>
                                 <select
                                     id="join-neighborhood"
@@ -917,6 +1016,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     placeholder="example.co.il או wolt.com/..."
                                     className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                 />
+                                {websiteLooksLikePlaceholder ? (
+                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                        זה נראה כמו דוגמה ולא קישור אמיתי. אפשר להשאיר ריק.
+                                    </p>
+                                ) : null}
                             </div>
 
                             <div className="space-y-2">
@@ -938,6 +1042,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     placeholder="facebook.com/... או instagram.com/..."
                                     className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                 />
+                                {socialLooksLikePlaceholder ? (
+                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                        זה נראה כמו דוגמה ולא קישור אמיתי. אפשר להשאיר ריק.
+                                    </p>
+                                ) : null}
                             </div>
                         </section>
                     ) : null}
