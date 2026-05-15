@@ -5,6 +5,11 @@ import {
 
 export const SITE_URL = "https://beeryaakovplus.co.il";
 
+// Bump when the OG/social image visual design changes. Because the routes
+// return long-lived immutable Cache-Control headers, embedding `v` in the
+// URL is what actually busts the CDN/browser cache.
+const BUSINESS_SOCIAL_ASSET_VERSION = "1";
+
 export function buildBusinessPath(slug: string): string {
   return `/business/${encodeURIComponent(slug)}`;
 }
@@ -40,6 +45,7 @@ export function buildBusinessOgImagePath({
   const params = new URLSearchParams({
     name: cleanName,
     category: cleanCategory,
+    v: BUSINESS_SOCIAL_ASSET_VERSION,
   });
   const cleanServiceAreaLabel = serviceAreaLabel?.trim();
   const cleanBadge = badge?.trim();
@@ -82,6 +88,7 @@ export function buildBusinessSocialAssetPath({
     name: cleanName,
     category: cleanCategory,
     slug: cleanSlug,
+    v: BUSINESS_SOCIAL_ASSET_VERSION,
   });
   const cleanServiceAreaLabel = serviceAreaLabel?.trim();
   const cleanBadge = badge?.trim();
