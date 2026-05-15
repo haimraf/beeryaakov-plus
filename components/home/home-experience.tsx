@@ -158,7 +158,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
     [sortedPublishedBusinesses]
   );
   const recentBusinesses = useMemo(
-    () => sortedPublishedBusinesses.slice(0, 6),
+    () => sortedPublishedBusinesses.slice(0, 7),
     [sortedPublishedBusinesses]
   );
   const featuredBusiness = recentBusinesses[0] ?? null;
