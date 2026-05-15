@@ -8,11 +8,13 @@ import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import TrackedLink from "@/components/shared/tracked-link";
 import { compareBusinessesByAvailability } from "@/lib/availability";
+import type { BusinessRow } from "@/lib/businesses";
 import { fetchPublishedBusinesses } from "@/lib/businesses";
 import {
   filterBusinessesByCategorySlug,
+  filterBusinessesByExactCategoryName,
+  getAdditionalCategoryBySlug,
   getCategoryBySlug,
-  getVisibleCategories,
 } from "@/lib/categories";
 import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 import {
@@ -27,26 +29,69 @@ type CategoryPageProps = {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+type ResolvedCategory =
+  | { kind: "canonical"; name: string; slug: string }
+  | { kind: "additional"; name: string; slug: string };
+
+async function resolveCategoryAndBusinesses(
+  rawSlug: string
+): Promise<{ category: ResolvedCategory; businesses: BusinessRow[] } | null> {
+  const decodedSlug = decodeURIComponent(rawSlug);
+  const canonical = getCategoryBySlug(decodedSlug);
+  if (canonical) {
+    const all = await fetchPublishedBusinesses();
+    return {
+      category: { kind: "canonical", name: canonical.name, slug: canonical.slug },
+      businesses: filterBusinessesByCategorySlug(all, canonical.slug),
+    };
+  }
+
+  const all = await fetchPublishedBusinesses();
+  const additional = getAdditionalCategoryBySlug(all, decodedSlug);
+  if (!additional || additional.slug === null) {
+    return null;
+  }
+  // Defensive: never render an additional category page that would be empty.
+  const matched = filterBusinessesByExactCategoryName(all, additional.name);
+  if (matched.length === 0) {
+    return null;
+  }
+  return {
+    category: {
+      kind: "additional",
+      name: additional.name,
+      slug: additional.slug,
+    },
+    businesses: matched,
+  };
+}
+
 export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = getCategoryBySlug(decodeURIComponent(slug));
+  const resolved = await resolveCategoryAndBusinesses(slug);
 
-  if (!category) {
+  if (!resolved) {
     return {
       title: "קטגוריה לא נמצאה | BY+",
     };
   }
 
-  const businesses = await fetchPublishedBusinesses();
-  const hasPublishedBusinesses = getVisibleCategories(businesses).some(
-    (visibleCategory) => visibleCategory.slug === category.slug
-  );
+  const { category, businesses } = resolved;
+  const hasPublishedBusinesses = businesses.length > 0;
 
   const title = `${category.name} בבאר יעקב | BY+`;
   const description = `עסקים ושירותים בתחום ${category.name} בבאר יעקב. כרטיסים מקומיים שנבדקים ידנית, עם וואטסאפ, ניווט ופרטי קשר במקום אחד.`;
   const path = `/category/${category.slug}`;
+
+  // Non-canonical (additional) categories are surfaced for UX but are not
+  // part of the curated SEO surface — keep them out of the index even when
+  // they have published businesses, until they earn a canonical bucket.
+  const robotsDirective =
+    category.kind === "additional" || !hasPublishedBusinesses
+      ? { index: false, follow: true }
+      : undefined;
 
   return {
     title,
@@ -54,9 +99,7 @@ export async function generateMetadata({
     alternates: {
       canonical: `${SITE_URL}${path}`,
     },
-    robots: hasPublishedBusinesses
-      ? undefined
-      : { index: false, follow: true },
+    robots: robotsDirective,
     openGraph: {
       title,
       description,
@@ -81,16 +124,17 @@ export async function generateMetadata({
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
-  const category = getCategoryBySlug(decodeURIComponent(slug));
+  const resolved = await resolveCategoryAndBusinesses(slug);
 
-  if (!category) {
+  if (!resolved) {
     notFound();
   }
 
-  const businesses = filterBusinessesByCategorySlug(
-    await fetchPublishedBusinesses(),
-    category.slug
-  ).sort(compareBusinessesByAvailability);
+  const { category } = resolved;
+  const businesses = resolved.businesses
+    .slice()
+    .sort(compareBusinessesByAvailability);
+  const isAdditional = category.kind === "additional";
 
   const categoryJoinPath = `/join?source=category&category=${encodeURIComponent(
     category.slug
@@ -150,7 +194,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <section className="mb-6 overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.22)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] shadow-[0_22px_70px_rgba(0,0,0,0.32)]">
           <div className="space-y-4 px-5 py-6 sm:px-7">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
-              קטגוריה מקומית
+              {isAdditional ? "תחום נוסף במאגר" : "קטגוריה מקומית"}
             </p>
 
             <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
@@ -159,8 +203,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   {category.name} בבאר יעקב
                 </h1>
                 <p className="max-w-3xl text-sm leading-7 text-[#9DA3C8] sm:text-base sm:leading-8">
-                  עסקים ושירותים בתחום {category.name}, מוצגים בצורה מסודרת
-                  ונוחה לשיתוף. כל עסק שעולה ל־BY+ נבדק ידנית לפני פרסום.
+                  {isAdditional
+                    ? `${category.name} הוא תחום שעלה מתוך עסקים שכבר במאגר BY+. כל עסק נבדק ידנית לפני פרסום.`
+                    : `עסקים ושירותים בתחום ${category.name}, מוצגים בצורה מסודרת ונוחה לשיתוף. כל עסק שעולה ל־BY+ נבדק ידנית לפני פרסום.`}
                 </p>
               </div>
 
