@@ -33,7 +33,6 @@ import {
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
 import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
-import { getBusinessExternalLinkTheme } from "@/lib/business-external-link-theme";
 import {
   getPublicServiceAreaBadgeText,
   getPublicServiceModeText,
@@ -48,18 +47,11 @@ type Props = {
 /**
  * Public-facing card for a single published business.
  *
- * Visual notes:
- * - Initial avatar (first letter of name) with a stable category-derived
- *   color, for instant visual identification.
- * - Thin gradient stripe on top, also category-derived.
- * - Stronger hover lift (4px) with colored shadow.
- * - Fade-in animation on first render via globals.css `.by-fade-up` class.
- *
- * We never claim "פתוח עכשיו" — opening_hours_text is free text and we don't
- * parse Hebrew schedules yet. The text is rendered as-is.
- *
- * launch_benefit_text shows only when the business is published AND the
- * field is non-empty, so we never produce fake offers.
+ * Visual direction: calm premium local directory. We keep the dark BY+ surface
+ * and category-accented top stripe, but reduce gradients, badge density, and
+ * action grid weight so a page of cards reads like an editorial listing rather
+ * than a SaaS dashboard. All contact actions, tracking, and data fields are
+ * preserved — only their visual emphasis changes.
  */
 function PublishedBusinessCardComponent({ business, featured = false, source }: Props) {
   const accent = getCategoryAccent(business.category);
@@ -90,13 +82,8 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
   const externalLinkMeta = getBusinessExternalLinkMeta(website);
-  const externalLinkTheme = getBusinessExternalLinkTheme(
-    website,
-    externalLinkMeta
-  );
   const social = business.social_url?.trim() ?? "";
   const socialLinkMeta = getBusinessExternalLinkMeta(social);
-  const socialLinkTheme = getBusinessExternalLinkTheme(social, socialLinkMeta);
   const benefit = business.launch_benefit_text?.trim() ?? "";
   const detailPath = buildBusinessPath(business.slug);
   const updateDetailsPath = buildBusinessUpdateIntentPath(business.slug);
@@ -108,85 +95,69 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
     business.last_reviewed_at ?? business.updated_at
   );
 
-  // Step 1.15: navigation deep links built from address/neighborhood + city.
-  // Both URLs return null when the business has no usable location, in which
-  // case the buttons stay hidden. `precision` lets us flag area-only routing.
+  const neighborhood = business.neighborhood?.trim() ?? "";
+  const hasMeaningfulNeighborhood =
+    neighborhood.length > 0 && neighborhood !== "אחר / לא בטוח";
+
   const wazeUrl = buildWazeUrl(business);
   const googleMapsUrl = buildGoogleMapsUrl(business);
   const locationPrecision = locationQuery?.precision ?? null;
   const navigationLabel = getNavigationLabel(business);
 
   return (
-    <article className={`by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,102,241,0.32)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(7,11,26,0.96))] p-5 shadow-[0_14px_36px_rgba(2,6,20,0.45)] transition duration-300 sm:backdrop-blur-xl hover:-translate-y-0.5 hover:border-[rgba(34,230,210,0.4)] hover:shadow-[0_18px_44px_rgba(99,102,241,0.18)] ${featured ? "lg:p-6" : ""}`}>
+    <article className={`by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#161728] p-5 shadow-[0_8px_22px_rgba(2,6,20,0.32)] transition duration-300 hover:border-[rgba(99,108,200,0.42)] ${featured ? "lg:p-6" : ""}`}>
       <LaunchEventOnView
         eventName="business_card_view"
         businessId={business.id}
         businessSlug={business.slug}
         category={business.category}
       />
-      {/* Category-colored gradient stripe across the top edge. */}
+      {/* Thin category-colored accent on the top edge. Quieter than before. */}
       <div
         aria-hidden="true"
-        className={`by-business-card__stripe absolute inset-x-0 top-0 h-[3px] ${accent.gradientStripe}`}
+        className={`by-business-card__stripe absolute inset-x-0 top-0 h-[2px] opacity-70 ${accent.gradientStripe}`}
       />
 
       <div className="space-y-4">
         <div className="flex items-start gap-3">
           <div
             aria-hidden="true"
-            className={`by-business-card__avatar flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-bold shadow-sm ${accent.avatarBg} ${accent.avatarText}`}
+            className={`by-business-card__avatar flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg font-bold ${accent.avatarBg} ${accent.avatarText}`}
           >
             {initial}
           </div>
 
           <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="by-business-card__tags flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-[rgba(79,111,232,0.12)] px-2.5 py-0.5 text-xs font-medium text-[#4F6FE8]">
+            <div className="by-business-card__tags flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="font-medium text-[#9AA9FF]">
                 {business.category}
               </span>
               {trustBadge.tone === "founder" ? (
-                <span
-                  className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#FBBF24]"
-                  title={trustBadge.title}
-                >
-                  {trustBadge.label}
-                </span>
+                <>
+                  <span aria-hidden="true" className="text-[#3F4566]">·</span>
+                  <span
+                    className="inline-flex items-center gap-1 font-semibold text-[#FBBF24]"
+                    title={trustBadge.title}
+                  >
+                    <PublicIcon name="award" className="h-3 w-3" />
+                    {trustBadge.label}
+                  </span>
+                </>
               ) : null}
-              <span
-                className="inline-flex items-center gap-1 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]"
-                title={
-                  trustBadge.tone === "curated"
-                    ? trustBadge.title
-                    : "הכרטיס נבדק ידנית לפני פרסום."
-                }
-              >
-                <QualitySealIcon className="h-3.5 w-3.5" />
-                {trustBadge.tone === "curated" ? trustBadge.label : "נבדק ידנית"}
-              </span>
               {availabilityBadge ? (
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getAvailabilityBadgeClass(
-                    availabilityBadge.tone
-                  )}`}
-                >
-                  {availabilityBadge.tone === "open" ? (
-                    <span aria-hidden="true" className="by-livedot" />
-                  ) : null}
-                  {availabilityBadge.label}
-                </span>
-              ) : null}
-              {business.neighborhood &&
-                business.neighborhood.trim().length > 0 &&
-                business.neighborhood !== "אחר / לא בטוח" ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(139,92,246,0.36)] bg-[rgba(139,92,246,0.1)] px-2.5 py-0.5 text-xs font-semibold text-[#C4B5FD]">
-                  <PublicIcon name="map-pin" className="h-3.5 w-3.5" />
-                  {business.neighborhood}
-                </span>
-              ) : null}
-              {serviceAreaBadge ? (
-                <span className="rounded-full border border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.12)] px-2.5 py-0.5 text-xs font-semibold text-[#9AA9FF]">
-                  {serviceAreaBadge}
-                </span>
+                <>
+                  <span aria-hidden="true" className="text-[#3F4566]">·</span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 font-semibold ${getAvailabilityTextClass(
+                      availabilityBadge.tone
+                    )}`}
+                  >
+                    {availabilityBadge.tone === "open" ? (
+                      <span aria-hidden="true" className="by-livedot" />
+                    ) : null}
+                    {availabilityBadge.label}
+                  </span>
+                </>
               ) : null}
             </div>
             <BusinessCardClickTracker
@@ -212,39 +183,57 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
             businessName={business.name}
             category={business.category}
             source={source}
-            className="-mt-1 inline-flex text-xs font-semibold text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="-mt-1 inline-flex text-xs font-medium text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.28)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           >
             קראו את הפרטים המלאים
           </BusinessCardClickTracker>
         ) : null}
 
-        {location.length > 0 || hoursDisplay.length > 0 ? (
-          <div className="rounded-xl border border-[rgba(99,108,200,0.2)] bg-[rgba(8,17,34,0.35)] p-3">
-            <dl className="by-business-card__meta space-y-1.5 text-sm text-[#9DA3C8]">
-              {location.length > 0 ? (
-                <div className="flex min-w-0 items-start gap-2">
-                  <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
-                  <dt className="shrink-0 font-medium text-[#EEF0FF]">כתובת / אזור:</dt>
-                  <dd className="min-w-0 break-words">
-                    {getSafeLocationLabel(location, serviceAreaBadge)}
-                  </dd>
-                </div>
-              ) : null}
-              {hoursDisplay.length > 0 ? (
-                <div className="flex min-w-0 items-start gap-2">
-                  <PublicIcon name="clock" className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" />
-                  <dt className="shrink-0 font-medium text-[#EEF0FF]">שעות:</dt>
-                  <dd className="min-w-0 whitespace-pre-line break-words leading-5">
-                    {hoursDisplay}
-                  </dd>
-                </div>
-              ) : null}
-            </dl>
-          </div>
+        {location.length > 0 || hoursDisplay.length > 0 || hasMeaningfulNeighborhood || serviceAreaBadge ? (
+          <dl className="by-business-card__meta space-y-1.5 text-sm text-[#9DA3C8]">
+            {location.length > 0 ? (
+              <div className="flex min-w-0 items-start gap-2">
+                <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#7C8499]" />
+                <dt className="sr-only">כתובת / אזור</dt>
+                <dd className="min-w-0 break-words">
+                  {getSafeLocationLabel(location, serviceAreaBadge)}
+                  {hasMeaningfulNeighborhood ? (
+                    <span className="text-[#7C8499]">{" · "}{neighborhood}</span>
+                  ) : null}
+                  {serviceAreaBadge ? (
+                    <span className="text-[#7C8499]">{" · "}{serviceAreaBadge}</span>
+                  ) : null}
+                </dd>
+              </div>
+            ) : hasMeaningfulNeighborhood || serviceAreaBadge ? (
+              <div className="flex min-w-0 items-start gap-2">
+                <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#7C8499]" />
+                <dt className="sr-only">אזור</dt>
+                <dd className="min-w-0 break-words">
+                  {hasMeaningfulNeighborhood ? neighborhood : null}
+                  {hasMeaningfulNeighborhood && serviceAreaBadge ? " · " : null}
+                  {serviceAreaBadge ? (
+                    <span className={hasMeaningfulNeighborhood ? "text-[#7C8499]" : ""}>
+                      {serviceAreaBadge}
+                    </span>
+                  ) : null}
+                </dd>
+              </div>
+            ) : null}
+            {hoursDisplay.length > 0 ? (
+              <div className="flex min-w-0 items-start gap-2">
+                <PublicIcon name="clock" className="mt-0.5 h-4 w-4 shrink-0 text-[#7C8499]" />
+                <dt className="sr-only">שעות</dt>
+                <dd className="min-w-0 whitespace-pre-line break-words leading-5">
+                  {hoursDisplay}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
         ) : null}
         {serviceModeText ? (
-          <p className="inline-flex items-start gap-1.5 text-xs leading-5 text-[#9DA3C8]">
-            <PublicIcon name="users" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9AA9FF]" />
+          <p className="inline-flex items-start gap-1.5 text-xs leading-5 text-[#7C8499]">
+            <PublicIcon name="users" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             שירות לתושבים: {serviceModeText}
           </p>
         ) : null}
@@ -254,45 +243,56 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
           </p>
         ) : null}
         {shouldShowAvailabilityNote ? (
-          <p className="rounded-xl border border-[rgba(99,108,200,0.24)] bg-[rgba(17,18,32,0.7)] px-3 py-2 text-xs leading-5 text-[#9DA3C8]">
+          <p className="text-xs leading-5 text-[#9DA3C8]">
             {availabilityNote}
           </p>
         ) : null}
 
         {benefit.length > 0 ? (
-          <p className="inline-flex items-start gap-2 rounded-xl border border-[rgba(251,191,36,0.32)] bg-[rgba(251,191,36,0.10)] px-3 py-2 text-xs leading-6 text-[#FBBF24]">
+          <p className="inline-flex items-start gap-2 rounded-lg border border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.06)] px-3 py-2 text-xs leading-6 text-[#FBBF24]">
             <PublicIcon name="gift" className="mt-1 h-3.5 w-3.5 shrink-0" />
             הטבת השקה: {benefit}
           </p>
         ) : null}
       </div>
 
-      {phone.length > 0 ||
-        whatsapp.length > 0 ||
-        website.length > 0 ||
-        social.length > 0 ||
-        wazeUrl !== null ||
-        googleMapsUrl !== null ? (
-        <div className="space-y-3 border-t border-[rgba(99,108,200,0.2)] pt-3">
-          <p className="text-[11px] font-semibold tracking-[0.15em] text-[#94A3B8]">פעולות מהירות</p>
-          <div className="by-business-card__actions grid grid-cols-2 gap-2 text-sm font-medium sm:grid-cols-3">
-            {whatsapp.length > 0 ? (
-              <TrackedLink
-                href={buildWhatsappLink(whatsapp, business.name)}
-                eventName="whatsapp_click"
-                businessId={business.id}
-                businessSlug={business.slug}
-                businessName={business.name}
-                category={business.category}
-                source={source}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-2.5 py-2 text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-              >
-                <PublicIcon name="whatsapp" className="h-4 w-4" />
-                <span>WhatsApp</span>
-              </TrackedLink>
-            ) : null}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {whatsapp.length > 0 ? (
+            <TrackedLink
+              href={buildWhatsappLink(whatsapp, business.name)}
+              eventName="whatsapp_click"
+              businessId={business.id}
+              businessSlug={business.slug}
+              businessName={business.name}
+              category={business.category}
+              source={source}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2DD4BF] px-3 py-2 text-sm font-semibold text-[#0B1428] transition hover:bg-[#5EEAD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:flex-none"
+            >
+              <PublicIcon name="whatsapp" className="h-4 w-4" />
+              <span>WhatsApp</span>
+            </TrackedLink>
+          ) : null}
+          <BusinessCardClickTracker
+            href={detailPath}
+            businessSlug={business.slug}
+            businessName={business.name}
+            category={business.category}
+            source={source}
+            className="inline-flex flex-1 items-center justify-center rounded-xl border border-[rgba(99,108,200,0.32)] bg-transparent px-3 py-2 text-sm font-semibold text-[#DDE3FF] transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:flex-none"
+          >
+            צפייה בכרטיס
+          </BusinessCardClickTracker>
+        </div>
+
+        {phone.length > 0 ||
+          wazeUrl !== null ||
+          googleMapsUrl !== null ||
+          website.length > 0 ||
+          social.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#9DA3C8]">
             {phone.length > 0 ? (
               <TrackedLink
                 href={`tel:${phone}`}
@@ -302,9 +302,9 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 businessName={business.name}
                 category={business.category}
                 source={source}
-                className="inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-2.5 py-2 text-[#DDE3FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <PublicIcon name="phone" className="h-4 w-4" />
+                <PublicIcon name="phone" className="h-3.5 w-3.5" />
                 <span>חיוג</span>
               </TrackedLink>
             ) : null}
@@ -319,9 +319,9 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 source={source}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(45,212,191,0.34)] bg-[rgba(45,212,191,0.07)] px-2.5 py-2 text-[#2DD4BF] shadow-sm transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <PublicIcon name="navigation" className="h-4 w-4" />
+                <PublicIcon name="navigation" className="h-3.5 w-3.5" />
                 <span>{navigationLabel ?? "ניווט"}</span>
               </TrackedLink>
             ) : null}
@@ -334,9 +334,9 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-2.5 py-2 text-[#DDE3FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <PublicIcon name="map-pin" className="h-4 w-4" />
+                <PublicIcon name="map-pin" className="h-3.5 w-3.5" />
                 <span>{navigationLabel ?? "ניווט"}</span>
               </TrackedLink>
             ) : null}
@@ -349,14 +349,9 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:col-span-1 ${externalLinkTheme.buttonClassName}`}
+                className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <span
-                  aria-hidden="true"
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${externalLinkTheme.iconWrapperClassName}`}
-                >
-                  <PublicIcon name={externalLinkMeta.icon} className="h-3.5 w-3.5" />
-                </span>
+                <PublicIcon name={externalLinkMeta.icon} className="h-3.5 w-3.5" />
                 <span>{externalLinkMeta.label}</span>
               </TrackedLink>
             ) : null}
@@ -369,14 +364,9 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] ${socialLinkTheme.buttonClassName}`}
+                className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <span
-                  aria-hidden="true"
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${socialLinkTheme.iconWrapperClassName}`}
-                >
-                  <PublicIcon name="external-link" className="h-3.5 w-3.5" />
-                </span>
+                <PublicIcon name="external-link" className="h-3.5 w-3.5" />
                 <span>
                   {socialLinkMeta.kind === "social"
                     ? socialLinkMeta.label
@@ -385,61 +375,49 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
               </TrackedLink>
             ) : null}
           </div>
-          {locationPrecision === "neighborhood" ? (
-            <p className="text-[11px] text-[#5B6080]">פתיחה במפה לפי אזור</p>
-          ) : null}
-        </div>
-      ) : null}
+        ) : null}
+        {locationPrecision === "neighborhood" ? (
+          <p className="text-[11px] text-[#5B6080]">פתיחה במפה לפי אזור</p>
+        ) : null}
+      </div>
 
-      <div className="border-t border-[rgba(99,108,200,0.16)] pt-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5B6080]">
+      <div className="border-t border-[rgba(99,108,200,0.16)] pt-3 text-[11px] text-[#5B6080]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <span>{lastUpdatedLabel}</span>
-          <span className="rounded-full border border-[rgba(45,212,191,0.18)] bg-[rgba(45,212,191,0.06)] px-2.5 py-1 font-medium text-[#8FEFE4]">
-            מוכן לשיתוף כששואלים בקבוצה
-          </span>
-        </div>
-
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <BusinessCardClickTracker
-            href={detailPath}
-            businessSlug={business.slug}
-            businessName={business.name}
-            category={business.category}
-            source={source}
-            className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-3 py-2 text-sm font-semibold text-[#DDE3FF] shadow-sm transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-          >
-            צפייה בכרטיס
-          </BusinessCardClickTracker>
+          {trustBadge.tone === "curated" ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span title={trustBadge.title}>נבדק ידנית</span>
+            </>
+          ) : null}
           <WhatsAppShareButton
             businessName={business.name}
             slug={business.slug}
             businessId={business.id}
             category={business.category}
             source={source}
-            label="שתפו ב־WhatsApp"
-            className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.07)] px-3 py-2 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] hover:text-[#CCFFFA] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            label="שתפו"
+            className="ms-auto inline-flex items-center gap-1 font-medium text-[#9DA3C8] underline decoration-[rgba(157,163,200,0.28)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
           />
         </div>
 
-        <div className="mt-3 grid gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <ReportMistakeForm
             businessId={business.id}
             businessSlug={business.slug}
             businessName={business.name}
             category={business.category}
           />
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-            <TrackedLink
-              href={updateDetailsPath}
-              eventName="update_business_click"
-              businessId={business.id}
-              businessSlug={business.slug}
-              category={business.category}
-              className="inline-flex py-1 font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-            >
-              עדכון פרטי העסק
-            </TrackedLink>
-          </div>
+          <TrackedLink
+            href={updateDetailsPath}
+            eventName="update_business_click"
+            businessId={business.id}
+            businessSlug={business.slug}
+            category={business.category}
+            className="inline-flex font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+          >
+            עדכון פרטי העסק
+          </TrackedLink>
         </div>
       </div>
     </article>
@@ -452,42 +430,8 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
 const PublishedBusinessCard = memo(PublishedBusinessCardComponent);
 export default PublishedBusinessCard;
 
-/**
- * Build a wa.me link from a free-text phone field. Strips everything that's
- * not a digit. Israeli local numbers (starting with 0) get the country code
- * prepended so the deep link works cross-platform.
- */
 function buildWhatsappLink(rawWhatsapp: string, businessName: string): string {
   return buildBusinessWhatsappContactUrl(rawWhatsapp, businessName);
-}
-
-function QualitySealIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      className={className}
-      fill="none"
-    >
-      <path
-        d="M10 1.8 12 3l2.3-.2 1.1 2 2 1.1-.2 2.3 1 1.8-1 1.8.2 2.3-2 1.1-1.1 2-2.3-.2-2 1.2L8 17l-2.3.2-1.1-2-2-1.1.2-2.3-1-1.8 1-1.8-.2-2.3 2-1.1 1.1-2L8 3l2-1.2Z"
-        className="fill-current opacity-20"
-      />
-      <path
-        d="m6.8 10.2 2 2 4.5-4.7"
-        className="stroke-current"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M10 1.8 12 3l2.3-.2 1.1 2 2 1.1-.2 2.3 1 1.8-1 1.8.2 2.3-2 1.1-1.1 2-2.3-.2-2 1.2L8 17l-2.3.2-1.1-2-2-1.1.2-2.3-1-1.8 1-1.8-.2-2.3 2-1.1 1.1-2L8 3l2-1.2Z"
-        className="stroke-current"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 function formatLastReviewedDate(iso: string | null | undefined): string {
@@ -499,7 +443,7 @@ function formatLastReviewedDate(iso: string | null | undefined): string {
       month: "long",
       year: "numeric",
     }).format(new Date(iso));
-    return `עודכן לאחרונה: ${formatted}`;
+    return `עודכן ${formatted}`;
   } catch {
     return "עודכן לאחרונה: לאחר בדיקה";
   }
@@ -546,17 +490,17 @@ function getNonDuplicateHoursDisplay(
   return "";
 }
 
-function getAvailabilityBadgeClass(tone: "open" | "closed" | "neutral" | "warning"): string {
+function getAvailabilityTextClass(tone: "open" | "closed" | "neutral" | "warning"): string {
   if (tone === "open") {
-    return "border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] text-[#2DD4BF]";
+    return "text-[#2DD4BF]";
   }
   if (tone === "closed") {
-    return "border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.1)] text-[#FBBF24]";
+    return "text-[#FBBF24]";
   }
   if (tone === "warning") {
-    return "border-[rgba(239,68,68,0.35)] bg-[rgba(239,68,68,0.1)] text-[#FCA5A5]";
+    return "text-[#FCA5A5]";
   }
-  return "border-[rgba(99,108,200,0.35)] bg-[rgba(99,108,200,0.1)] text-[#9DA3C8]";
+  return "text-[#9DA3C8]";
 }
 
 
