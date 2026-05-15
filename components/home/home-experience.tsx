@@ -1055,6 +1055,15 @@ function FounderMilestoneV2({
               בהמשך, ככל שהאתר יגדל, נבחן סבבים, קמפיינים או פעילויות ממוקדות לעסקים ונותני שירותים נוספים.
             </p>
           ) : null}
+          {cohortClosed ? (
+            <Link
+              href="/founders"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#F5C451] underline decoration-[rgba(245,196,81,0.32)] underline-offset-4 transition hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+            >
+              צפייה בנבחרת המייסדים
+              <PublicIcon name="external-link" className="h-3 w-3" />
+            </Link>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-3 sm:min-w-[200px]">
