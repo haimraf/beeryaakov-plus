@@ -12,6 +12,7 @@ import {
   makeUniqueSlug,
   type BusinessRow,
 } from "@/lib/businesses";
+import { isValidBusinessSlug } from "@/lib/slugs";
 import {
   normalizeAvailabilityMode,
   normalizeStructuredHours,
@@ -1256,4 +1257,172 @@ export async function deleteBusinessDraftFromForm(
   formData: FormData
 ): Promise<DeleteBusinessDraftResult> {
   return deleteBusinessDraft(formData);
+}
+
+export type CorrectBusinessSlugResult =
+  | { ok: true }
+  | {
+    ok: false;
+    reason:
+      | "forbidden"
+      | "invalid"
+      | "config"
+      | "not_found"
+      | "same_slug"
+      | "missing_confirmation"
+      | "duplicate"
+      | "alias_in_use"
+      | "db";
+  };
+
+/**
+ * Admin slug correction for an already-saved business.
+ *
+ * Why a separate action: the main updateBusiness path locks `slug` after
+ * publish on purpose, because changing a slug breaks already-shared links.
+ * This action accepts that risk explicitly — the admin must check the
+ * confirmation box — and *compensates* for it by inserting a row into
+ * business_slug_redirects so the old URL keeps working.
+ *
+ * Safety:
+ *   - Requires the admin token.
+ *   - Requires an explicit `confirm` checkbox.
+ *   - Validates the new slug format strictly (lowercase, latin, hyphenated).
+ *   - Rejects when the requested slug equals the current slug.
+ *   - Rejects when another business already uses the requested slug.
+ *   - Rejects when the requested slug is already an old_slug in
+ *     business_slug_redirects pointing at a *different* business (the admin
+ *     must not steal someone else's alias).
+ *   - Loop prevention: aliases that pointed at the old slug for this
+ *     business are rewritten to point at the new slug; an alias keyed on
+ *     the new slug owned by the same business is removed (now canonical).
+ *
+ * Atomicity:
+ *   The slug rename + every alias write happen in a single Postgres
+ *   transaction inside the `correct_business_slug` SQL function. Either
+ *   all four writes commit, or none of them do. A mid-flight DB failure
+ *   leaves /business/<old-slug> resolving exactly as it did before — no
+ *   partially-broken state where the slug moves but the redirect is
+ *   missing. The admin sees a `db` error and can simply retry.
+ */
+export async function correctBusinessSlug(
+  formData: FormData
+): Promise<CorrectBusinessSlugResult> {
+  const token = String(formData.get("token") ?? "").trim();
+  const businessId = String(formData.get("business_id") ?? "").trim();
+  const rawNewSlug = String(formData.get("new_slug") ?? "");
+  const confirm = String(formData.get("confirm") ?? "").trim();
+
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  if (!isAdminTokenValid(token, expectedToken)) {
+    return { ok: false, reason: "forbidden" };
+  }
+
+  if (businessId.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  if (confirm !== "on" && confirm !== "true" && confirm !== "1") {
+    return { ok: false, reason: "missing_confirmation" };
+  }
+
+  const newSlug = rawNewSlug.trim().toLowerCase();
+  if (!isValidBusinessSlug(newSlug)) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  const supabase = createServiceRoleClient();
+  if (!supabase) {
+    return { ok: false, reason: "config" };
+  }
+
+  // Pre-checks live in JS so the admin gets specific, translatable error
+  // reasons. The RPC itself is the source of truth for atomicity — even
+  // if a pre-check passes and a race lands first, the underlying UNIQUE
+  // constraint on businesses.slug will still reject the collision.
+  const { data: currentBusiness, error: currentBusinessError } = await supabase
+    .from("businesses")
+    .select("id,slug")
+    .eq("id", businessId)
+    .maybeSingle<{ id: string; slug: string }>();
+
+  if (currentBusinessError) {
+    return { ok: false, reason: "db" };
+  }
+  if (!currentBusiness) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  const oldSlug = currentBusiness.slug.trim().toLowerCase();
+  if (newSlug === oldSlug) {
+    return { ok: false, reason: "same_slug" };
+  }
+
+  // Reject if another business already uses the new slug.
+  const { data: collidingBusiness, error: collisionError } = await supabase
+    .from("businesses")
+    .select("id")
+    .eq("slug", newSlug)
+    .neq("id", businessId)
+    .maybeSingle<{ id: string }>();
+
+  if (collisionError) {
+    return { ok: false, reason: "db" };
+  }
+  if (collidingBusiness) {
+    return { ok: false, reason: "duplicate" };
+  }
+
+  // If the new slug is already registered as an old_slug for a *different*
+  // business, refuse — overwriting it would silently break that other
+  // business's old URLs. (When the alias points at this same business the
+  // RPC handles it; no pre-check needed.)
+  const { data: foreignAlias, error: foreignAliasError } = await supabase
+    .from("business_slug_redirects")
+    .select("business_id")
+    .eq("old_slug", newSlug)
+    .neq("business_id", businessId)
+    .maybeSingle<{ business_id: string }>();
+
+  if (foreignAliasError) {
+    return { ok: false, reason: "db" };
+  }
+  if (foreignAlias) {
+    return { ok: false, reason: "alias_in_use" };
+  }
+
+  // Atomic write: rename + alias bookkeeping in a single transaction.
+  const { error: rpcError } = await supabase.rpc("correct_business_slug", {
+    p_business_id: businessId,
+    p_old_slug: oldSlug,
+    p_new_slug: newSlug,
+  });
+
+  if (rpcError) {
+    // Map known Postgres error codes to translatable admin reasons so the
+    // UI can show a specific message. Unique violation on businesses.slug
+    // means a concurrent insert won the race; anything else surfaces as
+    // a generic db error.
+    const code = (rpcError as { code?: string }).code;
+    if (code === "23505") {
+      return { ok: false, reason: "duplicate" };
+    }
+    if (code === "P0002") {
+      return { ok: false, reason: "not_found" };
+    }
+    return { ok: false, reason: "db" };
+  }
+
+  revalidatePath("/admin/submissions");
+  revalidatePath("/");
+  revalidatePath(`/business/${oldSlug}`);
+  revalidatePath(`/business/${newSlug}`);
+  redirect(getAdminReturnPathFromFormData(formData, token));
+}
+
+export async function correctBusinessSlugFromForm(
+  _prevState: CorrectBusinessSlugResult | null,
+  formData: FormData
+): Promise<CorrectBusinessSlugResult> {
+  return correctBusinessSlug(formData);
 }

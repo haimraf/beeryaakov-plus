@@ -226,3 +226,24 @@ export function createUniqueBusinessSlug(
 ): string {
   return ensureUniqueBusinessSlug(createBusinessSlug(name), existingSlugs);
 }
+
+const STRICT_BUSINESS_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * Strict format check for an admin-supplied slug: lowercase latin letters,
+ * digits, single hyphens between segments; no leading/trailing hyphen, no
+ * double hyphens, no other characters. Length-bounded to match the public
+ * URL slugs we already generate from business names.
+ *
+ * The admin slug-correction workflow uses this to reject malformed input
+ * before any DB write. Auto-generated slugs (createBusinessSlug) already
+ * satisfy this pattern by construction.
+ */
+export function isValidBusinessSlug(slug: string): boolean {
+  if (typeof slug !== "string") return false;
+  const candidate = slug.trim();
+  if (candidate.length === 0 || candidate.length > MAX_SLUG_LENGTH) {
+    return false;
+  }
+  return STRICT_BUSINESS_SLUG_PATTERN.test(candidate);
+}

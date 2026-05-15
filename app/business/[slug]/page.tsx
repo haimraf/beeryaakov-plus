@@ -85,7 +85,7 @@ export async function generateMetadata({
     // itself will issue a 308 to the canonical URL. Return minimal,
     // non-indexable metadata pointing at the new slug so any HEAD/preview
     // that does see it can't compete with the real card in search results.
-    const redirectTarget = resolveBusinessSlugRedirect(requestedSlug);
+    const redirectTarget = await resolveBusinessSlugRedirect(requestedSlug);
     if (redirectTarget && redirectTarget !== requestedSlug) {
       const targetBusiness =
         await fetchPublishedBusinessBySlug(redirectTarget);
@@ -147,7 +147,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const business = await fetchPublishedBusinessBySlug(requestedSlug);
 
   if (!business) {
-    const redirectTarget = resolveBusinessSlugRedirect(requestedSlug);
+    const redirectTarget = await resolveBusinessSlugRedirect(requestedSlug);
     if (redirectTarget && redirectTarget !== requestedSlug) {
       // Verify the target actually resolves to a published business — we
       // never want to redirect a real visitor onto a broken page.
