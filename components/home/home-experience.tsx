@@ -364,12 +364,15 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
               </ul>
             </div>
             <div className="by-fade-up-3 grid grid-cols-[auto_1fr] items-center gap-3 rounded-2xl border border-[rgba(245,196,81,0.36)] bg-[linear-gradient(140deg,rgba(38,27,6,0.5),rgba(17,24,39,0.66))] px-4 py-3">
-              <div className="rounded-xl border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-3 py-2 text-center">
-                <p className="text-xl font-black text-[#F5C451]">{publishedFounderCount}/{FOUNDER_QUOTA}</p>
-                <p className="text-[11px] text-[#D8C187]">נבחרת המייסדים הראשונה</p>
+              <div className="flex items-center gap-1.5 rounded-xl border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-3 py-2 text-center">
+                <PublicIcon name="award" className="h-4 w-4 text-[#F5C451]" />
+                <p className="text-[11px] font-bold tracking-[0.14em] text-[#D8C187]">
+                  אבן דרך
+                </p>
               </div>
               <p className="text-sm leading-6 text-[#C8CEDA]">
-                נבחרת המייסדים הראשונה הושלמה. עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף למאגר המקומי לאחר בדיקה ידנית.
+                <span className="font-semibold text-[#F5C451]">נבחרת המייסדים הראשונה הושלמה.</span>{" "}
+                המאגר המקומי ממשיך לקבל עסקים ונותני שירותים מתאימים לאחר בדיקה ידנית.
               </p>
             </div>
           </div>
@@ -837,13 +840,13 @@ function LocalPulseSection({
   const founderRemaining = Math.max(0, FOUNDER_QUOTA - safeFounderCount);
   const founderCohortClosed = founderRemaining === 0;
   const founderCardEyebrow = founderCohortClosed
-    ? "נבחרת המייסדים הראשונה הושלמה"
+    ? "אבן דרך"
     : "נבחרת המייסדים";
   const founderCardTitle = founderCohortClosed
-    ? "הצטרפות למאגר המקומי של BY+"
+    ? "המחזור הראשון הושלם"
     : "נבחרת המייסדים";
   const founderCardCopy = founderCohortClosed
-    ? `${safeFounderCount}/${FOUNDER_QUOTA} מקומות נתפסו. נבחרת המייסדים הראשונה הושלמה, אבל עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף למאגר המקומי לאחר בדיקה ידנית.`
+    ? "נבחרת המייסדים הראשונה הושלמה. המאגר המקומי ממשיך לקבל עסקים ונותני שירותים מתאימים לאחר בדיקה ידנית."
     : `${safeFounderCount}/${FOUNDER_QUOTA} מקומות נתפסו. עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף בחינם לאחר בדיקה. נשארו עוד ${founderRemaining} מקומות לנבחרת המייסדים הראשונה.`;
   const founderCardCtaLabel = founderCohortClosed
     ? "הוספת עסק למאגר המקומי"
@@ -1316,11 +1319,13 @@ function FounderMilestoneV2({
     Math.min(founderCount, FOUNDER_QUOTA)
   );
   const founderRemaining = Math.max(0, FOUNDER_QUOTA - safeFounderCount);
-  const percent = Math.round((safeFounderCount / FOUNDER_QUOTA) * 100);
-  const fomoLine =
-    founderRemaining > 0
-      ? `נשארו עוד ${founderRemaining} מקומות לנבחרת המייסדים הראשונה.`
-      : "נבחרת המייסדים הראשונה הושלמה. עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף למאגר לאחר בדיקה ידנית.";
+  const cohortClosed = founderRemaining === 0;
+  const milestoneHeadline = cohortClosed
+    ? "נבחרת המייסדים הראשונה הושלמה"
+    : "נבחרת המייסדים נבנית עכשיו";
+  const milestoneBody = cohortClosed
+    ? `${safeFounderCount} עסקים ונותני שירותים הצטרפו למחזור הראשון של BY+. המאגר המקומי ממשיך לקבל עסקים ונותני שירותים מתאימים לאחר בדיקה ידנית.`
+    : "המאגר המקומי ממשיך לקבל עסקים ונותני שירותים מתאימים לאחר בדיקה ידנית.";
 
   return (
     <section
@@ -1348,30 +1353,30 @@ function FounderMilestoneV2({
           >
             <TextHighlight>{totalCount}</TextHighlight> עסקים כבר במאגר המקומי
           </h2>
-          <p className="text-sm leading-7 text-[#C8CEDA] sm:text-base">
-            כל עסק או נותן שירות נבדק ידנית לפני פרסום, כדי שתושבים ימצאו תשובה מהר.
+          <p className="text-sm font-semibold leading-7 text-[#F5C451] sm:text-base">
+            {milestoneHeadline}
           </p>
-          <p className="text-sm leading-7 text-[#9DA3C8]">{fomoLine}</p>
+          <p className="text-sm leading-7 text-[#C8CEDA] sm:text-base">
+            {milestoneBody}
+          </p>
+          {cohortClosed ? (
+            <p className="text-xs leading-6 text-[#9DA3C8]">
+              בהמשך, ככל שהאתר יגדל, נבחן סבבים, קמפיינים או פעילויות ממוקדות לעסקים ונותני שירותים נוספים.
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-3 sm:min-w-[200px]">
           <div className="rounded-2xl border border-[rgba(245,196,81,0.45)] bg-[rgba(245,196,81,0.10)] p-4 text-center shadow-[0_14px_40px_rgba(245,196,81,0.08)]">
-            <p className="text-3xl font-black leading-none text-[#F5C451]">
-              {safeFounderCount}
-              <span className="text-xl text-[#D8C187]">/{FOUNDER_QUOTA}</span>
-            </p>
-            <p className="mt-1 text-[11px] font-semibold tracking-[0.14em] text-[#D8C187]">
-              נבחרת המייסדים הראשונה
-            </p>
-            <div
-              aria-hidden="true"
-              className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[rgba(251,191,36,0.18)]"
-            >
-              <div
-                className="h-full rounded-full bg-gradient-to-l from-[#FBBF24] to-[#F97316] transition-[width] duration-700"
-                style={{ width: `${percent}%` }}
-              />
+            <div className="flex items-center justify-center gap-2">
+              <PublicIcon name="award" className="h-5 w-5 text-[#F5C451]" />
+              <p className="text-3xl font-black leading-none text-[#F5C451]">
+                {safeFounderCount}
+              </p>
             </div>
+            <p className="mt-2 text-[11px] font-semibold tracking-[0.14em] text-[#D8C187]">
+              {cohortClosed ? "מחזור ראשון · הושלם" : "נבחרת המייסדים הראשונה"}
+            </p>
           </div>
 
           <Link
