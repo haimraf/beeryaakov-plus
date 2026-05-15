@@ -86,7 +86,7 @@ export default function SiteFooter() {
 
               <p className="max-w-sm text-xs leading-6 text-[#94a3b8]">
                 BY+ הוא מיזם פרטי ועצמאי, לא אתר רשמי של עיריית באר יעקב. המאגר נבנה
-                בהדרגה, ועסקים יוצגו רק לאחר בדיקה ואישור.
+                בהדרגה, ועסקים ונותני שירותים יוצגו רק לאחר בדיקה ואישור.
               </p>
 
               <p className="max-w-sm rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-xs leading-6 text-[#A7F3D0]">
@@ -192,8 +192,8 @@ export default function SiteFooter() {
           <div className="flex flex-col gap-2 border-t border-[rgba(99,108,200,0.12)] pt-5 text-xs text-[#64748b] sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <p className="text-[#94a3b8]">
-                מיזם עצמאי לבאר יעקב. עסקים מקומיים, בדיקה ידנית, תשובה ב־10
-                שניות.
+                מיזם עצמאי לבאר יעקב. עסקים, בעלי מקצוע ונותני שירותים מקומיים,
+                בדיקה ידנית, תשובה ב־10 שניות.
               </p>
               <p>© {year} BY+ — באר יעקב פלוס</p>
             </div>

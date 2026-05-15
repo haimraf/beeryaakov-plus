@@ -13,7 +13,7 @@ import { SITE_URL } from "@/lib/share-links";
 export const metadata: Metadata = {
     title: "הצטרפות ל־BY+ | באר יעקב פלוס",
     description:
-        "המליצו על עסק או הגישו עסק לבדיקה ידנית במדריך המקומי של באר יעקב.",
+        "המליצו או הגישו עסק, בעל מקצוע או נותן שירות לבדיקה ידנית במדריך המקומי של באר יעקב.",
     alternates: {
         canonical: `${SITE_URL}/join`,
     },
@@ -47,8 +47,8 @@ export default async function JoinPage() {
                         הצטרפות ל־BY+
                     </h1>
                     <p className="mt-4 max-w-2xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
-                        המליצו על עסק או הגישו עסק לבדיקה. ההופעה הבסיסית בחינם,
-                        וכל פרט נבדק ידנית לפני פרסום.
+                        אפשר להגיש עסק, בעל מקצוע או נותן שירות שמתאים לתושבי באר יעקב והסביבה.
+                        כל פרסום עובר בדיקה ידנית לפני שהוא עולה לאתר.
                     </p>
                     <div className="mt-5 flex max-w-2xl items-start gap-3 rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[rgba(45,212,191,0.08)] px-4 py-3 shadow-[0_12px_32px_rgba(4,8,24,0.24)]">
                         <PublicIcon name="gift" className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" />
@@ -57,7 +57,7 @@ export default async function JoinPage() {
                             <TextHighlight tone="gold">הופעה בסיסית ללא עלות</TextHighlight>
                         </p>
                         <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
-                            בלי דמי הצטרפות. בלי מנוי. כל עסק נבדק ידנית לפני פרסום.
+                            בלי דמי הצטרפות. בלי מנוי. כל פרסום עובר בדיקה ידנית לפני שהוא עולה לאתר.
                         </p>
                         </div>
                     </div>
@@ -65,10 +65,10 @@ export default async function JoinPage() {
                         <PublicIcon name="send" className="mt-1 h-5 w-5 shrink-0 text-[#9AA9FF]" />
                         <div>
                         <p className="text-sm font-black text-[#EEF0FF] sm:text-base">
-                            כולל ערכת פרסום לעסק
+                            כולל ערכת פרסום לעסק או לנותן השירות
                         </p>
                         <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
-                            אחרי שהכרטיס עולה לאתר, בעל העסק מקבל טקסטים ונכסי שיתוף מוכנים כדי לפרסם את הכרטיס ללקוחות ולקבוצות.
+                            אחרי שהכרטיס עולה לאתר, מקבלים טקסטים ונכסי שיתוף מוכנים כדי לפרסם את הכרטיס ללקוחות ולקבוצות.
                         </p>
                         </div>
                     </div>
@@ -86,7 +86,7 @@ export default async function JoinPage() {
                             בעלי מקצוע, סטודיו, קליניקות ושירות עד הבית
                         </li>
                         <li className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5">
-                            מתאים לעסקים בבאר יעקב והסביבה
+                            מתאים לעסקים ולנותני שירות בבאר יעקב והסביבה
                         </li>
                     </ul>
                 </section>

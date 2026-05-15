@@ -316,10 +316,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             id="join-form-title"
                             className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
                         >
-                            שליחת עסק לבדיקה
+                            שליחת עסק, בעל מקצוע או נותן שירות לבדיקה
                         </h2>
                         <p className="text-sm leading-7 text-[#9DA3C8]">
-                            מלאו את הפרטים, ונבדוק ידנית אם העסק מתאים למאגר.
+                            מלאו את הפרטים, ונבדוק ידנית אם זה מתאים למאגר.
                         </p>
                         <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
                             הכרטיס הבסיסי ב־BY+ הוא ללא עלות, בכפוף לבדיקה ואישור.
@@ -345,7 +345,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             }
                         >
                             <option value="resident">תושב/ת</option>
-                            <option value="business">בעל/ת עסק</option>
+                            <option value="business">בעל/ת עסק / נותן שירות</option>
                         </select>
                     </div>
 
@@ -377,7 +377,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 className="block text-sm font-semibold text-[#EEF0FF]"
                                 htmlFor="join-business-name"
                             >
-                                שם העסק
+                                שם העסק / נותן השירות
                             </label>
                             <input
                                 id="join-business-name"
@@ -389,7 +389,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         suggested_business_name: event.target.value,
                                     })
                                 }
-                                placeholder="שם העסק כפי שתרצו שיופיע בהמשך"
+                                placeholder="שם העסק או נותן השירות כפי שתרצו שיופיע בהמשך"
                                 className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                             />
                         </div>
@@ -602,7 +602,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             htmlFor="join-request"
                         >
                             {isBusinessSubmission
-                                ? "מה העסק עושה, בקצרה?"
+                                ? "מה העסק או השירות מציע, בקצרה?"
                                 : "למה אתם ממליצים על העסק?"}
                         </label>
                         {isBusinessSubmission ? (
@@ -623,7 +623,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             }
                             placeholder={
                                 isBusinessSubmission
-                                    ? "ספרו בקצרה מה העסק מציע, למי השירות מתאים, ואיפה הוא ניתן."
+                                    ? "ספרו בקצרה מה העסק או השירות מציע, למי הוא מתאים, ואיפה הוא ניתן."
                                     : "לדוגמה: שירות מצוין ומהיר, מחיר הוגן, מגיעים עד הבית, מומלץ לילדים..."
                             }
                             className="min-h-32 w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
@@ -656,24 +656,24 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         id="join-service-area-title"
                                         className="text-sm font-semibold text-[#EEF0FF]"
                                     >
-                                        האם העסק נמצא בבאר יעקב?
+                                        האם העסק או נותן השירות נמצא בבאר יעקב?
                                     </h4>
                                     <p className="text-xs leading-6 text-[#9DA3C8]">
-                                        אם העסק מחוץ לעיר אבל נותן שירות לתושבים, סמנו את האפשרות המתאימה.
+                                        אם העסק או נותן השירות נמצא מחוץ לעיר אבל נותן שירות לתושבים, סמנו את האפשרות המתאימה.
                                     </p>
                                 </div>
 
                                 <fieldset className="space-y-2">
-                                    <legend className="sr-only">האם העסק נמצא בבאר יעקב?</legend>
+                                    <legend className="sr-only">האם העסק או נותן השירות נמצא בבאר יעקב?</legend>
                                     {[
                                         {
                                             value: "local",
-                                            label: "העסק נמצא בבאר יעקב",
+                                            label: "נמצא בבאר יעקב",
                                         },
                                         {
                                             value: "serves_beer_yaakov",
                                             label:
-                                                "העסק לא נמצא בבאר יעקב, אבל נותן שירות לתושבי באר יעקב",
+                                                "לא נמצא בבאר יעקב, אבל נותן שירות לתושבי באר יעקב",
                                         },
                                         {
                                             value: "unknown",
@@ -982,8 +982,8 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     </label>
 
                     <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-xs leading-6 text-[#9DA3C8]">
-                        ההופעה הבסיסית ב־BY+ היא בחינם. הפרטים נבדקים ידנית לפני פרסום,
-                        ולא יוצגו באתר בלי בדיקה ואישור.
+                        ההופעה הבסיסית ב־BY+ היא בחינם. כל פרסום עובר בדיקה ידנית
+                        ולא יעלה לאתר לפני אישור.
                     </p>
 
                     <div className="flex justify-center pt-1 sm:justify-end">
@@ -995,7 +995,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             {loading
                                 ? "שולחים..."
                                 : isBusinessSubmission
-                                    ? "שלחו עסק לבדיקה"
+                                    ? "שלחו לבדיקה"
                                     : "שלחו המלצה לבדיקה"}
                         </button>
                     </div>
