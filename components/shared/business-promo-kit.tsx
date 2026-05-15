@@ -195,6 +195,7 @@ export default function BusinessPromoKit({
   }
 
   const customerWhatsappUrl = buildWhatsappShareUrl(customerMessage);
+  const statusWhatsappUrl = buildWhatsappShareUrl(statusMessage);
 
   const liveMessage =
     feedback === null
@@ -266,7 +267,7 @@ export default function BusinessPromoKit({
 
         <PromoCard
           title="סטטוס וואטסאפ"
-          description="טקסט קצר במיוחד שמתאים לסטטוס וואטסאפ עסקי או אישי."
+          description="טקסט קצר לסטטוס וואטסאפ. מעתיקים, פותחים וואטסאפ ומדביקים בסטטוס או שולחים ללקוחות."
           text={statusMessage}
         >
           <PromoActionButton
@@ -283,10 +284,10 @@ export default function BusinessPromoKit({
           <PromoLinkButton
             variant="whatsapp"
             icon="whatsapp"
-            href="https://wa.me/"
+            href={statusWhatsappUrl}
             onClick={() => track("share_business_click", "whatsapp_status")}
           >
-            פתיחה ב־WhatsApp
+            שיתוף ב־WhatsApp
           </PromoLinkButton>
         </PromoCard>
       </div>
