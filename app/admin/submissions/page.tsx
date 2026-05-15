@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import BusinessEditForm from "@/components/admin/business-edit-form";
+import CorrectSlugForm from "@/components/admin/correct-slug-form";
 import CorrectionManagementForm from "@/components/admin/correction-management-form";
 import CopyVerificationMessageButton from "@/components/admin/copy-verification-message-button";
 import {
@@ -4258,6 +4259,31 @@ function BusinessDraftSection({
           </summary>
           <div className="border-t border-[rgba(99,108,200,0.18)] p-3">
             <BusinessEditForm business={business} token={token} />
+          </div>
+        </details>
+      ) : null}
+
+      {/*
+        PR #95: deliberate slug-correction workflow for already-published
+        businesses. The inline edit form locks `slug` after publish on
+        purpose — this collapsed section accepts that risk explicitly and
+        records a redirect from the old slug to the new one so existing
+        shared links keep working.
+      */}
+      {isPublished ? (
+        <details className="group rounded-xl border border-[rgba(252,165,165,0.28)] bg-[#111220]">
+          <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-xs font-semibold text-[#FCA5A5] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+            <span className="mr-1 inline-block transition-transform group-open:rotate-90">
+              ▸
+            </span>
+            תיקון כתובת ציבורית (URL)
+          </summary>
+          <div className="border-t border-[rgba(252,165,165,0.28)] p-3">
+            <CorrectSlugForm
+              businessId={business.id}
+              currentSlug={business.slug}
+              token={token}
+            />
           </div>
         </details>
       ) : null}
