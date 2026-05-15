@@ -190,7 +190,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
           <dl className="by-business-card__meta space-y-1.5 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[rgba(99,108,200,0.04)] p-3 text-sm text-[#9DA3C8]">
             {location.length > 0 ? (
               <div className="flex min-w-0 items-start gap-2">
-                <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#7C8499]" />
+                <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#8AB4F8]" />
                 <dt className="sr-only">כתובת / אזור</dt>
                 <dd className="min-w-0 break-words">
                   <span className="text-[#DDE3FF]">{getSafeLocationLabel(location, serviceAreaBadge)}</span>
@@ -204,7 +204,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
               </div>
             ) : hasMeaningfulNeighborhood || serviceAreaBadge ? (
               <div className="flex min-w-0 items-start gap-2">
-                <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#7C8499]" />
+                <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#8AB4F8]" />
                 <dt className="sr-only">אזור</dt>
                 <dd className="min-w-0 break-words text-[#DDE3FF]">
                   {hasMeaningfulNeighborhood ? neighborhood : null}
@@ -221,7 +221,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
             ) : null}
             {hoursDisplay.length > 0 ? (
               <div className="flex min-w-0 items-start gap-2">
-                <PublicIcon name="clock" className="mt-0.5 h-4 w-4 shrink-0 text-[#7C8499]" />
+                <PublicIcon name="clock" className="mt-0.5 h-4 w-4 shrink-0 text-[#E6B547]" />
                 <dt className="sr-only">שעות</dt>
                 <dd className="min-w-0 whitespace-pre-line break-words leading-5">
                   {hoursDisplay}
@@ -232,7 +232,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
         ) : null}
         {serviceModeText ? (
           <p className="inline-flex items-start gap-1.5 text-xs leading-5 text-[#7C8499]">
-            <PublicIcon name="users" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <PublicIcon name="users" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A78BFA]" />
             שירות לתושבים: {serviceModeText}
           </p>
         ) : null}
@@ -303,7 +303,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 source={source}
                 className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <PublicIcon name="phone" className="h-3.5 w-3.5" />
+                <PublicIcon name="phone" className="h-3.5 w-3.5 text-[#7CC59A]" />
                 <span>חיוג</span>
               </TrackedLink>
             ) : null}
@@ -320,7 +320,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <PublicIcon name="navigation" className="h-3.5 w-3.5" />
+                <PublicIcon name="navigation" className="h-3.5 w-3.5 text-[#7BC7D9]" />
                 <span>{navigationLabel ?? "ניווט"}</span>
               </TrackedLink>
             ) : null}
@@ -335,7 +335,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <PublicIcon name="map-pin" className="h-3.5 w-3.5" />
+                <PublicIcon name="map-pin" className="h-3.5 w-3.5 text-[#7BC7D9]" />
                 <span>{navigationLabel ?? "ניווט"}</span>
               </TrackedLink>
             ) : null}
@@ -350,7 +350,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <PublicIcon name={externalLinkMeta.icon} className="h-3.5 w-3.5" />
+                <PublicIcon name={externalLinkMeta.icon} className="h-3.5 w-3.5 text-[#9AA9FF]" />
                 <span>{externalLinkMeta.label}</span>
               </TrackedLink>
             ) : null}
@@ -365,7 +365,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
               >
-                <PublicIcon name="external-link" className="h-3.5 w-3.5" />
+                <PublicIcon name="external-link" className="h-3.5 w-3.5 text-[#C4B5FD]" />
                 <span>
                   {socialLinkMeta.kind === "social"
                     ? socialLinkMeta.label
