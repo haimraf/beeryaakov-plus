@@ -168,8 +168,14 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
     [sortedPublishedBusinesses]
   );
   const hasPublishedBusinesses = publishedBusinesses.length > 0;
+  // Immediate filter state — drives lightweight UI (Enter/submit scroll).
   const hasActiveFilters =
     query.trim().length > 0 || selectedCategory !== "" || openNowOnly;
+  // Deferred filter state — drives mounting of the heavy filtered/zero-search
+  // sections so the first keystroke doesn't render all business cards while
+  // deferredQuery is still empty.
+  const hasResultReadyFilters =
+    deferredQuery.trim().length > 0 || selectedCategory !== "" || openNowOnly;
   const filteredBusinesses = useMemo(() => {
     const base = filterSearchableBusinesses(
       searchableBusinesses,
@@ -507,7 +513,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           />
         ) : null}
 
-        {!hasActiveFilters && newThisWeekBusinesses.length > 0 ? (
+        {!hasResultReadyFilters && newThisWeekBusinesses.length > 0 ? (
           <section
             className="space-y-3"
             aria-labelledby="new-this-week-title"
@@ -569,7 +575,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           </a>
         </section>
 
-        {hasActiveFilters ? (
+        {hasResultReadyFilters ? (
           filteredBusinesses.length > 0 ? (
             <section
               ref={assignResultsRef}
@@ -604,7 +610,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
           )
         ) : null}
 
-        {!hasActiveFilters && hasPublishedBusinesses ? (
+        {!hasResultReadyFilters && hasPublishedBusinesses ? (
           <section
             className="space-y-4"
             aria-labelledby="recent-businesses-title"
