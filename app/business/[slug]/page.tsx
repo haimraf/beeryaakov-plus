@@ -620,7 +620,10 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
             <aside className="space-y-4">
               <section className="rounded-3xl border border-[rgba(45,212,191,0.28)] bg-[linear-gradient(155deg,rgba(45,212,191,0.13),rgba(255,255,255,0.04)_48%,rgba(79,111,232,0.1))] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2DD4BF] text-[#071018]">
+                <div
+                  aria-hidden="true"
+                  className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[rgba(126,139,230,0.22)] bg-[#10172A]/80 text-[#A5F0E1] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+                >
                   <IconMark name="share" />
                 </div>
                 <h2 className="mt-4 text-2xl font-black leading-tight text-white">

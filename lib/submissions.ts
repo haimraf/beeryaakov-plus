@@ -272,6 +272,47 @@ export function hasValidContact(value: string | null | undefined): boolean {
 }
 
 /**
+ * Soft check: looks like the user typed digits (e.g. a phone number) into a
+ * free-text address field. Used for a non-blocking client warning only —
+ * never affects the submission payload.
+ */
+export function looksLikeDigitOnlyAddress(value: string): boolean {
+  const trimmed = value.trim();
+  if (trimmed.length < 4) {
+    return false;
+  }
+  const compact = trimmed.replace(/\s+/g, "");
+  const digitCount = compact.replace(/\D/g, "").length;
+  if (digitCount < 5) {
+    return false;
+  }
+  return digitCount / compact.length >= 0.7;
+}
+
+/**
+ * Soft check: URL looks like a placeholder copied from a field hint
+ * (e.g. "example.co.il", "facebook.com/...") rather than a real link.
+ * Used for a non-blocking client warning only — never affects the payload.
+ */
+export function looksLikePlaceholderUrl(value: string): boolean {
+  const trimmed = value.trim().toLowerCase();
+  if (trimmed.length === 0) {
+    return false;
+  }
+  const stripped = trimmed.replace(/^https?:\/\//, "");
+  if (/\.\.\./.test(stripped)) {
+    return true;
+  }
+  if (/^(www\.)?example\.(com|co\.il|org|net)(\/.*)?$/.test(stripped)) {
+    return true;
+  }
+  if (/^(www\.)?(facebook|instagram)\.com\/?$/.test(stripped)) {
+    return true;
+  }
+  return false;
+}
+
+/**
  * Builds the success message shown after a submission is saved.
  * The wording is tailored to the flow so the success state feels human:
  * residents see a thank-you for helping curate the local index; business
