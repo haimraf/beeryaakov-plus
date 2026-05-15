@@ -41,7 +41,7 @@ export default function SpotlightBusinessCard({ business }: Props) {
 
   return (
     <article
-      className="by-fade-up relative overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.26)] bg-[#171A2D] p-5 shadow-[0_10px_28px_rgba(2,6,20,0.32)] sm:p-6"
+      className="by-fade-up relative overflow-hidden rounded-2xl border border-[rgba(251,191,36,0.22)] bg-[linear-gradient(155deg,#1A1C32,#171A2D_55%,#161728)] p-5 shadow-[0_14px_36px_rgba(2,6,20,0.38)] sm:p-6"
     >
       <LaunchEventOnView
         eventName="business_card_view"
@@ -51,13 +51,17 @@ export default function SpotlightBusinessCard({ business }: Props) {
       />
       <div
         aria-hidden="true"
-        className={`absolute inset-x-0 top-0 h-[2px] opacity-70 ${accent.gradientStripe}`}
+        className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.10),transparent_70%)]"
+      />
+      <div
+        aria-hidden="true"
+        className={`absolute inset-x-0 top-0 h-[2px] opacity-80 ${accent.gradientStripe}`}
       />
 
-      <div className="space-y-3">
+      <div className="relative space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-[#C7D2FE]">
-            <PublicIcon name="sparkles" className="h-3.5 w-3.5 text-[#FBBF24]" />
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(251,191,36,0.32)] bg-[rgba(251,191,36,0.06)] px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.12em] text-[#FBBF24]">
+            <PublicIcon name="sparkles" className="h-3.5 w-3.5" />
             בחירת BY+
           </p>
           <p className="text-[11px] text-[#7C8499]">עסק שכדאי להכיר</p>
@@ -66,41 +70,38 @@ export default function SpotlightBusinessCard({ business }: Props) {
         <div className="flex items-start gap-3">
           <div
             aria-hidden="true"
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg font-bold ${accent.avatarBg} ${accent.avatarText}`}
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl font-bold ${accent.avatarBg} ${accent.avatarText}`}
           >
             {initial}
           </div>
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="font-medium text-[#9AA9FF]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(154,169,255,0.22)] px-2 py-0.5 font-medium text-[#9AA9FF]">
+                <PublicIcon name="tags" className="h-3 w-3" />
                 {business.category}
               </span>
               {trustBadge.tone === "founder" ? (
-                <>
-                  <span aria-hidden="true" className="text-[#3F4566]">·</span>
-                  <span
-                    className="inline-flex items-center gap-1 font-semibold text-[#FBBF24]"
-                    title={trustBadge.title}
-                  >
-                    <PublicIcon name="award" className="h-3 w-3" />
-                    {trustBadge.label}
-                  </span>
-                </>
+                <span
+                  className="inline-flex items-center gap-1 rounded-full border border-[rgba(251,191,36,0.32)] px-2 py-0.5 font-semibold text-[#FBBF24]"
+                  title={trustBadge.title}
+                >
+                  <PublicIcon name="award" className="h-3 w-3" />
+                  {trustBadge.label}
+                </span>
               ) : null}
               {availabilityBadge ? (
-                <>
-                  <span aria-hidden="true" className="text-[#3F4566]">·</span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 font-semibold ${getAvailabilityTextClass(
-                      availabilityBadge.tone
-                    )}`}
-                  >
-                    {availabilityBadge.tone === "open" ? (
-                      <span aria-hidden="true" className="by-livedot" />
-                    ) : null}
-                    {availabilityBadge.label}
-                  </span>
-                </>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-semibold ${getAvailabilityChipClass(
+                    availabilityBadge.tone
+                  )}`}
+                >
+                  {availabilityBadge.tone === "open" ? (
+                    <span aria-hidden="true" className="by-livedot" />
+                  ) : (
+                    <PublicIcon name="clock" className="h-3 w-3" />
+                  )}
+                  {availabilityBadge.label}
+                </span>
               ) : null}
             </div>
             <BusinessCardClickTracker
@@ -109,7 +110,7 @@ export default function SpotlightBusinessCard({ business }: Props) {
               businessName={business.name}
               category={business.category}
               source="homepage"
-              className="block break-words text-xl font-semibold text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:text-2xl"
+              className="block break-words text-xl font-semibold leading-tight text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:text-2xl"
             >
               {business.name}
             </BusinessCardClickTracker>
@@ -122,7 +123,8 @@ export default function SpotlightBusinessCard({ business }: Props) {
           </p>
         ) : null}
 
-        <p className="text-xs text-[#7C8499]">
+        <p className="inline-flex items-center gap-1.5 text-xs text-[#8FEFE4]">
+          <PublicIcon name="shield-check" className="h-3.5 w-3.5" />
           נבדק ידנית · כרטיס מוכן לשיתוף
         </p>
 
@@ -138,7 +140,7 @@ export default function SpotlightBusinessCard({ business }: Props) {
               source="homepage"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2DD4BF] px-3.5 py-2 text-sm font-semibold text-[#0B1428] transition hover:bg-[#5EEAD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1EA75A] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(30,167,90,0.22)] transition hover:bg-[#22B863] focus:outline-none focus:ring-2 focus:ring-[#22B863] focus:ring-offset-2 focus:ring-offset-[#161728]"
             >
               <WhatsAppIcon className="h-4 w-4" />
               <span>WhatsApp</span>
@@ -176,19 +178,19 @@ function sanitizeDescription(value: string): string {
     .replace(/\n+/g, " ");
 }
 
-function getAvailabilityTextClass(
+function getAvailabilityChipClass(
   tone: "open" | "closed" | "neutral" | "warning"
 ): string {
   if (tone === "open") {
-    return "text-[#2DD4BF]";
+    return "border-[rgba(45,212,191,0.32)] text-[#2DD4BF]";
   }
   if (tone === "closed") {
-    return "text-[#FBBF24]";
+    return "border-[rgba(251,191,36,0.32)] text-[#FBBF24]";
   }
   if (tone === "warning") {
-    return "text-[#FCA5A5]";
+    return "border-[rgba(239,68,68,0.32)] text-[#FCA5A5]";
   }
-  return "text-[#9DA3C8]";
+  return "border-[rgba(99,108,200,0.28)] text-[#9DA3C8]";
 }
 
 function WhatsAppIcon({ className }: { className?: string }) {

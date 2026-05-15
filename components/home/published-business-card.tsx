@@ -127,37 +127,34 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
             {initial}
           </div>
 
-          <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="min-w-0 flex-1 space-y-2">
             <div className="by-business-card__tags flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="font-medium text-[#9AA9FF]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(154,169,255,0.22)] px-2 py-0.5 font-medium text-[#9AA9FF]">
+                <PublicIcon name="tags" className="h-3 w-3" />
                 {business.category}
               </span>
               {trustBadge.tone === "founder" ? (
-                <>
-                  <span aria-hidden="true" className="text-[#3F4566]">·</span>
-                  <span
-                    className="inline-flex items-center gap-1 font-semibold text-[#FBBF24]"
-                    title={trustBadge.title}
-                  >
-                    <PublicIcon name="award" className="h-3 w-3" />
-                    {trustBadge.label}
-                  </span>
-                </>
+                <span
+                  className="inline-flex items-center gap-1 rounded-full border border-[rgba(251,191,36,0.32)] px-2 py-0.5 font-semibold text-[#FBBF24]"
+                  title={trustBadge.title}
+                >
+                  <PublicIcon name="award" className="h-3 w-3" />
+                  {trustBadge.label}
+                </span>
               ) : null}
               {availabilityBadge ? (
-                <>
-                  <span aria-hidden="true" className="text-[#3F4566]">·</span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 font-semibold ${getAvailabilityTextClass(
-                      availabilityBadge.tone
-                    )}`}
-                  >
-                    {availabilityBadge.tone === "open" ? (
-                      <span aria-hidden="true" className="by-livedot" />
-                    ) : null}
-                    {availabilityBadge.label}
-                  </span>
-                </>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-semibold ${getAvailabilityChipClass(
+                    availabilityBadge.tone
+                  )}`}
+                >
+                  {availabilityBadge.tone === "open" ? (
+                    <span aria-hidden="true" className="by-livedot" />
+                  ) : (
+                    <PublicIcon name="clock" className="h-3 w-3" />
+                  )}
+                  {availabilityBadge.label}
+                </span>
               ) : null}
             </div>
             <BusinessCardClickTracker
@@ -166,7 +163,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
               businessName={business.name}
               category={business.category}
               source={source}
-              className={`by-business-card__title block break-words font-semibold text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] ${featured ? "text-xl sm:text-2xl" : "text-lg"}`}
+              className={`by-business-card__title block break-words font-semibold leading-tight text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] ${featured ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"}`}
             >
               {business.name}
             </BusinessCardClickTracker>
@@ -190,18 +187,18 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
         ) : null}
 
         {location.length > 0 || hoursDisplay.length > 0 || hasMeaningfulNeighborhood || serviceAreaBadge ? (
-          <dl className="by-business-card__meta space-y-1.5 text-sm text-[#9DA3C8]">
+          <dl className="by-business-card__meta space-y-1.5 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[rgba(99,108,200,0.04)] p-3 text-sm text-[#9DA3C8]">
             {location.length > 0 ? (
               <div className="flex min-w-0 items-start gap-2">
                 <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#7C8499]" />
                 <dt className="sr-only">כתובת / אזור</dt>
                 <dd className="min-w-0 break-words">
-                  {getSafeLocationLabel(location, serviceAreaBadge)}
+                  <span className="text-[#DDE3FF]">{getSafeLocationLabel(location, serviceAreaBadge)}</span>
                   {hasMeaningfulNeighborhood ? (
-                    <span className="text-[#7C8499]">{" · "}{neighborhood}</span>
+                    <span className="text-[#7C8499]">{" — "}{neighborhood}</span>
                   ) : null}
                   {serviceAreaBadge ? (
-                    <span className="text-[#7C8499]">{" · "}{serviceAreaBadge}</span>
+                    <span className="text-[#7C8499]">{" — "}{serviceAreaBadge}</span>
                   ) : null}
                 </dd>
               </div>
@@ -209,9 +206,11 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
               <div className="flex min-w-0 items-start gap-2">
                 <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#7C8499]" />
                 <dt className="sr-only">אזור</dt>
-                <dd className="min-w-0 break-words">
+                <dd className="min-w-0 break-words text-[#DDE3FF]">
                   {hasMeaningfulNeighborhood ? neighborhood : null}
-                  {hasMeaningfulNeighborhood && serviceAreaBadge ? " · " : null}
+                  {hasMeaningfulNeighborhood && serviceAreaBadge ? (
+                    <span className="text-[#7C8499]">{" — "}</span>
+                  ) : null}
                   {serviceAreaBadge ? (
                     <span className={hasMeaningfulNeighborhood ? "text-[#7C8499]" : ""}>
                       {serviceAreaBadge}
@@ -269,7 +268,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
               source={source}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2DD4BF] px-3 py-2 text-sm font-semibold text-[#0B1428] transition hover:bg-[#5EEAD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:flex-none"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1EA75A] px-3 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(30,167,90,0.18)] transition hover:bg-[#22B863] focus:outline-none focus:ring-2 focus:ring-[#22B863] focus:ring-offset-2 focus:ring-offset-[#161728] sm:flex-none"
             >
               <PublicIcon name="whatsapp" className="h-4 w-4" />
               <span>WhatsApp</span>
@@ -383,13 +382,19 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
 
       <div className="border-t border-[rgba(99,108,200,0.16)] pt-3 text-[11px] text-[#5B6080]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span>{lastUpdatedLabel}</span>
           {trustBadge.tone === "curated" ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span title={trustBadge.title}>נבדק ידנית</span>
-            </>
+            <span
+              className="inline-flex items-center gap-1 text-[#8FEFE4]"
+              title={trustBadge.title}
+            >
+              <PublicIcon name="shield-check" className="h-3.5 w-3.5" />
+              נבדק ידנית
+            </span>
           ) : null}
+          <span className="inline-flex items-center gap-1">
+            <PublicIcon name="clock" className="h-3 w-3" />
+            {lastUpdatedLabel}
+          </span>
           <WhatsAppShareButton
             businessName={business.name}
             slug={business.slug}
@@ -490,17 +495,17 @@ function getNonDuplicateHoursDisplay(
   return "";
 }
 
-function getAvailabilityTextClass(tone: "open" | "closed" | "neutral" | "warning"): string {
+function getAvailabilityChipClass(tone: "open" | "closed" | "neutral" | "warning"): string {
   if (tone === "open") {
-    return "text-[#2DD4BF]";
+    return "border-[rgba(45,212,191,0.32)] text-[#2DD4BF]";
   }
   if (tone === "closed") {
-    return "text-[#FBBF24]";
+    return "border-[rgba(251,191,36,0.32)] text-[#FBBF24]";
   }
   if (tone === "warning") {
-    return "text-[#FCA5A5]";
+    return "border-[rgba(239,68,68,0.32)] text-[#FCA5A5]";
   }
-  return "text-[#9DA3C8]";
+  return "border-[rgba(99,108,200,0.28)] text-[#9DA3C8]";
 }
 
 
