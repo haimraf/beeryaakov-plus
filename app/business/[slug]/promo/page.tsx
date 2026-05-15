@@ -106,7 +106,7 @@ export default async function BusinessPromoPage({
               ערכת פרסום ל־{business.name}
             </h1>
             <p className="max-w-2xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
-              הכרטיס שלכם ב־BY+ הוא לא רק לינק — הוא כלי שיווקי מוכן לשיתוף עם
+              הכרטיס שלכם ב־BY+ הוא לא רק לינק, הוא כלי שיווקי מוכן לשיתוף עם
               לקוחות, סטטוסים וקבוצות מקומיות, עם טקסטים ותמונות שאפשר לפתוח ולשמור.
             </p>
             <p className="rounded-2xl border border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.08)] px-4 py-3 text-sm leading-7 text-[#A5F0E1]">

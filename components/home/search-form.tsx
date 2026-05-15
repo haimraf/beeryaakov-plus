@@ -59,7 +59,7 @@ export default function SearchForm({
           </span>
         </div>
         <p className="text-sm leading-6 text-[#9DA3C8]">
-          חפשו עסק, שירות או בעל מקצוע — ואם הוא עדיין לא מופיע, המליצו עליו
+          חפשו עסק, שירות או בעל מקצוע. אם הוא עדיין לא מופיע, המליצו עליו
           כמועמד לנבחרת.
         </p>
       </div>

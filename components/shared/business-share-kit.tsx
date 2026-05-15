@@ -57,7 +57,7 @@ export default function BusinessShareKit({
   const businessUrl = buildBusinessUrl(slug);
   const whatsappShareUrl = buildBusinessShareUrl(businessName, slug);
   const shareTitle = `${businessName} | BY+ באר יעקב פלוס`;
-  const shareText = `כרטיס BY+ של ${businessName} — פרטי קשר, ניווט ושיתוף במקום אחד.`;
+  const shareText = `כרטיס BY+ של ${businessName}: פרטי קשר, ניווט ושיתוף במקום אחד.`;
   const groupText = `מחפשים את ${businessName} בבאר יעקב?\nמצאתי כרטיס מסודר ב־BY+ עם פרטי קשר, ניווט ושיתוף:\n${businessUrl}`;
 
   const flash = useCallback((next: Feedback) => {
@@ -205,7 +205,7 @@ export default function BusinessShareKit({
         שתפו את הכרטיס בקבוצת וואטסאפ
       </h3>
       <p className="mt-1.5 text-sm leading-7 text-[#C8D0F2]">
-        שלחו את הכרטיס למי שמחפש את העסק הזה — קישור, טקסט מוכן לקבוצה או שיתוף מהטלפון.
+        שלחו את הכרטיס למי שמחפש את העסק הזה: קישור, טקסט מוכן לקבוצה או שיתוף מהטלפון.
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
