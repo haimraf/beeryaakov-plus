@@ -1307,6 +1307,15 @@ function shouldShowBusinessNavigationAction(business: BusinessRow): boolean {
     return true;
   }
 
+  // External providers without an exact address have their location tile
+  // overridden to "אזור שירות: באר יעקב" (we don't disclose their out-of-town
+  // neighborhood). Offering a "ניווט לאזור" button that would actually
+  // navigate to that undisclosed neighborhood would contradict the tile, so
+  // suppress navigation in this case.
+  if (shouldShowServiceAreaBadge(business)) {
+    return false;
+  }
+
   const mode = normalizeServiceMode(business.service_mode);
 
   if (mode === "online" || mode === "home_visit" || mode === "delivery") {
@@ -1335,10 +1344,13 @@ function getBusinessLocationDetailLabel(business: BusinessRow): string {
 
   // For local service providers who serve at the customer's location, any
   // stored neighborhood is their *base of operation*, not their service-
-  // coverage area. Labelling it "אזור שירות" misleads visitors into thinking
-  // the provider only serves that one neighborhood — use a clarifying label.
+  // coverage area. "אזור שירות" misleads visitors into thinking the provider
+  // only covers that one neighborhood; "אזור / בסיס פעילות" reads as technical
+  // jargon. "אזור פעילות" reads naturally and stays neutral about coverage —
+  // the dedicated "אזור שירות" details block (when present) carries the
+  // explicit service-coverage note.
   return isCustomerLocationServiceMode(business)
-    ? "אזור / בסיס פעילות"
+    ? "אזור פעילות"
     : "כתובת / אזור";
 }
 
