@@ -230,6 +230,44 @@ export function getBusinessTrustBadge(
   };
 }
 
+/**
+ * Public trust subline shown under the trust card on a business page.
+ *
+ * Founder rows keep the founder-specific subline. Non-founder ("curated")
+ * rows pick wording based on the original submitter when known:
+ *   - "business" — the owner / business contact submitted, so we say the
+ *     details were provided for review before publishing.
+ *   - "resident" — submitted by a resident or via manual curation, so we
+ *     stay explicit that this isn't necessarily an owner submission.
+ * The public business query does not expose submitter_type today (RLS on
+ * business_submissions blocks anon SELECT), so callers usually pass
+ * undefined. In that case we fall back to a neutral line that is honest in
+ * both directions — it does not falsely imply owner approval, and it does
+ * not awkwardly disclaim "not necessarily from the owner" on rows that
+ * actually came from an owner/business contact.
+ */
+export function getPublicBusinessTrustSubline(
+  business: Pick<BusinessRow, "is_founder_business" | "founder_position">,
+  submitterType?: "business" | "resident" | null
+): string {
+  if (business.is_founder_business) {
+    const founderLabel = business.founder_position
+      ? `מייסד #${business.founder_position} · נבחרת BY+`
+      : "מייסד · נבחרת BY+";
+    return `${founderLabel} · נבדק ידנית`;
+  }
+
+  if (submitterType === "business") {
+    return "נבדק ידנית ב־BY+ · הפרטים נמסרו לבדיקה לפני פרסום";
+  }
+
+  if (submitterType === "resident") {
+    return "נבדק ידנית ב־BY+ · לא בהכרח הגשה מטעם בעל העסק";
+  }
+
+  return "נבדק ידנית ב־BY+ · הפרטים נבדקו לפני פרסום";
+}
+
 function nonEmpty(value: string | null | undefined): boolean {
   return typeof value === "string" && value.trim().length > 0;
 }

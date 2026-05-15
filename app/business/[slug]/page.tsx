@@ -19,6 +19,7 @@ import {
   getBusinessInitial,
   getBusinessShortName,
   getBusinessTrustBadge,
+  getPublicBusinessTrustSubline,
   type BusinessRow,
 } from "@/lib/businesses";
 import {
@@ -427,9 +428,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     : "כל הפרטים במקום אחד, נבדק ידנית כדי להציג מידע ברור ונגיש עבור תושבי באר יעקב והסביבה."}
                 </p>
                 <p className="mt-4 text-xs font-semibold text-[#9EA8D3]">
-                  {trustBadge.tone === "founder"
-                    ? `${trustBadge.label} · נבדק ידנית`
-                    : "נבדק ידנית ב־BY+ · לא בהכרח הגשה מטעם בעל העסק"}
+                  {getPublicBusinessTrustSubline(business)}
                 </p>
               </div>
             </div>
