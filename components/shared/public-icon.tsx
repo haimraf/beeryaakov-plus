@@ -10,6 +10,7 @@ export type PublicIconName =
   | "globe"
   | "heart-handshake"
   | "help-circle"
+  | "home"
   | "info"
   | "layout-grid"
   | "mail"
@@ -137,6 +138,12 @@ const iconPaths: Record<Exclude<PublicIconName, "whatsapp">, ReactNode> = {
       <circle cx="12" cy="12" r="8.5" />
       <path d="M9.8 9.2a2.4 2.4 0 0 1 4.4 1.3c0 1.8-2.2 2-2.2 3.5" />
       <path d="M12 17h.01" />
+    </>
+  ),
+  home: (
+    <>
+      <path d="m4 11 8-7 8 7" />
+      <path d="M6 9.5V19a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1V9.5" />
     </>
   ),
   info: (
