@@ -36,17 +36,17 @@ type Feedback = {
 };
 
 const CUSTOMER_MESSAGE_TEMPLATE = (businessUrl: string) =>
-  `לקוחות יקרים 💙  הכרטיס שלנו עלה ל־BY+ באר יעקב פלוס.
-אפשר למצוא שם את כל הפרטים, דרכי יצירת קשר, ניווט ועדכונים:  ${businessUrl}
-נשמח שתשמרו ותשתפו למי שמחפש אותנו 🙏`;
+  `לקוחות יקרים, הכרטיס שלנו עלה ל־BY+ באר יעקב פלוס.
+אפשר למצוא שם את כל הפרטים, דרכי יצירת קשר, ניווט ועדכונים: ${businessUrl}
+נשמח שתשמרו ותשתפו למי שמחפש אותנו.`;
 
 const GROUP_POST_TEMPLATE = (businessName: string, businessUrl: string) =>
-  `מחפשים את ${businessName} בבאר יעקב?  הכרטיס שלנו מופיע עכשיו ב־BY+, עם פרטי קשר, ניווט ועדכונים במקום אחד:
+  `מחפשים את ${businessName} בבאר יעקב? הכרטיס שלנו מופיע עכשיו ב־BY+, עם פרטי קשר, ניווט ועדכונים במקום אחד:
 ${businessUrl}
 BY+ | תשובה מקומית ב־10 שניות`;
 
 const STATUS_TEMPLATE = (businessUrl: string) =>
-  `התחדשנו בכרטיס BY+ 💙  כל הפרטים שלנו במקום אחד:  ${businessUrl}`;
+  `התחדשנו בכרטיס BY+. כל הפרטים שלנו במקום אחד: ${businessUrl}`;
 
 async function writeToClipboard(value: string): Promise<boolean> {
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
