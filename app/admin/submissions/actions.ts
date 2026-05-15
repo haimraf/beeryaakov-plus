@@ -11,6 +11,7 @@ import {
   makeUniqueSlug,
   type BusinessRow,
 } from "@/lib/businesses";
+import { getCategoryByName } from "@/lib/categories";
 import { isValidBusinessSlug } from "@/lib/slugs";
 import {
   normalizeAvailabilityMode,
@@ -69,6 +70,46 @@ function createServiceRoleClient(): SupabaseClient | null {
   return createClient(url, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+}
+
+/**
+ * Refresh the ISR caches for every public surface that may render a given
+ * business. Called from admin actions that mutate visibility or content.
+ *
+ * `slug` triggers revalidation of the business detail + promo pages. Pass
+ * `oldSlug` separately when a slug correction happens so the previous URL
+ * (still served via business_slug_redirects) also re-renders.
+ *
+ * `category` is matched to a public category slug when possible. Unknown
+ * category names are skipped because we can't safely guess a valid path.
+ */
+function revalidatePublicBusinessPaths(args: {
+  slug?: string | null;
+  oldSlug?: string | null;
+  category?: string | null;
+}): void {
+  revalidatePath("/");
+  revalidatePath("/businesses");
+
+  const cleanSlug = args.slug?.trim();
+  if (cleanSlug) {
+    revalidatePath(`/business/${cleanSlug}`);
+    revalidatePath(`/business/${cleanSlug}/promo`);
+  }
+
+  const cleanOldSlug = args.oldSlug?.trim();
+  if (cleanOldSlug && cleanOldSlug !== cleanSlug) {
+    revalidatePath(`/business/${cleanOldSlug}`);
+    revalidatePath(`/business/${cleanOldSlug}/promo`);
+  }
+
+  const categoryName = args.category?.trim();
+  if (categoryName) {
+    const category = getCategoryByName(categoryName);
+    if (category) {
+      revalidatePath(`/category/${category.slug}`);
+    }
+  }
 }
 
 export type UpdateSubmissionResult =
@@ -315,7 +356,7 @@ export async function deleteSubmission(
   }
 
   revalidatePath("/admin/submissions");
-  revalidatePath("/");
+  revalidatePublicBusinessPaths({});
   redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
@@ -524,7 +565,7 @@ export async function createBusinessDraftFromSubmission(
   }
 
   revalidatePath("/admin/submissions");
-  revalidatePath("/");
+  revalidatePublicBusinessPaths({});
   redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
@@ -598,7 +639,10 @@ export async function publishBusiness(
   }
 
   revalidatePath("/admin/submissions");
-  revalidatePath("/");
+  revalidatePublicBusinessPaths({
+    slug: business.slug,
+    category: business.category,
+  });
   redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
@@ -744,9 +788,14 @@ export async function updateBusiness(
 
   const { data: currentBusiness, error: currentBusinessError } = await supabase
     .from("businesses")
-    .select("id,slug,status")
+    .select("id,slug,status,category")
     .eq("id", businessId)
-    .maybeSingle<{ id: string; slug: string; status: string }>();
+    .maybeSingle<{
+      id: string;
+      slug: string;
+      status: string;
+      category: string;
+    }>();
 
   if (currentBusinessError) {
     return { ok: false, reason: "db" };
@@ -828,7 +877,14 @@ export async function updateBusiness(
   }
 
   revalidatePath("/admin/submissions");
-  revalidatePath("/");
+  revalidatePublicBusinessPaths({
+    slug: updatePayload.slug,
+    oldSlug: currentBusiness.slug,
+    category: updatePayload.category,
+  });
+  if (currentBusiness.category !== updatePayload.category) {
+    revalidatePublicBusinessPaths({ category: currentBusiness.category });
+  }
   redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
@@ -1004,9 +1060,9 @@ export async function unpublishBusiness(
 
   const { data: business, error: fetchError } = await supabase
     .from("businesses")
-    .select("status")
+    .select("status,slug,category")
     .eq("id", businessId)
-    .maybeSingle<{ status: string }>();
+    .maybeSingle<{ status: string; slug: string; category: string }>();
 
   if (fetchError) {
     return { ok: false, reason: "db" };
@@ -1029,7 +1085,10 @@ export async function unpublishBusiness(
   }
 
   revalidatePath("/admin/submissions");
-  revalidatePath("/");
+  revalidatePublicBusinessPaths({
+    slug: business.slug,
+    category: business.category,
+  });
   redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
@@ -1073,9 +1132,9 @@ export async function archiveBusiness(
 
   const { data: business, error: fetchError } = await supabase
     .from("businesses")
-    .select("status")
+    .select("status,slug,category")
     .eq("id", businessId)
-    .maybeSingle<{ status: string }>();
+    .maybeSingle<{ status: string; slug: string; category: string }>();
 
   if (fetchError) {
     return { ok: false, reason: "db" };
@@ -1098,7 +1157,10 @@ export async function archiveBusiness(
   }
 
   revalidatePath("/admin/submissions");
-  revalidatePath("/");
+  revalidatePublicBusinessPaths({
+    slug: business.slug,
+    category: business.category,
+  });
   redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
@@ -1142,9 +1204,9 @@ export async function restoreBusiness(
 
   const { data: business, error: fetchError } = await supabase
     .from("businesses")
-    .select("status")
+    .select("status,slug,category")
     .eq("id", businessId)
-    .maybeSingle<{ status: string }>();
+    .maybeSingle<{ status: string; slug: string; category: string }>();
 
   if (fetchError) {
     return { ok: false, reason: "db" };
@@ -1167,7 +1229,10 @@ export async function restoreBusiness(
   }
 
   revalidatePath("/admin/submissions");
-  revalidatePath("/");
+  revalidatePublicBusinessPaths({
+    slug: business.slug,
+    category: business.category,
+  });
   redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
@@ -1236,7 +1301,7 @@ export async function deleteBusinessDraft(
   }
 
   revalidatePath("/admin/submissions");
-  revalidatePath("/");
+  revalidatePublicBusinessPaths({});
   redirect(getAdminReturnPathFromFormData(formData, token));
 }
 
@@ -1330,9 +1395,9 @@ export async function correctBusinessSlug(
   // constraint on businesses.slug will still reject the collision.
   const { data: currentBusiness, error: currentBusinessError } = await supabase
     .from("businesses")
-    .select("id,slug")
+    .select("id,slug,category")
     .eq("id", businessId)
-    .maybeSingle<{ id: string; slug: string }>();
+    .maybeSingle<{ id: string; slug: string; category: string }>();
 
   if (currentBusinessError) {
     return { ok: false, reason: "db" };
@@ -1402,9 +1467,11 @@ export async function correctBusinessSlug(
   }
 
   revalidatePath("/admin/submissions");
-  revalidatePath("/");
-  revalidatePath(`/business/${oldSlug}`);
-  revalidatePath(`/business/${newSlug}`);
+  revalidatePublicBusinessPaths({
+    slug: newSlug,
+    oldSlug,
+    category: currentBusiness.category,
+  });
   redirect(getAdminReturnPathFromFormData(formData, token));
 }
 

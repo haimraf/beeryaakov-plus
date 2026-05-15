@@ -7,6 +7,12 @@ const size = {
   height: 630,
 };
 
+// Successful renders are deterministic from query params, so they're safe
+// to cache aggressively at the edge and in the browser. Bumping the `v=`
+// param in lib/share-links.ts invalidates the URL when the design changes.
+const IMMUTABLE_CACHE_HEADER =
+  "public, max-age=31536000, s-maxage=31536000, immutable";
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -23,8 +29,11 @@ export async function GET(request: Request) {
       serviceAreaLabel,
       badge,
       fonts: notoSansHebrew,
+      cacheControl: IMMUTABLE_CACHE_HEADER,
     });
   } catch {
+    // Error fallback intentionally skips long-lived caching so a transient
+    // font fetch failure can't pin a degraded image at the edge.
     return renderBusinessOgImage({
       name: "באר יעקב פלוס",
       category: "עסקים ושירותים",
@@ -41,12 +50,14 @@ function renderBusinessOgImage({
   serviceAreaLabel,
   badge,
   fonts,
+  cacheControl,
 }: {
   name: string;
   category: string;
   serviceAreaLabel: string | null;
   badge: string | null;
   fonts: Array<{ data: ArrayBuffer; weight: 400 | 700 }>;
+  cacheControl?: string;
 }) {
   const labels = [category, serviceAreaLabel, badge].filter(
     (label): label is string => Boolean(label)
@@ -239,6 +250,9 @@ function renderBusinessOgImage({
         style: "normal",
         weight: font.weight,
       })),
+      ...(cacheControl
+        ? { headers: { "Cache-Control": cacheControl } }
+        : {}),
     }
   );
 }

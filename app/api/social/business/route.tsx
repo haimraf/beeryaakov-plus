@@ -9,6 +9,11 @@ const SIZES: Record<SocialAssetFormat, { width: number; height: number }> = {
   story: { width: 1080, height: 1920 },
 };
 
+// Successful renders are deterministic from query params. Bumping the `v=`
+// param in lib/share-links.ts invalidates the URL when the design changes.
+const IMMUTABLE_CACHE_HEADER =
+  "public, max-age=31536000, s-maxage=31536000, immutable";
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -31,8 +36,11 @@ export async function GET(request: Request) {
       badge,
       slug,
       fonts,
+      cacheControl: IMMUTABLE_CACHE_HEADER,
     });
   } catch {
+    // Error fallback intentionally skips long-lived caching so a transient
+    // font fetch failure can't pin a degraded image at the edge.
     return renderBusinessSocialAsset({
       format: "square",
       name: "באר יעקב פלוס",
@@ -53,6 +61,7 @@ function renderBusinessSocialAsset({
   badge,
   slug,
   fonts,
+  cacheControl,
 }: {
   format: SocialAssetFormat;
   name: string;
@@ -61,6 +70,7 @@ function renderBusinessSocialAsset({
   badge: string | null;
   slug: string | null;
   fonts: Array<{ data: ArrayBuffer; weight: 400 | 700 }>;
+  cacheControl?: string;
 }) {
   const isStory = format === "story";
   const size = SIZES[format];
@@ -301,6 +311,9 @@ function renderBusinessSocialAsset({
         style: "normal",
         weight: font.weight,
       })),
+      ...(cacheControl
+        ? { headers: { "Cache-Control": cacheControl } }
+        : {}),
     }
   );
 }
