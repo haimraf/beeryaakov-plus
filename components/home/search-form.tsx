@@ -91,6 +91,17 @@ export default function SearchForm({
         ) : null}
       </div>
 
+      <p className="flex items-start gap-1.5 text-xs leading-5 text-[#7C8499]">
+        <PublicIcon
+          name="sparkles"
+          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[rgba(45,212,191,0.7)]"
+        />
+        <span>
+          טיפ קטן: כתבו מה אתם מחפשים ולחצו Enter במחשב או חיפוש במקלדת הנייד
+          כדי לקפוץ לתוצאות.
+        </span>
+      </p>
+
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {showOpenNowFilter ? (
           <label
