@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import {
-  FOUNDER_QUOTA,
   PUBLIC_BUSINESS_SELECT,
   computeReadiness,
   makeSlug,
@@ -396,9 +395,9 @@ function mapSubmissionServiceFields(submission: SubmissionLookup): {
  * - Token is validated before any DB call.
  * - The submission must exist and have status='approved'.
  * - We refuse to create a second business for the same source_submission_id.
- * - Founder fields are auto-assigned only for owner submissions while there
- *   are < FOUNDER_QUOTA existing founder businesses. Resident recommendations
- *   stay curated drafts unless an admin explicitly promotes them later.
+ * - The first Founder cohort is closed: new drafts are always regular
+ *   curated businesses (is_founder_business=false, founder_position=null).
+ *   Existing Founder rows #1–#50 remain untouched.
  * - status starts at 'draft'; publishing is a separate step.
  */
 export async function createBusinessDraftFromSubmission(
@@ -466,21 +465,10 @@ export async function createBusinessDraftFromSubmission(
     (slugRows ?? []).map((row: { slug: string }) => row.slug)
   );
 
-  // Founder auto-assignment: count current founders, assign next position
-  // only if we are still under the public quota of 50.
-  const { count: founderCount, error: founderCountError } = await supabase
-    .from("businesses")
-    .select("id", { count: "exact", head: true })
-    .eq("is_founder_business", true);
-
-  if (founderCountError) {
-    return { ok: false, reason: "db" };
-  }
-
-  const currentFounderCount = founderCount ?? 0;
-  const isOwnerSubmission = submissionRow.submitter_type === "business";
-  const isFounder = isOwnerSubmission && currentFounderCount < FOUNDER_QUOTA;
-  const founderPosition = isFounder ? currentFounderCount + 1 : null;
+  // The first Founder cohort (50/50) is closed. New drafts are created
+  // as regular curated businesses; Founder #1–#50 stay as-is in the DB.
+  const isFounder = false;
+  const founderPosition: number | null = null;
 
   // Map submission fields to business draft fields.
   const name =

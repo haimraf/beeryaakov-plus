@@ -366,10 +366,10 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             <div className="by-fade-up-3 grid grid-cols-[auto_1fr] items-center gap-3 rounded-2xl border border-[rgba(245,196,81,0.36)] bg-[linear-gradient(140deg,rgba(38,27,6,0.5),rgba(17,24,39,0.66))] px-4 py-3">
               <div className="rounded-xl border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-3 py-2 text-center">
                 <p className="text-xl font-black text-[#F5C451]">{publishedFounderCount}/{FOUNDER_QUOTA}</p>
-                <p className="text-[11px] text-[#D8C187]">נבחרת המייסדים</p>
+                <p className="text-[11px] text-[#D8C187]">נבחרת המייסדים הראשונה</p>
               </div>
               <p className="text-sm leading-6 text-[#C8CEDA]">
-                התקדמות אמיתית של עסקים ונותני שירותים שאושרו ידנית. בלי נתונים מנופחים ובלי רעש.
+                נבחרת המייסדים הראשונה הושלמה. עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף למאגר המקומי לאחר בדיקה ידנית.
               </p>
             </div>
           </div>
@@ -640,7 +640,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
             className="space-y-4"
             aria-labelledby="recent-businesses-title"
           >
-            <p className="text-sm font-semibold text-[#4F6FE8]">נבחרת המייסדים</p>
+            <p className="text-sm font-semibold text-[#4F6FE8]">המאגר המקומי</p>
             <h2
               id="recent-businesses-title"
               className="text-xl font-semibold text-[#EEF0FF]"
@@ -835,10 +835,22 @@ function LocalPulseSection({
     Math.min(publishedFounderCount, FOUNDER_QUOTA)
   );
   const founderRemaining = Math.max(0, FOUNDER_QUOTA - safeFounderCount);
-  const founderCardCopy =
-    founderRemaining > 0
-      ? `${safeFounderCount}/${FOUNDER_QUOTA} מקומות נתפסו. עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף בחינם לאחר בדיקה. נשארו עוד ${founderRemaining} מקומות לנבחרת המייסדים הראשונה.`
-      : `${safeFounderCount}/${FOUNDER_QUOTA} מקומות נתפסו. עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף בחינם לאחר בדיקה.`;
+  const founderCohortClosed = founderRemaining === 0;
+  const founderCardEyebrow = founderCohortClosed
+    ? "נבחרת המייסדים הראשונה הושלמה"
+    : "נבחרת המייסדים";
+  const founderCardTitle = founderCohortClosed
+    ? "הצטרפות למאגר המקומי של BY+"
+    : "נבחרת המייסדים";
+  const founderCardCopy = founderCohortClosed
+    ? `${safeFounderCount}/${FOUNDER_QUOTA} מקומות נתפסו. נבחרת המייסדים הראשונה הושלמה, אבל עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף למאגר המקומי לאחר בדיקה ידנית.`
+    : `${safeFounderCount}/${FOUNDER_QUOTA} מקומות נתפסו. עסקים ונותני שירותים מתאימים עדיין יכולים להצטרף בחינם לאחר בדיקה. נשארו עוד ${founderRemaining} מקומות לנבחרת המייסדים הראשונה.`;
+  const founderCardCtaLabel = founderCohortClosed
+    ? "הוספת עסק למאגר המקומי"
+    : "הצטרפות לנבחרת";
+  const founderCardCtaHref = founderCohortClosed
+    ? "/join?source=local-pulse-directory"
+    : "/join?source=local-pulse-founder";
 
   return (
     <section
@@ -888,15 +900,15 @@ function LocalPulseSection({
             <div className="space-y-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-[#F5C451]">
                 <PublicIcon name="award" className="h-3 w-3" />
-                נבחרת המייסדים
+                {founderCardEyebrow}
               </span>
               <h3 className="text-base font-black leading-6 text-[#EEF0FF]">
-                נבחרת המייסדים
+                {founderCardTitle}
               </h3>
               <p className="text-xs leading-6 text-[#9DA3C8]">{founderCardCopy}</p>
             </div>
             <Link
-              href="/join?source=local-pulse-founder"
+              href={founderCardCtaHref}
               onClick={() =>
                 trackFunnelEvent("submit_business_click", {
                   source: "homepage",
@@ -905,7 +917,7 @@ function LocalPulseSection({
               className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-3 py-1.5 text-xs font-semibold text-[#F5C451] transition hover:-translate-y-0.5 hover:bg-[rgba(245,196,81,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
             >
               <PublicIcon name="plus-circle" className="h-3.5 w-3.5" />
-              הצטרפות לנבחרת
+              {founderCardCtaLabel}
             </Link>
           </article>
 
@@ -1349,7 +1361,7 @@ function FounderMilestoneV2({
               <span className="text-xl text-[#D8C187]">/{FOUNDER_QUOTA}</span>
             </p>
             <p className="mt-1 text-[11px] font-semibold tracking-[0.14em] text-[#D8C187]">
-              נבחרת המייסדים
+              נבחרת המייסדים הראשונה
             </p>
             <div
               aria-hidden="true"
