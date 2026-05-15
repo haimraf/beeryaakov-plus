@@ -1158,6 +1158,31 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             </a>
                         </div>
                     </div>
+                    <p className="mx-auto max-w-md text-xs leading-6 text-[#9DA3C8]">
+                        {submittedAsBusiness ? (
+                            <>
+                                בינתיים אפשר להכיר את{" "}
+                                <a
+                                    href="/tools"
+                                    className="font-semibold text-[#C8D0F2] underline decoration-[rgba(45,212,191,0.5)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                >
+                                    כלי BY+ לתושבים ולעסקים
+                                </a>
+                                : ערכת פרסום, מדריכים וצ׳קליסטים שיעזרו להציג את העסק בצורה ברורה יותר.
+                            </>
+                        ) : (
+                            <>
+                                רוצים להמשיך? אפשר להכיר את{" "}
+                                <a
+                                    href="/tools"
+                                    className="font-semibold text-[#C8D0F2] underline decoration-[rgba(45,212,191,0.5)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                >
+                                    כלי BY+ לתושבים ולעסקים
+                                </a>
+                                : מדריכים קצרים, צ׳קליסטים והמלצה על עסק חסר.
+                            </>
+                        )}
+                    </p>
                 </div>
             )}
         </section>
