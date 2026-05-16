@@ -60,7 +60,7 @@ export const submissionServiceModeOptions: Array<{
   },
   {
     value: "nearby_location",
-    label: "עסק קרוב מחוץ לבאר יעקב שנותן שירות לתושבי העיר",
+    label: "מיקום פיזי קרוב מחוץ לעיר, עם שירות לתושבי באר יעקב",
   },
   {
     value: "other",

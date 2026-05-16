@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { toRtlImageText } from "@/lib/bidi-text";
+
 export const runtime = "edge";
 
 const size = {
@@ -62,8 +64,8 @@ function renderBusinessOgImage({
   const labels = [category, serviceAreaLabel, badge].filter(
     (label): label is string => Boolean(label)
   );
-  const displayName = toRtlText(name);
-  const displayCategory = toRtlText(category);
+  const displayName = toRtlImageText(name);
+  const displayCategory = toRtlImageText(category);
 
   return new ImageResponse(
     (
@@ -132,7 +134,7 @@ function renderBusinessOgImage({
                 }}
               />
               <span style={{ color: "#9DA3C8", fontSize: 26, fontWeight: 700 }}>
-                {toRtlText("באר יעקב פלוס")}
+                {toRtlImageText("באר יעקב פלוס")}
               </span>
             </div>
             <div
@@ -147,7 +149,7 @@ function renderBusinessOgImage({
                 fontWeight: 700,
               }}
             >
-              {toRtlText("כרטיס עסק")}
+              {toRtlImageText("כרטיס עסק")}
             </div>
           </div>
 
@@ -220,7 +222,7 @@ function renderBusinessOgImage({
                     fontWeight: 700,
                   }}
                 >
-                  {toRtlText(label)}
+                  {toRtlImageText(label)}
                 </div>
               ))}
             </div>
@@ -236,7 +238,7 @@ function renderBusinessOgImage({
               fontWeight: 700,
             }}
           >
-            <span>{toRtlText("וואטסאפ, חיוג, ניווט וזמינות במקום אחד")}</span>
+            <span>{toRtlImageText("וואטסאפ, חיוג, ניווט וזמינות במקום אחד")}</span>
             <span>beeryaakovplus.co.il</span>
           </div>
         </div>
@@ -282,8 +284,4 @@ async function fetchFont(path: string, requestUrl: string): Promise<ArrayBuffer>
 function cleanParam(value: string | null): string | null {
   const cleaned = value?.trim().replace(/\s+/g, " ") ?? "";
   return cleaned.length > 0 ? cleaned.slice(0, 90) : null;
-}
-
-function toRtlText(value: string): string {
-  return Array.from(value).reverse().join("");
 }
