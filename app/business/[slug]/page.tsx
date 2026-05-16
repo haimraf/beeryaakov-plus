@@ -60,6 +60,7 @@ import {
   safeJsonLd,
 } from "@/lib/seo/json-ld";
 import {
+  getCustomerLocationServiceAreaTileValue,
   getPublicServiceAreaBadgeText,
   getPublicServiceModeText,
   isCustomerLocationServiceMode,
@@ -223,9 +224,20 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   // section already explains the nuance.
   const shouldShowServiceAreaInsteadOfBase =
     isServiceAreaBusiness && !hasExactAddress;
+  // Local customer-location providers (plumber visiting homes, mobile barber,
+  // delivery-only kitchen, etc.) don't have a useful "address tile" value —
+  // the neighborhood is just where they happen to live. Show the service-area
+  // intent instead so the tile reads "אזור שירות: <coverage>" rather than the
+  // generic city fallback that misleads visitors about coverage.
+  const isLocalCustomerLocationProvider =
+    !isServiceAreaBusiness &&
+    !hasExactAddress &&
+    isCustomerLocationServiceMode(business);
   const location = shouldShowServiceAreaInsteadOfBase
     ? "באר יעקב"
-    : getSafeLocationLabel(locationQuery?.query ?? "", isServiceAreaBusiness);
+    : isLocalCustomerLocationProvider
+      ? getCustomerLocationServiceAreaTileValue(business)
+      : getSafeLocationLabel(locationQuery?.query ?? "", isServiceAreaBusiness);
   const locationLabel = getBusinessLocationDetailLabel(business);
   const wazeUrl = shouldShowNavigationAction ? buildWazeUrl(business) : null;
   const googleMapsUrl = shouldShowNavigationAction ? buildGoogleMapsUrl(business) : null;
@@ -284,7 +296,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     (isServiceAreaBusiness ? "שירות לתושבי באר יעקב" : "שירות מקומי");
   const shouldShowServiceAreaNote = shouldShowPublicServiceAreaNote(
     serviceAreaNote,
-    [serviceModeText, serviceMethod, serviceAreaBadge]
+    [serviceModeText, serviceMethod, serviceAreaBadge, location]
   );
   // For locally-based service providers (renovation, plumbers, lessons at the
   // customer's home, etc.), we want to show a separate "אזור שירות" line when
@@ -1344,15 +1356,15 @@ function getBusinessLocationDetailLabel(business: BusinessRow): string {
     return "אזור שירות";
   }
 
-  // For local service providers who serve at the customer's location, any
-  // stored neighborhood is their *base of operation*, not their service-
-  // coverage area. "אזור שירות" misleads visitors into thinking the provider
-  // only covers that one neighborhood; "אזור / בסיס פעילות" reads as technical
-  // jargon. "אזור פעילות" reads naturally and stays neutral about coverage —
-  // the dedicated "אזור שירות" details block (when present) carries the
-  // explicit service-coverage note.
+  // Local customer-location providers (home_visit / delivery / online /
+  // by_appointment) don't have a meaningful "address tile" — any stored
+  // neighborhood is their base of operation, not their service-coverage area.
+  // Surfacing it under "אזור פעילות" / "כתובת" reads as if they only cover
+  // that single neighborhood; "אזור שירות" matches what the value actually
+  // describes (where they serve) and lines up with the admin field of the
+  // same name.
   return isCustomerLocationServiceMode(business)
-    ? "אזור פעילות"
+    ? "אזור שירות"
     : "כתובת / אזור";
 }
 

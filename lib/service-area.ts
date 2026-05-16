@@ -89,6 +89,29 @@ export function isCustomerLocationServiceMode(
   return mode !== null && CUSTOMER_LOCATION_SERVICE_MODES.has(mode);
 }
 
+// Pick the value for the top "אזור שירות" info tile when the business is a
+// customer-location provider (home_visit / delivery / by_appointment / online)
+// without an exact public address. We prefer the admin's service_area_note when
+// it's short enough to read inside a compact tile; otherwise fall back to a
+// neutral coverage phrase so the tile never bloats or wraps awkwardly.
+const SERVICE_AREA_TILE_NOTE_MAX_LENGTH = 60;
+
+export function getCustomerLocationServiceAreaTileValue(
+  business: ServiceAreaFields
+): string {
+  const note = business.service_area_note?.trim() ?? "";
+
+  if (
+    note.length > 0 &&
+    note.length <= SERVICE_AREA_TILE_NOTE_MAX_LENGTH &&
+    !note.includes("\n")
+  ) {
+    return note;
+  }
+
+  return "באר יעקב והסביבה";
+}
+
 export function shouldShowServiceAreaBadge(
   business: ServiceAreaFields
 ): boolean {
