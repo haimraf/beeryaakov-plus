@@ -44,6 +44,13 @@ type Props = {
   token: string;
 };
 
+const CUSTOMER_LOCATION_SERVICE_MODES = new Set([
+  "home_visit",
+  "delivery",
+  "by_appointment",
+  "online",
+]);
+
 export default function BusinessEditForm({ business, token }: Props) {
   const [availabilityMode, setAvailabilityMode] = useState<AvailabilityMode>(
     normalizeAvailabilityMode(business.availability_mode)
@@ -51,6 +58,11 @@ export default function BusinessEditForm({ business, token }: Props) {
   const [serviceAreaType, setServiceAreaType] = useState<ServiceAreaType>(
     normalizeServiceAreaType(business.service_area_type)
   );
+  const [serviceMode, setServiceMode] = useState<string>(
+    business.service_mode ?? ""
+  );
+  const isCustomerLocationServiceMode =
+    CUSTOMER_LOCATION_SERVICE_MODES.has(serviceMode);
   const [state, formAction, isPending] = useActionState<
     UpdateBusinessResult | null,
     FormData
@@ -105,18 +117,26 @@ export default function BusinessEditForm({ business, token }: Props) {
           defaultValue={business.address ?? ""}
           disabled={isPending}
           placeholder="הרצל 12, באר יעקב"
+          helperText="כתובת מדויקת רק אם לקוחות יכולים להגיע לשם. לנותני שירות שמגיעים ללקוח אפשר להשאיר ריק ולציין אזור שירות."
         />
         <NeighborhoodField
           defaultValue={business.neighborhood ?? ""}
           disabled={isPending}
+          extraHelperText={
+            isCustomerLocationServiceMode
+              ? "לנותני שירות שמגיעים ללקוח אין חובה לבחור שכונה. אפשר להשאיר אזור ריק ולציין אזור שירות."
+              : undefined
+          }
         />
       </div>
 
       <ServiceAreaFields
         business={business}
         type={serviceAreaType}
+        mode={serviceMode}
         disabled={isPending}
         onTypeChange={setServiceAreaType}
+        onModeChange={setServiceMode}
       />
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -294,14 +314,21 @@ function AvailabilityFields({
 function ServiceAreaFields({
   business,
   type,
+  mode,
   disabled,
   onTypeChange,
+  onModeChange,
 }: {
   business: BusinessRow;
   type: ServiceAreaType;
+  mode: string;
   disabled?: boolean;
   onTypeChange: (type: ServiceAreaType) => void;
+  onModeChange: (mode: string) => void;
 }) {
+  const isCustomerLocationMode = CUSTOMER_LOCATION_SERVICE_MODES.has(mode);
+  const hasServiceAreaNote = (business.service_area_note ?? "").trim().length > 0;
+
   return (
     <section className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3">
       <div className="space-y-1">
@@ -342,8 +369,9 @@ function ServiceAreaFields({
           </span>
           <select
             name="service_mode"
-            defaultValue={business.service_mode ?? ""}
+            value={mode}
             disabled={disabled}
+            onChange={(event) => onModeChange(event.target.value)}
             className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
           >
             <option value="">לא צוין</option>
@@ -371,6 +399,28 @@ function ServiceAreaFields({
         defaultValue={business.service_area_note ?? ""}
         disabled={disabled}
         placeholder="לדוגמה: מקבלת לקוחות מבאר יעקב בתיאום מראש / משלוחים לבאר יעקב / מגיע עד בית הלקוח"
+        helperText={
+          isCustomerLocationMode && hasServiceAreaNote
+            ? "ההערה הזו תוצג ככרטיס 'אזור שירות' הציבורי במקום שכונה/כתובת."
+            : undefined
+        }
+        presetSeparator=" / "
+        presets={[
+          { label: "שירות לכל באר יעקב", value: "שירות לכל באר יעקב" },
+          {
+            label: "מגיע לבית הלקוח בבאר יעקב והסביבה",
+            value: "מגיע לבית הלקוח בבאר יעקב והסביבה",
+          },
+          {
+            label: "מגיע לבית הלקוח בכל באר יעקב",
+            value: "מגיע לבית הלקוח בכל באר יעקב",
+          },
+          { label: "משלוחים לבאר יעקב", value: "משלוחים לבאר יעקב" },
+          {
+            label: "שירות אונליין לתושבי באר יעקב",
+            value: "שירות אונליין לתושבי באר יעקב",
+          },
+        ]}
       />
     </section>
   );
@@ -435,6 +485,7 @@ function TextareaField({
   placeholder,
   helperText,
   presets,
+  presetSeparator = "\n",
 }: {
   label: string;
   name: string;
@@ -444,6 +495,7 @@ function TextareaField({
   placeholder?: string;
   helperText?: string;
   presets?: TextareaPreset[];
+  presetSeparator?: string;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -457,8 +509,11 @@ function TextareaField({
     if (trimmed.length === 0) {
       textarea.value = value;
     } else if (!current.includes(value)) {
-      const separator = current.endsWith("\n") ? "" : "\n";
-      textarea.value = `${current}${separator}${value}`;
+      const needsSeparator =
+        presetSeparator === "\n"
+          ? !current.endsWith("\n")
+          : !current.endsWith(presetSeparator);
+      textarea.value = `${current}${needsSeparator ? presetSeparator : ""}${value}`;
     }
     textarea.focus();
   };
@@ -505,9 +560,11 @@ function TextareaField({
 function NeighborhoodField({
   defaultValue,
   disabled,
+  extraHelperText,
 }: {
   defaultValue: string;
   disabled?: boolean;
+  extraHelperText?: string;
 }) {
   // Use the canonical list as a <select> so the admin can only persist
   // values that match the form. The current value (from the DB) may be
@@ -525,6 +582,11 @@ function NeighborhoodField({
       <span className="block text-[11px] leading-5 text-[#5B6080]">
         {NEIGHBORHOOD_FIELD_HELPER}
       </span>
+      {extraHelperText ? (
+        <span className="block text-[11px] leading-5 text-[#8EA2FF]">
+          {extraHelperText}
+        </span>
+      ) : null}
       <select
         name="neighborhood"
         defaultValue={isCanonical ? defaultValue : ""}
