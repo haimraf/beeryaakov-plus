@@ -73,6 +73,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
     const isBusinessSubmission = formData.submitter_type === "business";
     const isOtherCategorySelected = formData.suggested_category === "אחר";
+    const isExternalProvider =
+        isBusinessSubmission &&
+        (formData.service_area_type === "serves_beer_yaakov" ||
+            formData.service_mode === "nearby_location");
     const publicPhoneLooksShort =
         formData.public_phone.trim().length > 0 &&
         !hasEnoughDigits(formData.public_phone);
@@ -170,6 +174,22 @@ export default function JoinForm({ publishedBusinesses }: Props) {
             ...current,
             ...nextFormData,
         }));
+    }
+
+    function appendServiceAreaChip(chipText: string) {
+        setFormData((current) => {
+            const existing = current.service_area_note.trim();
+            if (existing.length === 0) {
+                return { ...current, service_area_note: chipText };
+            }
+            if (existing.includes(chipText)) {
+                return current;
+            }
+            return {
+                ...current,
+                service_area_note: `${existing} / ${chipText}`,
+            };
+        });
     }
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -753,6 +773,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     <p className="text-xs leading-6 text-[#9DA3C8]">
                                         אם העסק או נותן השירות נמצא מחוץ לעיר אבל נותן שירות לתושבים, סמנו את האפשרות המתאימה.
                                     </p>
+                                    <p className="text-xs leading-6 text-[#9DA3C8]">
+                                        גם עסק מחוץ לעיר יכול להופיע אם הוא נותן שירות אמיתי לתושבי באר יעקב.
+                                    </p>
                                 </div>
 
                                 <fieldset className="space-y-2">
@@ -761,15 +784,19 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         {
                                             value: "local",
                                             label: "נמצא בבאר יעקב",
+                                            helper: null,
                                         },
                                         {
                                             value: "serves_beer_yaakov",
                                             label:
-                                                "לא נמצא בבאר יעקב, אבל נותן שירות לתושבי באר יעקב",
+                                                "לא נמצא בבאר יעקב, אבל נותן שירות לתושבי העיר",
+                                            helper:
+                                                "למשל משלוחים, הגעה לבית הלקוח, אונליין, או מיקום קרוב בתיאום מראש.",
                                         },
                                         {
                                             value: "unknown",
                                             label: "לא בטוח / נבדוק יחד",
+                                            helper: null,
                                         },
                                     ].map((option) => (
                                         <label
@@ -790,7 +817,14 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                                 }}
                                                 className="mt-1 h-4 w-4 border-[rgba(99,108,200,0.45)] bg-[#1C1E33] accent-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                             />
-                                            <span>{option.label}</span>
+                                            <span className="block space-y-1">
+                                                <span className="block">{option.label}</span>
+                                                {option.helper ? (
+                                                    <span className="block text-xs leading-6 text-[#9DA3C8]">
+                                                        {option.helper}
+                                                    </span>
+                                                ) : null}
+                                            </span>
                                         </label>
                                     ))}
                                 </fieldset>
@@ -848,6 +882,27 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                                 placeholder="לדוגמה: מגיע לבית הלקוח בבאר יעקב והסביבה / משלוחים לבאר יעקב / מקבל לקוחות בתיאום מראש"
                                                 className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                                             />
+                                            <div className="flex flex-wrap gap-2">
+                                                {[
+                                                    "שירות לכל באר יעקב",
+                                                    "מגיע לבית הלקוח בבאר יעקב",
+                                                    "משלוחים לבאר יעקב",
+                                                    "איסוף / הגעה אליי בתיאום מראש",
+                                                    "שירות אונליין לתושבי באר יעקב",
+                                                ].map((chip) => (
+                                                    <button
+                                                        key={chip}
+                                                        type="button"
+                                                        onClick={() => appendServiceAreaChip(chip)}
+                                                        className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1 text-xs leading-6 text-[#C8D0F2] transition hover:border-[#2DD4BF] hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                                    >
+                                                        {chip}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <p className="text-xs leading-6 text-[#9DA3C8]">
+                                                לחיצה על תווית תוסיף אותה להערה. אפשר גם לכתוב הערה חופשית.
+                                            </p>
                                         </div>
                                     </div>
                                 ) : null}
@@ -862,7 +917,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     <FieldHint tone="optional">לא חובה</FieldHint>
                                 </label>
                                 <p className="text-xs leading-6 text-[#9DA3C8]">
-                                    כתובת מדויקת רק אם לקוחות יכולים להגיע לשם. אם אתם מגיעים ללקוח, אפשר להשאיר ריק ולבחור אזור.
+                                    כתובת מדויקת רק אם לקוחות יכולים להגיע לשם. אם אתם מגיעים ללקוח או נותנים שירות לכל באר יעקב, אפשר להשאיר ריק ולציין זאת באזור השירות.
                                 </p>
                                 <input
                                     id="join-business-address"
@@ -883,19 +938,23 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 ) : null}
                             </div>
 
-                            <div className="space-y-2">
+                            <div className={`space-y-2 ${isExternalProvider ? "opacity-70" : ""}`}>
                                 <label
                                     className="flex items-center gap-2 text-sm font-medium text-[#EEF0FF]"
                                     htmlFor="join-neighborhood"
                                 >
                                     <span>{NEIGHBORHOOD_FIELD_LABEL}</span>
-                                    <FieldHint tone="recommended">מומלץ</FieldHint>
+                                    <FieldHint tone={isExternalProvider ? "optional" : "recommended"}>
+                                        {isExternalProvider ? "לא חובה" : "מומלץ"}
+                                    </FieldHint>
                                 </label>
                                 <p
                                     id="join-neighborhood-helper"
                                     className="text-xs leading-6 text-[#9DA3C8]"
                                 >
-                                    אזור / בסיס פעילות עוזר לנו להציג את הכרטיס נכון. לא חובה אם לא בטוחים.
+                                    {isExternalProvider
+                                        ? "אין צורך לבחור שכונה אם אתם נותנים שירות לכל באר יעקב. אפשר להשאיר ריק ולכתוב בהערה: שירות לכל באר יעקב."
+                                        : "אזור / בסיס פעילות עוזר לנו להציג את הכרטיס נכון. לא חובה אם לא בטוחים."}
                                 </p>
                                 <select
                                     id="join-neighborhood"
