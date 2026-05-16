@@ -545,11 +545,15 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     <div className="rounded-2xl border border-[rgba(79,111,232,0.24)] bg-[rgba(79,111,232,0.08)] px-4 py-3">
                       <h3 className="text-sm font-bold text-white">שירות לתושבי באר יעקב</h3>
                       <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
-                        העסק אינו בהכרח ממוקם בבאר יעקב, אך נותן שירות גם לתושבי העיר.
+                        העסק נמצא מחוץ לבאר יעקב או לא בהכרח פועל מתוך העיר, אבל נותן שירות לתושבי באר יעקב.
                       </p>
                       {shouldShowServiceAreaNote ? (
                         <p className="mt-2 text-sm leading-7 text-[#AEB7DA]">
                           {serviceAreaNote}
+                        </p>
+                      ) : serviceAreaNote.length === 0 ? (
+                        <p className="mt-2 text-sm leading-7 text-[#AEB7DA]">
+                          שירות לתושבי באר יעקב. מומלץ לוודא זמינות, משלוח, איסוף או הגעה לפני פנייה.
                         </p>
                       ) : null}
                     </div>
@@ -856,7 +860,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         שירות לתושבי באר יעקב
                       </h3>
                       <p className="mt-1 text-sm leading-7 text-[#C3C8E8]">
-                        העסק אינו בהכרח ממוקם בבאר יעקב, אך נותן שירות גם לתושבי העיר.
+                        העסק נמצא מחוץ לבאר יעקב או לא בהכרח פועל מתוך העיר, אבל נותן שירות לתושבי באר יעקב.
                       </p>
                       <dl className="mt-3 grid gap-2 text-sm text-[#9DA3C8]">
                         {location ? (
