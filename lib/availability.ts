@@ -393,7 +393,25 @@ export function getAvailabilityDisclaimer(
     return "לא פורסמו שעות פעילות. מומלץ ליצור קשר עם העסק לפני ההגעה.";
   }
 
+  // Free-text claims like "שירות 24 שעות ביממה" / "24/7" cannot be verified
+  // against structured hours — the dot-status falls back to a cautious tone
+  // but visitors still benefit from an explicit "verify before ordering" nudge
+  // that matches the on-demand, customer-location nature of those services.
+  if (isAroundTheClockAvailabilityText(hoursText)) {
+    return "מומלץ לוודא זמינות לפני הזמנה.";
+  }
+
   return "הזמינות מוצגת לפי המידע שנבדק. מומלץ לוודא מול העסק לפני הגעה.";
+}
+
+export function isAroundTheClockAvailabilityText(value: string): boolean {
+  const normalized = normalizePublicNoteText(value);
+
+  if (normalized.length === 0) {
+    return false;
+  }
+
+  return /24\s*\/\s*7|24\s*שעות|מסביב\s*לשעון|סביב\s*השעון/.test(normalized);
 }
 
 export function shouldShowPublicAvailabilityNote(

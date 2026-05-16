@@ -143,10 +143,12 @@ export default function BusinessEditForm({ business, token }: Props) {
         name="opening_hours_text"
         defaultValue={business.opening_hours_text ?? ""}
         disabled={isPending}
-        helperText="הטקסט הזה מוצג לציבור, אבל לא משמש לחישוב פתוח/סגור."
+        helperText="טקסט כמו '24 שעות' מוצג לציבור, אבל לא מחשב פתוח/סגור בלי שעות מובנות."
         placeholder="א׳–ה׳ 09:00–18:00 / בתיאום מראש / זמינות משתנה"
-        quickFillLabel="הכנס בתיאום מראש"
-        quickFillValue="בתיאום מראש"
+        presets={[
+          { label: "בתיאום מראש", value: "בתיאום מראש" },
+          { label: "שירות 24 שעות ביממה", value: "שירות 24 שעות ביממה" },
+        ]}
       />
 
       <AvailabilityFields
@@ -274,6 +276,16 @@ function AvailabilityFields({
         defaultValue={business.availability_note ?? ""}
         disabled={disabled}
         placeholder="לדוגמה: מומלץ לתאם מראש לפני הגעה."
+        presets={[
+          {
+            label: "מומלץ לוודא זמינות לפני הזמנה",
+            value: "מומלץ לוודא זמינות לפני הזמנה.",
+          },
+          {
+            label: "זמינות משתנה - מומלץ לתאם מראש",
+            value: "זמינות משתנה - מומלץ לתאם מראש.",
+          },
+        ]}
       />
     </section>
   );
@@ -412,6 +424,8 @@ function Field({
   );
 }
 
+type TextareaPreset = { label: string; value: string };
+
 function TextareaField({
   label,
   name,
@@ -420,8 +434,7 @@ function TextareaField({
   disabled,
   placeholder,
   helperText,
-  quickFillLabel,
-  quickFillValue,
+  presets,
 }: {
   label: string;
   name: string;
@@ -430,32 +443,31 @@ function TextareaField({
   disabled?: boolean;
   placeholder?: string;
   helperText?: string;
-  quickFillLabel?: string;
-  quickFillValue?: string;
+  presets?: TextareaPreset[];
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  const applyPreset = (value: string) => {
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      return;
+    }
+    const current = textarea.value;
+    const trimmed = current.trim();
+    if (trimmed.length === 0) {
+      textarea.value = value;
+    } else if (!current.includes(value)) {
+      const separator = current.endsWith("\n") ? "" : "\n";
+      textarea.value = `${current}${separator}${value}`;
+    }
+    textarea.focus();
+  };
+
   return (
     <label className="block space-y-1">
-      <span className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[#9DA3C8]">
-          {label}
-          {required ? <span className="mr-1 text-[#FCA5A5]">*</span> : null}
-        </span>
-        {quickFillLabel && quickFillValue ? (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => {
-              if (textareaRef.current) {
-                textareaRef.current.value = quickFillValue;
-              }
-            }}
-            className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-2.5 py-1 text-[11px] font-medium text-[#9DA3C8] transition hover:border-[#4F6FE8] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {quickFillLabel}
-          </button>
-        ) : null}
+      <span className="text-xs font-semibold text-[#9DA3C8]">
+        {label}
+        {required ? <span className="mr-1 text-[#FCA5A5]">*</span> : null}
       </span>
       {helperText ? (
         <span className="block text-xs leading-5 text-[#5B6080]">
@@ -471,6 +483,21 @@ function TextareaField({
         placeholder={placeholder}
         className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
       />
+      {presets && presets.length > 0 ? (
+        <span className="flex flex-wrap gap-1.5 pt-1">
+          {presets.map((preset) => (
+            <button
+              key={preset.value}
+              type="button"
+              disabled={disabled}
+              onClick={() => applyPreset(preset.value)}
+              className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-2.5 py-1 text-[11px] font-medium text-[#9DA3C8] transition hover:border-[#4F6FE8] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              + {preset.label}
+            </button>
+          ))}
+        </span>
+      ) : null}
     </label>
   );
 }
