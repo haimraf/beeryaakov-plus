@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { toRtlImageText } from "@/lib/bidi-text";
+
 export const runtime = "edge";
 
 type SocialAssetFormat = "square" | "story";
@@ -155,7 +157,7 @@ function renderBusinessSocialAsset({
                   fontWeight: 700,
                 }}
               >
-                {toRtlText("באר יעקב פלוס")}
+                {toRtlImageText("באר יעקב פלוס")}
               </div>
             </div>
             <div
@@ -170,7 +172,7 @@ function renderBusinessSocialAsset({
                 fontWeight: 700,
               }}
             >
-              {toRtlText("כרטיס עסק ב־BY+")}
+              {toRtlImageText("כרטיס עסק ב־BY+")}
             </div>
           </div>
 
@@ -197,7 +199,7 @@ function renderBusinessSocialAsset({
                 direction: "rtl",
               }}
             >
-              {toRtlText(category)}
+              {toRtlImageText(category)}
             </div>
             <div
               style={{
@@ -213,7 +215,7 @@ function renderBusinessSocialAsset({
                 direction: "rtl",
               }}
             >
-              {toRtlText(name)}
+              {toRtlImageText(name)}
             </div>
             <div
               style={{
@@ -242,7 +244,7 @@ function renderBusinessSocialAsset({
                     fontWeight: 700,
                   }}
                 >
-                  {toRtlText(label)}
+                  {toRtlImageText(label)}
                 </div>
               ))}
             </div>
@@ -271,7 +273,7 @@ function renderBusinessSocialAsset({
                 direction: "rtl",
               }}
             >
-              {toRtlText("כל הפרטים, יצירת קשר ושיתוף במקום אחד")}
+              {toRtlImageText("כל הפרטים, יצירת קשר ושיתוף במקום אחד")}
             </div>
             <div
               style={{
@@ -359,8 +361,4 @@ function getNameFontSize(name: string, isStory: boolean): number {
     return name.length > 36 ? 74 : name.length > 24 ? 88 : 104;
   }
   return name.length > 36 ? 62 : name.length > 24 ? 72 : 86;
-}
-
-function toRtlText(value: string): string {
-  return Array.from(value).reverse().join("");
 }
