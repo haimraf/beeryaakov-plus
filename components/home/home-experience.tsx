@@ -901,20 +901,32 @@ function ZeroSearchLoop({
   onBusinessOwner: () => void;
 }) {
   const trimmedQuery = query.trim();
-  const eyebrow = openNowOnly ? "סינון פתוחים עכשיו" : "המאגר עוד נבנה";
+  const hasQuery = !openNowOnly && trimmedQuery.length > 0;
+  const eyebrow = openNowOnly
+    ? "סינון פתוחים עכשיו"
+    : hasQuery
+      ? "ביקוש שחסר במאגר"
+      : "המאגר עוד נבנה";
   const headline = openNowOnly
     ? "לא מצאנו עסק פתוח עכשיו לפי שעות מובנות."
-    : "לא מצאתם? זה בדיוק מה שאנחנו בונים.";
+    : hasQuery
+      ? `חיפשתם "${trimmedQuery}" ועדיין אין לנו עסק מתאים במאגר.`
+      : "לא מצאתם? זה בדיוק מה שאנחנו בונים.";
   const contextLine = openNowOnly
     ? "יכול להיות שיש עסקים שפועלים בתיאום מראש. נסו לכבות את הסינון או לשלוח לנו עסק חסר לבדיקה."
-    : trimmedQuery
-      ? `לא מצאנו עדיין עסק שמתאים ל"${trimmedQuery}".`
+    : hasQuery
+      ? null
       : selectedCategory
         ? `לא מצאנו עדיין עסק בקטגוריה "${selectedCategory}".`
         : null;
   const supportingLine = openNowOnly
     ? "הסינון מבוסס על שעות שנבדקו והוזנו במערכת. מומלץ לוודא מול העסק לפני הגעה."
-    : "שלחו לנו איזה עסק, נותן שירות או בעל מקצוע חסר ונבדוק ידנית אם מתאים למאגר.";
+    : hasQuery
+      ? "שלחו לנו עסק, נותן שירות או בעל מקצוע שמתאים לחיפוש הזה, ונבדוק ידנית אם אפשר להוסיף אותו ל־BY+."
+      : "שלחו לנו איזה עסק, נותן שירות או בעל מקצוע חסר ונבדוק ידנית אם מתאים למאגר.";
+  const primaryCtaLabel = hasQuery
+    ? "שלחו לנו עסק כזה לבדיקה"
+    : "המלצה על עסק חסר";
 
   return (
     <section
@@ -967,7 +979,7 @@ function ZeroSearchLoop({
             }}
             className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2"
           >
-            המלצה על עסק חסר
+            {primaryCtaLabel}
           </button>
           <a
             href={buildBusinessOwnerInviteShareUrl()}
@@ -999,6 +1011,11 @@ function ZeroSearchLoop({
             הצטרפות עסק בחינם
           </button>
         </div>
+        {hasQuery ? (
+          <p className="text-xs leading-6 text-[#5B6080]">
+            החיפוש יעבור לטופס כדי שנדע מה חיפשתם.
+          </p>
+        ) : null}
       </div>
     </section>
   );

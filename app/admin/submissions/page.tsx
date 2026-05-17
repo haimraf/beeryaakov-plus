@@ -2877,7 +2877,10 @@ function SearchIntelligenceList({
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-[#FBBF24]">חיפושים בלי תוצאות</p>
+        <p className="text-xs font-semibold text-[#FBBF24]">ביקושים חסרים במאגר</p>
+        <p className="text-[11px] leading-5 text-[#9DA3C8]">
+          מונחים שתושבים חיפשו ולא קיבלו תוצאה. מתאים לגיוס עסקים חדשים.
+        </p>
         {zeroResultSearches.length > 0 ? (
           <ul className="space-y-2">
             {zeroResultSearches.slice(0, 5).map((search) => (
@@ -2900,7 +2903,7 @@ function SearchIntelligenceList({
             ))}
           </ul>
         ) : (
-          <EmptyDashboardText text="אין כרגע חיפושים בלי תוצאות." />
+          <EmptyDashboardText text="אין כרגע ביקושים חסרים במאגר." />
         )}
       </div>
     </div>
