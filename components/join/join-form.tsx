@@ -59,9 +59,42 @@ function FieldHelp({
     title: string;
     children: string;
 }) {
+    const [open, setOpen] = useState(false);
+    const containerRef = useRef<HTMLDetailsElement | null>(null);
+
+    useEffect(() => {
+        if (!open) return;
+
+        function handlePointerDown(event: PointerEvent) {
+            if (!containerRef.current?.contains(event.target as Node)) {
+                setOpen(false);
+            }
+        }
+
+        function handleKeyDown() {
+            setOpen(false);
+        }
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [open]);
+
     return (
-        <details className="group relative inline-block text-right">
+        <details
+            ref={containerRef}
+            open={open}
+            className="group relative inline-block text-right"
+        >
             <summary
+                onClick={(event) => {
+                    event.preventDefault();
+                    setOpen((current) => !current);
+                }}
                 className="inline-flex h-7 w-7 cursor-pointer list-none items-center justify-center rounded-full border border-[rgba(45,212,191,0.45)] bg-[rgba(45,212,191,0.12)] text-[#5EEAD4] shadow-[0_0_0_3px_rgba(45,212,191,0.04)] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] [&::-webkit-details-marker]:hidden"
                 aria-label={title}
             >
