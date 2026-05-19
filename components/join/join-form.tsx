@@ -25,6 +25,7 @@ import {
 } from "@/lib/neighborhoods";
 import type { BusinessRow } from "@/lib/businesses";
 import { FACEBOOK_PAGE_URL } from "@/lib/social-links";
+import PublicIcon from "@/components/shared/public-icon";
 
 type Props = {
     publishedBusinesses: BusinessRow[];
@@ -48,6 +49,29 @@ function FieldHint({ tone, children }: { tone: FieldHintTone; children: string }
         >
             {children}
         </span>
+    );
+}
+
+function FieldHelp({
+    title,
+    children,
+}: {
+    title: string;
+    children: string;
+}) {
+    return (
+        <details className="group relative inline-block text-right">
+            <summary
+                className="inline-flex h-7 w-7 cursor-pointer list-none items-center justify-center rounded-full border border-[rgba(45,212,191,0.45)] bg-[rgba(45,212,191,0.12)] text-[#5EEAD4] shadow-[0_0_0_3px_rgba(45,212,191,0.04)] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] [&::-webkit-details-marker]:hidden"
+                aria-label={title}
+            >
+                <PublicIcon name="help-circle" className="h-4 w-4" />
+            </summary>
+            <div className="mt-2 rounded-2xl border border-[rgba(45,212,191,0.28)] bg-[#0B1220] p-3 text-xs leading-6 text-[#C8D0F2] shadow-[0_16px_38px_rgba(2,6,20,0.45)] sm:absolute sm:right-0 sm:top-8 sm:z-20 sm:w-72">
+                <p className="font-black text-[#5EEAD4]">{title}</p>
+                <p className="mt-1">{children}</p>
+            </div>
+        </details>
     );
 }
 
@@ -386,6 +410,14 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         <legend className="block text-sm font-semibold text-[#EEF0FF]">
                             מה אתם רוצים לשלוח?
                         </legend>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-xs leading-6 text-[#9DA3C8]">
+                                בחרו את המסלול שמתאים לפנייה.
+                            </p>
+                            <FieldHelp title="לא בטוחים מה לבחור?">
+                                אם זה העסק שלכם, בחרו בעל/ת עסק. אם אתם רק ממליצים על עסק שמכירים, בחרו תושב/ת.
+                            </FieldHelp>
+                        </div>
                         <div className="grid gap-2 sm:grid-cols-2">
                             {[
                                 {
@@ -462,13 +494,18 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                     {isBusinessSubmission ? (
                         <div className="space-y-2">
-                            <label
-                                className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
-                                htmlFor="join-business-name"
-                            >
-                                <span>שם העסק / נותן השירות</span>
-                                <FieldHint tone="required">חובה</FieldHint>
-                            </label>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <label
+                                    className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
+                                    htmlFor="join-business-name"
+                                >
+                                    <span>שם העסק / נותן השירות</span>
+                                    <FieldHint tone="required">חובה</FieldHint>
+                                </label>
+                                <FieldHelp title="אין שם עסק רשמי?">
+                                    אפשר לכתוב שם פרטי + תחום, למשל “דנה קונדיטוריה ביתית” או “יוסי טכנאי מזגנים”.
+                                </FieldHelp>
+                            </div>
                             <input
                                 id="join-business-name"
                                 required
@@ -486,13 +523,18 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     ) : null}
 
                     <div className="space-y-2">
-                        <label
-                            className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
-                            htmlFor="join-contact"
-                        >
-                            <span>איך חוזרים אליכם?</span>
-                            <FieldHint tone="required">חובה</FieldHint>
-                        </label>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <label
+                                className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
+                                htmlFor="join-contact"
+                            >
+                                <span>איך חוזרים אליכם?</span>
+                                <FieldHint tone="required">חובה</FieldHint>
+                            </label>
+                            <FieldHelp title="זה לא בהכרח יוצג באתר">
+                                זה פרט לחזרה אליכם לצורך בדיקה. מספר לפרסום באתר נמצא בהמשך ונבדק לפני פרסום.
+                            </FieldHelp>
+                        </div>
                         <p className="text-xs leading-6 text-[#9DA3C8]">
                             {isBusinessSubmission
                                 ? "טלפון, וואטסאפ או אימייל כדי שנוכל לשאול שאלת המשך אם צריך."
@@ -641,17 +683,22 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     ) : null}
 
                     <div className="space-y-2">
-                        <label
-                            className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
-                            htmlFor="join-category"
-                        >
-                            <span>{isBusinessSubmission ? "קטגוריה" : "קטגוריה משוערת"}</span>
-                            {isBusinessSubmission ? (
-                                <FieldHint tone="required">חובה</FieldHint>
-                            ) : (
-                                <FieldHint tone="optional">לא חובה</FieldHint>
-                            )}
-                        </label>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <label
+                                className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
+                                htmlFor="join-category"
+                            >
+                                <span>{isBusinessSubmission ? "קטגוריה" : "קטגוריה משוערת"}</span>
+                                {isBusinessSubmission ? (
+                                    <FieldHint tone="required">חובה</FieldHint>
+                                ) : (
+                                    <FieldHint tone="optional">לא חובה</FieldHint>
+                                )}
+                            </label>
+                            <FieldHelp title="איך לבחור קטגוריה?">
+                                בחרו את הכי קרובה. אם אין התאמה טובה, בחרו “אחר” וכתבו במילים שלכם.
+                            </FieldHelp>
+                        </div>
                         <select
                             id="join-category"
                             required={isBusinessSubmission}
@@ -706,19 +753,24 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     ) : null}
 
                     <div className="space-y-2">
-                        <label
-                            className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
-                            htmlFor="join-request"
-                        >
-                            <span>
-                                {isBusinessSubmission
-                                    ? "מה העסק או השירות מציע, בקצרה?"
-                                    : "למה אתם ממליצים על העסק?"}
-                            </span>
-                            {isBusinessSubmission ? (
-                                <FieldHint tone="required">חובה</FieldHint>
-                            ) : null}
-                        </label>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <label
+                                className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
+                                htmlFor="join-request"
+                            >
+                                <span>
+                                    {isBusinessSubmission
+                                        ? "מה העסק או השירות מציע, בקצרה?"
+                                        : "למה אתם ממליצים על העסק?"}
+                                </span>
+                                {isBusinessSubmission ? (
+                                    <FieldHint tone="required">חובה</FieldHint>
+                                ) : null}
+                            </label>
+                            <FieldHelp title="משפט אחד מספיק">
+                                לא צריך טקסט שיווקי מושלם. כתבו מה עושים, למי זה מתאים, ואיפה השירות ניתן.
+                            </FieldHelp>
+                        </div>
                         {isBusinessSubmission ? (
                             <p className="text-xs leading-6 text-[#9DA3C8]">
                                 משפט או שניים מספיקים. לדוגמה: ‘קונדיטוריה ביתית’, ‘טכנאי מזגנים’, ‘חוג לילדים’.
@@ -769,12 +821,17 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-3"
                             >
                                 <div className="space-y-1">
-                                    <h4
-                                        id="join-service-area-title"
-                                        className="text-sm font-semibold text-[#EEF0FF]"
-                                    >
-                                        האם העסק או נותן השירות נמצא בבאר יעקב?
-                                    </h4>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h4
+                                            id="join-service-area-title"
+                                            className="text-sm font-semibold text-[#EEF0FF]"
+                                        >
+                                            האם העסק או נותן השירות נמצא בבאר יעקב?
+                                        </h4>
+                                        <FieldHelp title="גם שירות מבחוץ יכול להתאים">
+                                            אם אתם מגיעים לבאר יעקב, עושים משלוחים או נותנים שירות אונליין לתושבים, סמנו את האפשרות השנייה.
+                                        </FieldHelp>
+                                    </div>
                                     <p className="text-xs leading-6 text-[#9DA3C8]">
                                         אם העסק או נותן השירות נמצא מחוץ לעיר אבל נותן שירות לתושבים, סמנו את האפשרות המתאימה.
                                     </p>
@@ -870,12 +927,17 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         </label>
 
                                         <div className="space-y-2">
-                                            <label
-                                                className="block text-sm font-medium text-[#EEF0FF]"
-                                                htmlFor="join-service-area-note"
-                                            >
-                                                הערה קצרה על השירות לאזור
-                                            </label>
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <label
+                                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                                    htmlFor="join-service-area-note"
+                                                >
+                                                    הערה קצרה על השירות לאזור
+                                                </label>
+                                                <FieldHelp title="מה לכתוב כאן?">
+                                                    כתבו איך תושב מבאר יעקב יכול לקבל את השירות: הגעה לבית, משלוחים, אונליין או בתיאום מראש.
+                                                </FieldHelp>
+                                            </div>
                                             <textarea
                                                 id="join-service-area-note"
                                                 value={formData.service_area_note}
@@ -914,13 +976,18 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             </section>
 
                             <div className="space-y-2">
-                                <label
-                                    className="flex items-center gap-2 text-sm font-medium text-[#EEF0FF]"
-                                    htmlFor="join-business-address"
-                                >
-                                    <span>כתובת העסק, אם יש</span>
-                                    <FieldHint tone="optional">לא חובה</FieldHint>
-                                </label>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <label
+                                        className="flex items-center gap-2 text-sm font-medium text-[#EEF0FF]"
+                                        htmlFor="join-business-address"
+                                    >
+                                        <span>כתובת העסק, אם יש</span>
+                                        <FieldHint tone="optional">לא חובה</FieldHint>
+                                    </label>
+                                    <FieldHelp title="מתי להשאיר ריק?">
+                                        אם אין מקום שמקבל לקוחות, עדיף להשאיר ריק ולציין אזור שירות במקום לפרסם כתובת לא רלוונטית.
+                                    </FieldHelp>
+                                </div>
                                 <p className="text-xs leading-6 text-[#9DA3C8]">
                                     כתובת מדויקת רק אם לקוחות יכולים להגיע לשם. אם אתם מגיעים ללקוח או נותנים שירות לכל באר יעקב, אפשר להשאיר ריק ולציין זאת באזור השירות.
                                 </p>
@@ -980,12 +1047,17 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             </div>
 
                             <div className="space-y-2">
-                                <label
-                                    className="block text-sm font-medium text-[#EEF0FF]"
-                                    htmlFor="join-public-phone"
-                                >
-                                    טלפון לפרסום באתר
-                                </label>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <label
+                                        className="block text-sm font-medium text-[#EEF0FF]"
+                                        htmlFor="join-public-phone"
+                                    >
+                                        טלפון לפרסום באתר
+                                    </label>
+                                    <FieldHelp title="מה ההבדל מפרטי חזרה?">
+                                        זה המספר שיוכל להופיע בכרטיס העסק אחרי אישור. אם לא בטוחים, אפשר להשאיר ריק ונשלים ידנית.
+                                    </FieldHelp>
+                                </div>
                                 <p className="text-xs leading-6 text-[#9DA3C8]">
                                     לא חובה. יוצג לציבור רק אחרי בדיקה ואישור.
                                 </p>
@@ -1036,12 +1108,17 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             </div>
 
                             <div className="space-y-2">
-                                <label
-                                    className="block text-sm font-medium text-[#EEF0FF]"
-                                    htmlFor="join-opening-hours"
-                                >
-                                    שעות פעילות / זמינות
-                                </label>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <label
+                                        className="block text-sm font-medium text-[#EEF0FF]"
+                                        htmlFor="join-opening-hours"
+                                    >
+                                        שעות פעילות / זמינות
+                                    </label>
+                                    <FieldHelp title="אין שעות קבועות?">
+                                        אפשר לכתוב “בתיאום מראש”, “משתנה לפי זמינות” או להשאיר ריק אם זה עדיין לא סגור.
+                                    </FieldHelp>
+                                </div>
                                 <p className="text-xs leading-6 text-[#9DA3C8]">
                                     אפשר לכתוב שעות רגילות, או פשוט ‘בתיאום מראש’.
                                 </p>
