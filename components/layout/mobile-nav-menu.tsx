@@ -21,7 +21,7 @@ const navLinks: MenuLink[] = [
   { href: "/contact", label: "יצירת קשר", icon: "mail" },
 ];
 
-const joinHref = "/join?source=mobile-menu";
+const joinHref = "/join?submitter=business&source=mobile-menu";
 
 export default function MobileNavMenu() {
   const [open, setOpen] = useState(false);

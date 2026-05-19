@@ -253,7 +253,7 @@ export default function AboutPage() {
 
             <div className="grid gap-3 md:grid-cols-3">
               <Link
-                href="/join?source=about-business"
+                href="/join?submitter=business&source=about-business"
                 className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 transition hover:-translate-y-0.5 hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
               >
                 <p className="text-sm font-semibold text-[#4F6FE8]">

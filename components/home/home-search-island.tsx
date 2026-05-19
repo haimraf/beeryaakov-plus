@@ -179,6 +179,7 @@ export default function HomeSearchIsland({
   function handleZeroSearchBusinessOwner() {
     const searchTerm = getZeroStateSearchTerm(query, selectedCategory);
     const params = new URLSearchParams({
+      submitter: "business",
       source: "zero-search-owner",
       q: searchTerm,
     });

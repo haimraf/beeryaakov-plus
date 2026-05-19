@@ -158,7 +158,7 @@ export default async function FoundersArchivePage() {
                 לכל העסקים
               </Link>
               <Link
-                href="/join?source=founders-archive-hero"
+                href="/join?submitter=business&source=founders-archive-hero"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-3.5 py-2.5 text-sm font-semibold text-[#DDE3FF] transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
               >
                 <PublicIcon name="plus-circle" className="h-4 w-4" />
@@ -180,14 +180,15 @@ export default async function FoundersArchivePage() {
           </h2>
           <div className="mt-3 max-w-3xl space-y-3 text-sm leading-7 text-[#C8D0F2]">
             <p>
-              נבחרת המייסדים הראשונה הושלמה. {FOUNDER_QUOTA} עסקים ונותני
+              מחזור המייסדים הראשון הושלם. {FOUNDER_QUOTA} עסקים ונותני
               שירותים הצטרפו למחזור הראשון של BY+ ועזרו להניח את הבסיס למאגר
-              המקומי. עסקים נוספים עדיין יכולים להצטרף למאגר לאחר בדיקה ידנית,
-              אך לא במסגרת נבחרת המייסדים הראשונה.
+              המקומי. המאגר המקומי פתוח עכשיו לעסקים ונותני שירותים נוספים
+              שמתאימים לתושבי באר יעקב, לאחר בדיקה ידנית, אך לא במסגרת נבחרת
+              המייסדים הראשונה.
             </p>
             <p className="text-[#9EA8D3]">
-              בהמשך, ככל שהאתר יגדל, נבחן סבבים, קמפיינים או פעילויות ממוקדות
-              לעסקים ונותני שירותים נוספים.
+              השלב הבא: הרחבת המאגר לעסקים ושירותים נוספים שבאמת רלוונטיים
+              לתושבי באר יעקב.
             </p>
           </div>
         </section>
@@ -280,16 +281,17 @@ export default async function FoundersArchivePage() {
               רוצים להוסיף עסק למאגר המקומי?
             </h2>
             <p className="text-sm leading-7 text-[#C8D0F2]">
-              נבחרת המייסדים הראשונה סגורה, אבל המאגר המקומי ממשיך לקבל עסקים
-              ונותני שירותים מתאימים לאחר בדיקה ידנית. ההופעה הבסיסית בחינם.
+              מחזור המייסדים הראשון הושלם, והמאגר המקומי פתוח עכשיו לעסקים
+              ונותני שירותים מתאימים לאחר בדיקה ידנית. ההופעה הבסיסית בחינם,
+              ועסק שאושר מקבל ערכת פרסום מוכנה לשיתוף.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/join?source=founders-archive-cta"
+                href="/join?submitter=business&source=founders-archive-cta"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
               >
                 <PublicIcon name="plus-circle" className="h-4 w-4" />
-                הוספת עסק / המלצה
+                הוספת עסק למאגר
               </Link>
               <Link
                 href="/businesses"

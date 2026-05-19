@@ -27,7 +27,7 @@ const contactTopics = [
   {
     title: "עדכון פרטי עסק",
     text: "שעות פעילות, טלפון, כתובת או תיאור עסק השתנו? שלחו עדכון ונבדוק.",
-    href: "/join?source=contact-update-business",
+    href: "/join?submitter=business&source=contact-update-business",
     label: "שליחת עדכון לבדיקה",
   },
   {
