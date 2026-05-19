@@ -278,6 +278,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
   function handleZeroSearchBusinessOwner() {
     const searchTerm = getZeroStateSearchTerm(query, selectedCategory);
     const params = new URLSearchParams({
+      submitter: "business",
       source: "zero-search-owner",
       q: searchTerm,
     });
@@ -1035,10 +1036,10 @@ function FounderMilestoneV2({
   const founderRemaining = Math.max(0, FOUNDER_QUOTA - safeFounderCount);
   const cohortClosed = founderRemaining === 0;
   const milestoneHeadline = cohortClosed
-    ? "נבחרת המייסדים הראשונה הושלמה"
+    ? "מחזור המייסדים הראשון הושלם"
     : "נבחרת המייסדים נבנית עכשיו";
   const milestoneBody = cohortClosed
-    ? `${safeFounderCount} עסקים ונותני שירותים הצטרפו למחזור הראשון של BY+. המאגר המקומי ממשיך לקבל עסקים ונותני שירותים מתאימים לאחר בדיקה ידנית.`
+    ? `${safeFounderCount} עסקים ונותני שירותים הצטרפו למחזור הראשון של BY+. המאגר המקומי פתוח עכשיו לעסקים ונותני שירותים נוספים שמתאימים לתושבי באר יעקב, לאחר בדיקה ידנית.`
     : "המאגר המקומי ממשיך לקבל עסקים ונותני שירותים מתאימים לאחר בדיקה ידנית.";
 
   return (
@@ -1075,9 +1076,12 @@ function FounderMilestoneV2({
           </p>
           {cohortClosed ? (
             <p className="text-xs leading-6 text-[#9DA3C8]">
-              בהמשך, ככל שהאתר יגדל, נבחן סבבים, קמפיינים או פעילויות ממוקדות לעסקים ונותני שירותים נוספים.
+              השלב הבא: הרחבת המאגר לעסקים ושירותים נוספים שבאמת רלוונטיים לתושבי באר יעקב.
             </p>
           ) : null}
+          <p className="text-xs font-semibold leading-6 text-[#A5F0E1]">
+            הופעה בסיסית ללא עלות + ערכת פרסום מוכנה לעסק שאושר.
+          </p>
           {cohortClosed ? (
             <Link
               href="/founders"
@@ -1103,7 +1107,7 @@ function FounderMilestoneV2({
           </div>
 
           <Link
-            href="/join?source=founder-progress-v2"
+            href="/join?submitter=business&source=founder-progress-v2"
             onClick={() =>
               trackFunnelEvent("submit_business_click", {
                 source: "homepage",
@@ -1112,7 +1116,7 @@ function FounderMilestoneV2({
             className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-4 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
           >
             <PublicIcon name="plus-circle" className="h-4 w-4" />
-            הוספת עסק / המלצה
+            הוספת עסק למאגר
           </Link>
 
           <a

@@ -352,7 +352,7 @@ export default async function BusinessesIndexPage() {
                   שלחו את BY+ לעסק
                 </TrackedLink>
                 <Link
-                  href="/join?source=businesses-empty-owner"
+                  href="/join?submitter=business&source=businesses-empty-owner"
                   className="inline-flex justify-center rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-3.5 py-2.5 text-sm font-semibold text-[#DDE3FF] transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2"
                 >
                   הוספת עסק בחינם
