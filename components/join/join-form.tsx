@@ -108,6 +108,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
         const params = new URLSearchParams(window.location.search);
         const intent = params.get("intent");
         const rawSlug = params.get("business");
+        const isBusinessSubmitterParam = params.get("submitter") === "business";
         const rawQuery = params.get("q");
 
         if (
@@ -150,15 +151,19 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                 setSuccessMessage("");
                 setFormData((current) => ({
                     ...current,
-                    submitter_type: "resident",
-                    request_details: `חיפשתי באתר ולא מצאתי: ${query}. אשמח שתבדקו אם יש עסק מתאים להוסיף למאגר.`,
+                    submitter_type: isBusinessSubmitterParam
+                        ? "business"
+                        : "resident",
+                    request_details: isBusinessSubmitterParam
+                        ? `אני נותן/ת שירות שמתאים לחיפוש: ${query}. אשמח להופיע במאגר BY+ אם זה מתאים.`
+                        : `חיפשתי באתר ולא מצאתי: ${query}. אשמח שתבדקו אם יש עסק מתאים להוסיף למאגר.`,
                 }));
             }, 0);
 
             return;
         }
 
-        if (params.get("submitter") === "business") {
+        if (isBusinessSubmitterParam) {
             intentHandledRef.current = true;
             window.setTimeout(() => {
                 setFormData((current) => ({
