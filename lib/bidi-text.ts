@@ -1,21 +1,26 @@
-// Satori (used by next/og) renders text left-to-right without applying the
-// Unicode Bidi algorithm, so Hebrew strings come out reading backwards. The
-// historical workaround in the OG/social routes was to reverse every character
-// before handing the string to Satori, which fixes pure-Hebrew text but mirrors
-// any embedded Latin words (e.g. "Tamar Patisserie" → "eireissitaP ramaT").
+// Satori/next-og needs Hebrew glyphs pre-shaped for image output. Hebrew text is
+// handed to an explicitly dir="rtl" element after reversing the render string.
+// The image routes keep business names on one responsive line because Satori
+// breaks wrapped RTL text by source order rather than visual reading order.
 //
-// `toRtlImageText` handles all three cases:
-//   - pure Latin/ASCII → returned as-is so it renders LTR naturally
-//   - pure Hebrew → reversed wholesale, matching the previous behavior
-//   - mixed → split into Hebrew/Latin/neutral runs; Hebrew runs are reversed
-//     individually, Latin runs are preserved, and the run order is reversed so
-//     the visual layout matches what proper RTL bidi would produce.
+// Documented safety examples for local helper checks:
+// - "מרפאת שיניים גבריאלוב" -> "בולאירבג םייניש תאפרמ"
+// - "שיפוצי איש מצליח" -> "חילצמ שיא יצופיש"
+// - "מוטי אביזרי סלולר" -> "רלולס ירזיבא יטומ"
+// - "א. נור רחמים חומרי בניין" -> "ןיינב ירמוח םימחר רונ .א"
+// - "Tamar Patisserie" -> unchanged
+// - "BY+ באר יעקב פלוס" -> "סולפ בקעי ראב BY+"
+// - "Studio Tamar סטודיו תמר" -> "רמת וידוטס Studio Tamar"
 
-const LATIN_RE = /[A-Za-z0-9]/;
+const LATIN_RE = /[A-Za-z0-9+]/;
 const HEBREW_RE = /[֐-׿]/;
 
 export function containsLatinText(value: string): boolean {
   return LATIN_RE.test(value);
+}
+
+function reverseChars(value: string): string {
+  return Array.from(value).reverse().join("");
 }
 
 function containsHebrewText(value: string): boolean {
@@ -64,8 +69,6 @@ function tokenizeRuns(value: string): Run[] {
     }
   }
 
-  // Trailing neutrals stick to the final strong run when one exists so things
-  // like "BY+" or "Tamar." don't get split off from their parent token.
   if (currentKind !== null) {
     runs.push({ kind: currentKind, text: buffer + pendingNeutral });
   } else if (pendingNeutral) {
@@ -73,10 +76,6 @@ function tokenizeRuns(value: string): Run[] {
   }
 
   return runs;
-}
-
-function reverseChars(value: string): string {
-  return Array.from(value).reverse().join("");
 }
 
 export function toRtlImageText(value: string): string {
@@ -90,8 +89,7 @@ export function toRtlImageText(value: string): string {
     return reverseChars(value);
   }
 
-  const runs = tokenizeRuns(value);
-  return runs
+  return tokenizeRuns(value)
     .map((run) => (run.kind === "hebrew" ? reverseChars(run.text) : run.text))
     .reverse()
     .join("");
