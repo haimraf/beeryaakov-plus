@@ -61,11 +61,19 @@ function renderBusinessOgImage({
   fonts: Array<{ data: ArrayBuffer; weight: 400 | 700 }>;
   cacheControl?: string;
 }) {
-  const labels = [category, serviceAreaLabel, badge].filter(
-    (label): label is string => Boolean(label)
-  );
   const displayName = toRtlImageText(name);
   const displayCategory = toRtlImageText(category);
+
+  const chips: Array<{ label: string; tone: "amber" | "teal" | "neutral" }> = [];
+  if (category) {
+    chips.push({ label: category, tone: "neutral" });
+  }
+  if (serviceAreaLabel) {
+    chips.push({ label: serviceAreaLabel, tone: "teal" });
+  }
+  if (badge) {
+    chips.push({ label: badge, tone: "amber" });
+  }
 
   return new ImageResponse(
     (
@@ -77,10 +85,10 @@ function renderBusinessOgImage({
           display: "flex",
           position: "relative",
           overflow: "hidden",
-          backgroundColor: "#0D0E1A",
+          backgroundColor: "#FBF7EF",
           backgroundImage:
-            "radial-gradient(circle at 82% 20%, rgba(79,111,232,0.45) 0, rgba(79,111,232,0) 34%), radial-gradient(circle at 15% 85%, rgba(45,212,191,0.32) 0, rgba(45,212,191,0) 35%), linear-gradient(135deg, #0D0E1A 0%, #161728 56%, #111220 100%)",
-          color: "#EEF0FF",
+            "radial-gradient(circle at 82% 20%, rgba(245,196,81,0.32) 0, rgba(245,196,81,0) 36%), radial-gradient(circle at 15% 85%, rgba(15,143,131,0.20) 0, rgba(15,143,131,0) 35%), linear-gradient(135deg, #FFFEFA 0%, #FBF7EF 56%, #FFF7EA 100%)",
+          color: "#14231E",
           fontFamily: "Noto Sans Hebrew, Arial, sans-serif",
         }}
       >
@@ -89,9 +97,10 @@ function renderBusinessOgImage({
             position: "absolute",
             inset: 42,
             display: "flex",
-            border: "1px solid rgba(238,240,255,0.14)",
+            border: "1px solid #E8DDD0",
             borderRadius: 36,
-            background: "rgba(22,23,40,0.72)",
+            background: "#FFFEFA",
+            boxShadow: "0 24px 64px rgba(90,64,28,0.10)",
           }}
         />
         <div
@@ -119,7 +128,7 @@ function renderBusinessOgImage({
                 display: "flex",
                 alignItems: "center",
                 gap: 18,
-                color: "#2DD4BF",
+                color: "#0F8F83",
                 fontSize: 32,
                 fontWeight: 700,
               }}
@@ -130,21 +139,21 @@ function renderBusinessOgImage({
                   width: 10,
                   height: 10,
                   borderRadius: 999,
-                  background: "#2DD4BF",
+                  background: "#0F8F83",
                 }}
               />
-              <span style={{ color: "#9DA3C8", fontSize: 26, fontWeight: 700 }}>
+              <span style={{ color: "#5C6B64", fontSize: 26, fontWeight: 700 }}>
                 {toRtlImageText("באר יעקב פלוס")}
               </span>
             </div>
             <div
               style={{
                 display: "flex",
-                border: "1px solid rgba(45,212,191,0.35)",
+                border: "1px solid #E8D6A8",
                 borderRadius: 999,
                 padding: "10px 18px",
-                color: "#2DD4BF",
-                background: "rgba(45,212,191,0.1)",
+                color: "#9A6504",
+                background: "#FFF8E8",
                 fontSize: 22,
                 fontWeight: 700,
               }}
@@ -168,7 +177,7 @@ function renderBusinessOgImage({
               style={{
                 display: "flex",
                 width: "100%",
-                color: "#9AA9FF",
+                color: "#0F766E",
                 fontSize: 34,
                 fontWeight: 700,
                 textAlign: "right",
@@ -182,7 +191,7 @@ function renderBusinessOgImage({
               style={{
                 display: "flex",
                 maxWidth: 940,
-                color: "#FFFFFF",
+                color: "#14231E",
                 textAlign: "right",
                 justifyContent: "flex-end",
                 direction: "rtl",
@@ -205,26 +214,31 @@ function renderBusinessOgImage({
                 direction: "rtl",
               }}
             >
-              {labels.map((label) => (
-                <div
-                  key={label}
-                  style={{
-                    display: "flex",
-                    border: "1px solid rgba(238,240,255,0.16)",
-                    borderRadius: 999,
-                    padding: "10px 18px",
-                    color: label === serviceAreaLabel ? "#9AA9FF" : "#EEF0FF",
-                    background:
-                      label === serviceAreaLabel
-                        ? "rgba(79,111,232,0.15)"
-                        : "rgba(238,240,255,0.08)",
-                    fontSize: 24,
-                    fontWeight: 700,
-                  }}
-                >
-                  {toRtlImageText(label)}
-                </div>
-              ))}
+              {chips.map((chip) => {
+                const palette =
+                  chip.tone === "amber"
+                    ? { border: "#E8D6A8", bg: "#FFF8E8", color: "#9A6504" }
+                    : chip.tone === "teal"
+                      ? { border: "#BCE0D2", bg: "#F5FBF7", color: "#0F766E" }
+                      : { border: "#E8DDD0", bg: "#FFFBF2", color: "#43534C" };
+                return (
+                  <div
+                    key={`${chip.tone}-${chip.label}`}
+                    style={{
+                      display: "flex",
+                      border: `1px solid ${palette.border}`,
+                      borderRadius: 999,
+                      padding: "10px 18px",
+                      color: palette.color,
+                      background: palette.bg,
+                      fontSize: 24,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {toRtlImageText(chip.label)}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -233,7 +247,7 @@ function renderBusinessOgImage({
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              color: "#9DA3C8",
+              color: "#5C6B64",
               fontSize: 24,
               fontWeight: 700,
             }}

@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import SiteFooter from "@/components/layout/site-footer";
@@ -244,7 +244,7 @@ export default function ChooseBirthdayProviderPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 href="/businesses"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#0F8F83] px-5 py-2.5 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl bg-[#0F8F83] px-5 py-2.5 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
               >
                 <PublicIcon name="search" className="h-4 w-4" />
                 חיפוש שירותים למשפחות ב־BY+
@@ -252,7 +252,7 @@ export default function ChooseBirthdayProviderPage() {
 
               <Link
                 href="/join?source=choose-birthday-provider"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#BCE0D2] bg-[#F5FBF7] px-5 py-2.5 text-sm font-bold text-[#0F8F83] transition hover:bg-[#F5FBF7] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-2.5 text-sm font-bold text-[#14231E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
               >
                 <PublicIcon name="plus-circle" className="h-4 w-4" />
                 המלצה על מפעיל או שירות

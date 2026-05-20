@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import SiteFooter from "@/components/layout/site-footer";
@@ -201,7 +201,7 @@ export default function BusinessPromoKitPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 href="/join?submitter=business&source=tools-promo-kit"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#0F8F83] px-5 py-2.5 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl bg-[#0F8F83] px-5 py-2.5 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
               >
                 <PublicIcon name="plus-circle" className="h-4 w-4" />
                 הגשת עסק לבדיקה
@@ -209,7 +209,7 @@ export default function BusinessPromoKitPage() {
 
               <Link
                 href="/businesses"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#BCE0D2] bg-[#F5FBF7] px-5 py-2.5 text-sm font-bold text-[#0F8F83] transition hover:bg-[#F5FBF7] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-2.5 text-sm font-bold text-[#14231E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
               >
                 <PublicIcon name="layout-grid" className="h-4 w-4" />
                 כל העסקים
@@ -217,7 +217,7 @@ export default function BusinessPromoKitPage() {
 
               <Link
                 href="/how-it-works"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-5 py-2.5 text-sm font-semibold text-[#14231E] transition hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl border border-[#E8D6A8] bg-[#FFF8E8] px-5 py-2.5 text-sm font-bold text-[#9A6504] shadow-[0_10px_22px_rgba(154,101,4,0.08)] transition hover:-translate-y-0.5 hover:border-[#9A6504] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
               >
                 <PublicIcon name="help-circle" className="h-4 w-4" />
                 איך BY+ עובד?

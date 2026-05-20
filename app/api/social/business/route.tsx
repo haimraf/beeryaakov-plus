@@ -76,10 +76,20 @@ function renderBusinessSocialAsset({
 }) {
   const isStory = format === "story";
   const size = SIZES[format];
-  const labels = [category, serviceAreaLabel, badge].filter(
-    (label): label is string => Boolean(label)
-  );
   const path = slug ? `/business/${slug}` : null;
+
+  // Chips: founder/award/verified gets the warm-amber treatment; service
+  // area chip gets the soft teal; everything else is a neutral cream chip.
+  const chips: Array<{ label: string; tone: "amber" | "teal" | "neutral" }> = [];
+  if (category) {
+    chips.push({ label: category, tone: "neutral" });
+  }
+  if (serviceAreaLabel) {
+    chips.push({ label: serviceAreaLabel, tone: "teal" });
+  }
+  if (badge) {
+    chips.push({ label: badge, tone: "amber" });
+  }
 
   return new ImageResponse(
     (
@@ -91,10 +101,10 @@ function renderBusinessSocialAsset({
           display: "flex",
           position: "relative",
           overflow: "hidden",
-          backgroundColor: "#070A14",
+          backgroundColor: "#FBF7EF",
           backgroundImage:
-            "radial-gradient(circle at 86% 12%, rgba(79,111,232,0.44) 0, rgba(79,111,232,0) 32%), radial-gradient(circle at 10% 82%, rgba(45,212,191,0.34) 0, rgba(45,212,191,0) 35%), linear-gradient(140deg, #070A14 0%, #10162C 48%, #17172B 100%)",
-          color: "#EEF0FF",
+            "radial-gradient(circle at 86% 12%, rgba(245,196,81,0.30) 0, rgba(245,196,81,0) 34%), radial-gradient(circle at 10% 82%, rgba(15,143,131,0.20) 0, rgba(15,143,131,0) 36%), linear-gradient(140deg, #FFFEFA 0%, #FBF7EF 52%, #FFF7EA 100%)",
+          color: "#14231E",
           fontFamily: "Noto Sans Hebrew, Arial, sans-serif",
         }}
       >
@@ -103,10 +113,10 @@ function renderBusinessSocialAsset({
             position: "absolute",
             inset: isStory ? 54 : 44,
             display: "flex",
-            border: "1px solid rgba(238,240,255,0.14)",
+            border: "1px solid #E8DDD0",
             borderRadius: isStory ? 54 : 46,
-            background:
-              "linear-gradient(145deg, rgba(20,24,43,0.82), rgba(9,12,25,0.68))",
+            background: "#FFFEFA",
+            boxShadow: "0 32px 80px rgba(90,64,28,0.10)",
           }}
         />
         <div
@@ -134,7 +144,7 @@ function renderBusinessSocialAsset({
                 display: "flex",
                 alignItems: "center",
                 gap: 16,
-                color: "#2DD4BF",
+                color: "#0F8F83",
                 fontSize: isStory ? 42 : 34,
                 fontWeight: 700,
               }}
@@ -146,13 +156,13 @@ function renderBusinessSocialAsset({
                   height: isStory ? 12 : 10,
                   display: "flex",
                   borderRadius: 999,
-                  background: "#2DD4BF",
+                  background: "#0F8F83",
                 }}
               />
               <div
                 style={{
                   display: "flex",
-                  color: "#9DA3C8",
+                  color: "#5C6B64",
                   fontSize: isStory ? 28 : 23,
                   fontWeight: 700,
                 }}
@@ -163,11 +173,11 @@ function renderBusinessSocialAsset({
             <div
               style={{
                 display: "flex",
-                border: "1px solid rgba(45,212,191,0.35)",
+                border: "1px solid #E8D6A8",
                 borderRadius: 999,
                 padding: isStory ? "13px 22px" : "10px 18px",
-                color: "#BFFEF4",
-                background: "rgba(45,212,191,0.11)",
+                color: "#9A6504",
+                background: "#FFF8E8",
                 fontSize: isStory ? 26 : 21,
                 fontWeight: 700,
               }}
@@ -192,7 +202,7 @@ function renderBusinessSocialAsset({
                 display: "flex",
                 width: "100%",
                 justifyContent: "flex-end",
-                color: "#9AA9FF",
+                color: "#0F766E",
                 fontSize: isStory ? 42 : 32,
                 fontWeight: 700,
                 textAlign: "right",
@@ -206,7 +216,7 @@ function renderBusinessSocialAsset({
                 display: "flex",
                 maxWidth: isStory ? 860 : 900,
                 justifyContent: "flex-end",
-                color: "#FFFFFF",
+                color: "#14231E",
                 fontSize: getNameFontSize(name, isStory),
                 fontWeight: 700,
                 lineHeight: 1.05,
@@ -227,26 +237,31 @@ function renderBusinessSocialAsset({
                 direction: "rtl",
               }}
             >
-              {labels.map((label) => (
-                <div
-                  key={label}
-                  style={{
-                    display: "flex",
-                    border: "1px solid rgba(238,240,255,0.16)",
-                    borderRadius: 999,
-                    padding: isStory ? "13px 20px" : "10px 17px",
-                    color: label === serviceAreaLabel ? "#AFC0FF" : "#EEF0FF",
-                    background:
-                      label === serviceAreaLabel
-                        ? "rgba(79,111,232,0.17)"
-                        : "rgba(238,240,255,0.08)",
-                    fontSize: isStory ? 28 : 22,
-                    fontWeight: 700,
-                  }}
-                >
-                  {toRtlImageText(label)}
-                </div>
-              ))}
+              {chips.map((chip) => {
+                const palette =
+                  chip.tone === "amber"
+                    ? { border: "#E8D6A8", bg: "#FFF8E8", color: "#9A6504" }
+                    : chip.tone === "teal"
+                      ? { border: "#BCE0D2", bg: "#F5FBF7", color: "#0F766E" }
+                      : { border: "#E8DDD0", bg: "#FFFBF2", color: "#43534C" };
+                return (
+                  <div
+                    key={`${chip.tone}-${chip.label}`}
+                    style={{
+                      display: "flex",
+                      border: `1px solid ${palette.border}`,
+                      borderRadius: 999,
+                      padding: isStory ? "13px 20px" : "10px 17px",
+                      color: palette.color,
+                      background: palette.bg,
+                      fontSize: isStory ? 28 : 22,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {toRtlImageText(chip.label)}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -260,11 +275,11 @@ function renderBusinessSocialAsset({
             <div
               style={{
                 display: "flex",
-                border: "1px solid rgba(45,212,191,0.2)",
+                border: "1px solid #BCE0D2",
                 borderRadius: isStory ? 32 : 28,
-                background: "rgba(45,212,191,0.08)",
+                background: "#F5FBF7",
                 padding: isStory ? "24px 30px" : "18px 24px",
-                color: "#D7FFF8",
+                color: "#0F766E",
                 fontSize: isStory ? 34 : 27,
                 fontWeight: 700,
                 lineHeight: 1.32,
@@ -281,7 +296,7 @@ function renderBusinessSocialAsset({
                 alignItems: "center",
                 justifyContent: "space-between",
                 gap: 20,
-                color: "#9DA3C8",
+                color: "#5C6B64",
                 fontSize: isStory ? 28 : 23,
                 fontWeight: 700,
               }}
@@ -292,7 +307,7 @@ function renderBusinessSocialAsset({
                   dir="ltr"
                   style={{
                     display: "flex",
-                    color: "#6EE7D8",
+                    color: "#0F8F83",
                     fontSize: isStory ? 24 : 20,
                     direction: "ltr",
                   }}

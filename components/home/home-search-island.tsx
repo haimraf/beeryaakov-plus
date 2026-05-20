@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
+import { HomeSearchControlsContext } from "@/components/home/home-search-controls-context";
 import PublishedBusinessCard from "@/components/home/published-business-card";
 import SearchForm from "@/components/home/search-form";
 import { isBusinessOpenNow } from "@/lib/availability";
@@ -105,14 +106,7 @@ export default function HomeSearchIsland({
       query: suggestion,
       source: "homepage",
     });
-    requestAnimationFrame(() => {
-      const node = resultsRef.current;
-      if (!node) return;
-      const headerOffset = 80;
-      const top =
-        node.getBoundingClientRect().top + window.scrollY - headerOffset;
-      window.scrollTo({ top, behavior: "smooth" });
-    });
+    scrollToResultsArea();
   };
 
   const scrollToResultsArea = () => {
@@ -192,7 +186,21 @@ export default function HomeSearchIsland({
     window.location.href = `/join?${params.toString()}`;
   }
 
+  const controls = useMemo(
+    () => ({
+      query,
+      selectedCategory,
+      openNowOnly,
+      setQuery,
+      setSelectedCategory,
+      setOpenNowOnly,
+      scrollToResultsArea,
+    }),
+    [query, selectedCategory, openNowOnly]
+  );
+
   return (
+    <HomeSearchControlsContext.Provider value={controls}>
     <main
       id="main-content"
       className="min-h-screen bg-[#FBF7EF] text-[#14231E] transition-colors"
@@ -281,12 +289,30 @@ export default function HomeSearchIsland({
               className="space-y-3"
               aria-labelledby="filtered-results-title"
             >
-              <h2
-                id="filtered-results-title"
-                className="text-xl font-black text-[#14231E]"
-              >
-                {filteredBusinesses.length} תוצאות
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2
+                  id="filtered-results-title"
+                  className="text-xl font-black text-[#14231E]"
+                >
+                  {filteredBusinesses.length} תוצאות
+                </h2>
+                {selectedCategory ? (
+                  <p
+                    aria-live="polite"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#BCE0D2] bg-[#F5FBF7] px-3 py-1.5 text-xs font-semibold text-[#0F766E]"
+                  >
+                    מציגים תוצאות עבור: {selectedCategory}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCategory("")}
+                      className="rounded-full px-1.5 text-[#0F766E] transition hover:text-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
+                      aria-label="ניקוי סינון קטגוריה"
+                    >
+                      ×
+                    </button>
+                  </p>
+                ) : null}
+              </div>
               <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
                 {filteredBusinesses.map((business) => (
                   <li key={business.id}>
@@ -318,6 +344,7 @@ export default function HomeSearchIsland({
         {afterResultsContent}
       </section>
     </main>
+    </HomeSearchControlsContext.Provider>
   );
 }
 

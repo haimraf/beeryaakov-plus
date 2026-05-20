@@ -292,15 +292,15 @@ export default function BusinessPromoKit({
         </PromoCard>
       </div>
 
-      <section className="space-y-3 rounded-3xl border border-[rgba(45,212,191,0.22)] bg-[linear-gradient(145deg,rgba(45,212,191,0.08),rgba(11,16,32,0.78)_42%,rgba(79,111,232,0.08))] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-5">
+      <section className="space-y-3 rounded-3xl border border-[#BCE0D2] bg-[linear-gradient(135deg,#F5FBF7_0%,#FFFEFA_55%,#FFF7EA_100%)] p-4 shadow-[0_10px_24px_rgba(90,64,28,0.06)] sm:p-5">
         <header>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0F766E]">
             נכסי שיתוף
           </p>
-          <h2 className="mt-2 text-xl font-black leading-tight text-white sm:text-2xl">
+          <h2 className="mt-2 text-xl font-black leading-tight text-[#14231E] sm:text-2xl">
             נכסי פרסום מוכנים
           </h2>
-          <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
+          <p className="mt-1 text-sm leading-7 text-[#4F5F58]">
             תמונות מוכנות לפתיחה ושמירה - לפוסט, סטטוס או שיתוף עם לקוחות.
           </p>
         </header>
@@ -365,7 +365,7 @@ export default function BusinessPromoKit({
         description="תמונה רחבה שמלווה את כרטיס העסק כשמשתפים קישור. נכסי הפוסט והסטטוס למעלה מיועדים לשמירה ושיתוף כתמונה."
       >
         {ogPath ? (
-          <div className="overflow-hidden rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 shadow-[0_18px_44px_rgba(4,8,24,0.28)]">
+          <div className="overflow-hidden rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] shadow-[0_14px_32px_rgba(90,64,28,0.07)]">
             {/* The OG route returns a dynamically rendered 1200x630 image
                 that does not benefit from next/image optimization. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -383,12 +383,12 @@ export default function BusinessPromoKit({
         ) : (
           <div
             role="status"
-            className="rounded-2xl border border-dashed border-[rgba(126,139,230,0.32)] bg-[#080C18]/72 p-4 text-sm leading-7 text-[#C8D0F2]"
+            className="rounded-2xl border border-dashed border-[#D9CDBB] bg-[#FFFBF2] p-4 text-sm leading-7 text-[#4F5F58]"
           >
-            <p className="font-bold text-white">
+            <p className="font-bold text-[#14231E]">
               תמונת הכרטיס מוכנה לפתיחה בכרטיסייה חדשה.
             </p>
-            <p className="mt-1.5 text-[#9EA8D3]">
+            <p className="mt-1.5 text-[#5C6B64]">
               אפשר לפתוח את התמונה בכרטיסייה חדשה או להעתיק את קישור הכרטיס.
             </p>
           </div>
@@ -441,24 +441,24 @@ function PromoCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-3xl border border-[rgba(126,139,230,0.22)] bg-[#0B1020]/72 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-5">
+    <section className="flex flex-col gap-3 rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] p-4 shadow-[0_10px_24px_rgba(90,64,28,0.06)] sm:p-5">
       <header>
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 className="text-base font-black leading-tight text-white sm:text-lg">
+          <h3 className="text-base font-black leading-tight text-[#14231E] sm:text-lg">
             {title}
           </h3>
           {badge ? (
-            <span className="rounded-full border border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.08)] px-2.5 py-1 text-[11px] font-bold text-[#A5F0E1]">
+            <span className="rounded-full border border-[#BCE0D2] bg-[#F5FBF7] px-2.5 py-1 text-[11px] font-bold text-[#0F766E]">
               {badge}
             </span>
           ) : null}
         </div>
-        <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">{description}</p>
+        <p className="mt-1 text-sm leading-7 text-[#4F5F58]">{description}</p>
       </header>
       {text ? (
         <pre
           dir="rtl"
-          className="whitespace-pre-wrap break-words rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#080C18]/72 p-3 text-right text-sm leading-7 text-[#DDE3FF] font-sans"
+          className="whitespace-pre-wrap break-words rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] p-3 text-right text-sm leading-7 text-[#43534C] font-sans"
         >
           {text}
         </pre>
@@ -509,7 +509,7 @@ function SocialAssetCard({
     <PromoCard title={title} badge={badge} description={description}>
       {assetPath ? (
         <div
-          className={`overflow-hidden rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 shadow-[0_18px_44px_rgba(4,8,24,0.28)] ${previewClassName}`}
+          className={`overflow-hidden rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] shadow-[0_14px_32px_rgba(90,64,28,0.07)] ${previewClassName}`}
         >
           {/* The social route returns dynamically rendered PNG assets. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -527,10 +527,10 @@ function SocialAssetCard({
       ) : (
         <div
           role="status"
-          className={`flex flex-col justify-center rounded-2xl border border-dashed border-[rgba(126,139,230,0.32)] bg-[#080C18]/72 p-4 text-sm leading-7 text-[#C8D0F2] ${previewClassName}`}
+          className={`flex flex-col justify-center rounded-2xl border border-dashed border-[#D9CDBB] bg-[#FFFBF2] p-4 text-sm leading-7 text-[#4F5F58] ${previewClassName}`}
         >
-          <p className="font-bold text-white">{fallbackTitle}</p>
-          <p className="mt-1.5 text-[#9EA8D3]">{fallbackBody}</p>
+          <p className="font-bold text-[#14231E]">{fallbackTitle}</p>
+          <p className="mt-1.5 text-[#5C6B64]">{fallbackBody}</p>
         </div>
       )}
       {assetUrl ? (
@@ -567,17 +567,17 @@ type ButtonIcon = "copy" | "native" | "whatsapp" | "link" | "image";
 
 const BUTTON_VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] text-[#A5F0E1] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-[rgba(45,212,191,0.7)] hover:bg-[rgba(45,212,191,0.2)] hover:text-[#D7FFF8]",
+    "border border-[#0F8F83] bg-[#0F8F83] text-white shadow-[0_12px_28px_rgba(15,143,131,0.20)] hover:border-[#0B766D] hover:bg-[#0B766D] hover:text-white",
   copy:
-    "border border-[rgba(175,192,255,0.28)] bg-[#151A32] text-[#EEF0FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-[rgba(175,192,255,0.52)] hover:bg-[#1C2442] hover:text-white",
+    "border border-[#D9CDBB] bg-[#FFFEFA] text-[#14231E] shadow-[0_10px_24px_rgba(90,64,28,0.06)] hover:border-[#0F8F83] hover:bg-[#FFFBF2] hover:text-[#14231E]",
   secondary:
-    "border border-[rgba(175,192,255,0.24)] bg-white/[0.04] text-[#DDE3FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-[rgba(175,192,255,0.46)] hover:bg-white/[0.07] hover:text-white",
+    "border border-[#D9CDBB] bg-[#FFFBF2] text-[#43534C] shadow-[0_10px_24px_rgba(90,64,28,0.06)] hover:border-[#0F8F83] hover:bg-[#FFF7EA] hover:text-[#14231E]",
   whatsapp:
-    "border border-[rgba(37,211,102,0.38)] bg-[rgba(37,211,102,0.12)] text-[#7CFFB2] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-[rgba(37,211,102,0.66)] hover:bg-[rgba(37,211,102,0.2)] hover:text-[#B9FFD4]",
+    "border border-[#1EA75A] bg-[#1EA75A] text-white shadow-[0_12px_28px_rgba(30,167,90,0.22)] hover:border-[#178C4A] hover:bg-[#178C4A] hover:text-white",
 };
 
 const BASE_BUTTON_CLASSES =
-  "group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold leading-tight transition-all duration-150 ease-out hover:-translate-y-px focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18] active:translate-y-0";
+  "group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold leading-tight transition-all duration-150 ease-out hover:-translate-y-px focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] active:translate-y-0";
 
 function PromoActionButton({
   variant,
