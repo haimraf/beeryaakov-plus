@@ -5,11 +5,20 @@ import { toRtlImageText } from "@/lib/bidi-text";
 export const runtime = "edge";
 
 type SocialAssetFormat = "square" | "story";
+type ImageFont = {
+  name: "Noto Sans Hebrew" | "Geist";
+  data: ArrayBuffer;
+  weight: 400 | 700;
+};
 
 const SIZES: Record<SocialAssetFormat, { width: number; height: number }> = {
   square: { width: 1080, height: 1080 },
   story: { width: 1080, height: 1920 },
 };
+const IMAGE_FONT_FAMILY = "Noto Sans Hebrew, Geist, Arial, sans-serif";
+const LATIN_FONT_FAMILY = "Geist, Arial, sans-serif";
+const ACTION_HINT = "וואטסאפ · חיוג · ניווט · שיתוף";
+const AVAILABILITY_HINT = "זמינות לפי פרטי הכרטיס";
 
 // Successful renders are deterministic from query params. Bumping the `v=`
 // param in lib/share-links.ts invalidates the URL when the design changes.
@@ -28,7 +37,7 @@ export async function GET(request: Request) {
     );
     const badge = cleanParam(searchParams.get("badge"), 54);
     const slug = cleanSlug(searchParams.get("slug"));
-    const fonts = await loadHebrewFonts(request.url);
+    const fonts = await loadImageFonts(request.url);
 
     return renderBusinessSocialAsset({
       format,
@@ -71,7 +80,7 @@ function renderBusinessSocialAsset({
   serviceAreaLabel: string | null;
   badge: string | null;
   slug: string | null;
-  fonts: Array<{ data: ArrayBuffer; weight: 400 | 700 }>;
+  fonts: ImageFont[];
   cacheControl?: string;
 }) {
   const isStory = format === "story";
@@ -90,7 +99,15 @@ function renderBusinessSocialAsset({
   if (badge) {
     chips.push({ label: badge, tone: "amber" });
   }
+  const businessPath = path ?? "/";
 
+  // Asset content contract:
+  // Allowed: business name, category, safe service-area/address label, BY+
+  // trust/founder badge, conservative availability copy, action hint, domain,
+  // and the public business path. Intentionally not shown: raw phone numbers,
+  // unverified promises, municipal/official approval language, live "open now"
+  // claims, or long free-text hours. These images are cached immutably, so
+  // availability and hours copy must stay conservative and durable.
   return new ImageResponse(
     (
       <div
@@ -103,9 +120,9 @@ function renderBusinessSocialAsset({
           overflow: "hidden",
           backgroundColor: "#FBF7EF",
           backgroundImage:
-            "radial-gradient(circle at 86% 12%, rgba(245,196,81,0.30) 0, rgba(245,196,81,0) 34%), radial-gradient(circle at 10% 82%, rgba(15,143,131,0.20) 0, rgba(15,143,131,0) 36%), linear-gradient(140deg, #FFFEFA 0%, #FBF7EF 52%, #FFF7EA 100%)",
+            "radial-gradient(circle at 86% 12%, rgba(245,196,81,0.30) 0, rgba(245,196,81,0) 34%), radial-gradient(circle at 10% 82%, rgba(15,143,131,0.18) 0, rgba(15,143,131,0) 36%), linear-gradient(140deg, #FFFEFA 0%, #FBF7EF 52%, #FFF7EA 100%)",
           color: "#14231E",
-          fontFamily: "Noto Sans Hebrew, Arial, sans-serif",
+          fontFamily: IMAGE_FONT_FAMILY,
         }}
       >
         <div
@@ -147,9 +164,12 @@ function renderBusinessSocialAsset({
                 color: "#0F8F83",
                 fontSize: isStory ? 42 : 34,
                 fontWeight: 700,
+                fontFamily: IMAGE_FONT_FAMILY,
               }}
             >
-              <div style={{ display: "flex" }}>BY+</div>
+              <div style={{ display: "flex", fontFamily: LATIN_FONT_FAMILY }}>
+                BY+
+              </div>
               <div
                 style={{
                   width: isStory ? 12 : 10,
@@ -180,9 +200,10 @@ function renderBusinessSocialAsset({
                 background: "#FFF8E8",
                 fontSize: isStory ? 26 : 21,
                 fontWeight: 700,
+                direction: "rtl",
               }}
             >
-              {toRtlImageText("כרטיס עסק ב־BY+")}
+              {toRtlImageText("כרטיס עסק")}
             </div>
           </div>
 
@@ -214,18 +235,20 @@ function renderBusinessSocialAsset({
             <div
               style={{
                 display: "flex",
-                maxWidth: isStory ? 860 : 900,
-                justifyContent: "flex-end",
+              maxWidth: isStory ? 860 : 900,
+              justifyContent: "flex-end",
                 color: "#14231E",
                 fontSize: getNameFontSize(name, isStory),
                 fontWeight: 700,
                 lineHeight: 1.05,
-                letterSpacing: 0,
-                textAlign: "right",
-                direction: "rtl",
-              }}
-            >
-              {toRtlImageText(name)}
+              letterSpacing: 0,
+              textAlign: "right",
+              direction: "rtl",
+              overflowWrap: "break-word",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {toRtlImageText(name)}
             </div>
             <div
               style={{
@@ -269,7 +292,7 @@ function renderBusinessSocialAsset({
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: isStory ? 32 : 22,
+              gap: isStory ? 30 : 20,
             }}
           >
             <div
@@ -288,7 +311,25 @@ function renderBusinessSocialAsset({
                 direction: "rtl",
               }}
             >
-              {toRtlImageText("כל הפרטים, יצירת קשר ושיתוף במקום אחד")}
+              {toRtlImageText(ACTION_HINT)}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                border: "1px solid #E8DDD0",
+                borderRadius: isStory ? 28 : 24,
+                background: "#FFFBF2",
+                padding: isStory ? "18px 26px" : "14px 22px",
+                color: "#5C6B64",
+                fontSize: isStory ? 28 : 23,
+                fontWeight: 700,
+                lineHeight: 1.28,
+                textAlign: "right",
+                justifyContent: "flex-end",
+                direction: "rtl",
+              }}
+            >
+              {toRtlImageText(AVAILABILITY_HINT)}
             </div>
             <div
               style={{
@@ -301,7 +342,9 @@ function renderBusinessSocialAsset({
                 fontWeight: 700,
               }}
             >
-              <div style={{ display: "flex" }}>beeryaakovplus.co.il</div>
+              <div style={{ display: "flex", fontFamily: LATIN_FONT_FAMILY }}>
+                beeryaakovplus.co.il
+              </div>
               {path ? (
                 <div
                   dir="ltr"
@@ -310,9 +353,14 @@ function renderBusinessSocialAsset({
                     color: "#0F8F83",
                     fontSize: isStory ? 24 : 20,
                     direction: "ltr",
+                    fontFamily: LATIN_FONT_FAMILY,
+                    maxWidth: isStory ? 560 : 470,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
                   }}
                 >
-                  {path}
+                  {businessPath}
                 </div>
               ) : null}
             </div>
@@ -323,7 +371,7 @@ function renderBusinessSocialAsset({
     {
       ...size,
       fonts: fonts.map((font) => ({
-        name: "Noto Sans Hebrew",
+        name: font.name,
         data: font.data,
         style: "normal",
         weight: font.weight,
@@ -335,17 +383,20 @@ function renderBusinessSocialAsset({
   );
 }
 
-async function loadHebrewFonts(
+async function loadImageFonts(
   requestUrl: string
-): Promise<Array<{ data: ArrayBuffer; weight: 400 | 700 }>> {
-  const [regular, bold] = await Promise.all([
+): Promise<ImageFont[]> {
+  const [regular, bold, geist] = await Promise.all([
     fetchFont("/fonts/NotoSansHebrew-Regular.ttf", requestUrl),
     fetchFont("/fonts/NotoSansHebrew-Bold.ttf", requestUrl),
+    fetchFont("/fonts/Geist-Regular.ttf", requestUrl),
   ]);
 
   return [
-    { data: regular, weight: 400 },
-    { data: bold, weight: 700 },
+    { name: "Noto Sans Hebrew", data: regular, weight: 400 },
+    { name: "Noto Sans Hebrew", data: bold, weight: 700 },
+    { name: "Geist", data: geist, weight: 400 },
+    { name: "Geist", data: geist, weight: 700 },
   ];
 }
 
@@ -373,7 +424,7 @@ function cleanSlug(value: string | null): string | null {
 
 function getNameFontSize(name: string, isStory: boolean): number {
   if (isStory) {
-    return name.length > 36 ? 74 : name.length > 24 ? 88 : 104;
+    return name.length > 36 ? 58 : name.length > 20 ? 64 : 76;
   }
-  return name.length > 36 ? 62 : name.length > 24 ? 72 : 86;
+  return name.length > 36 ? 60 : name.length > 24 ? 70 : 82;
 }

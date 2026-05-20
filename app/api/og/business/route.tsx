@@ -4,10 +4,18 @@ import { toRtlImageText } from "@/lib/bidi-text";
 
 export const runtime = "edge";
 
+type ImageFont = {
+  name: "Noto Sans Hebrew" | "Geist";
+  data: ArrayBuffer;
+  weight: 400 | 700;
+};
+
 const size = {
   width: 1200,
   height: 630,
 };
+const IMAGE_FONT_FAMILY = "Noto Sans Hebrew, Geist, Arial, sans-serif";
+const LATIN_FONT_FAMILY = "Geist, Arial, sans-serif";
 
 // Successful renders are deterministic from query params, so they're safe
 // to cache aggressively at the edge and in the browser. Bumping the `v=`
@@ -23,14 +31,14 @@ export async function GET(request: Request) {
     const serviceAreaLabel = cleanParam(searchParams.get("serviceAreaLabel"));
     const badge = cleanParam(searchParams.get("badge"));
 
-    const notoSansHebrew = await loadHebrewFonts(request.url);
+    const fonts = await loadImageFonts(request.url);
 
     return renderBusinessOgImage({
       name: name || "באר יעקב פלוס",
       category: category || "עסקים ושירותים",
       serviceAreaLabel,
       badge,
-      fonts: notoSansHebrew,
+      fonts,
       cacheControl: IMMUTABLE_CACHE_HEADER,
     });
   } catch {
@@ -58,7 +66,7 @@ function renderBusinessOgImage({
   category: string;
   serviceAreaLabel: string | null;
   badge: string | null;
-  fonts: Array<{ data: ArrayBuffer; weight: 400 | 700 }>;
+  fonts: ImageFont[];
   cacheControl?: string;
 }) {
   const displayName = toRtlImageText(name);
@@ -89,7 +97,7 @@ function renderBusinessOgImage({
           backgroundImage:
             "radial-gradient(circle at 82% 20%, rgba(245,196,81,0.32) 0, rgba(245,196,81,0) 36%), radial-gradient(circle at 15% 85%, rgba(15,143,131,0.20) 0, rgba(15,143,131,0) 35%), linear-gradient(135deg, #FFFEFA 0%, #FBF7EF 56%, #FFF7EA 100%)",
           color: "#14231E",
-          fontFamily: "Noto Sans Hebrew, Arial, sans-serif",
+          fontFamily: IMAGE_FONT_FAMILY,
         }}
       >
         <div
@@ -133,7 +141,7 @@ function renderBusinessOgImage({
                 fontWeight: 700,
               }}
             >
-              <span>BY+</span>
+              <span style={{ fontFamily: LATIN_FONT_FAMILY }}>BY+</span>
               <span
                 style={{
                   width: 10,
@@ -252,8 +260,12 @@ function renderBusinessOgImage({
               fontWeight: 700,
             }}
           >
-            <span>{toRtlImageText("וואטסאפ, חיוג, ניווט וזמינות במקום אחד")}</span>
-            <span>beeryaakovplus.co.il</span>
+            <span>
+              {toRtlImageText("וואטסאפ, חיוג, ניווט וזמינות במקום אחד")}
+            </span>
+            <span style={{ fontFamily: LATIN_FONT_FAMILY }}>
+              beeryaakovplus.co.il
+            </span>
           </div>
         </div>
       </div>
@@ -261,7 +273,7 @@ function renderBusinessOgImage({
     {
       ...size,
       fonts: fonts.map((font) => ({
-        name: "Noto Sans Hebrew",
+        name: font.name,
         data: font.data,
         style: "normal",
         weight: font.weight,
@@ -273,17 +285,20 @@ function renderBusinessOgImage({
   );
 }
 
-async function loadHebrewFonts(
+async function loadImageFonts(
   requestUrl: string
-): Promise<Array<{ data: ArrayBuffer; weight: 400 | 700 }>> {
-  const [regular, bold] = await Promise.all([
+): Promise<ImageFont[]> {
+  const [regular, bold, geist] = await Promise.all([
     fetchFont("/fonts/NotoSansHebrew-Regular.ttf", requestUrl),
     fetchFont("/fonts/NotoSansHebrew-Bold.ttf", requestUrl),
+    fetchFont("/fonts/Geist-Regular.ttf", requestUrl),
   ]);
 
   return [
-    { data: regular, weight: 400 },
-    { data: bold, weight: 700 },
+    { name: "Noto Sans Hebrew", data: regular, weight: 400 },
+    { name: "Noto Sans Hebrew", data: bold, weight: 700 },
+    { name: "Geist", data: geist, weight: 400 },
+    { name: "Geist", data: geist, weight: 700 },
   ];
 }
 

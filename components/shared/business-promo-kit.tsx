@@ -303,6 +303,12 @@ export default function BusinessPromoKit({
           <p className="mt-1 text-sm leading-7 text-[#4F5F58]">
             תמונות מוכנות לפתיחה ושמירה - לפוסט, סטטוס או שיתוף עם לקוחות.
           </p>
+          <p className="mt-2 inline-flex items-start gap-2 rounded-2xl border border-[#E8D6A8] bg-[#FFF8E8] px-3 py-2 text-xs font-bold leading-6 text-[#8A5A04]">
+            <span aria-hidden="true" className="text-[#0F8F83]">*</span>
+            <span>
+              יש להמתין כמה שניות עד שהתמונה נוצרת ומוצגת בתצוגה המקדימה.
+            </span>
+          </p>
         </header>
         <div className="grid gap-4 lg:grid-cols-2">
           <SocialAssetCard
