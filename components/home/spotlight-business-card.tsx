@@ -78,13 +78,13 @@ export default function SpotlightBusinessCard({ business }: Props) {
           </div>
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(154,169,255,0.22)] px-2 py-0.5 font-medium text-[#9AA9FF]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-2 py-0.5 font-medium text-[#0F766E]">
                 <PublicIcon name="tags" className="h-3 w-3" />
                 {business.category}
               </span>
               {trustBadge.tone === "founder" ? (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full border border-[rgba(251,191,36,0.32)] px-2 py-0.5 font-semibold text-[#FBBF24]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#E8D6A8] bg-[#FFF8E8] px-2 py-0.5 font-semibold text-[#9A6504]"
                   title={trustBadge.title}
                 >
                   <PublicIcon name="award" className="h-3 w-3" />
@@ -148,7 +148,7 @@ export default function SpotlightBusinessCard({ business }: Props) {
               source="homepage"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1EA75A] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(30,167,90,0.22)] transition hover:bg-[#22B863] focus:outline-none focus:ring-2 focus:ring-[#22B863] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1EA75A] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(30,167,90,0.22)] transition hover:bg-[#22B863] focus:outline-none focus:ring-2 focus:ring-[#22B863] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
             >
               <WhatsAppIcon className="h-4 w-4" />
               <span>WhatsApp</span>
@@ -190,15 +190,15 @@ function getAvailabilityChipClass(
   tone: "open" | "closed" | "neutral" | "warning"
 ): string {
   if (tone === "open") {
-    return "border-[rgba(45,212,191,0.32)] text-[#2DD4BF]";
+    return "border-[#DDE9DF] bg-[#F5FBF7] text-[#0F766E]";
   }
   if (tone === "closed") {
-    return "border-[rgba(251,191,36,0.32)] text-[#FBBF24]";
+    return "border-[#E8D6A8] bg-[#FFF8E8] text-[#9A6504]";
   }
   if (tone === "warning") {
-    return "border-[rgba(239,68,68,0.32)] text-[#FCA5A5]";
+    return "border-[#F2C7C7] bg-[#FFF1F1] text-[#A64242]";
   }
-  return "border-[rgba(99,108,200,0.28)] text-[#9DA3C8]";
+  return "border-[#E8DDD0] bg-[#FBF7EF] text-[#5C6B64]";
 }
 
 function WhatsAppIcon({ className }: { className?: string }) {

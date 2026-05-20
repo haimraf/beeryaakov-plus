@@ -517,7 +517,7 @@ function NewThisWeekCard({ business }: { business: BusinessRow }) {
             {business.name}
           </h3>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(45,212,191,0.35)] bg-[radial-gradient(circle_at_30%_20%,rgba(45,212,191,0.22),rgba(79,111,232,0.12))] px-2.5 py-1 text-xs font-semibold text-[#2DD4BF]">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-2.5 py-1 text-xs font-semibold text-[#0F766E]">
           <PublicIcon name="sparkles" className="h-3 w-3" />
           חדש
         </span>
@@ -565,12 +565,12 @@ function FounderMilestoneV2({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[#4F6FE8]/10 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[#0F8F83]/8 blur-3xl"
       />
 
       <div className="relative grid gap-5 sm:grid-cols-[1fr_auto] sm:items-start">
         <div className="space-y-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(245,196,81,0.4)] bg-[rgba(245,196,81,0.12)] px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] text-[#F5C451]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E8D6A8] bg-[#FFF3D6] px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] text-[#9A6504]">
             <PublicIcon name="award" className="h-3 w-3" />
             אבן דרך
           </span>
