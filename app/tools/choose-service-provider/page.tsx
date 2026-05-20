@@ -7,6 +7,7 @@ import PrivacyBanner from "@/components/privacy/privacy-banner";
 import PublicIcon from "@/components/shared/public-icon";
 import TextHighlight from "@/components/shared/text-highlight";
 import { SITE_URL } from "@/lib/share-links";
+import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 
 const PAGE_PATH = "/tools/choose-service-provider";
 const PAGE_TITLE = "איך לבחור בעל מקצוע בבאר יעקב | BY+";
@@ -56,9 +57,20 @@ const beforeClosingItems = [
 ];
 
 export default function ChooseServiceProviderPage() {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "בית", url: "/" },
+    { name: "כלים לתושבים ולעסקים", url: "/tools" },
+    { name: "איך לבחור בעל מקצוע", url: PAGE_PATH },
+  ]);
+
   return (
     <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
+
 
       <main
         id="main-content"

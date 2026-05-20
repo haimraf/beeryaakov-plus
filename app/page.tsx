@@ -10,6 +10,7 @@ import {
   buildWebSiteJsonLd,
   safeJsonLd,
 } from "@/lib/seo/json-ld";
+import { SITE_URL } from "@/lib/share-links";
 
 // Always render fresh on each request so newly published businesses appear
 // without waiting for an ISR window. The actual list is small (≤200) and
@@ -23,11 +24,14 @@ export const metadata: Metadata = {
   },
   description:
     "BY+ הוא פורטל מקומי פרטי ועצמאי לבאר יעקב. המאגר נבנה בהדרגה ומציג עסקים, נותני שירותים ובעלי מקצוע לאחר סינון ידני ואישור, לצד כלים שימושיים לתושבים ולעסקים.",
+  alternates: {
+    canonical: `${SITE_URL}/`,
+  },
   openGraph: {
     title: "BY+ באר יעקב פלוס | המדריך המקומי",
     description:
       "פורטל מקומי פרטי ועצמאי לבאר יעקב: עסקים, נותני שירותים ובעלי מקצוע שעברו בדיקה ידנית, וכלים קצרים לתושבים ולעסקים.",
-    url: "/",
+    url: `${SITE_URL}/`,
     images: [
       {
         url: "/og.jpg",

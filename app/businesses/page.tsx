@@ -15,7 +15,7 @@ import {
   getAdditionalBusinessCategories,
   getVisibleCategories,
 } from "@/lib/categories";
-import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 import {
   buildBusinessOwnerInviteShareUrl,
   SITE_URL,
@@ -69,6 +69,7 @@ export default async function BusinessesIndexPage() {
     { name: "בית", url: "/" },
     { name: "כל העסקים", url: PAGE_PATH },
   ]);
+  const itemListJsonLd = buildItemListJsonLd(businesses, PAGE_PATH);
 
   return (
     <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
@@ -76,6 +77,10 @@ export default async function BusinessesIndexPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }}
       />
 
       <main
@@ -142,6 +147,17 @@ export default async function BusinessesIndexPage() {
               <PublicIcon name="send" className="h-4 w-4" />
               מישהו ביקש המלצה? שולחים כרטיס BY+.
             </p>
+
+            {/* AI Answer Block / מענה מהיר */}
+            <div className="rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] p-5 shadow-[0_10px_24px_rgba(15,143,131,0.06)] space-y-3">
+              <h2 className="text-sm font-black text-[#0F766E] flex items-center gap-2">
+                <PublicIcon name="shield-check" className="h-4 w-4" />
+                מדריך מהיר (אילו עסקים מופיעים ב-BY+)
+              </h2>
+              <p className="text-sm leading-7 text-[#43534C]">
+                המדריך מרכז עסקים קטנים, בעלי מקצוע עצמאיים ונותני שירות הפועלים בבאר יעקב או משרתים את תושביה. כל המידע נבדק ומאומת ידנית מול בעלי העסקים כדי למנוע כרטיסים כפולים או לא מעודכנים במאגר.
+              </p>
+            </div>
 
             <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-xs leading-6 text-[#43534C] sm:text-sm">
               <PublicIcon

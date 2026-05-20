@@ -7,11 +7,12 @@ import PrivacyBanner from "@/components/privacy/privacy-banner";
 import PublicIcon from "@/components/shared/public-icon";
 import TextHighlight from "@/components/shared/text-highlight";
 import { SITE_URL } from "@/lib/share-links";
+import { buildBreadcrumbJsonLd, buildStaticFaqJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 
 const PAGE_PATH = "/how-it-works";
 const PAGE_TITLE = "איך BY+ עובד? | באר יעקב פלוס";
 const PAGE_DESCRIPTION =
-  "הסבר קצר וברור על הופעה חינמית ב־BY+, בדיקה ידנית של עסקים, בעלי מקצוע ונותני שירותים מקומיים, ומה מקבלים בכרטיס בסיסי.";
+  "הסבר על תהליך ההצטרפות ל-BY+ באר יעקב פלוס - מדריך מקומי עצמאי לעסקים ונותני שירות בבאר יעקב. בדיקה ידנית, הופעה חינמית ואימות פרטים.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -97,9 +98,25 @@ const faqItems = [
 ];
 
 export default function HowItWorksPage() {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "בית", url: "/" },
+    { name: "איך זה עובד", url: "/how-it-works" },
+  ]);
+  const faqJsonLd = buildStaticFaqJsonLd(faqItems, "/how-it-works");
+
   return (
     <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+        />
+      )}
 
       <main
         id="main-content"
@@ -152,6 +169,17 @@ export default function HowItWorksPage() {
                   <PublicIcon name="plus-circle" className="h-4 w-4 text-[#0F8F83]" />
                   הוספת עסק לבדיקה
                 </Link>
+              </div>
+
+              {/* AI Answer Block / מענה מהיר */}
+              <div className="rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] p-5 shadow-[0_10px_24px_rgba(15,143,131,0.06)] space-y-3">
+                <h2 className="text-sm font-black text-[#0F766E] flex items-center gap-2">
+                  <PublicIcon name="shield-check" className="h-4 w-4" />
+                  מדריך מהיר (איך BY+ עובד)
+                </h2>
+                <p className="text-sm leading-7 text-[#43534C]">
+                  עסקים ותושבים יכולים לשלוח פרטים לבדיקה דרך האתר. צוות המיזם בודק ידנית ומאמת את המידע מול בעלי העסקים, מסדר כרטיס עסק ברור ונוח לשיתוף, ורק לאחר אישור מפרסם אותו במאגר.
+                </p>
               </div>
             </div>
           </header>

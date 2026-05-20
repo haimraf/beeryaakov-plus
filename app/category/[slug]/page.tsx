@@ -16,7 +16,7 @@ import {
   getAdditionalCategoryBySlug,
   getCategoryBySlug,
 } from "@/lib/categories";
-import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 import {
   buildBusinessOwnerInviteShareUrl,
   SITE_URL,
@@ -148,12 +148,18 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     { name: category.name, url: `/category/${category.slug}` },
   ]);
 
+  const itemListJsonLd = buildItemListJsonLd(businesses, `/category/${category.slug}`);
+
   return (
     <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }}
       />
 
       <main

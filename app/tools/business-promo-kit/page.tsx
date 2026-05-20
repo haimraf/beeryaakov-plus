@@ -7,6 +7,7 @@ import PrivacyBanner from "@/components/privacy/privacy-banner";
 import PublicIcon, { type PublicIconName } from "@/components/shared/public-icon";
 import TextHighlight from "@/components/shared/text-highlight";
 import { SITE_URL } from "@/lib/share-links";
+import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 
 const PAGE_PATH = "/tools/business-promo-kit";
 const PAGE_TITLE = "ערכת פרסום לעסקים | BY+ באר יעקב פלוס";
@@ -56,9 +57,20 @@ const audienceItems = [
 ];
 
 export default function BusinessPromoKitPage() {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "בית", url: "/" },
+    { name: "כלים לתושבים ולעסקים", url: "/tools" },
+    { name: "ערכת פרסום לעסק", url: PAGE_PATH },
+  ]);
+
   return (
     <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
+
 
       <main
         id="main-content"
