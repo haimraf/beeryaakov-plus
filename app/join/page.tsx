@@ -23,74 +23,100 @@ export default async function JoinPage() {
     const publishedBusinesses = await fetchPublishedBusinesses();
 
     return (
-        <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+        <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
             <SiteHeader />
 
             <main
                 id="main-content"
                 className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-8"
             >
-                <div className="mb-6">
+                <div className="mb-6 flex flex-wrap items-center gap-3 text-sm">
                     <Link
                         href="/"
-                        className="text-sm font-semibold text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF]"
+                        className="font-semibold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
                     >
                         חזרה לעמוד הבית
                     </Link>
+                    <span aria-hidden="true" className="text-[#A89E8E]">·</span>
+                    <Link
+                        href="/for-businesses"
+                        className="font-semibold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
+                    >
+                        מה מקבל בעל עסק?
+                    </Link>
                 </div>
 
-                <section className="mb-8 rounded-3xl border border-[rgba(45,212,191,0.32)] bg-[linear-gradient(150deg,rgba(13,22,43,0.86),rgba(20,30,58,0.7),rgba(9,13,31,0.92))] p-6 shadow-[0_18px_55px_rgba(4,8,24,0.42)] sm:p-8">
-                    <p className="text-sm font-bold text-[#2DD4BF]">
-                        BY+ | באר יעקב פלוס
-                    </p>
-                    <h1 className="mt-3 text-3xl font-black leading-tight text-[#EEF0FF] sm:text-5xl">
-                        הוספת עסק ל־BY+
-                    </h1>
-                    <p className="mt-4 max-w-2xl text-base leading-8 text-[#C8D0F2] sm:text-lg">
-                        מחזור המייסדים הראשון הושלם. המאגר המקומי פתוח עכשיו לעסקים ונותני שירותים נוספים שמתאימים לתושבי באר יעקב, לאחר בדיקה ידנית.
-                    </p>
-                    <p className="mt-3 max-w-2xl text-sm leading-7 text-[#9DA3C8] sm:text-base">
-                        אפשר להגיש עסק, בעל מקצוע או נותן שירות שמתאים לתושבי באר יעקב והסביבה. ההופעה הבסיסית ללא עלות, וכל פרסום עובר בדיקה ידנית לפני שהוא עולה לאתר.
-                    </p>
-                    <div className="mt-5 flex max-w-2xl items-start gap-3 rounded-2xl border border-[rgba(45,212,191,0.3)] bg-[rgba(45,212,191,0.08)] px-4 py-3 shadow-[0_12px_32px_rgba(4,8,24,0.24)]">
-                        <PublicIcon name="gift" className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" />
-                        <div>
-                        <p className="text-sm font-black text-[#5EEAD4] sm:text-base">
-                            <TextHighlight tone="gold">הופעה בסיסית ללא עלות</TextHighlight>
+                <section className="relative mb-8 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-8">
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-16 -left-12 h-48 w-48 rounded-full bg-[#0F8F83]/10 blur-3xl"
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-[#F5C451]/15 blur-3xl"
+                    />
+
+                    <div className="relative space-y-4">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-[#E8D6A8] bg-[#FFF8E8] px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] text-[#9A6504]">
+                            BY+ · באר יעקב פלוס
+                        </span>
+
+                        <h1 className="text-3xl font-black leading-tight text-[#14231E] sm:text-5xl">
+                            הוספת עסק ל־BY+
+                        </h1>
+
+                        <p className="max-w-2xl text-base leading-8 text-[#4F5F58] sm:text-lg">
+                            מחזור המייסדים הראשון הושלם. המאגר המקומי פתוח עכשיו לעסקים ונותני שירותים נוספים שמתאימים לתושבי באר יעקב, לאחר{" "}
+                            <TextHighlight>בדיקה ידנית</TextHighlight>.
                         </p>
-                        <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
-                            בלי דמי הצטרפות. בלי מנוי. כל פרסום עובר בדיקה ידנית לפני שהוא עולה לאתר.
+                        <p className="max-w-2xl text-sm leading-7 text-[#5C6B64]">
+                            אפשר להגיש עסק, בעל מקצוע או נותן שירות שמתאים לתושבי באר יעקב והסביבה. ההופעה הבסיסית ללא עלות, וכל פרסום עובר בדיקה ידנית לפני שהוא עולה לאתר.
                         </p>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="flex items-start gap-3 rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] px-4 py-3 shadow-[0_10px_24px_rgba(15,143,131,0.08)]">
+                                <PublicIcon name="gift" className="mt-1 h-5 w-5 shrink-0 text-[#0F8F83]" />
+                                <div>
+                                    <p className="text-sm font-black text-[#0F766E] sm:text-base">
+                                        הופעה בסיסית ללא עלות
+                                    </p>
+                                    <p className="mt-1 text-sm leading-7 text-[#43534C]">
+                                        בלי דמי הצטרפות. בלי מנוי. כל פרסום עובר בדיקה ידנית לפני שהוא עולה לאתר.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-3 rounded-2xl border border-[#E8D6A8] bg-[#FFF8E8] px-4 py-3 shadow-[0_10px_24px_rgba(154,101,4,0.07)]">
+                                <PublicIcon name="send" className="mt-1 h-5 w-5 shrink-0 text-[#9A6504]" />
+                                <div>
+                                    <p className="text-sm font-black text-[#7A4F03] sm:text-base">
+                                        כולל ערכת פרסום לעסק או לנותן השירות
+                                    </p>
+                                    <p className="mt-1 text-sm leading-7 text-[#43534C]">
+                                        עסק שאושר ומקבל כרטיס באתר מקבל גם טקסטים ונכסי שיתוף מוכנים כדי לפרסם את הכרטיס ללקוחות ולקבוצות.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
+
+                        <ul
+                            aria-label="דוגמאות לעסקים ושירותים שאפשר להגיש"
+                            className="flex flex-wrap gap-2 pt-1 text-xs font-semibold"
+                        >
+                            <li className="rounded-full border border-[#BCE0D2] bg-[#F5FBF7] px-3 py-1.5 text-[#0F766E]">
+                                עסקים מקומיים ונותני שירותים
+                            </li>
+                            <li className="rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-3 py-1.5 text-[#43534C]">
+                                כושר, אוכל, טיפוח, ילדים, אירועים ועוד
+                            </li>
+                            <li className="rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-3 py-1.5 text-[#43534C]">
+                                בעלי מקצוע, סטודיו, קליניקות ושירות עד הבית
+                            </li>
+                            <li className="rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-3 py-1.5 text-[#43534C]">
+                                מתאים לעסקים ולנותני שירות בבאר יעקב והסביבה
+                            </li>
+                        </ul>
                     </div>
-                    <div className="mt-3 flex max-w-2xl items-start gap-3 rounded-2xl border border-[rgba(126,139,230,0.24)] bg-white/[0.04] px-4 py-3 shadow-[0_12px_32px_rgba(4,8,24,0.2)]">
-                        <PublicIcon name="send" className="mt-1 h-5 w-5 shrink-0 text-[#9AA9FF]" />
-                        <div>
-                        <p className="text-sm font-black text-[#EEF0FF] sm:text-base">
-                            כולל ערכת פרסום לעסק או לנותן השירות
-                        </p>
-                        <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
-                            עסק שאושר ומקבל כרטיס באתר מקבל גם טקסטים ונכסי שיתוף מוכנים כדי לפרסם את הכרטיס ללקוחות ולקבוצות.
-                        </p>
-                        </div>
-                    </div>
-                    <ul
-                        aria-label="דוגמאות לעסקים ושירותים שאפשר להגיש"
-                        className="mt-5 flex max-w-3xl flex-wrap gap-2 text-xs font-semibold text-[#C8D0F2]"
-                    >
-                        <li className="rounded-full border border-[rgba(45,212,191,0.26)] bg-[rgba(45,212,191,0.07)] px-3 py-1.5 text-[#5EEAD4]">
-                            עסקים מקומיים ונותני שירותים
-                        </li>
-                        <li className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5">
-                            כושר, אוכל, טיפוח, ילדים, אירועים ועוד
-                        </li>
-                        <li className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5">
-                            בעלי מקצוע, סטודיו, קליניקות ושירות עד הבית
-                        </li>
-                        <li className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5">
-                            מתאים לעסקים ולנותני שירות בבאר יעקב והסביבה
-                        </li>
-                    </ul>
                 </section>
 
                 <JoinForm publishedBusinesses={publishedBusinesses} />

@@ -35,11 +35,11 @@ type FieldHintTone = "required" | "optional" | "recommended";
 
 const FIELD_HINT_STYLES: Record<FieldHintTone, string> = {
     required:
-        "border-[rgba(45,212,191,0.42)] bg-[rgba(45,212,191,0.1)] text-[#5EEAD4]",
+        "border-[#0F8F83] bg-[#F5FBF7] text-[#0F766E]",
     optional:
-        "border-[rgba(99,108,200,0.32)] bg-white/[0.04] text-[#9DA3C8]",
+        "border-[#D9CDBB] bg-[#FFFBF2] text-[#4F5F58]",
     recommended:
-        "border-[rgba(251,191,36,0.32)] bg-[rgba(251,191,36,0.08)] text-[#FBBF24]",
+        "border-[#E8D6A8] bg-[#FFF8E8] text-[#9A6504]",
 };
 
 function FieldHint({ tone, children }: { tone: FieldHintTone; children: string }) {
@@ -95,13 +95,13 @@ function FieldHelp({
                     event.preventDefault();
                     setOpen((current) => !current);
                 }}
-                className="inline-flex h-7 w-7 cursor-pointer list-none items-center justify-center rounded-full border border-[rgba(45,212,191,0.45)] bg-[rgba(45,212,191,0.12)] text-[#5EEAD4] shadow-[0_0_0_3px_rgba(45,212,191,0.04)] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] [&::-webkit-details-marker]:hidden"
+                className="inline-flex h-7 w-7 cursor-pointer list-none items-center justify-center rounded-full border border-[#0F8F83] bg-[#F5FBF7] text-[#0F766E] shadow-[0_0_0_3px_rgba(15,143,131,0.06)] transition hover:-translate-y-0.5 hover:bg-[#DBF1E8] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] [&::-webkit-details-marker]:hidden"
                 aria-label={title}
             >
                 <PublicIcon name="help-circle" className="h-4 w-4" />
             </summary>
-            <div className="mt-2 rounded-2xl border border-[rgba(45,212,191,0.28)] bg-[#0B1220] p-3 text-xs leading-6 text-[#C8D0F2] shadow-[0_16px_38px_rgba(2,6,20,0.45)] sm:absolute sm:right-0 sm:top-8 sm:z-20 sm:w-72">
-                <p className="font-black text-[#5EEAD4]">{title}</p>
+            <div className="mt-2 rounded-2xl border border-[#BCE0D2] bg-[#FFFEFA] p-3 text-xs leading-6 text-[#43534C] shadow-[0_16px_38px_rgba(90,64,28,0.10)] sm:absolute sm:right-0 sm:top-8 sm:z-20 sm:w-72">
+                <p className="font-black text-[#0F766E]">{title}</p>
                 <p className="mt-1">{children}</p>
             </div>
         </details>
@@ -416,35 +416,35 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
     return (
         <section
-            className="rounded-3xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-7"
+            className="rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-7"
             aria-labelledby="join-form-title"
         >
             {!submitted ? (
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="space-y-2">
-                        <p className="text-sm font-semibold text-[#4F6FE8]">
+                        <p className="text-sm font-semibold text-[#0F766E]">
                             טופס הצטרפות
                         </p>
                         <h2
                             id="join-form-title"
-                            className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+                            className="text-2xl font-semibold leading-tight text-[#14231E]"
                         >
                             שליחת עסק, בעל מקצוע או נותן שירות לבדיקה
                         </h2>
-                        <p className="text-sm leading-7 text-[#9DA3C8]">
+                        <p className="text-sm leading-7 text-[#4F5F58]">
                             מלאו את הפרטים, ונבדוק ידנית אם זה מתאים למאגר.
                         </p>
-                        <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
+                        <p className="rounded-2xl border border-[#BCE0D2] bg-[#F5FBF7] px-4 py-3 text-sm leading-7 text-[#43534C]">
                             הכרטיס הבסיסי ב־BY+ הוא ללא עלות, בכפוף לבדיקה ואישור.
                         </p>
                     </div>
 
                     <fieldset className="space-y-3">
-                        <legend className="block text-sm font-semibold text-[#EEF0FF]">
+                        <legend className="block text-sm font-semibold text-[#14231E]">
                             מה אתם רוצים לשלוח?
                         </legend>
                         <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-xs leading-6 text-[#9DA3C8]">
+                            <p className="text-xs leading-6 text-[#4F5F58]">
                                 בחרו את המסלול שמתאים לפנייה.
                             </p>
                             <FieldHelp title="לא בטוחים מה לבחור?">
@@ -473,8 +473,8 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         key={option.value}
                                         className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-right transition ${
                                             selected
-                                                ? "border-[#2DD4BF] bg-[rgba(45,212,191,0.08)] shadow-[0_10px_26px_rgba(45,212,191,0.16)]"
-                                                : "border-[rgba(99,108,200,0.22)] bg-[#111220] hover:border-[rgba(45,212,191,0.4)]"
+                                                ? "border-[#0F8F83] bg-[#F5FBF7] shadow-[0_10px_24px_rgba(15,143,131,0.16)]"
+                                                : "border-[#E8DDD0] bg-[#FFFEFA] hover:border-[#0F8F83]"
                                         }`}
                                     >
                                         <input
@@ -487,13 +487,13 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                                     submitter_type: option.value,
                                                 })
                                             }
-                                            className="mt-1 h-4 w-4 accent-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                            className="mt-1 h-4 w-4 accent-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                         />
                                         <span className="block space-y-1">
-                                            <span className="block text-sm font-semibold text-[#EEF0FF]">
+                                            <span className="block text-sm font-semibold text-[#14231E]">
                                                 {option.title}
                                             </span>
-                                            <span className="block text-xs leading-6 text-[#9DA3C8]">
+                                            <span className="block text-xs leading-6 text-[#4F5F58]">
                                                 {option.helper}
                                             </span>
                                         </span>
@@ -505,7 +505,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                     <div className="space-y-2">
                         <label
-                            className="block text-sm font-semibold text-[#EEF0FF]"
+                            className="block text-sm font-semibold text-[#14231E]"
                             htmlFor="join-name"
                         >
                             {isBusinessSubmission ? "שם איש קשר" : "שם מלא"}
@@ -521,7 +521,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             placeholder={
                                 isBusinessSubmission ? "שם האדם שנוכל לדבר איתו" : "שם מלא"
                             }
-                            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                         />
                     </div>
 
@@ -529,7 +529,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         <div className="space-y-2">
                             <div className="flex flex-wrap items-center gap-2">
                                 <label
-                                    className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
+                                    className="flex items-center gap-2 text-sm font-semibold text-[#14231E]"
                                     htmlFor="join-business-name"
                                 >
                                     <span>שם העסק / נותן השירות</span>
@@ -550,7 +550,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     })
                                 }
                                 placeholder="שם העסק או נותן השירות כפי שתרצו שיופיע בהמשך"
-                                className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                             />
                         </div>
                     ) : null}
@@ -558,7 +558,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
                             <label
-                                className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
+                                className="flex items-center gap-2 text-sm font-semibold text-[#14231E]"
                                 htmlFor="join-contact"
                             >
                                 <span>איך חוזרים אליכם?</span>
@@ -568,13 +568,13 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 זה פרט לחזרה אליכם לצורך בדיקה. מספר לפרסום באתר נמצא בהמשך ונבדק לפני פרסום.
                             </FieldHelp>
                         </div>
-                        <p className="text-xs leading-6 text-[#9DA3C8]">
+                        <p className="text-xs leading-6 text-[#4F5F58]">
                             {isBusinessSubmission
                                 ? "טלפון, וואטסאפ או אימייל כדי שנוכל לשאול שאלת המשך אם צריך."
                                 : "פרטי הקשר שלכם משמשים רק את BY+ לחזרה אליכם אם נצטרך להשלים משהו. הם לא פרטי העסק ולא יפורסמו."}
                         </p>
                         {isBusinessSubmission ? (
-                            <p className="text-xs leading-6 text-[#C8D0F2]">
+                            <p className="text-xs leading-6 text-[#43534C]">
                                 זה מספר לחזרה אליכם. פרטי העסק שיופיעו בכרטיס אפשר למלא בהמשך או שנאמת ידנית.
                             </p>
                         ) : null}
@@ -587,36 +587,36 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 updateFormData({ contact_info: event.target.value })
                             }
                             placeholder="טלפון / וואטסאפ / אימייל"
-                            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                         />
                     </div>
 
                     {!isBusinessSubmission ? (
                         <section
                             aria-labelledby="resident-known-business-title"
-                            className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4"
+                            className="space-y-3 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-4"
                         >
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <h3
                                         id="resident-known-business-title"
-                                        className="text-sm font-semibold text-[#EEF0FF]"
+                                        className="text-sm font-semibold text-[#14231E]"
                                     >
                                         פרטי העסק המומלץ, אם ידוע
                                     </h3>
                                     <FieldHint tone="optional">לא חובה</FieldHint>
                                 </div>
-                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                <p className="text-xs leading-6 text-[#4F5F58]">
                                     גם שם חלקי, טלפון, קישור או משפט קצר יכולים להספיק כדי שנתחיל בדיקה.
                                 </p>
-                                <p className="text-xs leading-6 text-[#5B6080]">
+                                <p className="text-xs leading-6 text-[#A89E8E]">
                                     זו המלצה של תושב/ת, לא פנייה רשמית של בעל העסק.
                                 </p>
                             </div>
 
                             <div className="space-y-2">
                                 <label
-                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    className="block text-sm font-medium text-[#14231E]"
                                     htmlFor="join-resident-business-name"
                                 >
                                     שם העסק / שם בעל המקצוע
@@ -631,14 +631,14 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         })
                                     }
                                     placeholder="לדוגמה: המספרה של דנה, יוסי טכנאי מזגנים"
-                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 />
                             </div>
 
                             <div className="grid gap-3 sm:grid-cols-2">
                                 <div className="space-y-2">
                                     <label
-                                        className="block text-sm font-medium text-[#EEF0FF]"
+                                        className="block text-sm font-medium text-[#14231E]"
                                         htmlFor="join-resident-business-phone"
                                     >
                                         טלפון או וואטסאפ של העסק
@@ -651,10 +651,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                             updateFormData({ public_phone: event.target.value })
                                         }
                                         placeholder="אם ידוע"
-                                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                        className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                     />
                                     {publicPhoneLooksShort ? (
-                                        <p className="text-xs leading-6 text-[#FBBF24]">
+                                        <p className="text-xs leading-6 text-[#9A6504]">
                                             המספר נראה קצר מדי. אפשר להשאיר ריק או לתקן.
                                         </p>
                                     ) : null}
@@ -662,7 +662,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                                 <div className="space-y-2">
                                     <label
-                                        className="block text-sm font-medium text-[#EEF0FF]"
+                                        className="block text-sm font-medium text-[#14231E]"
                                         htmlFor="join-resident-business-area"
                                     >
                                         כתובת / אזור שירות
@@ -677,10 +677,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                             })
                                         }
                                         placeholder="כתובת, שכונה או אזור פעילות"
-                                        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                        className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                     />
                                     {addressLooksLikeDigits ? (
-                                        <p className="text-xs leading-6 text-[#FBBF24]">
+                                        <p className="text-xs leading-6 text-[#9A6504]">
                                             זה נראה כמו מספר ולא כתובת. אם אין כתובת לפרסום, אפשר להשאיר ריק ולציין אזור פעילות.
                                         </p>
                                     ) : null}
@@ -689,7 +689,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                             <div className="space-y-2">
                                 <label
-                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    className="block text-sm font-medium text-[#14231E]"
                                     htmlFor="join-resident-business-link"
                                 >
                                     קישור לגוגל / וולט / אינסטגרם / פייסבוק / אתר
@@ -704,10 +704,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         updateFormData({ website_url: event.target.value })
                                     }
                                     placeholder="אם יש קישור שמצאתם"
-                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 />
                                 {websiteLooksLikePlaceholder ? (
-                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                    <p className="text-xs leading-6 text-[#9A6504]">
                                         זה נראה כמו דוגמה ולא קישור אמיתי. אפשר להשאיר ריק.
                                     </p>
                                 ) : null}
@@ -718,7 +718,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
                             <label
-                                className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
+                                className="flex items-center gap-2 text-sm font-semibold text-[#14231E]"
                                 htmlFor="join-category"
                             >
                                 <span>{isBusinessSubmission ? "קטגוריה" : "קטגוריה משוערת"}</span>
@@ -735,7 +735,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         <select
                             id="join-category"
                             required={isBusinessSubmission}
-                            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] px-4 py-3 text-[#14231E] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                             value={formData.suggested_category}
                             onChange={(event) =>
                                 updateFormData({
@@ -758,7 +758,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 </option>
                             ))}
                         </select>
-                        <p className="text-xs leading-6 text-[#9DA3C8]">
+                        <p className="text-xs leading-6 text-[#4F5F58]">
                             לא בטוחים? בחרו את הקרוב ביותר. לדוגמה: מתנפחים וימי הולדת תחת ‘אירועים ופנאי’, בייביסיטר תחת ‘משפחה וילדים’.
                         </p>
                     </div>
@@ -766,7 +766,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     {isOtherCategorySelected ? (
                         <div className="space-y-2">
                             <label
-                                className="block text-sm font-semibold text-[#EEF0FF]"
+                                className="block text-sm font-semibold text-[#14231E]"
                                 htmlFor="join-custom-category"
                             >
                                 כתבו קטגוריה מתאימה
@@ -780,7 +780,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     updateFormData({ custom_category: event.target.value })
                                 }
                                 placeholder="לדוגמה: חנות משקאות, קיוסק, סטודיו לעיצוב..."
-                                className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                             />
                         </div>
                     ) : null}
@@ -788,7 +788,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
                             <label
-                                className="flex items-center gap-2 text-sm font-semibold text-[#EEF0FF]"
+                                className="flex items-center gap-2 text-sm font-semibold text-[#14231E]"
                                 htmlFor="join-request"
                             >
                                 <span>
@@ -805,11 +805,11 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             </FieldHelp>
                         </div>
                         {isBusinessSubmission ? (
-                            <p className="text-xs leading-6 text-[#9DA3C8]">
+                            <p className="text-xs leading-6 text-[#4F5F58]">
                                 משפט או שניים מספיקים. לדוגמה: ‘קונדיטוריה ביתית’, ‘טכנאי מזגנים’, ‘חוג לילדים’.
                             </p>
                         ) : (
-                            <p className="text-xs leading-6 text-[#9DA3C8]">
+                            <p className="text-xs leading-6 text-[#4F5F58]">
                                 אפשר לצרף בתיאור קישור לגוגל / וולט / אינסטגרם / פייסבוק / אתר, אם יש.
                             </p>
                         )}
@@ -825,39 +825,39 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     ? "ספרו בקצרה מה העסק או השירות מציע, למי הוא מתאים, ואיפה הוא ניתן."
                                     : "לדוגמה: שירות מצוין ומהיר, מחיר הוגן, מגיעים עד הבית, מומלץ לילדים..."
                             }
-                            className="min-h-32 w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            className="min-h-32 w-full rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                         />
                     </div>
 
                     {isBusinessSubmission ? (
                         <section
                             aria-labelledby="business-optional-title"
-                            className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4"
+                            className="space-y-3 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-4"
                         >
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <h3
                                         id="business-optional-title"
-                                        className="text-sm font-semibold text-[#EEF0FF]"
+                                        className="text-sm font-semibold text-[#14231E]"
                                     >
                                         פרטים שיעזרו לנו לאשר מהר יותר
                                     </h3>
                                     <FieldHint tone="optional">לא חובה</FieldHint>
                                 </div>
-                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                <p className="text-xs leading-6 text-[#4F5F58]">
                                     לא חייבים לדעת הכל עכשיו. כל פרט שתוסיפו פותח לנו את הבדיקה הידנית. הפרטים האלה יוצגו לציבור רק אחרי אישור.
                                 </p>
                             </div>
 
                             <section
                                 aria-labelledby="join-service-area-title"
-                                className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-3"
+                                className="space-y-3 rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] p-3"
                             >
                                 <div className="space-y-1">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <h4
                                             id="join-service-area-title"
-                                            className="text-sm font-semibold text-[#EEF0FF]"
+                                            className="text-sm font-semibold text-[#14231E]"
                                         >
                                             האם העסק או נותן השירות נמצא בבאר יעקב?
                                         </h4>
@@ -865,10 +865,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                             אם אתם מגיעים לבאר יעקב, עושים משלוחים או נותנים שירות אונליין לתושבים, סמנו את האפשרות השנייה.
                                         </FieldHelp>
                                     </div>
-                                    <p className="text-xs leading-6 text-[#9DA3C8]">
+                                    <p className="text-xs leading-6 text-[#4F5F58]">
                                         אם העסק או נותן השירות נמצא מחוץ לעיר אבל נותן שירות לתושבים, סמנו את האפשרות המתאימה.
                                     </p>
-                                    <p className="text-xs leading-6 text-[#9DA3C8]">
+                                    <p className="text-xs leading-6 text-[#4F5F58]">
                                         גם עסק מחוץ לעיר יכול להופיע אם הוא נותן שירות אמיתי לתושבי באר יעקב.
                                     </p>
                                 </div>
@@ -896,7 +896,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     ].map((option) => (
                                         <label
                                             key={option.value}
-                                            className="flex items-start gap-3 rounded-xl border border-[rgba(99,108,200,0.2)] bg-[#111220] p-3 text-sm leading-6 text-[#C3C8E8]"
+                                            className="flex items-start gap-3 rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] p-3 text-sm leading-6 text-[#4F5F58]"
                                         >
                                             <input
                                                 type="radio"
@@ -910,12 +910,12 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                                         service_area_type: nextType,
                                                     });
                                                 }}
-                                                className="mt-1 h-4 w-4 border-[rgba(99,108,200,0.45)] bg-[#1C1E33] accent-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                                className="mt-1 h-4 w-4 border-[#D9CDBB] bg-[#FFFBF2] accent-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                             />
                                             <span className="block space-y-1">
                                                 <span className="block">{option.label}</span>
                                                 {option.helper ? (
-                                                    <span className="block text-xs leading-6 text-[#9DA3C8]">
+                                                    <span className="block text-xs leading-6 text-[#4F5F58]">
                                                         {option.helper}
                                                     </span>
                                                 ) : null}
@@ -927,13 +927,13 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 {isBusinessSubmission ? (
                                     <div className="space-y-3">
                                         <label className="block space-y-2">
-                                            <span className="block text-sm font-medium text-[#EEF0FF]">
+                                            <span className="block text-sm font-medium text-[#14231E]">
                                                 איך השירות ניתן לתושבי באר יעקב?
                                             </span>
-                                            <span className="block text-xs leading-6 text-[#9DA3C8]">
+                                            <span className="block text-xs leading-6 text-[#4F5F58]">
                                                 בחרו את האפשרות שהכי מתאימה. לא בטוחים? סמנו ‘לא בטוח’ ואנחנו נבדוק ידנית.
                                             </span>
-                                            <span className="block text-xs leading-6 text-[#9DA3C8]">
+                                            <span className="block text-xs leading-6 text-[#4F5F58]">
                                                 למשל: מגיעים לעסק, העסק מגיע אליכם, בתיאום מראש, משלוחים או אונליין.
                                             </span>
                                             <select
@@ -948,7 +948,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                                                 : formData.service_area_type,
                                                     })
                                                 }
-                                                className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                                className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] px-4 py-3 text-[#14231E] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                             >
                                                 <option value="">בחרו אפשרות</option>
                                                 {submissionServiceModeOptions.map((option) => (
@@ -962,7 +962,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         <div className="space-y-2">
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <label
-                                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                                    className="block text-sm font-medium text-[#14231E]"
                                                     htmlFor="join-service-area-note"
                                                 >
                                                     הערה קצרה על השירות לאזור
@@ -980,7 +980,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                                     })
                                                 }
                                                 placeholder="לדוגמה: מגיע לבית הלקוח בבאר יעקב והסביבה / משלוחים לבאר יעקב / מקבל לקוחות בתיאום מראש"
-                                                className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                                className="min-h-20 w-full resize-y rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                             />
                                             <div className="flex flex-wrap gap-2">
                                                 {[
@@ -994,13 +994,13 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                                         key={chip}
                                                         type="button"
                                                         onClick={() => appendServiceAreaChip(chip)}
-                                                        className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1 text-xs leading-6 text-[#C8D0F2] transition hover:border-[#2DD4BF] hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                                        className="rounded-full border border-[#BCE0D2] bg-[#F5FBF7] px-3 py-1 text-xs leading-6 text-[#43534C] transition hover:border-[#0F8F83] hover:bg-[#DBF1E8] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                                     >
                                                         {chip}
                                                     </button>
                                                 ))}
                                             </div>
-                                            <p className="text-xs leading-6 text-[#9DA3C8]">
+                                            <p className="text-xs leading-6 text-[#4F5F58]">
                                                 לחיצה על תווית תוסיף אותה להערה. אפשר גם לכתוב הערה חופשית.
                                             </p>
                                         </div>
@@ -1011,7 +1011,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             <div className="space-y-2">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <label
-                                        className="flex items-center gap-2 text-sm font-medium text-[#EEF0FF]"
+                                        className="flex items-center gap-2 text-sm font-medium text-[#14231E]"
                                         htmlFor="join-business-address"
                                     >
                                         <span>כתובת העסק, אם יש</span>
@@ -1021,7 +1021,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         אם אין מקום שמקבל לקוחות, עדיף להשאיר ריק ולציין אזור שירות במקום לפרסם כתובת לא רלוונטית.
                                     </FieldHelp>
                                 </div>
-                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                <p className="text-xs leading-6 text-[#4F5F58]">
                                     כתובת מדויקת רק אם לקוחות יכולים להגיע לשם. אם אתם מגיעים ללקוח או נותנים שירות לכל באר יעקב, אפשר להשאיר ריק ולציין זאת באזור השירות.
                                 </p>
                                 <input
@@ -1034,10 +1034,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         })
                                     }
                                     placeholder="הרצל 12, באר יעקב"
-                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 />
                                 {addressLooksLikeDigits ? (
-                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                    <p className="text-xs leading-6 text-[#9A6504]">
                                         זה נראה כמו מספר ולא כתובת. אם אין כתובת לפרסום, אפשר להשאיר ריק ולציין אזור פעילות.
                                     </p>
                                 ) : null}
@@ -1045,7 +1045,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                             <div className={`space-y-2 ${isExternalProvider ? "opacity-70" : ""}`}>
                                 <label
-                                    className="flex items-center gap-2 text-sm font-medium text-[#EEF0FF]"
+                                    className="flex items-center gap-2 text-sm font-medium text-[#14231E]"
                                     htmlFor="join-neighborhood"
                                 >
                                     <span>{NEIGHBORHOOD_FIELD_LABEL}</span>
@@ -1055,7 +1055,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 </label>
                                 <p
                                     id="join-neighborhood-helper"
-                                    className="text-xs leading-6 text-[#9DA3C8]"
+                                    className="text-xs leading-6 text-[#4F5F58]"
                                 >
                                     {isExternalProvider
                                         ? "אין צורך לבחור שכונה אם אתם נותנים שירות לכל באר יעקב. אפשר להשאיר ריק ולכתוב בהערה: שירות לכל באר יעקב."
@@ -1068,7 +1068,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         updateFormData({ neighborhood: event.target.value })
                                     }
                                     aria-describedby="join-neighborhood-helper"
-                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 >
                                     <option value="">בחרו אזור...</option>
                                     {ALL_NEIGHBORHOOD_VALUES.map((option) => (
@@ -1082,7 +1082,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             <div className="space-y-2">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <label
-                                        className="block text-sm font-medium text-[#EEF0FF]"
+                                        className="block text-sm font-medium text-[#14231E]"
                                         htmlFor="join-public-phone"
                                     >
                                         טלפון לפרסום באתר
@@ -1091,7 +1091,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         זה המספר שיוכל להופיע בכרטיס העסק אחרי אישור. אם לא בטוחים, אפשר להשאיר ריק ונשלים ידנית.
                                     </FieldHelp>
                                 </div>
-                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                <p className="text-xs leading-6 text-[#4F5F58]">
                                     לא חובה. יוצג לציבור רק אחרי בדיקה ואישור.
                                 </p>
                                 <input
@@ -1102,10 +1102,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         updateFormData({ public_phone: event.target.value })
                                     }
                                     placeholder="03-1234567 או 050-1234567"
-                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 />
                                 {publicPhoneLooksShort ? (
-                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                    <p className="text-xs leading-6 text-[#9A6504]">
                                         המספר נראה קצר מדי. אפשר להשאיר ריק או לתקן.
                                     </p>
                                 ) : null}
@@ -1113,12 +1113,12 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                             <div className="space-y-2">
                                 <label
-                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    className="block text-sm font-medium text-[#14231E]"
                                     htmlFor="join-public-whatsapp"
                                 >
                                     וואטסאפ לפרסום באתר
                                 </label>
-                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                <p className="text-xs leading-6 text-[#4F5F58]">
                                     לא חובה. אם אין וואטסאפ נפרד, אפשר להשאיר ריק.
                                 </p>
                                 <input
@@ -1131,10 +1131,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         })
                                     }
                                     placeholder="050-1234567"
-                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 />
                                 {publicWhatsappLooksShort ? (
-                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                    <p className="text-xs leading-6 text-[#9A6504]">
                                         המספר נראה קצר מדי. אפשר להשאיר ריק או לתקן.
                                     </p>
                                 ) : null}
@@ -1143,7 +1143,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             <div className="space-y-2">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <label
-                                        className="block text-sm font-medium text-[#EEF0FF]"
+                                        className="block text-sm font-medium text-[#14231E]"
                                         htmlFor="join-opening-hours"
                                     >
                                         שעות פעילות / זמינות
@@ -1152,7 +1152,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         אפשר לכתוב “בתיאום מראש”, “משתנה לפי זמינות” או להשאיר ריק אם זה עדיין לא סגור.
                                     </FieldHelp>
                                 </div>
-                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                <p className="text-xs leading-6 text-[#4F5F58]">
                                     אפשר לכתוב שעות רגילות, או פשוט ‘בתיאום מראש’.
                                 </p>
                                 <textarea
@@ -1164,18 +1164,18 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         })
                                     }
                                     placeholder="ראשון–חמישי 09:00–18:00, שישי 09:00–13:00"
-                                    className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="min-h-20 w-full resize-y rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 />
                             </div>
 
                             <div className="space-y-2">
                                 <label
-                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    className="block text-sm font-medium text-[#14231E]"
                                     htmlFor="join-website"
                                 >
                                     אתר / קישור להזמנות, אם יש
                                 </label>
-                                <p className="text-xs leading-6 text-[#9DA3C8]">
+                                <p className="text-xs leading-6 text-[#4F5F58]">
                                     אפשר לצרף אתר, עמוד Wolt, Google, Instagram או Facebook, אם יש.
                                 </p>
                                 <input
@@ -1188,10 +1188,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         updateFormData({ website_url: event.target.value })
                                     }
                                     placeholder="example.co.il או wolt.com/..."
-                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 />
                                 {websiteLooksLikePlaceholder ? (
-                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                    <p className="text-xs leading-6 text-[#9A6504]">
                                         זה נראה כמו דוגמה ולא קישור אמיתי. אפשר להשאיר ריק.
                                     </p>
                                 ) : null}
@@ -1199,7 +1199,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                             <div className="space-y-2">
                                 <label
-                                    className="block text-sm font-medium text-[#EEF0FF]"
+                                    className="block text-sm font-medium text-[#14231E]"
                                     htmlFor="join-social"
                                 >
                                     פייסבוק / אינסטגרם, אם יש
@@ -1214,10 +1214,10 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         updateFormData({ social_url: event.target.value })
                                     }
                                     placeholder="facebook.com/... או instagram.com/..."
-                                    className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-4 py-3 text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="w-full rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-[#14231E] shadow-sm placeholder:text-[#A89E8E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 />
                                 {socialLooksLikePlaceholder ? (
-                                    <p className="text-xs leading-6 text-[#FBBF24]">
+                                    <p className="text-xs leading-6 text-[#9A6504]">
                                         זה נראה כמו דוגמה ולא קישור אמיתי. אפשר להשאיר ריק.
                                     </p>
                                 ) : null}
@@ -1242,7 +1242,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
 
                     <label
                         ref={consentAreaRef}
-                        className="flex items-start gap-3 rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[linear-gradient(140deg,rgba(45,212,191,0.10),rgba(17,18,32,0.92))] p-4 text-sm leading-7 text-[#C8D0F2] shadow-[0_12px_32px_rgba(4,8,24,0.24)]"
+                        className="flex items-start gap-3 rounded-2xl border border-[#BCE0D2] bg-[#F5FBF7] p-4 text-sm leading-7 text-[#43534C] shadow-[0_10px_24px_rgba(15,143,131,0.08)]"
                     >
                         <input
                             id="join-consent"
@@ -1252,19 +1252,19 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                             onChange={(event) =>
                                 updateFormData({ consent_given: event.target.checked })
                             }
-                            className="mt-1 h-4 w-4 rounded border-[rgba(99,108,200,0.45)] bg-[#1C1E33] accent-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                            className="mt-1 h-4 w-4 rounded border-[#D9CDBB] bg-[#FFFBF2] accent-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                         />
                         <span className="block space-y-1">
-                            <span className="block font-semibold text-[#EEF0FF]">
+                            <span className="block font-semibold text-[#14231E]">
                                 אני מאשר/ת שימוש בפרטים לצורך בדיקת הפנייה וחזרה אליי.
                             </span>
-                            <span className="block text-xs leading-6 text-[#9DA3C8]">
+                            <span className="block text-xs leading-6 text-[#4F5F58]">
                                 הפרטים לא מתפרסמים אוטומטית. כל עסק נבדק ידנית לפני פרסום.
                             </span>
                         </span>
                     </label>
 
-                    <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-xs leading-6 text-[#9DA3C8]">
+                    <p className="rounded-2xl border border-[#BCE0D2] bg-[#F5FBF7] px-4 py-3 text-xs leading-6 text-[#4F5F58]">
                         ההופעה הבסיסית ב־BY+ היא בחינם. כל פרסום עובר בדיקה ידנית
                         ולא יעלה לאתר לפני אישור.
                     </p>
@@ -1273,7 +1273,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="inline-flex min-h-10 w-full items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-4 py-2 text-sm font-black text-white shadow-[0_8px_22px_rgba(79,111,232,0.2)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(79,111,232,0.3)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+                            className="inline-flex min-h-10 w-full items-center justify-center rounded-full bg-[#0F8F83] px-4 py-2 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
                         >
                             {loading
                                 ? "שולחים..."
@@ -1284,35 +1284,35 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                     </div>
 
                     {notice ? (
-                        <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#FBBF24]">
+                        <p className="rounded-2xl border border-[#E8D6A8] bg-[#FFF8E8] px-4 py-3 text-sm leading-7 text-[#9A6504]">
                             {notice}
                         </p>
                     ) : null}
                 </form>
             ) : (
                 <div className="space-y-4 py-6 text-center">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#2DD4BF] bg-[rgba(45,212,191,0.12)] text-3xl text-[#2DD4BF]">
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#0F8F83] bg-[#F5FBF7] text-3xl text-[#0F8F83]">
                         ✓
                     </div>
                     <p
                         aria-live="polite"
-                        className="mx-auto max-w-md text-base font-semibold leading-7 text-[#EEF0FF] sm:text-lg sm:leading-8"
+                        className="mx-auto max-w-md text-base font-semibold leading-7 text-[#14231E] sm:text-lg sm:leading-8"
                     >
                         {successMessage}
                     </p>
-                    <p className="mx-auto max-w-md text-xs leading-6 text-[#9DA3C8]">
+                    <p className="mx-auto max-w-md text-xs leading-6 text-[#4F5F58]">
                         הפרטים לא יפורסמו באתר לפני בדיקה ואישור.
                     </p>
                     {submittedAsBusiness ? (
-                        <p className="mx-auto max-w-md rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-xs leading-6 text-[#C8D0F2]">
+                        <p className="mx-auto max-w-md rounded-2xl border border-[#BCE0D2] bg-[#F5FBF7] px-4 py-3 text-xs leading-6 text-[#43534C]">
                             אם העסק יאושר ויפורסם באתר, תקבלו גם ערכת פרסום מוכנה ללא עלות - טקסטים ותמונות שיתוף שיעזרו להפיץ את הכרטיס בקלות.
                         </p>
                     ) : null}
-                    <div className="mx-auto w-full max-w-md rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#111220] p-4 text-right shadow-[0_12px_28px_rgba(0,0,0,0.22)]">
-                        <p className="text-sm font-semibold text-[#EEF0FF]">
+                    <div className="mx-auto w-full max-w-md rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-4 text-right shadow-[0_12px_28px_rgba(90,64,28,0.08)]">
+                        <p className="text-sm font-semibold text-[#14231E]">
                             רוצים לעקוב אחרי עסקים ועדכונים מקומיים?
                         </p>
-                        <p className="mt-2 text-xs leading-6 text-[#9DA3C8]">
+                        <p className="mt-2 text-xs leading-6 text-[#4F5F58]">
                             עקבו אחרי באר יעקב פלוס בפייסבוק וקבלו עדכונים על עסקים חדשים, כרטיסים שעלו לאתר ודברים שימושיים בעיר.
                         </p>
                         <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
@@ -1320,25 +1320,25 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 href={FACEBOOK_PAGE_URL}
                                 target="_blank"
                                 rel="noreferrer noopener"
-                                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.14)] px-3.5 py-1.5 text-xs font-black text-[#EEF0FF] transition hover:-translate-y-0.5 hover:bg-[rgba(79,111,232,0.22)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[#D9CDBB] bg-[#FFFBF2] px-3.5 py-1.5 text-xs font-black text-[#14231E] transition hover:-translate-y-0.5 hover:border-[#0F8F83] hover:bg-[#FFFEFA] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                             >
                                 עקבו אחרי BY+ בפייסבוק
                             </a>
                             <a
                                 href="/businesses"
-                                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[rgba(99,108,200,0.22)] bg-[#161728] px-3.5 py-1.5 text-xs font-semibold text-[#C3C8E8] transition hover:-translate-y-0.5 hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                className="inline-flex min-h-9 items-center justify-center rounded-full border border-[#E8DDD0] bg-[#FFFEFA] px-3.5 py-1.5 text-xs font-semibold text-[#4F5F58] transition hover:-translate-y-0.5 hover:text-[#14231E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                             >
                                 חזרה למדריך
                             </a>
                         </div>
                     </div>
-                    <p className="mx-auto max-w-md text-xs leading-6 text-[#9DA3C8]">
+                    <p className="mx-auto max-w-md text-xs leading-6 text-[#4F5F58]">
                         {submittedAsBusiness ? (
                             <>
                                 בינתיים אפשר להכיר את{" "}
                                 <a
                                     href="/tools"
-                                    className="font-semibold text-[#C8D0F2] underline decoration-[rgba(45,212,191,0.5)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="font-semibold text-[#43534C] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#14231E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 >
                                     כלי BY+ לתושבים ולעסקים
                                 </a>
@@ -1349,7 +1349,7 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 רוצים להמשיך? אפשר להכיר את{" "}
                                 <a
                                     href="/tools"
-                                    className="font-semibold text-[#C8D0F2] underline decoration-[rgba(45,212,191,0.5)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                                    className="font-semibold text-[#43534C] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#14231E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                                 >
                                     כלי BY+ לתושבים ולעסקים
                                 </a>

@@ -46,7 +46,7 @@ const quickNotes = [
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
 
       <main
@@ -54,53 +54,64 @@ export default function ContactPage() {
         className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8"
       >
         <article className="space-y-7">
-          <header className="overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.22)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.32)] sm:p-8">
-            <p className="text-sm font-semibold text-[#4F6FE8]">
-              יצירת קשר
-            </p>
+          <header className="relative overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-16 -left-12 h-48 w-48 rounded-full bg-[#0F8F83]/10 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-[#F5C451]/15 blur-3xl"
+            />
 
-            <h1 className="mt-3 text-3xl font-black leading-tight text-[#EEF0FF] sm:text-4xl">
-              צריכים לפנות אלינו?
-            </h1>
+            <div className="relative space-y-4">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E8D6A8] bg-[#FFF8E8] px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] text-[#9A6504]">
+                BY+ · יצירת קשר
+              </span>
 
-            <p className="mt-4 max-w-2xl text-base leading-8 text-[#9DA3C8]">
-              כדי לחסוך לכם זמן, רוב הדברים כבר מסודרים באתר. להוספת עסק,
-              המלצה או עדכון פרטים, עדיף להתחיל מהטופס הייעודי. לשאלה נקודתית
-              אחרי קריאה, אפשר לפנות בוואטסאפ.
-            </p>
+              <h1 className="text-3xl font-black leading-tight text-[#14231E] sm:text-4xl">
+                צריכים לפנות אלינו?
+              </h1>
 
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                href="/join?source=contact-hero"
-                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                הוספת עסק / המלצה
-              </Link>
+              <p className="max-w-2xl text-base leading-8 text-[#4F5F58]">
+                כדי לחסוך לכם זמן, רוב הדברים כבר מסודרים באתר. להוספת עסק,
+                המלצה או עדכון פרטים, עדיף להתחיל מהטופס הייעודי. לשאלה נקודתית
+                אחרי קריאה, אפשר לפנות בוואטסאפ.
+              </p>
 
-              <Link
-                href="/how-it-works"
-                className="inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-bold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                איך זה עובד?
-              </Link>
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
+                <Link
+                  href="/join?source=contact-hero"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl bg-[#0F8F83] px-5 py-2.5 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                >
+                  <PublicIcon name="plus-circle" className="h-4 w-4" />
+                  הוספת עסק / המלצה
+                </Link>
+
+                <Link
+                  href="/how-it-works"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-2.5 text-sm font-bold text-[#14231E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                >
+                  <PublicIcon name="info" className="h-4 w-4 text-[#0F8F83]" />
+                  איך זה עובד?
+                </Link>
+              </div>
             </div>
           </header>
 
           <section
             aria-labelledby="contact-routing"
-            className="rounded-3xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-6"
+            className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-6"
           >
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-[#4F6FE8]">
-                לאן לפנות?
-              </p>
+              <p className="text-sm font-semibold text-[#0F766E]">לאן לפנות?</p>
               <h2
                 id="contact-routing"
-                className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+                className="text-2xl font-black leading-tight text-[#14231E]"
               >
                 בחרו את המסלול המתאים
               </h2>
-              <p className="text-sm leading-7 text-[#9DA3C8]">
+              <p className="text-sm leading-7 text-[#4F5F58]">
                 זה עוזר לנו לטפל מהר יותר בפניות, בלי שיחות הסבר מיותרות.
               </p>
             </div>
@@ -110,20 +121,25 @@ export default function ContactPage() {
                 <Link
                   key={topic.title}
                   href={topic.href}
-                  className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 transition hover:-translate-y-0.5 hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                  className="group flex flex-col rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] p-5 shadow-[0_8px_18px_rgba(90,64,28,0.05)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
                 >
-                  <PublicIcon
-                    name={getContactTopicIcon(index)}
-                    className="mb-3 h-5 w-5 text-[#2DD4BF]"
-                  />
-                  <h3 className="text-base font-semibold text-[#EEF0FF]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F5FBF7] text-[#0F8F83]">
+                    <PublicIcon
+                      name={getContactTopicIcon(index)}
+                      className="h-5 w-5"
+                    />
+                  </span>
+                  <h3 className="mt-3 text-base font-black text-[#14231E]">
                     {topic.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-[#9DA3C8]">
+                  <p className="mt-2 text-sm leading-6 text-[#4F5F58]">
                     {topic.text}
                   </p>
-                  <p className="mt-4 text-sm font-semibold text-[#2DD4BF]">
+                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#0F8F83]">
                     {topic.label}
+                    <span aria-hidden="true" className="transition group-hover:-translate-x-0.5">
+                      ←
+                    </span>
                   </p>
                 </Link>
               ))}
@@ -132,20 +148,28 @@ export default function ContactPage() {
 
           <section
             aria-labelledby="before-contact"
-            className="space-y-4 rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] p-5 sm:p-6"
+            className="space-y-4 rounded-2xl border border-[#E8D6A8] bg-[#FFF8E8] p-5 shadow-[0_14px_32px_rgba(154,101,4,0.06)] sm:p-6"
           >
-            <h2
-              id="before-contact"
-              className="text-2xl font-semibold leading-tight text-[#FBBF24]"
-            >
-              לפני שפונים
-            </h2>
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFE9B0] text-[#9A6504]">
+                <PublicIcon name="info" className="h-5 w-5" />
+              </span>
+              <h2
+                id="before-contact"
+                className="text-2xl font-black leading-tight text-[#7A4F03]"
+              >
+                לפני שפונים
+              </h2>
+            </div>
 
-            <ul className="space-y-3 text-sm leading-7 text-[#EEF0FF]">
+            <ul className="space-y-3 text-sm leading-7 text-[#4F5F58]">
               {quickNotes.map((note) => (
                 <li key={note} className="flex gap-3">
-                  <PublicIcon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" />
-                  <span className="text-[#C8D0F2]">{note}</span>
+                  <PublicIcon
+                    name="check"
+                    className="mt-1 h-4 w-4 shrink-0 text-[#9A6504]"
+                  />
+                  <span>{note}</span>
                 </li>
               ))}
             </ul>
@@ -153,19 +177,19 @@ export default function ContactPage() {
 
           <section
             aria-labelledby="whatsapp-contact"
-            className="grid gap-4 rounded-3xl border border-[rgba(45,212,191,0.24)] bg-[linear-gradient(140deg,rgba(45,212,191,0.08),rgba(79,111,232,0.08))] p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6"
+            className="grid gap-4 rounded-[1.75rem] border border-[#DDE9DF] bg-[linear-gradient(135deg,#FFFEFA_0%,#F5FBF7_100%)] p-6 shadow-[0_18px_44px_rgba(15,143,131,0.10)] sm:grid-cols-[1fr_auto] sm:items-center sm:p-8"
           >
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-[#2DD4BF]">
+              <p className="text-sm font-semibold text-[#0F766E]">
                 עדיין צריכים לדבר?
               </p>
               <h2
                 id="whatsapp-contact"
-                className="text-2xl font-black leading-tight text-[#EEF0FF]"
+                className="text-2xl font-black leading-tight text-[#14231E]"
               >
                 שלחו שאלה נקודתית
               </h2>
-              <p className="text-sm leading-7 text-[#9DA3C8]">
+              <p className="text-sm leading-7 text-[#4F5F58]">
                 מתאים לשאלה קצרה אחרי שקראתם את ההסבר באתר. להוספת עסק או
                 עדכון פרטים, השתמשו בטופס ההצטרפות.
               </p>
@@ -175,8 +199,9 @@ export default function ContactPage() {
               href={WHATSAPP_URL}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-black text-[#2DD4BF] transition hover:-translate-y-0.5 hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#1EA75A] px-5 py-3 text-sm font-black text-white shadow-[0_14px_30px_rgba(30,167,90,0.22)] transition hover:-translate-y-0.5 hover:bg-[#178C4A] focus:outline-none focus:ring-2 focus:ring-[#1EA75A] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
             >
+              <PublicIcon name="whatsapp" className="h-4 w-4" />
               שאלה נקודתית בוואטסאפ
             </a>
           </section>

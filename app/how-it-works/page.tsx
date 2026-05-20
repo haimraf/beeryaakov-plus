@@ -98,7 +98,7 @@ const faqItems = [
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
 
       <main
@@ -106,52 +106,63 @@ export default function HowItWorksPage() {
         className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8"
       >
         <article className="space-y-8">
-          <header className="overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.22)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.32)] sm:p-8">
-            <p className="text-sm font-semibold text-[#2DD4BF]">
-              BY+ | באר יעקב פלוס
-            </p>
+          <header className="relative overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-16 -left-12 h-48 w-48 rounded-full bg-[#0F8F83]/10 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-[#F5C451]/15 blur-3xl"
+            />
 
-            <h1 className="mt-3 text-4xl font-black leading-tight text-[#EEF0FF] sm:text-5xl">
-              איך BY+ עובד?
-            </h1>
+            <div className="relative space-y-4">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E8D6A8] bg-[#FFF8E8] px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] text-[#9A6504]">
+                BY+ · באר יעקב פלוס
+              </span>
 
-            <p className="mt-4 text-base leading-8 text-[#9DA3C8] sm:text-lg">
-              <TextHighlight>
-                הופעה בסיסית בחינם
-              </TextHighlight>{" "}
-              לעסקים מקומיים, נותני שירותים ובעלי מקצוע בבאר יעקב והסביבה.
-              בלי דמי הצטרפות, בלי דמי מנוי, ובלי להעלות כרטיס לאתר לפני בדיקה
-              ידנית.
-            </p>
+              <h1 className="text-4xl font-black leading-tight text-[#14231E] sm:text-5xl">
+                איך BY+ עובד?
+              </h1>
 
-            <p className="mt-3 text-sm leading-7 text-[#9DA3C8]">
-              BY+ התחיל כמדריך עסקים מקומי, ומתרחב בהדרגה גם לכלים קצרים ושימושיים לתושבים ולעסקים.
-            </p>
+              <p className="max-w-2xl text-base leading-8 text-[#4F5F58] sm:text-lg">
+                <TextHighlight>הופעה בסיסית בחינם</TextHighlight> לעסקים מקומיים,
+                נותני שירותים ובעלי מקצוע בבאר יעקב והסביבה. בלי דמי הצטרפות,
+                בלי דמי מנוי, ובלי להעלות כרטיס לאתר לפני בדיקה ידנית.
+              </p>
 
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                href="/join?source=how-it-works-hero"
-                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                הוספת עסק / המלצה
-              </Link>
+              <p className="max-w-2xl text-sm leading-7 text-[#5C6B64]">
+                BY+ התחיל כמדריך עסקים מקומי, ומתרחב בהדרגה גם לכלים קצרים
+                ושימושיים לתושבים ולעסקים.
+              </p>
 
-              <Link
-                href="/businesses"
-                className="inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-bold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                כל העסקים שעלו
-              </Link>
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
+                <Link
+                  href="/businesses"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl bg-[#0F8F83] px-5 py-2.5 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                >
+                  <PublicIcon name="search" className="h-4 w-4" />
+                  חפשו עסק מקומי
+                </Link>
+
+                <Link
+                  href="/join?source=how-it-works-hero"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-2.5 text-sm font-bold text-[#14231E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                >
+                  <PublicIcon name="plus-circle" className="h-4 w-4 text-[#0F8F83]" />
+                  הוספת עסק לבדיקה
+                </Link>
+              </div>
             </div>
           </header>
 
           <section
             aria-labelledby="ten-second-summary"
-            className="rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[linear-gradient(135deg,rgba(45,212,191,0.10),rgba(22,23,40,0.85))] p-4 shadow-[0_14px_40px_rgba(0,0,0,0.22)] sm:p-5"
+            className="rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.06)] sm:p-6"
           >
             <h2
               id="ten-second-summary"
-              className="text-sm font-semibold tracking-[0.18em] text-[#2DD4BF]"
+              className="text-sm font-bold tracking-[0.18em] text-[#0F766E]"
             >
               ב־10 שניות:
             </h2>
@@ -159,9 +170,12 @@ export default function HowItWorksPage() {
               {tenSecondHighlights.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2 text-sm leading-6 text-[#E8EBFF]"
+                  className="flex items-start gap-2 text-sm leading-6 text-[#14231E]"
                 >
-                  <PublicIcon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
+                  <PublicIcon
+                    name="check"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#0F8F83]"
+                  />
                   <span>{item}</span>
                 </li>
               ))}
@@ -170,11 +184,11 @@ export default function HowItWorksPage() {
 
           <section
             aria-labelledby="what-is-byplus"
-            className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 leading-7 text-[#9DA3C8] shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-6"
+            className="space-y-3 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 leading-7 text-[#4F5F58] shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-6"
           >
             <h2
               id="what-is-byplus"
-              className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+              className="text-2xl font-black leading-tight text-[#14231E]"
             >
               מה זה BY+?
             </h2>
@@ -191,22 +205,18 @@ export default function HowItWorksPage() {
 
           <section aria-labelledby="join-flow" className="space-y-4">
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-[#4F6FE8]">
-                איך מצטרפים?
-              </p>
+              <p className="text-sm font-semibold text-[#0F766E]">איך מצטרפים?</p>
               <h2
                 id="join-flow"
-                className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+                className="text-2xl font-black leading-tight text-[#14231E]"
               >
                 שלושה שלבים פשוטים
               </h2>
-              <p className="text-base leading-7 text-[#9DA3C8]">
+              <p className="text-base leading-7 text-[#4F5F58]">
                 כל עסק או נותן שירות יכול להגיש פרטים{" "}
-                <TextHighlight>
-                  לבדיקה ידנית
-                </TextHighlight>
-                . אם מתאים למאגר, יעלה כרטיס בסיסי עם{" "}
-                <strong className="font-semibold text-[#EEF0FF]">
+                <TextHighlight>לבדיקה ידנית</TextHighlight>. אם מתאים למאגר,
+                יעלה כרטיס בסיסי עם{" "}
+                <strong className="font-semibold text-[#14231E]">
                   פרטי קשר, וואטסאפ, ניווט ושיתוף
                 </strong>
                 .
@@ -217,18 +227,21 @@ export default function HowItWorksPage() {
               {joinSteps.map((step, index) => (
                 <li
                   key={step.title}
-                  className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4"
+                  className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)]"
                 >
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(79,111,232,0.16)] text-[#2DD4BF]">
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#0F8F83] text-white">
                     <PublicIcon
                       name={getJoinStepIcon(index)}
                       className="h-4 w-4"
                     />
                   </div>
-                  <h3 className="text-lg font-semibold text-[#EEF0FF]">
+                  <p className="text-xs font-semibold text-[#0F766E]">
+                    שלב {index + 1}
+                  </p>
+                  <h3 className="mt-1 text-lg font-black text-[#14231E]">
                     {step.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-7 text-[#9DA3C8]">
+                  <p className="mt-2 text-sm leading-7 text-[#4F5F58]">
                     {step.text}
                   </p>
                 </li>
@@ -238,13 +251,13 @@ export default function HowItWorksPage() {
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/join?source=how-it-works-steps"
-                className="inline-flex min-h-10 items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(79,111,232,0.22)] transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                className="inline-flex min-h-10 items-center justify-center rounded-2xl bg-[#0F8F83] px-5 py-2.5 text-sm font-bold text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
               >
                 הוספת עסק / המלצה
               </Link>
               <Link
                 href="/businesses"
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                className="inline-flex min-h-10 items-center justify-center rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-2.5 text-sm font-bold text-[#14231E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
               >
                 לכל העסקים שעלו ל־BY+
               </Link>
@@ -253,26 +266,33 @@ export default function HowItWorksPage() {
 
           <section
             aria-labelledby="free-listing"
-            className="space-y-4 rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[radial-gradient(circle_at_top_left,rgba(45,212,191,0.18),transparent_38%),linear-gradient(135deg,rgba(79,111,232,0.18),rgba(22,23,40,0.88))] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.28)] sm:p-7"
+            className="space-y-4 overflow-hidden rounded-[1.75rem] border border-[#DDE9DF] bg-[linear-gradient(135deg,#FFFEFA_0%,#F5FBF7_100%)] p-6 shadow-[0_22px_55px_rgba(15,143,131,0.10)] sm:p-8"
           >
-            <p className="w-fit rounded-full border border-[rgba(45,212,191,0.34)] bg-[rgba(13,14,26,0.55)] px-3 py-1 text-xs font-semibold text-[#BFFEF4]">
-              הופעה בסיסית - חינם
-            </p>
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#BCE0D2] bg-[#FFFFFF] px-3 py-1 text-xs font-bold text-[#0F766E]">
+              <PublicIcon name="gift" className="h-3.5 w-3.5" />
+              הופעה בסיסית · חינם
+            </span>
             <h2
               id="free-listing"
-              className="text-2xl font-semibold leading-tight text-white sm:text-3xl"
+              className="text-2xl font-black leading-tight text-[#14231E] sm:text-3xl"
             >
               מה מקבלים בכרטיס בסיסי?
             </h2>
-            <p className="leading-8 text-[#E8EBFF]">
-              הכרטיס הבסיסי בנוי כדי לתת לתושב להגיע לעסק או לנותן השירות במהירות,
-              ולעסק או לנותן השירות להופיע נקי ומסודר במקום אחד.
+            <p className="leading-8 text-[#4F5F58]">
+              הכרטיס הבסיסי בנוי כדי לתת לתושב להגיע לעסק או לנותן השירות
+              במהירות, ולעסק או לנותן השירות להופיע נקי ומסודר במקום אחד.
             </p>
-            <ul className="space-y-3 text-sm leading-7 text-[#C9FFF7]">
+            <ul className="grid gap-2 sm:grid-cols-2">
               {includedInFreeListing.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <PublicIcon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
-                  <span className="text-[#E8EBFF]">{item}</span>
+                <li
+                  key={item}
+                  className="flex items-start gap-2 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] px-3 py-2.5 text-sm leading-6 text-[#14231E]"
+                >
+                  <PublicIcon
+                    name="check"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#0F8F83]"
+                  />
+                  <span>{item}</span>
                 </li>
               ))}
             </ul>
@@ -280,58 +300,69 @@ export default function HowItWorksPage() {
 
           <section
             aria-labelledby="promo-kit-tool"
-            className="rounded-2xl border border-[rgba(126,139,230,0.22)] bg-[#11172B] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-6"
+            className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-6"
           >
-            <p className="text-sm font-semibold text-[#2DD4BF]">
-              ערכת פרסום
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F5FBF7] text-[#0F8F83]">
+                <PublicIcon name="send" className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
+                  ערכת פרסום
+                </p>
+                <h2
+                  id="promo-kit-tool"
+                  className="text-2xl font-black leading-tight text-[#14231E]"
+                >
+                  לא רק כרטיס · גם כלי שיתוף
+                </h2>
+              </div>
+            </div>
+            <p className="mt-3 leading-7 text-[#4F5F58]">
+              עסק או נותן שירות שאושר ל־BY+ מקבל עמוד ערכת פרסום עם הודעות
+              מוכנות, קישורים ותמונות שיתוף שאפשר לפתוח ולשמור.
             </p>
-            <h2
-              id="promo-kit-tool"
-              className="mt-2 text-2xl font-semibold leading-tight text-[#EEF0FF]"
+            <Link
+              href="/tools/business-promo-kit"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
             >
-              לא רק כרטיס - גם כלי שיתוף
-            </h2>
-            <p className="mt-2 leading-7 text-[#9DA3C8]">
-              עסק או נותן שירות שאושר ל־BY+ מקבל עמוד ערכת פרסום עם הודעות מוכנות, קישורים ותמונות שיתוף שאפשר לפתוח ולשמור.
-            </p>
-            <p className="mt-3 text-sm leading-7 text-[#9DA3C8]">
-              <Link
-                href="/tools/business-promo-kit"
-                className="font-semibold text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.45)] underline-offset-4 transition hover:text-[#5EEAD4]"
-              >
-                מה כוללת ערכת הפרסום?
-              </Link>
-            </p>
+              מה כוללת ערכת הפרסום?
+              <PublicIcon name="external-link" className="h-3.5 w-3.5" />
+            </Link>
           </section>
 
           <section
             aria-labelledby="manual-review"
-            className="space-y-3 rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] p-5 sm:p-6"
+            className="space-y-3 rounded-2xl border border-[#E8D6A8] bg-[#FFF8E8] p-5 shadow-[0_14px_32px_rgba(154,101,4,0.06)] sm:p-6"
           >
-            <h2
-              id="manual-review"
-              className="text-2xl font-semibold leading-tight text-[#FBBF24]"
-            >
-              מה נבדק ידנית?
-            </h2>
-            <p className="leading-7 text-[#EEF0FF]">
-              כל בקשה נקראת ידנית לפני פרסום. בודקים שהעסק או נותן השירות רלוונטי
-              לבאר יעקב, שהפרטים ברורים, ושהקטגוריה והתיאור משקפים את מה שניתן בפועל.
-              אם משהו לא מסתדר, חוזרים לבעל העסק לפני שהכרטיס עולה לאוויר.
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFE9B0] text-[#9A6504]">
+                <PublicIcon name="shield-check" className="h-5 w-5" />
+              </span>
+              <h2
+                id="manual-review"
+                className="text-2xl font-black leading-tight text-[#7A4F03]"
+              >
+                מה נבדק ידנית?
+              </h2>
+            </div>
+            <p className="leading-7 text-[#4F5F58]">
+              כל בקשה נקראת ידנית לפני פרסום. בודקים שהעסק או נותן השירות
+              רלוונטי לבאר יעקב, שהפרטים ברורים, ושהקטגוריה והתיאור משקפים את
+              מה שניתן בפועל. אם משהו לא מסתדר, חוזרים לבעל העסק לפני שהכרטיס
+              עולה לאוויר.
             </p>
           </section>
 
           <section
             aria-labelledby="faq"
-            className="space-y-4 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 sm:p-6"
+            className="space-y-4 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-6"
           >
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-[#4F6FE8]">
-                לפני שפונים
-              </p>
+              <p className="text-sm font-semibold text-[#0F766E]">לפני שפונים</p>
               <h2
                 id="faq"
-                className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+                className="text-2xl font-black leading-tight text-[#14231E]"
               >
                 שאלות שחוזרות
               </h2>
@@ -341,12 +372,12 @@ export default function HowItWorksPage() {
               {faqItems.map((item) => (
                 <div
                   key={item.question}
-                  className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-4"
+                  className="rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] p-4"
                 >
-                  <h3 className="text-sm font-semibold text-[#EEF0FF]">
+                  <h3 className="text-sm font-bold text-[#14231E]">
                     {item.question}
                   </h3>
-                  <p className="mt-2 text-sm leading-7 text-[#9DA3C8]">
+                  <p className="mt-2 text-sm leading-7 text-[#4F5F58]">
                     {item.answer}
                   </p>
                 </div>
@@ -357,7 +388,7 @@ export default function HowItWorksPage() {
           <section aria-labelledby="not-in-byplus" className="space-y-4">
             <h2
               id="not-in-byplus"
-              className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+              className="text-2xl font-black leading-tight text-[#14231E]"
             >
               מה לא יופיע באתר?
             </h2>
@@ -365,11 +396,14 @@ export default function HowItWorksPage() {
               {notInDirectory.map((item) => (
                 <li
                   key={item}
-                  className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 text-sm leading-7 text-[#9DA3C8]"
+                  className="rounded-2xl border border-[#EEE5D8] bg-[#FFFEFA] p-4 text-sm leading-7 text-[#4F5F58] shadow-[0_8px_18px_rgba(90,64,28,0.05)]"
                 >
-                  <span aria-hidden="true" className="ml-2 text-[#94A3B8]">
+                  <span
+                    aria-hidden="true"
+                    className="ml-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FCEAD5] text-[#9A6504]"
+                  >
                     ×
-                  </span>{" "}
+                  </span>
                   {item}
                 </li>
               ))}
@@ -378,11 +412,11 @@ export default function HowItWorksPage() {
 
           <section
             aria-labelledby="future-paid"
-            className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 leading-7 text-[#9DA3C8] shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-6"
+            className="space-y-3 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 leading-7 text-[#4F5F58] shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-6"
           >
             <h2
               id="future-paid"
-              className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+              className="text-2xl font-black leading-tight text-[#14231E]"
             >
               מה יכול להיות בתשלום בעתיד?
             </h2>
@@ -395,17 +429,17 @@ export default function HowItWorksPage() {
 
           <section
             aria-labelledby="independence"
-            className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[rgba(255,255,255,0.04)] p-5 sm:p-6"
+            className="space-y-3 rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] p-5 sm:p-6"
           >
             <h2
               id="independence"
-              className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+              className="text-2xl font-black leading-tight text-[#14231E]"
             >
               BY+ הוא מיזם עצמאי
             </h2>
-            <p className="leading-7 text-[#9DA3C8]">
+            <p className="leading-7 text-[#4F5F58]">
               BY+ הוא{" "}
-              <strong className="font-semibold text-[#EEF0FF]">
+              <strong className="font-semibold text-[#14231E]">
                 לא שירות עירוני של עיריית באר יעקב
               </strong>{" "}
               ואינו קשור אליה. זהו מיזם פרטי ועצמאי שנבנה עבור התושבים, עם דגש
@@ -415,22 +449,22 @@ export default function HowItWorksPage() {
 
           <section
             aria-labelledby="studio-haim"
-            className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 leading-7 text-[#9DA3C8] sm:p-6"
+            className="space-y-3 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 leading-7 text-[#4F5F58] shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-6"
           >
             <h2
               id="studio-haim"
-              className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+              className="text-2xl font-black leading-tight text-[#14231E]"
             >
               ושירותים משלימים?
             </h2>
             <p>
-              עסקים שירצו נראות מתקדמת יותר (אתר, דף נחיתה, אפליקציה,
-              אוטומציה, AI או נכסי שיתוף) יוכלו לפנות ל־
+              עסקים שירצו נראות מתקדמת יותר (אתר, דף נחיתה, אפליקציה, אוטומציה,
+              AI או נכסי שיתוף) יוכלו לפנות ל־
               <a
                 href="https://studio-haim.com/"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="font-semibold text-[#EEF0FF] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#2DD4BF]"
+                className="font-semibold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
               >
                 Studio Haim
               </a>{" "}
@@ -441,34 +475,32 @@ export default function HowItWorksPage() {
 
           <section
             aria-labelledby="final-join"
-            className="grid gap-4 rounded-3xl border border-[rgba(79,111,232,0.28)] bg-[linear-gradient(140deg,rgba(79,111,232,0.12),rgba(45,212,191,0.08))] p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6"
+            className="grid gap-4 rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFF7EA] p-6 shadow-[0_18px_44px_rgba(90,64,28,0.08)] sm:grid-cols-[1fr_auto] sm:items-center sm:p-8"
           >
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-[#2DD4BF]">
-                מוכנים להגיש?
-              </p>
+              <p className="text-sm font-semibold text-[#9A6504]">מוכנים להגיש?</p>
               <h2
                 id="final-join"
-                className="text-2xl font-black leading-tight text-[#EEF0FF]"
+                className="text-2xl font-black leading-tight text-[#14231E]"
               >
                 שלחו עסק לבדיקה
               </h2>
-              <p className="text-sm leading-7 text-[#9DA3C8]">
-                בעל עסק, נותן שירות או תושב ממליץ - אותו טופס, אותה בדיקה ידנית.
+              <p className="text-sm leading-7 text-[#4F5F58]">
+                בעל עסק, נותן שירות או תושב ממליץ · אותו טופס, אותה בדיקה ידנית.
               </p>
             </div>
 
             <Link
               href="/join?source=how-it-works-bottom"
-              className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-[#0F8F83] px-5 py-3 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFF7EA]"
             >
               הוספת עסק / המלצה
             </Link>
           </section>
 
-          <p className="border-t border-[rgba(99,108,200,0.18)] pt-6 text-center text-sm font-medium text-[#9DA3C8]">
+          <p className="border-t border-[#E8DDD0] pt-6 text-center text-sm font-medium text-[#5C6B64]">
             BY+ |{" "}
-            <strong className="font-semibold text-[#EEF0FF]">
+            <strong className="font-semibold text-[#14231E]">
               התשובה שלכם ב־10 שניות
             </strong>
             .

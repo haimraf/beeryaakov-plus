@@ -57,7 +57,9 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
   const accent = getCategoryAccent(business.category);
   const initial = getBusinessInitial(business.name);
   const trustBadge = getBusinessTrustBadge(business);
-  const isHomepagePreview = source === "homepage";
+  // Warm/light theme is now the only public theme. Source is still used by
+  // child trackers below.
+  const isHomepagePreview = true;
   const cardClass = isHomepagePreview
     ? `by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_16px_38px_rgba(90,64,28,0.08)] transition duration-300 hover:-translate-y-0.5 hover:border-[#0F8F83] ${featured ? "lg:p-6" : ""}`
     : `by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#161728] p-5 shadow-[0_8px_22px_rgba(2,6,20,0.32)] transition duration-300 hover:border-[rgba(99,108,200,0.42)] ${featured ? "lg:p-6" : ""}`;

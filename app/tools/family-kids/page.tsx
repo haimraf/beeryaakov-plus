@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 
 import SiteFooter from "@/components/layout/site-footer";
@@ -81,7 +81,7 @@ const familyKidsCards: FamilyKidsCard[] = [
 
 export default function FamilyKidsToolsPage() {
   return (
-    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
 
       <main
@@ -91,37 +91,37 @@ export default function FamilyKidsToolsPage() {
         <article className="space-y-8">
           <nav
             aria-label="פירורי לחם"
-            className="text-xs font-medium text-[#9DA3C8]"
+            className="text-xs font-medium text-[#5C6B64]"
           >
             <Link
               href="/tools"
-              className="underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF]"
+              className="underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#14231E]"
             >
               כלים לתושבים ולעסקים
             </Link>
             <span aria-hidden="true" className="mx-2">
               /
             </span>
-            <span className="text-[#EEF0FF]">צ׳קליסטים לשירותי ילדים ומשפחה</span>
+            <span className="text-[#14231E]">צ׳קליסטים לשירותי ילדים ומשפחה</span>
           </nav>
 
-          <header className="overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.22)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.32)] sm:p-8">
-            <p className="text-sm font-semibold text-[#2DD4BF]">
+          <header className="overflow-hidden rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-8">
+            <p className="text-sm font-semibold text-[#0F8F83]">
               BY+ | כלים להורים
             </p>
 
-            <h1 className="mt-3 text-4xl font-black leading-tight text-[#EEF0FF] sm:text-5xl">
+            <h1 className="mt-3 text-4xl font-black leading-tight text-[#14231E] sm:text-5xl">
               צ׳קליסטים לשירותי ילדים ומשפחה בבאר יעקב
             </h1>
 
-            <p className="mt-4 text-base leading-8 text-[#9DA3C8] sm:text-lg">
+            <p className="mt-4 text-base leading-8 text-[#5C6B64] sm:text-lg">
               מחפשים חוג, מפעיל יום הולדת או שירות שמתאים למשפחות בבאר יעקב
               והסביבה? כאן תמצאו{" "}
               <TextHighlight>צ׳קליסטים קצרים</TextHighlight> שיעזרו לשאול את
               השאלות הנכונות לפני שפונים.
             </p>
 
-            <p className="mt-3 text-sm leading-7 text-[#9DA3C8]">
+            <p className="mt-3 text-sm leading-7 text-[#5C6B64]">
               זה לא ייעוץ ולא המלצה על עסק מסוים - רק דרך מסודרת לבדוק פרטים,
               לשמור מידע ולהשוות בין אפשרויות.
             </p>
@@ -129,16 +129,16 @@ export default function FamilyKidsToolsPage() {
 
           <section aria-labelledby="family-kids-grid-title" className="space-y-4">
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-[#4F6FE8]">
+              <p className="text-sm font-semibold text-[#0F766E]">
                 צ׳קליסטים לשירותים מקומיים
               </p>
               <h2
                 id="family-kids-grid-title"
-                className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+                className="text-2xl font-semibold leading-tight text-[#14231E]"
               >
                 מה לבדוק לפני שפונים
               </h2>
-              <p className="text-sm leading-7 text-[#9DA3C8]">
+              <p className="text-sm leading-7 text-[#5C6B64]">
                 כלים קצרים לתושבי באר יעקב והסביבה - לשמור פרטים, לארגן שאלות
                 ולהשוות בין אפשרויות.
               </p>
@@ -149,20 +149,20 @@ export default function FamilyKidsToolsPage() {
                 <li key={card.title}>
                   <Link
                     href={card.href}
-                    className="group flex h-full flex-col gap-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)] transition hover:-translate-y-0.5 hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                    className="group flex h-full flex-col gap-3 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(79,111,232,0.16)] text-[#2DD4BF]">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5FBF7] text-[#0F8F83]">
                         <PublicIcon name={card.icon} className="h-4 w-4" />
                       </div>
-                      <h3 className="text-lg font-semibold text-[#EEF0FF]">
+                      <h3 className="text-lg font-semibold text-[#14231E]">
                         {card.title}
                       </h3>
                     </div>
-                    <p className="text-sm leading-7 text-[#9DA3C8]">
+                    <p className="text-sm leading-7 text-[#5C6B64]">
                       {card.body}
                     </p>
-                    <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#2DD4BF] transition group-hover:gap-2">
+                    <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F8F83] transition group-hover:gap-2">
                       {card.cta}
                       <span aria-hidden="true">←</span>
                     </span>
@@ -174,23 +174,23 @@ export default function FamilyKidsToolsPage() {
 
           <section
             aria-labelledby="family-kids-safety-note"
-            className="space-y-2 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 leading-7 text-[#9DA3C8] sm:p-6"
+            className="space-y-2 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 leading-7 text-[#5C6B64] sm:p-6"
           >
             <h2
               id="family-kids-safety-note"
-              className="text-base font-semibold leading-tight text-[#EEF0FF]"
+              className="text-base font-semibold leading-tight text-[#14231E]"
             >
               לפני שמשתמשים בצ׳קליסטים
             </h2>
-            <p className="text-sm leading-7 text-[#9DA3C8]">
+            <p className="text-sm leading-7 text-[#5C6B64]">
               הצ׳קליסטים לא מחליפים שיחה עם בעל העסק, בדיקה אישית או שיקול דעת
               הורי. הם נועדו לעזור לארגן את השאלות לפני שפונים.
             </p>
           </section>
 
-          <p className="border-t border-[rgba(99,108,200,0.18)] pt-6 text-center text-sm font-medium text-[#9DA3C8]">
+          <p className="border-t border-[#E8DDD0] pt-6 text-center text-sm font-medium text-[#5C6B64]">
             BY+ |{" "}
-            <strong className="font-semibold text-[#EEF0FF]">
+            <strong className="font-semibold text-[#14231E]">
               מידע שנשאר גם מחר
             </strong>
             .
