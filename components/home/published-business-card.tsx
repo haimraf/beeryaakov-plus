@@ -57,6 +57,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
   const accent = getCategoryAccent(business.category);
   const initial = getBusinessInitial(business.name);
   const trustBadge = getBusinessTrustBadge(business);
+  const isHomepagePreview = source === "homepage";
 
   const locationQuery = buildBusinessLocationQuery(business);
   const location = locationQuery?.query ?? "";
@@ -105,7 +106,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
   const navigationLabel = getNavigationLabel(business);
 
   return (
-    <article className={`by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#161728] p-5 shadow-[0_8px_22px_rgba(2,6,20,0.32)] transition duration-300 hover:border-[rgba(99,108,200,0.42)] ${featured ? "lg:p-6" : ""}`}>
+    <article className={`by-business-card by-fade-up ${isHomepagePreview ? "by-home-business-card" : ""} relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#161728] p-5 shadow-[0_8px_22px_rgba(2,6,20,0.32)] transition duration-300 hover:border-[rgba(99,108,200,0.42)] ${featured ? "lg:p-6" : ""}`}>
       <LaunchEventOnView
         eventName="business_card_view"
         businessId={business.id}
@@ -140,6 +141,20 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 >
                   <PublicIcon name="award" className="h-3 w-3" />
                   {trustBadge.label}
+                </span>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full border border-[rgba(45,212,191,0.30)] px-2 py-0.5 font-semibold text-[#2DD4BF]"
+                  title={trustBadge.title}
+                >
+                  <PublicIcon name="shield-check" className="h-3 w-3" />
+                  {trustBadge.label}
+                </span>
+              )}
+              {serviceAreaBadge ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(15,143,131,0.26)] px-2 py-0.5 font-semibold text-[#0F766E]">
+                  <PublicIcon name="map-pin" className="h-3 w-3" />
+                  {serviceAreaBadge}
                 </span>
               ) : null}
               {availabilityBadge ? (

@@ -195,31 +195,24 @@ export default function HomeSearchIsland({
   return (
     <main
       id="main-content"
-      className="min-h-screen bg-[radial-gradient(140%_130%_at_80%_0%,#142347_0%,#081122_48%,#050914_100%)] text-[#EEF0FF] transition-colors"
+      className="min-h-screen bg-[#FBF7EF] text-[#14231E] transition-colors"
     >
-      <section className="relative overflow-hidden border-b border-[rgba(99,102,241,0.22)] bg-[linear-gradient(170deg,rgba(8,17,34,0.98),rgba(5,9,20,0.96))] transition-colors">
+      <section className="relative overflow-hidden border-b border-[#EEE5D8] bg-[linear-gradient(180deg,#FFF8EA_0%,#FBF7EF_100%)] transition-colors">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-80 dark:opacity-100"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         >
-          <div className="absolute -right-[10%] -top-[15%] h-80 w-80 rounded-full bg-[#4F6FE8] opacity-12 mix-blend-multiply blur-[120px] dark:opacity-20 dark:mix-blend-screen motion-safe:md:[animation:pulse_5s_ease-in-out_infinite]" />
-          <div
-            className="absolute -bottom-[20%] -left-[10%] h-[28rem] w-[28rem] rounded-full bg-[#2DD4BF] opacity-12 mix-blend-multiply blur-[120px] dark:opacity-15 dark:mix-blend-screen motion-safe:md:[animation:pulse_6s_ease-in-out_infinite]"
-            style={{ animationDelay: "1.5s" }}
-          />
-          <div
-            className="absolute left-[25%] top-[30%] h-72 w-72 rounded-full bg-[#8B5CF6] opacity-10 mix-blend-multiply blur-[120px] dark:opacity-15 dark:mix-blend-screen motion-safe:md:[animation:pulse_7s_ease-in-out_infinite]"
-            style={{ animationDelay: "3s" }}
-          />
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(15,143,131,0.08),transparent_42%,rgba(245,196,81,0.12))]" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(180deg,rgba(251,247,239,0),#FBF7EF)]" />
         </div>
 
         <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-8 lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:py-14">
           {heroContent}
 
-          <div className="space-y-5 rounded-3xl border motion-safe:md:by-fade-up-2 border-[rgba(99,102,241,0.42)] bg-[linear-gradient(155deg,rgba(13,22,43,0.9),rgba(18,30,58,0.84),rgba(9,13,31,0.92))] p-5 shadow-[0_30px_80px_rgba(5,9,20,0.62)] backdrop-blur-2xl">
-            <div className="rounded-2xl border border-[rgba(34,230,210,0.26)] bg-[linear-gradient(140deg,rgba(20,184,166,0.1),rgba(99,102,241,0.1))] px-4 py-3">
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#CCFFFA]">חיפוש מקומי חכם</p>
-              <p className="mt-1 text-sm text-[#94A3B8]">התחילו מחיפוש. זו הדרך המהירה ביותר להגיע לעסק מתאים.</p>
+          <div className="space-y-5 rounded-[2rem] border motion-safe:md:by-fade-up-2 border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_26px_60px_rgba(90,64,28,0.12)]">
+            <div className="rounded-3xl border border-[#DDE9DF] bg-[#F5FBF7] px-4 py-3">
+              <p className="text-xs font-semibold text-[#0F766E]">חיפוש מקומי חכם</p>
+              <p className="mt-1 text-sm text-[#5C6B64]">התחילו מחיפוש. זו הדרך המהירה ביותר להגיע לעסק מתאים.</p>
             </div>
             <SearchForm
               query={query}
@@ -252,10 +245,10 @@ export default function HomeSearchIsland({
 
             {quickSuggestions.length > 0 ? (
               <div
-                className="flex flex-wrap items-center gap-2 border-t border-[rgba(99,102,241,0.28)] pt-4"
+                className="flex flex-wrap items-center gap-2 border-t border-[#EEE5D8] pt-4"
                 aria-label="חיפושים מהירים"
               >
-                <span className="text-xs font-medium text-[#94A3B8]">
+                <span className="text-xs font-medium text-[#6A766F]">
                   חיפושים מהירים:
                 </span>
                 {quickSuggestions.map((suggestion) => (
@@ -263,7 +256,7 @@ export default function HomeSearchIsland({
                     key={suggestion}
                     type="button"
                     onClick={() => handleQuickSuggestionClick(suggestion)}
-                    className="rounded-full border border-[rgba(99,108,200,0.3)] bg-[rgba(28,30,51,0.78)] px-3 py-1.5 text-xs font-semibold text-[#9DA3C8] transition hover:-translate-y-0.5 hover:border-[#4F6FE8] hover:bg-[rgba(79,111,232,0.14)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                    className="rounded-full border border-[#E8DDD0] bg-[#FBF7EF] px-3 py-1.5 text-xs font-semibold text-[#4F5F58] transition hover:-translate-y-0.5 hover:border-[#0F8F83] hover:bg-[#F5FBF7] hover:text-[#14231E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
                   >
                     {suggestion}
                   </button>
@@ -290,7 +283,7 @@ export default function HomeSearchIsland({
             >
               <h2
                 id="filtered-results-title"
-                className="text-xl font-semibold text-[#EEF0FF]"
+                className="text-xl font-black text-[#14231E]"
               >
                 {filteredBusinesses.length} תוצאות
               </h2>
@@ -378,22 +371,22 @@ function ZeroSearchLoop({
   return (
     <section
       aria-labelledby="zero-search-loop-title"
-      className="rounded-2xl border border-[rgba(99,102,241,0.3)] bg-[linear-gradient(145deg,rgba(13,22,43,0.82),rgba(18,30,58,0.72))] px-5 py-7 shadow-[0_22px_56px_rgba(2,6,20,0.35)] backdrop-blur-xl sm:px-7"
+      className="rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] px-5 py-7 shadow-[0_18px_42px_rgba(90,64,28,0.08)] sm:px-7"
     >
       <div className="mx-auto max-w-xl space-y-4 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+        <p className="text-xs font-bold text-[#0F766E]">
           {eyebrow}
         </p>
         <h2
           id="zero-search-loop-title"
-          className="text-xl font-semibold leading-tight text-[#EEF0FF] sm:text-2xl"
+          className="text-xl font-black leading-tight text-[#14231E] sm:text-2xl"
         >
           {headline}
         </h2>
         {contextLine ? (
-          <p className="text-sm leading-7 text-[#9DA3C8]">{contextLine}</p>
+          <p className="text-sm leading-7 text-[#5C6B64]">{contextLine}</p>
         ) : null}
-        <p className="text-sm leading-7 text-[#C8D0F2] sm:text-base">
+        <p className="text-sm leading-7 text-[#4F5F58] sm:text-base">
           {supportingLine}
         </p>
         {openNowOnly ? (
@@ -401,17 +394,17 @@ function ZeroSearchLoop({
             <button
               type="button"
               onClick={onTurnOffOpenNow}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-3 py-1.5 text-xs font-semibold text-[#0F766E] transition hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
             >
               כיבוי הסינון &quot;פתוחים עכשיו&quot;
             </button>
           </div>
         ) : null}
-        <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
-          <span className="font-semibold text-[#5EEAD4]">בעל עסק?</span>{" "}
+        <p className="rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] px-4 py-3 text-sm leading-7 text-[#4F5F58]">
+          <span className="font-semibold text-[#0F766E]">בעל עסק?</span>{" "}
           ההופעה הבסיסית ב־BY+ היא בחינם. כל כרטיס עובר בדיקה ידנית לפני פרסום.
         </p>
-        <p className="text-xs leading-6 text-[#5B6080]">
+        <p className="text-xs leading-6 text-[#6A766F]">
           המאגר המקומי ממשיך לגדול. עסק או נותן שירות שחסר כאן היום יכול להיות מה שתושב יחפש מחר.
         </p>
         <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:items-center sm:flex-wrap sm:justify-center">
@@ -424,7 +417,7 @@ function ZeroSearchLoop({
               });
               onRecommend();
             }}
-            className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2"
+            className="inline-flex justify-center rounded-xl bg-[#0F8F83] px-3.5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] sm:py-2"
           >
             {primaryCtaLabel}
           </button>
@@ -440,7 +433,7 @@ function ZeroSearchLoop({
                 source: "zero_search",
               });
             }}
-            className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3.5 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2"
+            className="inline-flex justify-center rounded-xl border border-[#DDE9DF] bg-[#F5FBF7] px-3.5 py-2.5 text-sm font-bold text-[#0F766E] transition hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] sm:py-2"
           >
             שלחו את BY+ לעסק
           </a>
@@ -453,13 +446,13 @@ function ZeroSearchLoop({
               });
               onBusinessOwner();
             }}
-            className="inline-flex justify-center rounded-xl border border-[rgba(99,108,200,0.32)] bg-[#1C1E33]/80 px-3.5 py-2.5 text-sm font-semibold text-[#DDE3FF] transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2"
+            className="inline-flex justify-center rounded-xl border border-[#D9CDBB] bg-[#FFFEFA] px-3.5 py-2.5 text-sm font-bold text-[#1F342E] transition hover:border-[#0F8F83] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] sm:py-2"
           >
             הצטרפות עסק בחינם
           </button>
         </div>
         {hasQuery ? (
-          <p className="text-xs leading-6 text-[#5B6080]">
+          <p className="text-xs leading-6 text-[#6A766F]">
             החיפוש יעבור לטופס כדי שנדע מה חיפשתם.
           </p>
         ) : null}

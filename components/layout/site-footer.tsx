@@ -43,7 +43,7 @@ export default function SiteFooter() {
         target="_blank"
         rel="noreferrer noopener"
         aria-label="שאלה נקודתית על BY+ בוואטסאפ"
-        className="by-wave-trigger fixed bottom-24 left-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-teal-400/45 bg-[#0F2F2A] px-3.5 py-2.5 text-xs font-semibold text-[#EFFFFB] shadow-[0_14px_34px_rgba(45,212,191,0.2)] transition hover:-translate-y-0.5 hover:bg-[#123A34] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#081122] sm:bottom-6 sm:text-sm"
+        className="by-wave-trigger fixed bottom-4 left-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-teal-400/45 bg-[#0F2F2A] px-3.5 py-2.5 text-xs font-semibold text-[#EFFFFB] shadow-[0_14px_34px_rgba(45,212,191,0.2)] transition hover:-translate-y-0.5 hover:bg-[#123A34] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#081122] sm:bottom-6 sm:text-sm"
       >
         <PublicIcon name="whatsapp" className="by-wave-icon h-4 w-4 text-[#2DD4BF]" />
         <span>שאלה נקודתית</span>
@@ -78,10 +78,10 @@ export default function SiteFooter() {
 
               <div>
                 <p className="text-base font-black text-[#EEF0FF]">
-                  התשובה שלכם ב־10 שניות.
+                  התשובה המקומית ב־10 שניות.
                 </p>
                 <p className="mt-1 text-xs font-medium text-[#9DA3C8]">
-                  מאגר מקומי שנבנה בזהירות, לאט ונכון.
+                  מאגר מקומי שנבדק ידנית ומתעדכן בהדרגה.
                 </p>
               </div>
 

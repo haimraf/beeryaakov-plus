@@ -537,6 +537,72 @@ html[data-theme="light"] .by-founder-progress :where([class*="text-[#9DA3C8]"], 
   color: var(--by-text) !important;
 }
 
+.by-home-business-card {
+  border-radius: 24px !important;
+  border-color: #E8DDD0 !important;
+  background: #FFFEFA !important;
+  box-shadow: 0 14px 34px rgba(90, 64, 28, 0.08) !important;
+}
+
+.by-home-business-card:hover {
+  border-color: #BFD9D1 !important;
+  box-shadow: 0 18px 44px rgba(90, 64, 28, 0.12) !important;
+}
+
+.by-home-business-card .by-business-card__stripe {
+  opacity: 0.5;
+}
+
+.by-home-business-card .by-business-card__avatar {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+}
+
+.by-home-business-card .by-business-card__title {
+  color: #14231E !important;
+}
+
+.by-home-business-card .by-business-card__title:hover {
+  color: #0F766E !important;
+}
+
+.by-home-business-card .by-business-card__description,
+.by-home-business-card :where(dd, p) {
+  color: #5C6B64 !important;
+}
+
+.by-home-business-card .by-business-card__meta {
+  border-color: #EEE5D8 !important;
+  background: #FBF7EF !important;
+}
+
+.by-home-business-card :where([class*="text-[#9DA3C8]"], [class*="text-[#DDE3FF]"]) {
+  color: #4F5F58 !important;
+}
+
+.by-home-business-card :where([class*="text-[#5B6080]"], [class*="text-[#7C8499]"]) {
+  color: #6A766F !important;
+}
+
+.by-home-business-card :where([class*="text-[#2DD4BF]"], [class*="text-[#8FEFE4]"]) {
+  color: #0F766E !important;
+}
+
+.by-home-business-card :where([class*="border-[rgba(99,108,200"], [class*="border-[rgba(45,212,191"]) {
+  border-color: #DDE9DF !important;
+}
+
+.by-home-business-card :where([class*="bg-[rgba(99,108,200"], [class*="bg-[rgba(45,212,191"]) {
+  background: #F5FBF7 !important;
+}
+
+.by-home-business-card :where([class*="focus:ring-[#2DD4BF]"]) {
+  --tw-ring-color: #0F8F83 !important;
+}
+
+.by-home-business-card :where([class*="focus:ring-offset-[#161728]"]) {
+  --tw-ring-offset-color: #FFFEFA !important;
+}
+
 html[data-theme="light"] .by-business-card {
   background: #FFFFFF !important;
   box-shadow: 0 6px 18px rgba(34, 48, 91, 0.08) !important;
