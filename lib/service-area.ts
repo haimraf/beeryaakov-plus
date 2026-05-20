@@ -125,7 +125,7 @@ export function getPublicServiceAreaBadgeText(
   business: ServiceAreaFields
 ): string | null {
   return shouldShowServiceAreaBadge(business)
-    ? "זמין לתושבי באר יעקב"
+    ? "משרת את באר יעקב"
     : null;
 }
 

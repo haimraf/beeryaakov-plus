@@ -51,7 +51,7 @@ export default async function HomePage() {
   const homepageJsonLd = [buildOrganizationJsonLd(), buildWebSiteJsonLd()];
 
   return (
-    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
       <script
         type="application/ld+json"

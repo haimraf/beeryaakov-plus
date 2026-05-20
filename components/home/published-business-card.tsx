@@ -57,6 +57,35 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
   const accent = getCategoryAccent(business.category);
   const initial = getBusinessInitial(business.name);
   const trustBadge = getBusinessTrustBadge(business);
+  const isHomepagePreview = source === "homepage";
+  const cardClass = isHomepagePreview
+    ? `by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-[1.5rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_16px_38px_rgba(90,64,28,0.08)] transition duration-300 hover:-translate-y-0.5 hover:border-[#0F8F83] ${featured ? "lg:p-6" : ""}`
+    : `by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#161728] p-5 shadow-[0_8px_22px_rgba(2,6,20,0.32)] transition duration-300 hover:border-[rgba(99,108,200,0.42)] ${featured ? "lg:p-6" : ""}`;
+  const categoryChipClass = isHomepagePreview
+    ? "inline-flex items-center gap-1 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-2 py-0.5 font-medium text-[#0F766E]"
+    : "inline-flex items-center gap-1 rounded-full border border-[rgba(154,169,255,0.22)] px-2 py-0.5 font-medium text-[#9AA9FF]";
+  const founderChipClass = isHomepagePreview
+    ? "inline-flex items-center gap-1 rounded-full border border-[#E8D6A8] bg-[#FFF8E8] px-2 py-0.5 font-semibold text-[#9A6504]"
+    : "inline-flex items-center gap-1 rounded-full border border-[rgba(251,191,36,0.32)] px-2 py-0.5 font-semibold text-[#FBBF24]";
+  const verifiedChipClass = isHomepagePreview
+    ? "inline-flex items-center gap-1 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-2 py-0.5 font-semibold text-[#0F766E]"
+    : "inline-flex items-center gap-1 rounded-full border border-[rgba(45,212,191,0.30)] px-2 py-0.5 font-semibold text-[#2DD4BF]";
+  const serviceAreaChipClass = isHomepagePreview
+    ? "inline-flex items-center gap-1 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-2 py-0.5 font-semibold text-[#0F766E]"
+    : "inline-flex items-center gap-1 rounded-full border border-[rgba(15,143,131,0.26)] px-2 py-0.5 font-semibold text-[#0F766E]";
+  const titleClass = `block break-words font-semibold leading-tight transition focus:outline-none focus:ring-2 ${isHomepagePreview
+    ? "text-[#14231E] hover:text-[#0F766E] focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
+    : "by-business-card__title text-[#EEF0FF] hover:text-[#2DD4BF] focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+    } ${featured ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"}`;
+  const descriptionClass = `${isHomepagePreview ? "text-[#5C6B64]" : "by-business-card__description text-[#9DA3C8]"} whitespace-pre-line leading-6 ${featured ? "text-base" : "text-sm"}`;
+  const inlineActionClass = `inline-flex items-center gap-1 transition focus:outline-none focus:ring-2 focus:ring-offset-2 ${isHomepagePreview
+    ? "text-[#4F5F58] hover:text-[#0F766E] focus:ring-[#0F8F83] focus:ring-offset-[#FFFEFA]"
+    : "hover:text-[#EEF0FF] focus:ring-[#2DD4BF] focus:ring-offset-[#161728]"
+    }`;
+  const footerLinkClass = `font-medium underline underline-offset-4 transition focus:outline-none focus:ring-2 focus:ring-offset-2 ${isHomepagePreview
+    ? "text-[#5C6B64] decoration-[#D9CDBB] hover:text-[#0F766E] focus:ring-[#0F8F83] focus:ring-offset-[#FFFEFA]"
+    : "text-[#9DA3C8] decoration-[rgba(157,163,200,0.28)] hover:text-[#EEF0FF] focus:ring-[#2DD4BF] focus:ring-offset-[#161728]"
+    }`;
 
   const locationQuery = buildBusinessLocationQuery(business);
   const location = locationQuery?.query ?? "";
@@ -105,7 +134,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
   const navigationLabel = getNavigationLabel(business);
 
   return (
-    <article className={`by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#161728] p-5 shadow-[0_8px_22px_rgba(2,6,20,0.32)] transition duration-300 hover:border-[rgba(99,108,200,0.42)] ${featured ? "lg:p-6" : ""}`}>
+    <article className={cardClass}>
       <LaunchEventOnView
         eventName="business_card_view"
         businessId={business.id}
@@ -129,23 +158,38 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
 
           <div className="min-w-0 flex-1 space-y-2">
             <div className="by-business-card__tags flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(154,169,255,0.22)] px-2 py-0.5 font-medium text-[#9AA9FF]">
+              <span className={categoryChipClass}>
                 <PublicIcon name="tags" className="h-3 w-3" />
                 {business.category}
               </span>
               {trustBadge.tone === "founder" ? (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full border border-[rgba(251,191,36,0.32)] px-2 py-0.5 font-semibold text-[#FBBF24]"
+                  className={founderChipClass}
                   title={trustBadge.title}
                 >
                   <PublicIcon name="award" className="h-3 w-3" />
                   {trustBadge.label}
                 </span>
+              ) : (
+                <span
+                  className={verifiedChipClass}
+                  title={trustBadge.title}
+                >
+                  <PublicIcon name="shield-check" className="h-3 w-3" />
+                  {trustBadge.label}
+                </span>
+              )}
+              {serviceAreaBadge ? (
+                <span className={serviceAreaChipClass}>
+                  <PublicIcon name="map-pin" className="h-3 w-3" />
+                  {serviceAreaBadge}
+                </span>
               ) : null}
               {availabilityBadge ? (
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-semibold ${getAvailabilityChipClass(
-                    availabilityBadge.tone
+                    availabilityBadge.tone,
+                    isHomepagePreview
                   )}`}
                 >
                   {availabilityBadge.tone === "open" ? (
@@ -163,14 +207,14 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
               businessName={business.name}
               category={business.category}
               source={source}
-              className={`by-business-card__title block break-words font-semibold leading-tight text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] ${featured ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"}`}
+              className={titleClass}
             >
               {business.name}
             </BusinessCardClickTracker>
           </div>
         </div>
 
-        <p className={`by-business-card__description whitespace-pre-line leading-6 text-[#9DA3C8] ${featured ? "text-base" : "text-sm"}`}>
+        <p className={descriptionClass}>
           {compactDescription}
         </p>
         {hasLongDescription ? (
@@ -180,20 +224,20 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
             businessName={business.name}
             category={business.category}
             source={source}
-            className="-mt-1 inline-flex text-xs font-medium text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.28)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className={`-mt-1 inline-flex text-xs font-medium underline underline-offset-4 transition focus:outline-none focus:ring-2 focus:ring-offset-2 ${isHomepagePreview ? "text-[#0F766E] decoration-[#A9D7CF] hover:text-[#0B4F49] focus:ring-[#0F8F83] focus:ring-offset-[#FFFEFA]" : "text-[#2DD4BF] decoration-[rgba(45,212,191,0.28)] hover:text-[#EEF0FF] focus:ring-[#2DD4BF] focus:ring-offset-[#161728]"}`}
           >
             קראו את הפרטים המלאים
           </BusinessCardClickTracker>
         ) : null}
 
         {location.length > 0 || hoursDisplay.length > 0 || hasMeaningfulNeighborhood || serviceAreaBadge ? (
-          <dl className="by-business-card__meta space-y-1.5 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[rgba(99,108,200,0.04)] p-3 text-sm text-[#9DA3C8]">
+          <dl className={`space-y-1.5 rounded-xl border p-3 text-sm ${isHomepagePreview ? "border-[#EEE5D8] bg-[#FBF7EF] text-[#5C6B64]" : "by-business-card__meta border-[rgba(99,108,200,0.16)] bg-[rgba(99,108,200,0.04)] text-[#9DA3C8]"}`}>
             {location.length > 0 ? (
               <div className="flex min-w-0 items-start gap-2">
-                <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#8AB4F8]" />
+                <PublicIcon name="map-pin" className={`mt-0.5 h-4 w-4 shrink-0 ${isHomepagePreview ? "text-[#0F766E]" : "text-[#8AB4F8]"}`} />
                 <dt className="sr-only">כתובת / אזור</dt>
                 <dd className="min-w-0 break-words">
-                  <span className="text-[#DDE3FF]">{getSafeLocationLabel(location, serviceAreaBadge)}</span>
+                  <span className={isHomepagePreview ? "text-[#14231E]" : "text-[#DDE3FF]"}>{getSafeLocationLabel(location, serviceAreaBadge)}</span>
                   {hasMeaningfulNeighborhood ? (
                     <span className="text-[#7C8499]">{" — "}{neighborhood}</span>
                   ) : null}
@@ -204,9 +248,9 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
               </div>
             ) : hasMeaningfulNeighborhood || serviceAreaBadge ? (
               <div className="flex min-w-0 items-start gap-2">
-                <PublicIcon name="map-pin" className="mt-0.5 h-4 w-4 shrink-0 text-[#8AB4F8]" />
+                <PublicIcon name="map-pin" className={`mt-0.5 h-4 w-4 shrink-0 ${isHomepagePreview ? "text-[#0F766E]" : "text-[#8AB4F8]"}`} />
                 <dt className="sr-only">אזור</dt>
-                <dd className="min-w-0 break-words text-[#DDE3FF]">
+                <dd className={`min-w-0 break-words ${isHomepagePreview ? "text-[#14231E]" : "text-[#DDE3FF]"}`}>
                   {hasMeaningfulNeighborhood ? neighborhood : null}
                   {hasMeaningfulNeighborhood && serviceAreaBadge ? (
                     <span className="text-[#7C8499]">{" — "}</span>
@@ -221,7 +265,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
             ) : null}
             {hoursDisplay.length > 0 ? (
               <div className="flex min-w-0 items-start gap-2">
-                <PublicIcon name="clock" className="mt-0.5 h-4 w-4 shrink-0 text-[#E6B547]" />
+                <PublicIcon name="clock" className="mt-0.5 h-4 w-4 shrink-0 text-[#C28718]" />
                 <dt className="sr-only">שעות</dt>
                 <dd className="min-w-0 whitespace-pre-line break-words leading-5">
                   {hoursDisplay}
@@ -231,24 +275,24 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
           </dl>
         ) : null}
         {serviceModeText ? (
-          <p className="inline-flex items-start gap-1.5 text-xs leading-5 text-[#7C8499]">
-            <PublicIcon name="users" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A78BFA]" />
+          <p className={`inline-flex items-start gap-1.5 text-xs leading-5 ${isHomepagePreview ? "text-[#5C6B64]" : "text-[#7C8499]"}`}>
+            <PublicIcon name="users" className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${isHomepagePreview ? "text-[#0F766E]" : "text-[#A78BFA]"}`} />
             שירות לתושבים: {serviceModeText}
           </p>
         ) : null}
         {availabilityDisclaimer ? (
-          <p className="text-xs leading-5 text-[#5B6080]">
+          <p className={`text-xs leading-5 ${isHomepagePreview ? "text-[#6A766F]" : "text-[#5B6080]"}`}>
             {availabilityDisclaimer}
           </p>
         ) : null}
         {shouldShowAvailabilityNote ? (
-          <p className="text-xs leading-5 text-[#9DA3C8]">
+          <p className={`text-xs leading-5 ${isHomepagePreview ? "text-[#5C6B64]" : "text-[#9DA3C8]"}`}>
             {availabilityNote}
           </p>
         ) : null}
 
         {benefit.length > 0 ? (
-          <p className="inline-flex items-start gap-2 rounded-lg border border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.06)] px-3 py-2 text-xs leading-6 text-[#FBBF24]">
+          <p className={`inline-flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-6 ${isHomepagePreview ? "border-[#E8D6A8] bg-[#FFF8E8] text-[#9A6504]" : "border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.06)] text-[#FBBF24]"}`}>
             <PublicIcon name="gift" className="mt-1 h-3.5 w-3.5 shrink-0" />
             הטבת השקה: {benefit}
           </p>
@@ -268,7 +312,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
               source={source}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1EA75A] px-3 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(30,167,90,0.18)] transition hover:bg-[#22B863] focus:outline-none focus:ring-2 focus:ring-[#22B863] focus:ring-offset-2 focus:ring-offset-[#161728] sm:flex-none"
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1EA75A] px-3 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(30,167,90,0.18)] transition hover:bg-[#22B863] focus:outline-none focus:ring-2 focus:ring-[#22B863] focus:ring-offset-2 ${isHomepagePreview ? "focus:ring-offset-[#FFFEFA]" : "focus:ring-offset-[#161728]"} sm:flex-none`}
             >
               <PublicIcon name="whatsapp" className="h-4 w-4" />
               <span>WhatsApp</span>
@@ -280,7 +324,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
             businessName={business.name}
             category={business.category}
             source={source}
-            className="inline-flex flex-1 items-center justify-center rounded-xl border border-[rgba(99,108,200,0.32)] bg-transparent px-3 py-2 text-sm font-semibold text-[#DDE3FF] transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:flex-none"
+            className={`inline-flex flex-1 items-center justify-center rounded-xl border px-3 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-offset-2 sm:flex-none ${isHomepagePreview ? "border-[#D9CDBB] bg-[#FFFEFA] text-[#1F342E] hover:border-[#0F8F83] hover:text-[#0F766E] focus:ring-[#0F8F83] focus:ring-offset-[#FFFEFA]" : "border-[rgba(99,108,200,0.32)] bg-transparent text-[#DDE3FF] hover:border-[#4F6FE8] hover:text-white focus:ring-[#2DD4BF] focus:ring-offset-[#161728]"}`}
           >
             צפייה בכרטיס
           </BusinessCardClickTracker>
@@ -291,7 +335,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
           googleMapsUrl !== null ||
           website.length > 0 ||
           social.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#9DA3C8]">
+          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs ${isHomepagePreview ? "text-[#5C6B64]" : "text-[#9DA3C8]"}`}>
             {phone.length > 0 ? (
               <TrackedLink
                 href={`tel:${phone}`}
@@ -301,7 +345,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 businessName={business.name}
                 category={business.category}
                 source={source}
-                className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className={inlineActionClass}
               >
                 <PublicIcon name="phone" className="h-3.5 w-3.5 text-[#7CC59A]" />
                 <span>חיוג</span>
@@ -318,7 +362,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 source={source}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className={inlineActionClass}
               >
                 <PublicIcon name="navigation" className="h-3.5 w-3.5 text-[#7BC7D9]" />
                 <span>{navigationLabel ?? "ניווט"}</span>
@@ -333,7 +377,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className={inlineActionClass}
               >
                 <PublicIcon name="map-pin" className="h-3.5 w-3.5 text-[#7BC7D9]" />
                 <span>{navigationLabel ?? "ניווט"}</span>
@@ -348,7 +392,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className={inlineActionClass}
               >
                 <PublicIcon name={externalLinkMeta.icon} className="h-3.5 w-3.5 text-[#9AA9FF]" />
                 <span>{externalLinkMeta.label}</span>
@@ -363,7 +407,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 category={business.category}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+                className={inlineActionClass}
               >
                 <PublicIcon name="external-link" className="h-3.5 w-3.5 text-[#C4B5FD]" />
                 <span>
@@ -380,11 +424,11 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
         ) : null}
       </div>
 
-      <div className="border-t border-[rgba(99,108,200,0.16)] pt-3 text-[11px] text-[#5B6080]">
+      <div className={`border-t pt-3 text-[11px] ${isHomepagePreview ? "border-[#EEE5D8] text-[#6A766F]" : "border-[rgba(99,108,200,0.16)] text-[#5B6080]"}`}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           {trustBadge.tone === "curated" ? (
             <span
-              className="inline-flex items-center gap-1 text-[#8FEFE4]"
+              className={`inline-flex items-center gap-1 ${isHomepagePreview ? "text-[#0F766E]" : "text-[#8FEFE4]"}`}
               title={trustBadge.title}
             >
               <PublicIcon name="shield-check" className="h-3.5 w-3.5" />
@@ -402,7 +446,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
             category={business.category}
             source={source}
             label="שתפו"
-            className="ms-auto inline-flex items-center gap-1 font-medium text-[#9DA3C8] underline decoration-[rgba(157,163,200,0.28)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className={`ms-auto inline-flex items-center gap-1 ${footerLinkClass}`}
           />
         </div>
 
@@ -419,7 +463,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
             businessId={business.id}
             businessSlug={business.slug}
             category={business.category}
-            className="inline-flex font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className={`inline-flex ${isHomepagePreview ? "font-medium text-[#6A766F] underline decoration-[#D9CDBB] underline-offset-4 transition hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]" : "font-medium text-[#6F7898] underline decoration-[rgba(111,120,152,0.28)] underline-offset-4 transition hover:text-[#C8D0F2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"}`}
           >
             עדכון פרטי העסק
           </TrackedLink>
@@ -495,7 +539,22 @@ function getNonDuplicateHoursDisplay(
   return "";
 }
 
-function getAvailabilityChipClass(tone: "open" | "closed" | "neutral" | "warning"): string {
+function getAvailabilityChipClass(
+  tone: "open" | "closed" | "neutral" | "warning",
+  light = false
+): string {
+  if (light) {
+    if (tone === "open") {
+      return "border-[#DDE9DF] bg-[#F5FBF7] text-[#0F766E]";
+    }
+    if (tone === "closed") {
+      return "border-[#E8D6A8] bg-[#FFF8E8] text-[#9A6504]";
+    }
+    if (tone === "warning") {
+      return "border-[#F2C7C7] bg-[#FFF1F1] text-[#A64242]";
+    }
+    return "border-[#E8DDD0] bg-[#FBF7EF] text-[#5C6B64]";
+  }
   if (tone === "open") {
     return "border-[rgba(45,212,191,0.32)] text-[#2DD4BF]";
   }

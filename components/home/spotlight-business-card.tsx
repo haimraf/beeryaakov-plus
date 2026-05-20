@@ -15,6 +15,7 @@ import {
   buildBusinessPath,
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
+import { getPublicServiceAreaBadgeText } from "@/lib/service-area";
 
 type Props = {
   business: BusinessRow;
@@ -38,10 +39,11 @@ export default function SpotlightBusinessCard({ business }: Props) {
       ? buildBusinessWhatsappContactUrl(whatsapp, business.name)
       : null;
   const availabilityBadge = getAvailabilityBadge(business);
+  const serviceAreaBadge = getPublicServiceAreaBadgeText(business);
 
   return (
     <article
-      className="by-fade-up relative overflow-hidden rounded-2xl border border-[rgba(251,191,36,0.22)] bg-[linear-gradient(155deg,#1A1C32,#171A2D_55%,#161728)] p-5 shadow-[0_14px_36px_rgba(2,6,20,0.38)] sm:p-6"
+      className="by-fade-up relative overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_18px_42px_rgba(90,64,28,0.09)] sm:p-6"
     >
       <LaunchEventOnView
         eventName="business_card_view"
@@ -60,11 +62,11 @@ export default function SpotlightBusinessCard({ business }: Props) {
 
       <div className="relative space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(251,191,36,0.32)] bg-[rgba(251,191,36,0.06)] px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.12em] text-[#FBBF24]">
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-[#E8D6A8] bg-[#FFF8E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#9A6504]">
             <PublicIcon name="sparkles" className="h-3.5 w-3.5" />
             בחירת BY+
           </p>
-          <p className="text-[11px] text-[#7C8499]">עסק שכדאי להכיר</p>
+          <p className="text-[11px] text-[#6A766F]">כרטיס שנבדק ידנית</p>
         </div>
 
         <div className="flex items-start gap-3">
@@ -76,17 +78,23 @@ export default function SpotlightBusinessCard({ business }: Props) {
           </div>
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(154,169,255,0.22)] px-2 py-0.5 font-medium text-[#9AA9FF]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-2 py-0.5 font-medium text-[#0F766E]">
                 <PublicIcon name="tags" className="h-3 w-3" />
                 {business.category}
               </span>
               {trustBadge.tone === "founder" ? (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full border border-[rgba(251,191,36,0.32)] px-2 py-0.5 font-semibold text-[#FBBF24]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#E8D6A8] bg-[#FFF8E8] px-2 py-0.5 font-semibold text-[#9A6504]"
                   title={trustBadge.title}
                 >
                   <PublicIcon name="award" className="h-3 w-3" />
                   {trustBadge.label}
+                </span>
+              ) : null}
+              {serviceAreaBadge ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#DDE9DF] px-2 py-0.5 font-semibold text-[#0F766E]">
+                  <PublicIcon name="map-pin" className="h-3 w-3" />
+                  {serviceAreaBadge}
                 </span>
               ) : null}
               {availabilityBadge ? (
@@ -110,7 +118,7 @@ export default function SpotlightBusinessCard({ business }: Props) {
               businessName={business.name}
               category={business.category}
               source="homepage"
-              className="block break-words text-xl font-semibold leading-tight text-[#EEF0FF] transition hover:text-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:text-2xl"
+              className="block break-words text-xl font-black leading-tight text-[#14231E] transition hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] sm:text-2xl"
             >
               {business.name}
             </BusinessCardClickTracker>
@@ -118,12 +126,12 @@ export default function SpotlightBusinessCard({ business }: Props) {
         </div>
 
         {description.length > 0 ? (
-          <p className="line-clamp-3 text-sm leading-6 text-[#9DA3C8] sm:text-[15px]">
+          <p className="line-clamp-3 text-sm leading-6 text-[#5C6B64] sm:text-[15px]">
             {description}
           </p>
         ) : null}
 
-        <p className="inline-flex items-center gap-1.5 text-xs text-[#8FEFE4]">
+        <p className="inline-flex items-center gap-1.5 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-3 py-1.5 text-xs font-semibold text-[#0F766E]">
           <PublicIcon name="shield-check" className="h-3.5 w-3.5" />
           נבדק ידנית · כרטיס מוכן לשיתוף
         </p>
@@ -140,7 +148,7 @@ export default function SpotlightBusinessCard({ business }: Props) {
               source="homepage"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1EA75A] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(30,167,90,0.22)] transition hover:bg-[#22B863] focus:outline-none focus:ring-2 focus:ring-[#22B863] focus:ring-offset-2 focus:ring-offset-[#161728]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1EA75A] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(30,167,90,0.22)] transition hover:bg-[#22B863] focus:outline-none focus:ring-2 focus:ring-[#22B863] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
             >
               <WhatsAppIcon className="h-4 w-4" />
               <span>WhatsApp</span>
@@ -152,13 +160,13 @@ export default function SpotlightBusinessCard({ business }: Props) {
             businessName={business.name}
             category={business.category}
             source="homepage"
-            className="inline-flex items-center justify-center rounded-xl border border-[rgba(99,108,200,0.32)] bg-transparent px-3.5 py-2 text-sm font-medium text-[#DDE3FF] transition hover:border-[#4F6FE8] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
+            className="inline-flex items-center justify-center rounded-xl border border-[#D9CDBB] bg-[#FFFEFA] px-3.5 py-2 text-sm font-bold text-[#1F342E] transition hover:border-[#0F8F83] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
           >
             צפייה בכרטיס
           </BusinessCardClickTracker>
           <Link
             href="/businesses"
-            className="inline-flex py-1 text-xs font-medium text-[#94A3B8] underline decoration-[rgba(148,163,184,0.28)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] sm:ms-auto"
+            className="inline-flex py-1 text-xs font-medium text-[#5C6B64] underline decoration-[#D9CDBB] underline-offset-4 transition hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] sm:ms-auto"
           >
             לכל העסקים
           </Link>
@@ -182,15 +190,15 @@ function getAvailabilityChipClass(
   tone: "open" | "closed" | "neutral" | "warning"
 ): string {
   if (tone === "open") {
-    return "border-[rgba(45,212,191,0.32)] text-[#2DD4BF]";
+    return "border-[#DDE9DF] bg-[#F5FBF7] text-[#0F766E]";
   }
   if (tone === "closed") {
-    return "border-[rgba(251,191,36,0.32)] text-[#FBBF24]";
+    return "border-[#E8D6A8] bg-[#FFF8E8] text-[#9A6504]";
   }
   if (tone === "warning") {
-    return "border-[rgba(239,68,68,0.32)] text-[#FCA5A5]";
+    return "border-[#F2C7C7] bg-[#FFF1F1] text-[#A64242]";
   }
-  return "border-[rgba(99,108,200,0.28)] text-[#9DA3C8]";
+  return "border-[#E8DDD0] bg-[#FBF7EF] text-[#5C6B64]";
 }
 
 function WhatsAppIcon({ className }: { className?: string }) {
