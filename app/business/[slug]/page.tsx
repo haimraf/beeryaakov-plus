@@ -311,7 +311,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const showLegacyDetailLayout = false;
 
   return (
-    <div className="min-h-screen bg-[#FFFDF9] text-right text-[#14231E]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
       <main id="main-content" className="relative mx-auto w-full max-w-6xl overflow-hidden px-4 py-7 sm:px-8 lg:py-10">
         <script
@@ -327,12 +327,12 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
           source="business_detail"
         />
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(circle_at_22%_18%,rgba(15,143,131,0.04),transparent_18rem),radial-gradient(circle_at_84%_4%,rgba(245,158,11,0.06),transparent_20rem)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(circle_at_22%_18%,rgba(15,143,131,0.07),transparent_20rem),radial-gradient(circle_at_84%_4%,rgba(245,158,11,0.09),transparent_22rem)]" />
 
-        <article className="by-fade-up overflow-hidden rounded-[2rem] border border-[#E8DDD0] bg-[#FFFEFA] shadow-[0_8px_30px_rgba(20,35,30,0.04)]">
+        <article className="by-fade-up overflow-hidden rounded-[2rem] border border-[#E8DDD0] bg-[#FFFEFA] shadow-[0_18px_48px_rgba(90,64,28,0.08),0_0_0_1px_rgba(232,221,208,0.4)]">
           <section className="relative overflow-hidden px-5 pb-6 pt-5 sm:px-8 sm:pb-8 lg:px-10 lg:pt-8">
-            <div aria-hidden="true" className="absolute left-[-8rem] top-[-9rem] h-72 w-72 rounded-full bg-[rgba(15,143,131,0.04)] blur-3xl" />
-            <div aria-hidden="true" className="absolute bottom-[-10rem] right-[-8rem] h-72 w-72 rounded-full bg-[rgba(245,158,11,0.03)] blur-3xl" />
+            <div aria-hidden="true" className="absolute left-[-8rem] top-[-9rem] h-72 w-72 rounded-full bg-[rgba(15,143,131,0.06)] blur-3xl" />
+            <div aria-hidden="true" className="absolute bottom-[-10rem] right-[-8rem] h-72 w-72 rounded-full bg-[rgba(245,158,11,0.05)] blur-3xl" />
 
             <div className="relative z-10 flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
               <div className="min-w-0">
@@ -459,7 +459,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
           </section>
 
           {whatsapp || phone || navigateUrl || website ? (
-            <section className="grid gap-3 border-y border-[#E8DDD0] bg-[#FFFBF2] p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+            <section className="grid gap-3 border-y border-[#E8DDD0] bg-[#FFFBF2] p-4 shadow-[inset_0_2px_8px_rgba(90,64,28,0.04)] sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
               {whatsapp ? (
                 <TrackedLink
                   href={buildBusinessWhatsappContactUrl(whatsapp, business.name)}
@@ -548,7 +548,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
             </section>
           ) : null}
 
-          <section className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <section className="grid gap-5 bg-[#F9F4EC] p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="space-y-5">
               <div className="grid gap-3 sm:grid-cols-2">
                 <PremiumInfoTile icon="pin" label={locationLabel} value={location} />
@@ -559,7 +559,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
               <section
                 id="business-full-details"
-                className="rounded-3xl border border-[#E8DDD0] bg-[#FFFBF2]/30 p-5"
+                className="rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_8px_24px_rgba(90,64,28,0.06)]"
                 aria-labelledby="business-full-details-title"
               >
                 <h2 id="business-full-details-title" className="text-xl font-black text-[#14231E]">
@@ -694,7 +694,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 </Link>
               </section>
 
-              <section className="rounded-3xl border border-[#E8DDD0] bg-[#FFFBF2]/50 p-4">
+              <section className="rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] p-4 shadow-sm">
                 <h2 className="px-1 text-xs font-black uppercase tracking-[0.18em] text-[#7C8B82]">
                   אפשרויות נוספות
                 </h2>
@@ -730,7 +730,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         {faqEntries.length > 0 ? (
           <section
             aria-labelledby="business-faq-title"
-            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-7 shadow-sm"
+            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-7 shadow-[0_12px_32px_rgba(90,64,28,0.07)]"
           >
             <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <div className="space-y-1">
@@ -772,7 +772,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         {relatedBusinesses.length > 0 ? (
           <section
             aria-labelledby="related-businesses-title"
-            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-7 shadow-sm"
+            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-7 shadow-[0_12px_32px_rgba(90,64,28,0.07)]"
           >
             <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <div className="space-y-1">
@@ -1185,7 +1185,7 @@ function PremiumInfoTile({
   value: string;
 }) {
   return (
-    <div className="min-h-28 rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] p-4 shadow-sm">
+    <div className="min-h-28 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-4 shadow-[0_6px_18px_rgba(90,64,28,0.06)]">
       <div className="flex items-center gap-2 text-xs font-black text-[#7C8B82]">
         <span className="text-[#0F8F83]">
           <IconMark name={icon} />
