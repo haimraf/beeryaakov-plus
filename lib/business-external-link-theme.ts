@@ -24,82 +24,82 @@ const themes: Record<BusinessExternalLinkTheme["provider"], BusinessExternalLink
   website: {
     provider: "website",
     buttonClassName:
-      "border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.07)] text-[#D7FFF8] shadow-sm hover:border-[rgba(94,234,212,0.72)] hover:bg-[rgba(45,212,191,0.13)] hover:text-white",
+      "border-[#A7D7C5] bg-[#EAF6EE] text-[#0F766E] shadow-sm hover:bg-[#D4F7DF]",
     prominentButtonClassName:
-      "border-[rgba(45,212,191,0.3)] bg-[linear-gradient(135deg,rgba(45,212,191,0.13),rgba(126,139,230,0.07))] text-white hover:border-[rgba(94,234,212,0.66)] hover:shadow-[0_18px_38px_rgba(45,212,191,0.14)]",
-    iconWrapperClassName: "bg-[#D7FFF8] text-[#071018]",
-    iconClassName: "text-[#D7FFF8]",
-    subtitleClassName: "text-[#D7FFF8]",
+      "border-[#A7D7C5] bg-[#EAF6EE] text-[#0F766E] shadow-sm hover:bg-[#D4F7DF] hover:shadow-md",
+    iconWrapperClassName: "bg-[#0F8F83] text-white",
+    iconClassName: "text-[#0F766E]",
+    subtitleClassName: "text-[#0F766E]",
   },
   wolt: {
     provider: "wolt",
     buttonClassName:
-      "border-[rgba(45,212,191,0.38)] bg-[linear-gradient(135deg,rgba(45,212,191,0.12),rgba(14,165,233,0.08))] text-[#D9FFFB] shadow-sm hover:border-[rgba(103,232,249,0.72)] hover:bg-[rgba(45,212,191,0.15)] hover:text-white",
+      "border-[#81E3F2] bg-[#E0F9FB] text-[#007A87] shadow-sm hover:bg-[#C2F3F6]",
     prominentButtonClassName:
-      "border-[rgba(45,212,191,0.36)] bg-[linear-gradient(135deg,rgba(45,212,191,0.16),rgba(14,165,233,0.08),rgba(126,139,230,0.05))] text-white hover:border-[rgba(103,232,249,0.7)] hover:shadow-[0_18px_38px_rgba(45,212,191,0.16)]",
-    iconWrapperClassName: "bg-[rgba(45,212,191,0.18)] text-[#67E8F9]",
-    iconClassName: "text-[#67E8F9]",
-    subtitleClassName: "text-[#BFFAF2]",
+      "border-[#81E3F2] bg-[#E0F9FB] text-[#007A87] shadow-sm hover:bg-[#C2F3F6] hover:shadow-md",
+    iconWrapperClassName: "bg-[#00C2E0] text-white",
+    iconClassName: "text-[#007A87]",
+    subtitleClassName: "text-[#007A87]",
   },
   easy: {
     provider: "easy",
     buttonClassName:
-      "border-[rgba(251,191,36,0.34)] bg-[rgba(251,191,36,0.08)] text-[#FFE7A3] shadow-sm hover:border-[rgba(251,191,36,0.66)] hover:bg-[rgba(251,191,36,0.13)] hover:text-white",
+      "border-[#FCD34D] bg-[#FEF3C7] text-[#92400E] shadow-sm hover:bg-[#FDE68A]",
     prominentButtonClassName:
-      "border-[rgba(251,191,36,0.34)] bg-[linear-gradient(135deg,rgba(251,191,36,0.14),rgba(126,139,230,0.06))] text-white hover:border-[rgba(251,191,36,0.68)] hover:shadow-[0_18px_38px_rgba(251,191,36,0.12)]",
-    iconWrapperClassName: "bg-[rgba(251,191,36,0.18)] text-[#F8C95A]",
-    iconClassName: "text-[#F8C95A]",
-    subtitleClassName: "text-[#FFE7A3]",
+      "border-[#FCD34D] bg-[#FEF3C7] text-[#92400E] shadow-sm hover:bg-[#FDE68A] hover:shadow-md",
+    iconWrapperClassName: "bg-[#F59E0B] text-white",
+    iconClassName: "text-[#92400E]",
+    subtitleClassName: "text-[#92400E]",
   },
   directory: {
     provider: "directory",
     buttonClassName:
-      "border-[rgba(126,139,230,0.34)] bg-[rgba(79,111,232,0.09)] text-[#DDE3FF] shadow-sm hover:border-[rgba(154,169,255,0.64)] hover:bg-[rgba(79,111,232,0.15)] hover:text-white",
+      "border-[#C7D2FE] bg-[#EEF2FF] text-[#4338CA] shadow-sm hover:bg-[#E0E7FF]",
     prominentButtonClassName:
-      "border-[rgba(126,139,230,0.34)] bg-[linear-gradient(135deg,rgba(79,111,232,0.14),rgba(139,92,246,0.07))] text-white hover:border-[rgba(154,169,255,0.68)] hover:shadow-[0_18px_38px_rgba(79,111,232,0.14)]",
-    iconWrapperClassName: "bg-[rgba(126,139,230,0.18)] text-[#AFC0FF]",
-    iconClassName: "text-[#AFC0FF]",
-    subtitleClassName: "text-[#C8D0F2]",
+      "border-[#C7D2FE] bg-[#EEF2FF] text-[#4338CA] shadow-sm hover:bg-[#E0E7FF] hover:shadow-md",
+    iconWrapperClassName: "bg-[#4F46E5] text-white",
+    iconClassName: "text-[#4338CA]",
+    subtitleClassName: "text-[#4338CA]",
   },
   "google-maps": {
     provider: "google-maps",
     buttonClassName:
-      "border-[rgba(34,197,94,0.28)] bg-[linear-gradient(135deg,rgba(34,197,94,0.1),rgba(14,165,233,0.07))] text-[#DDFDE8] shadow-sm hover:border-[rgba(74,222,128,0.6)] hover:bg-[rgba(34,197,94,0.14)] hover:text-white",
+      "border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46] shadow-sm hover:bg-[#D1FAE5]",
     prominentButtonClassName:
-      "border-[rgba(34,197,94,0.3)] bg-[linear-gradient(135deg,rgba(34,197,94,0.13),rgba(14,165,233,0.08),rgba(126,139,230,0.05))] text-white hover:border-[rgba(74,222,128,0.62)] hover:shadow-[0_18px_38px_rgba(34,197,94,0.12)]",
-    iconWrapperClassName: "bg-[rgba(34,197,94,0.17)] text-[#86EFAC]",
-    iconClassName: "text-[#86EFAC]",
-    subtitleClassName: "text-[#C7F9D4]",
+      "border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46] shadow-sm hover:bg-[#D1FAE5] hover:shadow-md",
+    iconWrapperClassName: "bg-[#10B981] text-white",
+    iconClassName: "text-[#065F46]",
+    subtitleClassName: "text-[#065F46]",
   },
   facebook: {
     provider: "facebook",
     buttonClassName:
-      "border-[rgba(59,130,246,0.34)] bg-[rgba(37,99,235,0.1)] text-[#DBEAFE] shadow-sm hover:border-[rgba(96,165,250,0.66)] hover:bg-[rgba(37,99,235,0.16)] hover:text-white",
+      "border-[#93C5FD] bg-[#EFF6FF] text-[#1E40AF] shadow-sm hover:bg-[#DBEAFE]",
     prominentButtonClassName:
-      "border-[rgba(59,130,246,0.34)] bg-[linear-gradient(135deg,rgba(37,99,235,0.14),rgba(126,139,230,0.07))] text-white hover:border-[rgba(96,165,250,0.66)] hover:shadow-[0_18px_38px_rgba(37,99,235,0.14)]",
-    iconWrapperClassName: "bg-[rgba(59,130,246,0.18)] text-[#93C5FD]",
-    iconClassName: "text-[#93C5FD]",
-    subtitleClassName: "text-[#DBEAFE]",
+      "border-[#93C5FD] bg-[#EFF6FF] text-[#1E40AF] shadow-sm hover:bg-[#DBEAFE] hover:shadow-md",
+    iconWrapperClassName: "bg-[#3B82F6] text-white",
+    iconClassName: "text-[#1E40AF]",
+    subtitleClassName: "text-[#1E40AF]",
   },
   instagram: {
     provider: "instagram",
     buttonClassName:
-      "border-[rgba(236,72,153,0.3)] bg-[linear-gradient(135deg,rgba(236,72,153,0.1),rgba(139,92,246,0.08))] text-[#FCE7F3] shadow-sm hover:border-[rgba(244,114,182,0.62)] hover:bg-[rgba(236,72,153,0.14)] hover:text-white",
+      "border-[#F9A8D4] bg-[#FDF2F8] text-[#9D174D] shadow-sm hover:bg-[#FCE7F3]",
     prominentButtonClassName:
-      "border-[rgba(236,72,153,0.3)] bg-[linear-gradient(135deg,rgba(236,72,153,0.13),rgba(139,92,246,0.09),rgba(126,139,230,0.04))] text-white hover:border-[rgba(244,114,182,0.64)] hover:shadow-[0_18px_38px_rgba(236,72,153,0.13)]",
-    iconWrapperClassName: "bg-[rgba(236,72,153,0.17)] text-[#F9A8D4]",
-    iconClassName: "text-[#F9A8D4]",
-    subtitleClassName: "text-[#FCE7F3]",
+      "border-[#F9A8D4] bg-[#FDF2F8] text-[#9D174D] shadow-sm hover:bg-[#FCE7F3] hover:shadow-md",
+    iconWrapperClassName: "bg-[#EC4899] text-white",
+    iconClassName: "text-[#9D174D]",
+    subtitleClassName: "text-[#9D174D]",
   },
   source: {
     provider: "source",
     buttonClassName:
-      "border-[rgba(148,163,184,0.26)] bg-[#1C1E33]/75 text-[#C8D0F2] shadow-sm hover:border-[rgba(148,163,184,0.5)] hover:bg-[#222541]/80 hover:text-[#EEF0FF]",
+      "border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] shadow-sm hover:bg-[#F1F5F9]",
     prominentButtonClassName:
-      "border-[rgba(148,163,184,0.24)] bg-[linear-gradient(135deg,rgba(148,163,184,0.1),rgba(79,111,232,0.05))] text-white hover:border-[rgba(148,163,184,0.52)] hover:shadow-[0_18px_38px_rgba(148,163,184,0.1)]",
-    iconWrapperClassName: "bg-white/10 text-[#C8D0F2]",
-    iconClassName: "text-[#C8D0F2]",
-    subtitleClassName: "text-[#C8D0F2]",
+      "border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] shadow-sm hover:bg-[#F1F5F9] hover:shadow-md",
+    iconWrapperClassName: "bg-[#64748B] text-white",
+    iconClassName: "text-[#475569]",
+    subtitleClassName: "text-[#475569]",
   },
 };
 

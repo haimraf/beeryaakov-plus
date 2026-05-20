@@ -200,11 +200,11 @@ export default function BusinessShareKit({
           : "";
 
   return (
-    <div className="mt-5 rounded-2xl border border-[rgba(126,139,230,0.22)] bg-[#080C18]/72 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-      <h3 className="text-base font-black leading-tight text-white">
+    <div className="mt-5 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-4 shadow-sm">
+      <h3 className="text-base font-black leading-tight text-[#14231E]">
         שתפו את הכרטיס בקבוצת וואטסאפ
       </h3>
-      <p className="mt-1.5 text-sm leading-7 text-[#C8D0F2]">
+      <p className="mt-1.5 text-sm leading-7 text-[#4F5F58]">
         שלחו את הכרטיס למי שמחפש את העסק הזה: קישור, טקסט מוכן לקבוצה או שיתוף מהטלפון.
       </p>
 
@@ -212,7 +212,7 @@ export default function BusinessShareKit({
         <button
           type="button"
           onClick={handleNativeShare}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] px-3.5 py-2.5 text-sm font-black text-[#A5F0E1] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition hover:border-[rgba(45,212,191,0.7)] hover:bg-[rgba(45,212,191,0.2)] hover:text-[#D7FFF8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#A7D7C5] bg-[#EAF6EE] px-3.5 py-2.5 text-sm font-black text-[#0F766E] shadow-sm transition hover:bg-[#D4F7DF] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
         >
           <ShareKitIcon name="native" />
           <span>{feedback === "link" ? "הקישור הועתק" : "שיתוף מהיר"}</span>
@@ -223,7 +223,7 @@ export default function BusinessShareKit({
           target="_blank"
           rel="noopener noreferrer"
           onClick={handleWhatsApp}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(37,211,102,0.38)] bg-[rgba(37,211,102,0.12)] px-3.5 py-2.5 text-sm font-black text-[#7CFFB2] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition hover:border-[rgba(37,211,102,0.66)] hover:bg-[rgba(37,211,102,0.2)] hover:text-[#B9FFD4] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#B2ECD4] bg-[#EAFBF0] px-3.5 py-2.5 text-sm font-black text-[#0A5C36] shadow-sm transition hover:bg-[#D2F7E8] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
         >
           <ShareKitIcon name="whatsapp" />
           <span>WhatsApp</span>
@@ -232,7 +232,7 @@ export default function BusinessShareKit({
         <button
           type="button"
           onClick={handleCopyLink}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(175,192,255,0.28)] bg-[#151A32] px-3.5 py-2.5 text-sm font-bold text-[#EEF0FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition hover:border-[rgba(175,192,255,0.52)] hover:bg-[#1C2442] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-3.5 py-2.5 text-sm font-bold text-[#4F5F58] shadow-sm transition hover:bg-[#FFFEFA] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
         >
           <ShareKitIcon name="link" />
           <span>{feedback === "link" ? "הקישור הועתק" : "העתקת קישור"}</span>
@@ -241,7 +241,7 @@ export default function BusinessShareKit({
         <button
           type="button"
           onClick={handleCopyText}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(175,192,255,0.28)] bg-[#151A32] px-3.5 py-2.5 text-sm font-bold text-[#EEF0FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition hover:border-[rgba(175,192,255,0.52)] hover:bg-[#1C2442] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8DDD0] bg-[#FFFBF2] px-3.5 py-2.5 text-sm font-bold text-[#4F5F58] shadow-sm transition hover:bg-[#FFFEFA] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
         >
           <ShareKitIcon name="text" />
           <span>{feedback === "text" ? "הטקסט הועתק" : "העתקת טקסט לקבוצה"}</span>
