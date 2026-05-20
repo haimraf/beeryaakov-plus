@@ -11,6 +11,7 @@ type Props = {
    * The detail page passes "today" so users see at a glance where they are.
    */
   todayIndex?: number;
+  light?: boolean;
 };
 
 const TOTAL_BUCKETS = 48;
@@ -26,7 +27,7 @@ const TOTAL_BUCKETS = 48;
  * Inspired by Google's "popular times" visualization but driven entirely
  * by our own data — no third-party calls, no client JS.
  */
-export default function HoursHeatmap({ hours, todayIndex }: Props) {
+export default function HoursHeatmap({ hours, todayIndex, light = false }: Props) {
   const rows = WEEKDAYS.map(({ key, label }, index) => {
     const intervals = hours[key] ?? [];
     const buckets = computeBuckets(intervals);
@@ -44,22 +45,26 @@ export default function HoursHeatmap({ hours, todayIndex }: Props) {
 
   return (
     <div className="space-y-3" dir="rtl">
-      <div className="flex items-center gap-3 text-xs text-[#9DA3C8]">
+      <div className={`flex items-center gap-3 text-xs ${light ? "text-[#4F5F58]" : "text-[#9DA3C8]"}`}>
         <span className="inline-flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className="h-2.5 w-2.5 rounded-sm bg-[linear-gradient(135deg,rgba(45,212,191,0.95),rgba(94,234,212,0.7))]"
+            className={`h-2.5 w-2.5 rounded-sm ${
+              light
+                ? "bg-[linear-gradient(135deg,#0F8F83,#2DD4BF)]"
+                : "bg-[linear-gradient(135deg,rgba(45,212,191,0.95),rgba(94,234,212,0.7))]"
+            }`}
           />
           פתוח
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className="h-2.5 w-2.5 rounded-sm bg-[rgba(126,139,230,0.18)]"
+            className={`h-2.5 w-2.5 rounded-sm ${light ? "bg-[#ECE5DC]" : "bg-[rgba(126,139,230,0.18)]"}`}
           />
           סגור
         </span>
-        <span className="ml-auto text-[10px] uppercase tracking-[0.18em] text-[#7F89B5]">
+        <span className={`ml-auto text-[10px] uppercase tracking-[0.18em] ${light ? "text-[#7C8B82]" : "text-[#7F89B5]"}`}>
           0–24 שעות
         </span>
       </div>
@@ -71,20 +76,28 @@ export default function HoursHeatmap({ hours, todayIndex }: Props) {
             role="row"
             className={`flex items-center gap-3 rounded-xl px-2 py-1 transition ${
               row.isToday
-                ? "bg-[rgba(45,212,191,0.07)] ring-1 ring-[rgba(45,212,191,0.28)]"
+                ? light
+                  ? "bg-[#EAF6EE] ring-1 ring-[#A7D7C5]"
+                  : "bg-[rgba(45,212,191,0.07)] ring-1 ring-[rgba(45,212,191,0.28)]"
                 : ""
             }`}
           >
             <div
               role="rowheader"
               className={`shrink-0 text-xs font-bold ${
-                row.isToday ? "text-white" : "text-[#C8D0F2]"
+                row.isToday
+                  ? light
+                    ? "text-[#0F766E]"
+                    : "text-white"
+                  : light
+                    ? "text-[#4F5F58]"
+                    : "text-[#C8D0F2]"
               }`}
               style={{ width: labelWidth }}
             >
               {row.label}
               {row.isToday ? (
-                <span className="block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#5EEAD4]">
+                <span className={`block text-[9px] font-semibold uppercase tracking-[0.18em] ${light ? "text-[#0F8F83]" : "text-[#5EEAD4]"}`}>
                   היום
                 </span>
               ) : null}
@@ -105,14 +118,20 @@ export default function HoursHeatmap({ hours, todayIndex }: Props) {
                   aria-hidden="true"
                   className={`h-3 rounded-[2px] ${
                     isOpen
-                      ? "bg-[linear-gradient(135deg,rgba(45,212,191,0.95),rgba(94,234,212,0.7))] shadow-[0_0_8px_rgba(45,212,191,0.18)]"
-                      : "bg-[rgba(126,139,230,0.16)]"
+                      ? light
+                        ? "bg-[linear-gradient(135deg,#0F8F83,#2DD4BF)] shadow-[0_0_8px_rgba(15,143,131,0.18)]"
+                        : "bg-[linear-gradient(135deg,rgba(45,212,191,0.95),rgba(94,234,212,0.7))] shadow-[0_0_8px_rgba(45,212,191,0.18)]"
+                      : light
+                        ? "bg-[#ECE5DC]"
+                        : "bg-[rgba(126,139,230,0.16)]"
                   }`}
                 />
               ))}
             </div>
             <div
-              className="hidden text-[11px] tabular-nums text-[#9DA3C8] sm:block"
+              className={`hidden text-[11px] tabular-nums sm:block ${
+                light ? "text-[#4F5F58]" : "text-[#9DA3C8]"
+              }`}
               style={{ minWidth: "5.5rem" }}
             >
               {row.summary ? (
@@ -139,7 +158,9 @@ export default function HoursHeatmap({ hours, todayIndex }: Props) {
       <div
         aria-hidden="true"
         dir="ltr"
-        className="grid grid-cols-[repeat(48,minmax(0,1fr))] gap-[2px] pe-[calc(3.5rem+0.75rem)] ps-0 sm:ps-[calc(5.5rem+0.75rem)] text-[10px] text-[#5B6080]"
+        className={`grid grid-cols-[repeat(48,minmax(0,1fr))] gap-[2px] pe-[calc(3.5rem+0.75rem)] ps-0 sm:ps-[calc(5.5rem+0.75rem)] text-[10px] ${
+          light ? "text-[#7C8B82]" : "text-[#5B6080]"
+        }`}
       >
         {[0, 6, 12, 18].map((hour) => (
           <span

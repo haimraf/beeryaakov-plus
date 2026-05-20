@@ -9,6 +9,7 @@ import LaunchEventOnView from "@/components/shared/launch-event-on-view";
 import ReportMistakeForm from "@/components/shared/report-mistake-form";
 import SocialLinkButton from "@/components/shared/social-link-button";
 import TrackedLink from "@/components/shared/tracked-link";
+import StickyMobileActionBar from "@/components/shared/sticky-mobile-action-bar";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
@@ -310,7 +311,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const showLegacyDetailLayout = false;
 
   return (
-    <div className="min-h-screen bg-[#070A14] text-right text-[#F7F8FF]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
       <main id="main-content" className="relative mx-auto w-full max-w-6xl overflow-hidden px-4 py-7 sm:px-8 lg:py-10">
         <script
@@ -326,24 +327,24 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
           source="business_detail"
         />
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(circle_at_22%_18%,rgba(139,92,246,0.2),transparent_18rem),radial-gradient(circle_at_84%_4%,rgba(45,212,191,0.14),transparent_20rem)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(circle_at_22%_18%,rgba(15,143,131,0.07),transparent_20rem),radial-gradient(circle_at_84%_4%,rgba(245,158,11,0.09),transparent_22rem)]" />
 
-        <article className="by-fade-up overflow-hidden rounded-[2rem] border border-[rgba(126,139,230,0.22)] bg-[linear-gradient(145deg,rgba(20,24,43,0.94),rgba(9,12,25,0.98)_62%,rgba(15,18,36,0.96))] shadow-[0_28px_90px_rgba(0,0,0,0.42)] backdrop-blur-xl">
+        <article className="by-fade-up overflow-hidden rounded-[2rem] border border-[#E8DDD0] bg-[#FFFEFA] shadow-[0_18px_48px_rgba(90,64,28,0.08),0_0_0_1px_rgba(232,221,208,0.4)]">
           <section className="relative overflow-hidden px-5 pb-6 pt-5 sm:px-8 sm:pb-8 lg:px-10 lg:pt-8">
-            <div aria-hidden="true" className="absolute left-[-8rem] top-[-9rem] h-72 w-72 rounded-full bg-[rgba(139,92,246,0.24)] blur-3xl" />
-            <div aria-hidden="true" className="absolute bottom-[-10rem] right-[-8rem] h-72 w-72 rounded-full bg-[rgba(45,212,191,0.12)] blur-3xl" />
+            <div aria-hidden="true" className="absolute left-[-8rem] top-[-9rem] h-72 w-72 rounded-full bg-[rgba(15,143,131,0.06)] blur-3xl" />
+            <div aria-hidden="true" className="absolute bottom-[-10rem] right-[-8rem] h-72 w-72 rounded-full bg-[rgba(245,158,11,0.05)] blur-3xl" />
 
             <div className="relative z-10 flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
               <div className="min-w-0">
-                <nav aria-label="פירורי לחם" className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#9EA8D3]">
+                <nav aria-label="פירורי לחם" className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#7C8B82]">
                   <Link
                     href="/"
-                    className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5 transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    className="rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-3 py-1.5 transition hover:border-[#A7D7C5] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                   >
                     BY+
                   </Link>
-                  <span aria-hidden="true" className="text-[#626B96]">/</span>
-                  <span className="rounded-full border border-[rgba(126,139,230,0.18)] bg-white/[0.035] px-3 py-1.5">
+                  <span aria-hidden="true" className="text-[#B2C0B7]">/</span>
+                  <span className="rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-3 py-1.5 text-[#4F5F58]">
                     {business.category}
                   </span>
                 </nav>
@@ -351,7 +352,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 <div className="mb-5 flex flex-wrap gap-2">
                   {trustBadge.tone === "founder" ? (
                     <span
-                      className="inline-flex items-center gap-2 rounded-full border border-[rgba(251,191,36,0.38)] bg-[rgba(251,191,36,0.11)] px-3 py-1.5 text-xs font-bold text-[#F8C95A] shadow-[0_0_22px_rgba(251,191,36,0.12)]"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/30 bg-[#FEF3C7] px-3 py-1.5 text-xs font-bold text-[#B45309]"
                       title={trustBadge.title}
                     >
                       <IconMark name="spark" />
@@ -359,7 +360,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     </span>
                   ) : null}
                   <span
-                    className="inline-flex items-center gap-2 rounded-full border border-[rgba(45,212,191,0.34)] bg-[rgba(45,212,191,0.09)] px-3 py-1.5 text-xs font-bold text-[#5EEAD4]"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#A7D7C5] bg-[#EAF6EE] px-3 py-1.5 text-xs font-bold text-[#0F766E]"
                     title={
                       verifiedAtLabel
                         ? `אומת ידנית על ידי צוות BY+ ב־${verifiedAtLabel}`
@@ -370,40 +371,40 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     {trustBadge.tone === "curated" ? trustBadge.label : "נבדק ידנית"}
                   </span>
                   {showNeighborhoodBadge ? (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(139,92,246,0.36)] bg-[rgba(139,92,246,0.1)] px-3 py-1.5 text-xs font-bold text-[#C4B5FD]">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-3 py-1.5 text-xs font-bold text-[#4F5F58]">
                       <IconMark name="pin" />
                       {neighborhood}
                     </span>
                   ) : null}
                   {serviceAreaBadge ? (
-                    <span className="inline-flex items-center rounded-full border border-[rgba(126,139,230,0.3)] bg-white/[0.04] px-3 py-1.5 text-xs font-bold text-[#AFC0FF]">
+                    <span className="inline-flex items-center rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-3 py-1.5 text-xs font-bold text-[#4F5F58]">
                       {serviceAreaBadge}
                     </span>
                   ) : null}
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-[#516CF0] via-[#8B5CF6] to-[#2DD4BF] text-3xl font-black text-white shadow-[0_18px_34px_rgba(79,111,232,0.28)] sm:h-20 sm:w-20 sm:text-4xl">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#E8DDD0] bg-gradient-to-br from-[#0F8F83] via-[#2DD4BF] to-[#F59E0B] text-3xl font-black text-white shadow-sm sm:h-20 sm:w-20 sm:text-4xl">
                     {getBusinessInitial(business.name)}
                   </div>
                   <div className="min-w-0">
-                    <h1 className="break-words text-3xl font-black leading-[1.1] text-white sm:text-5xl lg:text-6xl">
+                    <h1 className="break-words text-3xl font-black leading-[1.1] text-[#14231E] sm:text-5xl lg:text-6xl">
                       {business.name}
                     </h1>
-                    <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-8 text-[#C8D0F2] sm:text-lg">
+                    <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-8 text-[#4F5F58] sm:text-lg">
                       {description}
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center gap-2">
-                  <div className="inline-flex max-w-full items-start gap-2 rounded-2xl border border-[rgba(126,139,230,0.2)] bg-[#0B1020]/70 px-3.5 py-2.5 text-sm font-bold text-[#DDE3FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] sm:items-center">
+                  <div className="inline-flex max-w-full items-start gap-2 rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] px-3.5 py-2.5 text-sm font-bold text-[#4F5F58] shadow-sm sm:items-center">
                     {availabilityBadge?.tone === "open" ? (
                       <span aria-hidden="true" className="by-livedot" />
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="h-2 w-2 rounded-full bg-[#F8C95A]"
+                        className="h-2 w-2 rounded-full bg-[#F59E0B]"
                       />
                     )}
                     <span className="min-w-0 whitespace-normal break-words leading-5">
@@ -412,7 +413,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   </div>
                   {recentViewCount >= 5 ? (
                     <div
-                      className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-3 py-2 text-xs font-semibold text-[#A5F0E1] sm:text-sm"
+                      className="inline-flex items-center gap-2 rounded-2xl border border-[#A7D7C5] bg-[#EAF6EE] px-3 py-2 text-xs font-semibold text-[#0F766E] sm:text-sm"
                       title="ספירה אנונימית של צפיות בכרטיס בשבוע האחרון"
                     >
                       <span aria-hidden="true">👀</span>
@@ -424,21 +425,33 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-[rgba(251,191,36,0.22)] bg-[linear-gradient(155deg,rgba(251,191,36,0.12),rgba(255,255,255,0.035)_42%,rgba(139,92,246,0.09))] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F8C95A]">
+              <div className={`rounded-3xl border p-5 shadow-sm ${
+                trustBadge.tone === "founder"
+                  ? "border-[#FCD34D] bg-[#FFFBEB] text-[#78350F]"
+                  : "border-[#A7D7C5] bg-[#EAF6EE] text-[#0F766E]"
+              }`}>
+                <p className={`text-xs font-bold uppercase tracking-[0.18em] ${
+                  trustBadge.tone === "founder" ? "text-[#B45309]" : "text-[#0F766E]"
+                }`}>
                   {trustBadge.tone === "founder" ? "BY+ Founder" : "BY+ Curated"}
                 </p>
-                <p className="mt-3 text-2xl font-black leading-tight text-white">
+                <p className={`mt-3 text-2xl font-black leading-tight ${
+                  trustBadge.tone === "founder" ? "text-[#78350F]" : "text-[#0D5C4A]"
+                }`}>
                   {trustBadge.tone === "founder"
                     ? "כרטיס עסק מייסד ב־BY+"
                     : "כרטיס עסק שנבדק ידנית ב־BY+"}
                 </p>
-                <p className="mt-3 text-sm leading-7 text-[#C8D0F2]">
+                <p className={`mt-3 text-sm leading-7 ${
+                  trustBadge.tone === "founder" ? "text-[#92400E]" : "text-[#1C4E40]"
+                }`}>
                   {trustBadge.tone === "founder"
                     ? "העסק הצטרף לנבחרת המייסדים ועבר בדיקה ידנית לפני פרסום."
                     : "כל הפרטים במקום אחד, נבדק ידנית כדי להציג מידע ברור ונגיש עבור תושבי באר יעקב והסביבה."}
                 </p>
-                <p className="mt-4 text-xs font-semibold text-[#9EA8D3]">
+                <p className={`mt-4 text-xs font-semibold ${
+                  trustBadge.tone === "founder" ? "text-[#B45309]/80" : "text-[#0F766E]/80"
+                }`}>
                   {getPublicBusinessTrustSubline(business)}
                 </p>
               </div>
@@ -446,7 +459,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
           </section>
 
           {whatsapp || phone || navigateUrl || website ? (
-            <section className="grid gap-3 border-y border-[rgba(126,139,230,0.18)] bg-[#080C18]/72 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+            <section className="grid gap-3 border-y border-[#E8DDD0] bg-[#FFFBF2] p-4 shadow-[inset_0_2px_8px_rgba(90,64,28,0.04)] sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
               {whatsapp ? (
                 <TrackedLink
                   href={buildBusinessWhatsappContactUrl(whatsapp, business.name)}
@@ -456,14 +469,14 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   category={business.category}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(45,212,191,0.34)] bg-[linear-gradient(135deg,rgba(45,212,191,0.18),rgba(45,212,191,0.07))] px-3 py-3 text-right text-white shadow-[0_12px_26px_rgba(45,212,191,0.1)] transition hover:-translate-y-0.5 hover:border-[rgba(94,234,212,0.72)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[#B2ECD4] bg-[#EAFBF0] px-3 py-3 text-right text-[#0A5C36] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#D2F7E8] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2DD4BF] text-[#071018]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F8F83] text-white">
                     <IconMark name="whatsapp" />
                   </span>
                   <span>
-                    <span className="block text-lg font-black">WhatsApp</span>
-                    <span className="block text-sm font-semibold text-[#D7FFF8]">שליחת הודעה מהירה</span>
+                    <span className="block text-lg font-black text-[#0A5C36]">WhatsApp</span>
+                    <span className="block text-sm font-semibold text-[#0F766E]">שליחת הודעה מהירה</span>
                   </span>
                 </TrackedLink>
               ) : null}
@@ -475,14 +488,14 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   businessId={business.id}
                   businessSlug={business.slug}
                   category={business.category}
-                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(126,139,230,0.3)] bg-white/[0.045] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(175,192,255,0.66)] hover:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] px-3 py-3 text-right text-[#14231E] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#FFFBF2] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF0FF] text-[#0A1021]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFFBF2] border border-[#E8DDD0] text-[#4F5F58]">
                     <IconMark name="phone" />
                   </span>
                   <span>
                     <span className="block text-lg font-black">חיוג</span>
-                    <span className="block text-sm font-semibold text-[#C8D0F2]">שיחה ישירה לעסק</span>
+                    <span className="block text-sm font-semibold text-[#4F5F58]">שיחה ישירה לעסק</span>
                   </span>
                 </TrackedLink>
               ) : null}
@@ -496,14 +509,14 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   category={business.category}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[rgba(139,92,246,0.34)] bg-[linear-gradient(135deg,rgba(139,92,246,0.17),rgba(79,111,232,0.07))] px-3 py-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(196,181,253,0.68)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                  className="group flex min-h-20 items-center gap-2.5 rounded-2xl border border-[#C2E0F5] bg-[#F0F7FD] px-3 py-3 text-right text-[#0F4C81] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#E1EFFB] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8B5CF6] text-white">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F4C81] text-white">
                     <IconMark name="navigate" />
                   </span>
                   <span>
                     <span className="block text-lg font-black">{navigationLabel ?? "ניווט"}</span>
-                    <span className="block text-sm font-semibold text-[#DED7FF]">{navigationSubtitle ?? "פתיחה במפה"}</span>
+                    <span className="block text-sm font-semibold text-[#1D639F]">{navigationSubtitle ?? "פתיחה במפה"}</span>
                   </span>
                 </TrackedLink>
               ) : null}
@@ -517,7 +530,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   category={business.category}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`group flex min-h-20 items-center gap-2.5 rounded-2xl border px-3 py-3 text-right transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${externalLinkTheme.prominentButtonClassName}`}
+                  className={`group flex min-h-20 items-center gap-2.5 rounded-2xl border px-3 py-3 text-right transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#0F8F83] ${externalLinkTheme.prominentButtonClassName}`}
                 >
                   <span
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${externalLinkTheme.iconWrapperClassName}`}
@@ -535,7 +548,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
             </section>
           ) : null}
 
-          <section className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <section className="grid gap-5 bg-[#F9F4EC] p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="space-y-5">
               <div className="grid gap-3 sm:grid-cols-2">
                 <PremiumInfoTile icon="pin" label={locationLabel} value={location} />
@@ -546,25 +559,25 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
               <section
                 id="business-full-details"
-                className="rounded-3xl border border-[rgba(126,139,230,0.18)] bg-white/[0.035] p-5"
+                className="rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_8px_24px_rgba(90,64,28,0.06)]"
                 aria-labelledby="business-full-details-title"
               >
-                <h2 id="business-full-details-title" className="text-xl font-black text-white">
+                <h2 id="business-full-details-title" className="text-xl font-black text-[#14231E]">
                   פרטים מלאים
                 </h2>
                 <div className="mt-4 grid gap-4">
                   {isServiceAreaBusiness ? (
-                    <div className="rounded-2xl border border-[rgba(79,111,232,0.24)] bg-[rgba(79,111,232,0.08)] px-4 py-3">
-                      <h3 className="text-sm font-bold text-white">שירות לתושבי באר יעקב</h3>
-                      <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
+                    <div className="rounded-2xl border border-[#A7D7C5] bg-[#EAF6EE]/50 px-4 py-3">
+                      <h3 className="text-sm font-bold text-[#0F766E]">שירות לתושבי באר יעקב</h3>
+                      <p className="mt-1 text-sm leading-7 text-[#1C4E40]">
                         העסק נמצא מחוץ לבאר יעקב או לא בהכרח פועל מתוך העיר, אבל נותן שירות לתושבי באר יעקב.
                       </p>
                       {shouldShowServiceAreaNote ? (
-                        <p className="mt-2 text-sm leading-7 text-[#AEB7DA]">
+                        <p className="mt-2 text-sm leading-7 text-[#134E5E]">
                           {serviceAreaNote}
                         </p>
                       ) : serviceAreaNote.length === 0 ? (
-                        <p className="mt-2 text-sm leading-7 text-[#AEB7DA]">
+                        <p className="mt-2 text-sm leading-7 text-[#134E5E]">
                           שירות לתושבי באר יעקב. מומלץ לוודא זמינות, משלוח, איסוף או הגעה לפני פנייה.
                         </p>
                       ) : null}
@@ -572,9 +585,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   ) : null}
 
                   {shouldShowLocalServiceAreaNote ? (
-                    <div className="rounded-2xl border border-[rgba(79,111,232,0.24)] bg-[rgba(79,111,232,0.08)] px-4 py-3">
-                      <h3 className="text-sm font-bold text-white">אזור שירות</h3>
-                      <p className="mt-1 text-sm leading-7 text-[#C8D0F2]">
+                    <div className="rounded-2xl border border-[#A7D7C5] bg-[#EAF6EE]/50 px-4 py-3">
+                      <h3 className="text-sm font-bold text-[#0F766E]">אזור שירות</h3>
+                      <p className="mt-1 text-sm leading-7 text-[#1C4E40]">
                         {serviceAreaNote}
                       </p>
                     </div>
@@ -582,44 +595,45 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
                   {hasStructuredHours && structuredHoursValue ? (
                     <section
-                      className="rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 p-4"
+                      className="rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] p-4"
                       aria-labelledby="weekly-hours-title"
                     >
                       <div className="mb-3 flex items-baseline justify-between gap-2">
-                        <h3 id="weekly-hours-title" className="text-sm font-bold text-white">
+                        <h3 id="weekly-hours-title" className="text-sm font-bold text-[#14231E]">
                           שעות שבועיות
                         </h3>
-                        <p className="text-[10px] uppercase tracking-[0.18em] text-[#7F89B5]">
+                        <p className="text-[10px] uppercase tracking-[0.18em] text-[#7C8B82]">
                           תצוגה ויזואלית
                         </p>
                       </div>
                       <HoursHeatmap
                         hours={structuredHoursValue}
                         todayIndex={todayIndex}
+                        light={true}
                       />
                     </section>
                   ) : null}
 
                   {shouldShowHoursInDetails ? (
-                    <p className="rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
+                    <p className="rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-sm leading-7 text-[#4F5F58]">
                       {hours}
                     </p>
                   ) : null}
 
                   {shouldShowAvailabilityNote ? (
-                    <p className="rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
+                    <p className="rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-sm leading-7 text-[#4F5F58]">
                       {availabilityNote}
                     </p>
                   ) : null}
 
                   {availabilityDisclaimer ? (
-                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
+                    <p className="rounded-2xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-sm leading-7 text-[#78350F]">
                       {availabilityDisclaimer}
                     </p>
                   ) : null}
 
                   {benefit ? (
-                    <p className="rounded-2xl border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-sm leading-7 text-[#F8C95A]">
+                    <p className="rounded-2xl border border-[#B2ECD4] bg-[#EAFBF0] px-4 py-3 text-sm leading-7 text-[#0A5C36] font-bold">
                       הטבת השקה: {benefit}
                     </p>
                   ) : null}
@@ -639,17 +653,17 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
             </div>
 
             <aside className="space-y-4">
-              <section className="rounded-3xl border border-[rgba(45,212,191,0.28)] bg-[linear-gradient(155deg,rgba(45,212,191,0.13),rgba(255,255,255,0.04)_48%,rgba(79,111,232,0.1))] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
+              <section className="rounded-3xl border border-[#A7D7C5] bg-[#EAF6EE] p-5 shadow-sm">
                 <div
                   aria-hidden="true"
-                  className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[rgba(126,139,230,0.22)] bg-[#10172A]/80 text-[#A5F0E1] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+                  className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#A7D7C5] bg-[#FFFBF2] text-[#0F766E] shadow-sm"
                 >
                   <IconMark name="share" />
                 </div>
-                <h2 className="mt-4 text-2xl font-black leading-tight text-white">
+                <h2 className="mt-4 text-2xl font-black leading-tight text-[#0D5C4A]">
                   ממליצים על העסק?
                 </h2>
-                <p className="mt-2 text-sm leading-7 text-[#D7FFF8]">
+                <p className="mt-2 text-sm leading-7 text-[#1C4E40]">
                   שלחו את הכרטיס בוואטסאפ, העלו לסטטוס, או שתפו בקבוצות המקומיות בלחיצת כפתור.
                 </p>
                 <BusinessShareKit
@@ -661,27 +675,27 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 />
               </section>
 
-              <section className="rounded-3xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7F89B5]">
+              <section className="rounded-3xl border border-[#E8DDD0] bg-[#FFFBF2] p-4 shadow-sm">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7C8B82]">
                   לבעלי העסק
                 </p>
-                <h2 className="mt-2 text-base font-black leading-tight text-white sm:text-lg">
+                <h2 className="mt-2 text-base font-black leading-tight text-[#14231E] sm:text-lg">
                   בעל העסק? קבלו ערכת פרסום מוכנה
                 </h2>
-                <p className="mt-1.5 text-sm leading-7 text-[#C8D0F2]">
+                <p className="mt-1.5 text-sm leading-7 text-[#4F5F58]">
                   הכנו לכם טקסטים, קישורים ונכסי שיתוף כדי לפרסם את הכרטיס בקלות
                   ללקוחות ולקבוצות.
                 </p>
                 <Link
                   href={`/business/${business.slug}/promo`}
-                  className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(126,139,230,0.24)] bg-white/[0.04] px-3.5 py-2 text-sm font-bold text-[#DDE3FF] transition hover:border-[rgba(175,192,255,0.55)] hover:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#080C18]"
+                  className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] px-3.5 py-2 text-sm font-bold text-[#4F5F58] shadow-sm transition hover:bg-[#FFFBF2] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                 >
                   פתיחת ערכת הפרסום
                 </Link>
               </section>
 
-              <section className="rounded-3xl border border-[rgba(126,139,230,0.16)] bg-white/[0.035] p-4">
-                <h2 className="px-1 text-xs font-black uppercase tracking-[0.18em] text-[#7F89B5]">
+              <section className="rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] p-4 shadow-sm">
+                <h2 className="px-1 text-xs font-black uppercase tracking-[0.18em] text-[#7C8B82]">
                   אפשרויות נוספות
                 </h2>
                 <div className="mt-3 grid gap-2">
@@ -697,13 +711,13 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     businessId={business.id}
                     businessSlug={business.slug}
                     category={business.category}
-                    className="rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 px-4 py-3 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] px-4 py-3 text-sm font-bold text-[#4F5F58] shadow-sm transition hover:border-[#A7D7C5] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                   >
                     עדכון פרטי העסק
                   </TrackedLink>
                   <Link
                     href="#business-full-details"
-                    className="rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 px-4 py-3 text-sm font-bold text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                    className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] px-4 py-3 text-sm font-bold text-[#4F5F58] shadow-sm transition hover:border-[#A7D7C5] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
                   >
                     הצגת פרטים מלאים
                   </Link>
@@ -716,18 +730,18 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         {faqEntries.length > 0 ? (
           <section
             aria-labelledby="business-faq-title"
-            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[rgba(126,139,230,0.2)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] p-5 sm:p-7"
+            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-7 shadow-[0_12px_32px_rgba(90,64,28,0.07)]"
           >
             <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7F89B5]">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7C8B82]">
                   שאלות נפוצות
                 </p>
-                <h2 id="business-faq-title" className="text-2xl font-black text-white">
+                <h2 id="business-faq-title" className="text-2xl font-black text-[#14231E]">
                   מה כדאי לדעת על {getBusinessShortName(business.name)}
                 </h2>
               </div>
-              <p className="text-xs leading-6 text-[#9DA3C8]">
+              <p className="text-xs leading-6 text-[#7C8B82]">
                 התשובות מבוססות על המידע בכרטיס המאומת.
               </p>
             </header>
@@ -735,18 +749,18 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
               {faqEntries.map((entry) => (
                 <details
                   key={entry.question}
-                  className="group rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 transition hover:border-[rgba(45,212,191,0.45)]"
+                  className="group rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2]/50 transition hover:border-[#A7D7C5]"
                 >
-                  <summary className="flex cursor-pointer items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-[#EEF0FF] transition group-open:rounded-b-none group-open:border-b group-open:border-[rgba(126,139,230,0.18)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+                  <summary className="flex cursor-pointer items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-[#14231E] transition group-open:rounded-b-none group-open:border-b group-open:border-[#E8DDD0] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]">
                     <span>{entry.question}</span>
                     <span
                       aria-hidden="true"
-                      className="text-xs text-[#7F89B5] transition-transform group-open:rotate-90"
+                      className="text-xs text-[#7C8B82] transition-transform group-open:rotate-90"
                     >
                       ◂
                     </span>
                   </summary>
-                  <p className="px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
+                  <p className="px-4 py-3 text-sm leading-7 text-[#4F5F58]">
                     {entry.answer}
                   </p>
                 </details>
@@ -758,25 +772,25 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         {relatedBusinesses.length > 0 ? (
           <section
             aria-labelledby="related-businesses-title"
-            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[rgba(126,139,230,0.2)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] p-5 sm:p-7"
+            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-7 shadow-[0_12px_32px_rgba(90,64,28,0.07)]"
           >
             <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7F89B5]">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7C8B82]">
                   עוד באותה קטגוריה
                 </p>
                 <h2
                   id="related-businesses-title"
-                  className="text-2xl font-black text-white"
+                  className="text-2xl font-black text-[#14231E]"
                 >
                   {showNeighborhoodBadge
                     ? `עסקים נוספים ב${business.category} ובאזור`
-                    : `עוד עסקים ב${business.category}`}
+                    : `עסקים נוספים ב${business.category}`}
                 </h2>
               </div>
               <Link
                 href={knownCategory ? `/category/${knownCategory.slug}` : "/businesses"}
-                className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5 text-xs font-bold text-[#9EA8D3] transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                className="rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-3 py-1.5 text-xs font-bold text-[#4F5F58] transition hover:border-[#A7D7C5] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
               >
                 כל הקטגוריה
               </Link>
@@ -1081,6 +1095,17 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
       </main>
       <SiteFooter />
       <PrivacyBanner />
+      <StickyMobileActionBar
+        businessId={business.id}
+        businessSlug={business.slug}
+        businessName={business.name}
+        category={business.category}
+        whatsapp={whatsapp}
+        phone={phone}
+        navigateUrl={navigateUrl}
+        navigateEventName={navigateEventName}
+        whatsappUrl={whatsapp ? buildBusinessWhatsappContactUrl(whatsapp, business.name) : undefined}
+      />
     </div>
   );
 }
@@ -1160,14 +1185,14 @@ function PremiumInfoTile({
   value: string;
 }) {
   return (
-    <div className="min-h-28 rounded-2xl border border-[rgba(126,139,230,0.16)] bg-[#0B1020]/68 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-      <div className="flex items-center gap-2 text-xs font-black text-[#7F89B5]">
-        <span className="text-[#5EEAD4]">
+    <div className="min-h-28 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-4 shadow-[0_6px_18px_rgba(90,64,28,0.06)]">
+      <div className="flex items-center gap-2 text-xs font-black text-[#7C8B82]">
+        <span className="text-[#0F8F83]">
           <IconMark name={icon} />
         </span>
         <p>{label}</p>
       </div>
-      <p className="mt-3 whitespace-pre-line text-base font-bold leading-7 text-[#F7F8FF]">
+      <p className="mt-3 whitespace-pre-line text-base font-bold leading-7 text-[#14231E]">
         {value}
       </p>
     </div>
@@ -1389,19 +1414,19 @@ function RelatedBusinessTile({ business }: { business: BusinessRow }) {
   return (
     <Link
       href={`/business/${business.slug}`}
-      className="group flex items-center gap-3 rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 p-3 text-right text-white transition hover:-translate-y-0.5 hover:border-[rgba(45,212,191,0.45)] hover:shadow-[0_18px_38px_rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+      className="group flex items-center gap-3 rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2]/50 p-3 text-right text-[#14231E] transition hover:-translate-y-0.5 hover:border-[#0F8F83] hover:shadow-[0_10px_20px_rgba(15,143,131,0.06)] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
     >
       <span
         aria-hidden="true"
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#516CF0,#8B5CF6,#2DD4BF)] text-xl font-black text-white shadow-[0_10px_22px_rgba(79,111,232,0.28)]"
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F8F83] to-[#2DD4BF] text-xl font-black text-white shadow-sm"
       >
         {initial}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-bold leading-tight text-white transition group-hover:text-[#5EEAD4]">
+        <span className="block truncate text-sm font-bold leading-tight text-[#14231E] transition group-hover:text-[#0F766E]">
           {business.name}
         </span>
-        <span className="mt-0.5 block truncate text-xs text-[#9DA3C8]">
+        <span className="mt-0.5 block truncate text-xs text-[#7C8B82]">
           {business.category}
           {neighborhood && neighborhood !== "אחר / לא בטוח"
             ? ` · ${neighborhood}`
@@ -1410,7 +1435,7 @@ function RelatedBusinessTile({ business }: { business: BusinessRow }) {
       </span>
       <span
         aria-hidden="true"
-        className="text-xs text-[#7F89B5] transition-transform group-hover:-translate-x-1"
+        className="text-xs text-[#A0ABA5] transition-transform group-hover:-translate-x-1"
       >
         ◂
       </span>
