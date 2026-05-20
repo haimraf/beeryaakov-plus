@@ -21,6 +21,32 @@ import {
   buildBusinessOwnerInviteShareUrl,
   SITE_URL,
 } from "@/lib/share-links";
+import { CATEGORY_LANDING_CONTENT } from "@/lib/category-landing-content";
+
+function getMetadataDescription(categoryName: string, slug: string): string {
+  const landingContent = CATEGORY_LANDING_CONTENT[slug];
+  if (!landingContent) {
+    return `עסקים ושירותים בתחום ${categoryName} בבאר יעקב. כרטיסים מקומיים שנבדקים ידנית, עם וואטסאפ, ניווט ופרטי קשר במקום אחד.`;
+  }
+
+  const descriptions: Record<string, string> = {
+    food: `מחפשים אוכל מוכן, קונדיטוריה או מקום להזמנה בבאר יעקב? ב־BY+ תמצאו עסקים וכרטיסי קשר מהירים בקטגוריית קפה ואוכל, שנבדקים ידנית.`,
+    beauty: `רוצים להתפנק קרוב לבית בבאר יעקב? ריכזנו עבורכם קוסמטיקאיות, מעצבי שיער ועסקי יופי וטיפוח מקומיים שנבדקו ידנית, עם יצירת קשר מהירה.`,
+    "branding-gifts": `מחפשים מתנות בעיצוב אישי או מיתוג לאירועים בבאר יעקב? מצאו עסקים מקומיים למיתוג ומתנות עם כרטיסי קשר מהירים שנבדקו ידנית.`,
+    services: `צריכים ליווי מקצועי, שירותי דיגיטל או צילום בבאר יעקב? מגוון נותני שירות ומקצוענים עם כרטיסים ברורים שנבדקו ידנית לפני פרסום.`,
+    "home-repairs": `מחפשים בעל מקצוע לתיקון בבית, אינסטלציה או שיפוץ בבאר יעקב? ריכזנו בעלי מלאכה בקטגוריית בית ותיקונים שנבדקו ידנית עם קשר מהיר.`,
+    "family-kids": `מחפשים שירותים, צעצועים או פעילויות למשפחה וילדים בבאר יעקב? ב־BY+ תמצאו עסקים מקומיים שנבדקו ידנית במיוחד להורים וילדים.`,
+    "education-classes": `חוגים לילדים, שיעורים פרטיים או סדנאות העשרה בבאר יעקב. ריכזנו מורים ומרכזי למידה מקומיים שנבדקו ידנית לשמירה על אמינות.`,
+    fitness: `כושר ותנועה בבאר יעקב: מאמנים אישיים, סטודיו, יוגה או פילאטיס קרוב לבית. כרטיסי קשר ופעולות מהירות שנבדקו ידנית.`,
+    transport: `צריכים טיפול לרכב, מוסך או שירותי הסעות בבאר יעקב והסביבה? מצאו עסקי תחבורה ורכב מקומיים שנבדקו ידנית לשירות בטוח ונוח.`,
+    pets: `מספרות כלבים, מזון לבעלי חיים ווטרינרים בבאר יעקב. מצאו את נותני השירות המתאימים לחיות המחמד שלכם, עם כרטיסים שנבדקו ידנית.`,
+    "events-leisure": `מפיקים אירוע או מחפשים פנאי בבאר יעקב? גלו מפעילים, ספקי ציוד לאירועים ואטרקציות מקומיות עם כרטיסים שנבדקו ידנית.`,
+    other: `מחפשים עסקים ונותני שירות בבאר יעקב שאינם תחת הקטגוריות הראשיות? המאגר מרכז מגוון פתרונות מקומיים שנבדקים ידנית.`
+  };
+
+  return descriptions[slug] || `עסקים ושירותים בתחום ${categoryName} בבאר יעקב. כרטיסים מקומיים שנבדקים ידנית, עם וואטסאפ, ניווט ופרטי קשר במקום אחד.`;
+}
+
 
 type CategoryPageProps = {
   params: Promise<{ slug: string }>;
@@ -81,7 +107,7 @@ export async function generateMetadata({
   const hasPublishedBusinesses = businesses.length > 0;
 
   const title = `${category.name} בבאר יעקב | BY+`;
-  const description = `עסקים ושירותים בתחום ${category.name} בבאר יעקב. כרטיסים מקומיים שנבדקים ידנית, עם וואטסאפ, ניווט ופרטי קשר במקום אחד.`;
+  const description = getMetadataDescription(category.name, category.slug);
   const path = `/category/${category.slug}`;
 
   // Non-canonical (additional) categories are surfaced for UX but are not
@@ -130,6 +156,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   }
 
   const { category } = resolved;
+  const landingContent = CATEGORY_LANDING_CONTENT[category.slug];
   const businesses = resolved.businesses
     .slice()
     .sort(compareBusinessesByAvailability);
@@ -236,13 +263,93 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </div>
         </section>
 
+        {/* Category Intent Block */}
+        {(() => {
+          if (!landingContent && isAdditional) {
+            return (
+              <section className="mb-6 rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-6 shadow-[0_4px_20px_rgba(90,64,28,0.03)]">
+                <div className="space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#5C6B64]">
+                    על תחום זה במאגר
+                  </h3>
+                  <p className="text-sm leading-6 text-[#5C6B64]">
+                    קטגוריה זו נוצרה באופן דינמי על בסיס תחומי הפעילות של העסקים שנוספו למאגר. כל עסק נבדק ידנית לפני פרסומו ב־BY+.
+                  </p>
+                </div>
+              </section>
+            );
+          }
+
+          if (landingContent) {
+            return (
+              <section className="mb-6 rounded-3xl border border-[#E8DDD0] bg-[#FFFBF2] p-5 sm:p-6 shadow-[0_4px_20px_rgba(90,64,28,0.03)]">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F766E]">
+                      מידע והכוונת חיפוש
+                    </h3>
+                    <p className="text-sm leading-7 text-[#14231E] sm:text-base sm:leading-8 font-medium">
+                      {landingContent.intro}
+                    </p>
+                  </div>
+
+                  {landingContent.useCases && landingContent.useCases.length > 0 && (
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-bold text-[#5C6B64]">
+                        מה תמצאו בקטגוריה זו:
+                      </h4>
+                      <div className="flex flex-wrap gap-2">
+                        {landingContent.useCases.map((useCase, idx) => (
+                          <span
+                            key={idx}
+                            className="rounded-lg border border-[#E8DDD0] bg-[#FFFEFA] px-2.5 py-1.5 text-xs font-semibold text-[#14231E] transition hover:border-[#0F8F83] hover:text-[#0F8F83]"
+                          >
+                            {useCase}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {landingContent.relatedCategorySlugs && landingContent.relatedCategorySlugs.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5C6B64] pt-1">
+                      <span>קטגוריות קשורות:</span>
+                      <div className="flex flex-wrap gap-2">
+                        {landingContent.relatedCategorySlugs.map((relatedSlug) => {
+                          const relatedCat = getCategoryBySlug(relatedSlug);
+                          if (!relatedCat) return null;
+                          return (
+                            <Link
+                              key={relatedSlug}
+                              href={`/category/${relatedSlug}`}
+                              className="text-[#0F8F83] hover:underline"
+                            >
+                              {relatedCat.name}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="border-t border-[#E8DDD0] pt-3 text-xs text-[#5C6B64] italic">
+                    {landingContent.trustNote || "הכרטיסים ב־BY+ נבדקים ידנית לפני פרסום, כדי לשמור על מאגר שימושי ואמין."}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          return null;
+        })()}
+
         {businesses.length > 0 ? (
           <>
             <section aria-labelledby="category-results-title">
               <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
                 <h2
                   id="category-results-title"
-                  className="text-xl font-black text-white"
+                  className="text-xl font-black text-[#14231E]"
                 >
                   עסקים בקטגוריית {category.name}
                 </h2>
@@ -329,6 +436,15 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 </span>{" "}
                 ההופעה הבסיסית ב־BY+ היא בחינם, אבל כל כרטיס עובר בדיקה ידנית.
               </p>
+
+              {landingContent?.useCases && landingContent.useCases.length > 0 && (
+                <div className="rounded-2xl border border-[#E8DDD0] bg-[#FFFBF2] px-4 py-3 text-sm leading-7 text-[#43534C]">
+                  <span className="font-semibold text-[#14231E]">
+                    אילו עסקים מתאימים לכאן?
+                  </span>{" "}
+                  עסקים מקומיים המציעים שירותים כגון: {landingContent.useCases.join(", ")}.
+                </div>
+              )}
 
               <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
                 <TrackedLink
