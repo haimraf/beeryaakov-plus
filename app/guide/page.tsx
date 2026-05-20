@@ -70,7 +70,7 @@ const sections = [
 
 export default function GuidePage() {
   return (
-    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
 
       <main
@@ -78,54 +78,64 @@ export default function GuidePage() {
         className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8"
       >
         <article className="space-y-8">
-          <header className="overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.22)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.32)] sm:p-8">
-            <p className="text-sm font-semibold text-[#2DD4BF]">
-              BY+ | מדריך לתושב
-            </p>
+          <header className="relative overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-16 -left-12 h-48 w-48 rounded-full bg-[#0F8F83]/10 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-[#F5C451]/15 blur-3xl"
+            />
 
-            <h1 className="mt-3 text-4xl font-black leading-tight text-[#EEF0FF] sm:text-5xl">
-              איך מוצאים תשובה ב־10 שניות?
-            </h1>
+            <div className="relative space-y-4">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E8D6A8] bg-[#FFF8E8] px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] text-[#9A6504]">
+                BY+ · מדריך לתושב
+              </span>
 
-            <p className="mt-4 text-base leading-8 text-[#9DA3C8] sm:text-lg">
-              מחפשים עסק, נותן שירות או בעל מקצוע בבאר יעקב? BY+ נבנה כדי לתת{" "}
-              <TextHighlight>תשובה מסודרת ומהירה</TextHighlight>, בלי לחפש מחדש כל פעם.
-            </p>
+              <h1 className="text-4xl font-black leading-tight text-[#14231E] sm:text-5xl">
+                איך מוצאים תשובה ב־10 שניות?
+              </h1>
 
-            <p className="mt-3 text-sm leading-7 text-[#9DA3C8]">
-              BY+ התחיל כמדריך עסקים מקומי, ומתרחב בהדרגה גם לכלים קצרים ושימושיים לתושבים ולעסקים.
-            </p>
+              <p className="max-w-2xl text-base leading-8 text-[#4F5F58] sm:text-lg">
+                מחפשים עסק, נותן שירות או בעל מקצוע בבאר יעקב? BY+ נבנה כדי לתת{" "}
+                <TextHighlight>תשובה מסודרת ומהירה</TextHighlight>, בלי לחפש מחדש
+                כל פעם.
+              </p>
 
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                href="/businesses"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                <PublicIcon name="search" className="h-4 w-4" />
-                חיפוש עסקים
-              </Link>
+              <p className="max-w-2xl text-sm leading-7 text-[#5C6B64]">
+                BY+ התחיל כמדריך עסקים מקומי, ומתרחב בהדרגה גם לכלים קצרים
+                ושימושיים לתושבים ולעסקים.
+              </p>
 
-              <Link
-                href="/join?source=resident-guide-missing"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-bold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                <PublicIcon name="plus-circle" className="h-4 w-4" />
-                המלצה על עסק חסר
-              </Link>
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
+                <Link
+                  href="/businesses"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl bg-[#0F8F83] px-5 py-2.5 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                >
+                  <PublicIcon name="search" className="h-4 w-4" />
+                  צפייה בכל העסקים
+                </Link>
+
+                <Link
+                  href="/join?source=resident-guide-missing"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-2.5 text-sm font-bold text-[#14231E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                >
+                  <PublicIcon name="plus-circle" className="h-4 w-4 text-[#0F8F83]" />
+                  המלצה על עסק חסר
+                </Link>
+              </div>
             </div>
           </header>
 
-          <section
-            aria-labelledby="how-to-use"
-            className="space-y-4"
-          >
+          <section aria-labelledby="how-to-use" className="space-y-4">
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-[#4F6FE8]">
+              <p className="text-sm font-semibold text-[#0F766E]">
                 מה אפשר לעשות ב־BY+?
               </p>
               <h2
                 id="how-to-use"
-                className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+                className="text-2xl font-black leading-tight text-[#14231E]"
               >
                 המדריך הקצר לתושב
               </h2>
@@ -135,20 +145,20 @@ export default function GuidePage() {
               {sections.map((section, index) => (
                 <li
                   key={section.title}
-                  className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-5"
+                  className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)]"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(79,111,232,0.16)] text-[#2DD4BF]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0F8F83] text-white">
                       <PublicIcon name={section.icon} className="h-4 w-4" />
                     </div>
                     <div className="space-y-2">
-                      <p className="text-[11px] font-bold tracking-[0.14em] text-[#5B6080]">
+                      <p className="text-[11px] font-bold tracking-[0.14em] text-[#0F766E]">
                         שלב {index + 1}
                       </p>
-                      <h3 className="text-lg font-semibold text-[#EEF0FF]">
+                      <h3 className="text-lg font-black text-[#14231E]">
                         {section.title}
                       </h3>
-                      <p className="text-sm leading-7 text-[#9DA3C8]">
+                      <p className="text-sm leading-7 text-[#4F5F58]">
                         {section.body}
                       </p>
                     </div>
@@ -156,37 +166,40 @@ export default function GuidePage() {
                 </li>
               ))}
             </ol>
-            <p className="text-xs leading-6 text-[#9DA3C8]">
-              עסקים ונותני שירותים שמופיעים ב־BY+ מקבלים גם ערכת פרסום מוכנה עם טקסטים ותמונות שיתוף, כדי שיהיה קל לשלוח את הכרטיס ללקוחות ולקבוצות.
+            <p className="text-xs leading-6 text-[#5C6B64]">
+              עסקים ונותני שירותים שמופיעים ב־BY+ מקבלים גם ערכת פרסום מוכנה עם
+              טקסטים ותמונות שיתוף, כדי שיהיה קל לשלוח את הכרטיס ללקוחות
+              ולקבוצות.
             </p>
           </section>
 
           <section
             aria-labelledby="guide-callout"
-            className="space-y-3 rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] p-5 sm:p-6"
+            className="space-y-3 rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] p-5 sm:p-6"
           >
             <h2
               id="guide-callout"
-              className="text-xl font-semibold leading-tight text-[#2DD4BF]"
+              className="text-xl font-black leading-tight text-[#0F766E]"
             >
               בקבוצה שואלים. ב־BY+ מוצאים.
             </h2>
-            <p className="text-sm leading-7 text-[#C8D0F2]">
+            <p className="text-sm leading-7 text-[#43534C]">
               במקום לאסוף המלצות ידנית בכל פעם מחדש, BY+ מרכז עסקים, בעלי מקצוע
-              ונותני שירותים מקומיים שנבדקו ידנית: מסודר, מהיר, ונשאר זמין גם מחר.
+              ונותני שירותים מקומיים שנבדקו ידנית: מסודר, מהיר, ונשאר זמין גם
+              מחר.
             </p>
-            <p className="text-xs leading-6 text-[#9DA3C8]">
+            <p className="text-xs leading-6 text-[#5C6B64]">
               רוצים גם צ׳קליסט לפני שפונים לבעל מקצוע?{" "}
               <Link
                 href="/tools"
-                className="font-semibold text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.45)] underline-offset-4 transition hover:text-[#5EEAD4]"
+                className="font-semibold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
               >
                 כלים לתושבים ולעסקים
               </Link>
               . מחפשים חוג, מפעיל יום הולדת או שירות משפחתי?{" "}
               <Link
                 href="/tools/family-kids"
-                className="font-semibold text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.45)] underline-offset-4 transition hover:text-[#5EEAD4]"
+                className="font-semibold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
               >
                 צ׳קליסטים לשירותי ילדים ומשפחה
               </Link>
@@ -196,15 +209,15 @@ export default function GuidePage() {
 
           <section
             aria-labelledby="guide-actions"
-            className="grid gap-4 rounded-3xl border border-[rgba(79,111,232,0.28)] bg-[linear-gradient(140deg,rgba(79,111,232,0.12),rgba(45,212,191,0.08))] p-5 sm:p-6"
+            className="grid gap-4 rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFF7EA] p-6 shadow-[0_18px_44px_rgba(90,64,28,0.08)] sm:p-8"
           >
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-[#2DD4BF]">
+              <p className="text-sm font-semibold text-[#9A6504]">
                 מה אפשר לעשות עכשיו?
               </p>
               <h2
                 id="guide-actions"
-                className="text-2xl font-black leading-tight text-[#EEF0FF]"
+                className="text-2xl font-black leading-tight text-[#14231E]"
               >
                 שלוש פעולות מהירות
               </h2>
@@ -213,48 +226,54 @@ export default function GuidePage() {
             <div className="grid gap-3 md:grid-cols-3">
               <Link
                 href="/businesses"
-                className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 transition hover:-translate-y-0.5 hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_10px_24px_rgba(90,64,28,0.06)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFF7EA]"
               >
-                <PublicIcon name="search" className="h-5 w-5 text-[#9AA9FF]" />
-                <p className="mt-2 text-base font-semibold text-[#EEF0FF]">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F5FBF7] text-[#0F8F83]">
+                  <PublicIcon name="search" className="h-4 w-4" />
+                </span>
+                <p className="mt-3 text-base font-black text-[#14231E]">
                   חיפוש עסקים
                 </p>
-                <p className="mt-1 text-sm leading-6 text-[#9DA3C8]">
+                <p className="mt-1 text-sm leading-6 text-[#4F5F58]">
                   לכל העסקים שאושרו ידנית למאגר.
                 </p>
               </Link>
 
               <Link
                 href="/join?source=resident-guide-missing"
-                className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 transition hover:-translate-y-0.5 hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_10px_24px_rgba(90,64,28,0.06)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFF7EA]"
               >
-                <PublicIcon name="plus-circle" className="h-5 w-5 text-[#2DD4BF]" />
-                <p className="mt-2 text-base font-semibold text-[#EEF0FF]">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F5FBF7] text-[#0F8F83]">
+                  <PublicIcon name="plus-circle" className="h-4 w-4" />
+                </span>
+                <p className="mt-3 text-base font-black text-[#14231E]">
                   המלצה על עסק חסר
                 </p>
-                <p className="mt-1 text-sm leading-6 text-[#9DA3C8]">
+                <p className="mt-1 text-sm leading-6 text-[#4F5F58]">
                   שלחו לנו עסק שראוי להופיע במאגר.
                 </p>
               </Link>
 
               <Link
-                href="/"
-                className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-4 transition hover:-translate-y-0.5 hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                href="/tools"
+                className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_10px_24px_rgba(90,64,28,0.06)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFF7EA]"
               >
-                <PublicIcon name="layout-grid" className="h-5 w-5 text-[#9AA9FF]" />
-                <p className="mt-2 text-base font-semibold text-[#EEF0FF]">
-                  חזרה לעמוד הבית
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F5FBF7] text-[#0F8F83]">
+                  <PublicIcon name="layout-grid" className="h-4 w-4" />
+                </span>
+                <p className="mt-3 text-base font-black text-[#14231E]">
+                  כלים שימושיים
                 </p>
-                <p className="mt-1 text-sm leading-6 text-[#9DA3C8]">
-                  הדופק המקומי, חיפוש מהיר וקטגוריות.
+                <p className="mt-1 text-sm leading-6 text-[#4F5F58]">
+                  צ׳קליסטים ומדריכים קצרים לבחירת בעל מקצוע.
                 </p>
               </Link>
             </div>
           </section>
 
-          <p className="border-t border-[rgba(99,108,200,0.18)] pt-6 text-center text-sm font-medium text-[#9DA3C8]">
+          <p className="border-t border-[#E8DDD0] pt-6 text-center text-sm font-medium text-[#5C6B64]">
             BY+ |{" "}
-            <strong className="font-semibold text-[#EEF0FF]">
+            <strong className="font-semibold text-[#14231E]">
               התשובה שלכם ב־10 שניות
             </strong>
             .

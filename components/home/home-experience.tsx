@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import BusinessCardClickTracker from "@/components/shared/business-card-click-tracker";
 import HomeSearchIsland, { type SearchableBusiness } from "@/components/home/home-search-island";
+import ResidentCategoriesSection from "@/components/home/resident-categories-section";
 import { HomeBusinessOwnerInviteLink, HomeSubmitBusinessLink } from "@/components/home/home-tracked-cta";
 import PublishedBusinessCard from "@/components/home/published-business-card";
 import SpotlightBusinessCard from "@/components/home/spotlight-business-card";
@@ -9,7 +10,7 @@ import PublicIcon from "@/components/shared/public-icon";
 import TextHighlight from "@/components/shared/text-highlight";
 import { countPublishedFounders, FOUNDER_QUOTA, type BusinessRow } from "@/lib/businesses";
 import { compareBusinessesByAvailability } from "@/lib/availability";
-import { getVisibleCategories, normalizeBusinessCategoryName, type VisibleCategory } from "@/lib/categories";
+import { getVisibleCategories, normalizeBusinessCategoryName } from "@/lib/categories";
 import { buildBusinessOwnerInviteShareUrl, buildBusinessPath } from "@/lib/share-links";
 
 type Props = { publishedBusinesses: BusinessRow[] };
@@ -83,7 +84,7 @@ export default function HomeExperience({ publishedBusinesses }: Props) {
       quickSuggestions={quickSuggestions}
       heroContent={<HeroContent />}
       introContent={<><ValuePropSection /><LocalPulseSection publishedBusinesses={publishedBusinesses} /></>}
-      alwaysBeforeResultsContent={<><CategorySection visibleCategories={visibleCategories} />{hasPublishedBusinesses ? <FounderMilestoneV2 totalCount={publishedBusinesses.length} founderCount={publishedFounderCount} /> : null}</>}
+      alwaysBeforeResultsContent={<><ResidentCategoriesSection visibleCategories={visibleCategories} />{hasPublishedBusinesses ? <FounderMilestoneV2 totalCount={publishedBusinesses.length} founderCount={publishedFounderCount} /> : null}</>}
       idleBeforeResultsContent={<NewThisWeekSection newThisWeekBusinesses={newThisWeekBusinesses} />}
       preResultsCta={<SendOwnerSection />}
       idleResultsContent={<RecentBusinessesSection featuredBusiness={featuredBusiness} supportingBusinesses={supportingBusinesses} sortedPublishedBusinesses={sortedPublishedBusinesses} recentBusinesses={recentBusinesses} />}
@@ -110,17 +111,17 @@ function HeroContent() { return (
               <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
                 <a
                   href="#byplus-search"
-                  className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-[#0F8F83] px-5 py-3 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F8F1E7]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-2xl bg-[#0F8F83] px-5 py-3 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F8F1E7]"
                 >
                   <PublicIcon name="search" className="h-4 w-4" />
-                  <span className="me-2">חפשו עסק או שירות</span>
+                  <span>חפשו עסק או שירות</span>
                 </a>
                 <HomeSubmitBusinessLink
                   href="/for-businesses?source=homepage-owner-cta"
-                  className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-3 text-sm font-black text-[#1F342E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] hover:text-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F8F1E7]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-3 text-sm font-black text-[#1F342E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] hover:text-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F8F1E7]"
                 >
                   <PublicIcon name="plus-circle" className="h-4 w-4" />
-                  <span className="me-2">בעלי עסקים? הצטרפו ל־BY+</span>
+                  <span>בעלי עסקים? הצטרפו ל־BY+</span>
                 </HomeSubmitBusinessLink>
               </div>
               <div className="max-w-xl rounded-3xl border motion-safe:md:by-fade-up-3 border-[#DDE9DF] bg-[#FFFEFA] px-4 py-3 text-sm leading-7 text-[#4F5F58] shadow-[0_16px_34px_rgba(90,64,28,0.08)]">
@@ -190,44 +191,6 @@ function ValuePropSection() { return (
           </ul>
         </div>
       </section>
-  ); }
-function CategorySection({ visibleCategories }: { visibleCategories: VisibleCategory[] }) { if (visibleCategories.length === 0) return null; return (
-          <section className="space-y-5 rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_16px_38px_rgba(90,64,28,0.07)]" aria-labelledby="categories-title">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-2">
-                <p className="text-sm font-semibold text-[#0F766E]">קטגוריות לתושבים</p>
-                <h2
-                  id="categories-title"
-                  className="text-xl font-black text-[#14231E]"
-                >
-                  מה מחפשים היום?
-                </h2>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-              {visibleCategories.map((category) => {
-                const isActive = false;
-                return (
-                  <Link
-                    key={category.slug}
-                    href={`/category/${category.slug}`}
-                    className={`group rounded-2xl border px-3 py-2.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] ${isActive
-                      ? "border-[#0F8F83] bg-[#ECFBF8] text-[#14231E]"
-                      : "border-[#E8DDD0] bg-[#FBF7EF] text-[#4F5F58] hover:border-[#0F8F83] hover:bg-[#F5FBF7] hover:text-[#14231E]"
-                      }`}
-                    aria-current={isActive ? "page" : undefined}
-                  >
-                    <span className="flex items-center gap-1.5 text-[11px] text-[#7D6D55] transition group-hover:text-[#0F766E]">
-                      <PublicIcon name="tags" className="h-3.5 w-3.5" />
-                      קטגוריה
-                    </span>
-                    <span className="mt-0.5 block text-base">{category.name}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
   ); }
 function NewThisWeekSection({ newThisWeekBusinesses }: { newThisWeekBusinesses: BusinessRow[] }) { if (newThisWeekBusinesses.length === 0) return null; return (
           <section

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
@@ -13,21 +13,21 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
       <main id="main-content" className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8">
-        <article className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-8">
-          <h1 className="text-3xl font-semibold leading-tight text-[#EEF0FF]">
+        <article className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-8">
+          <h1 className="text-3xl font-semibold leading-tight text-[#14231E]">
             תנאי שימוש
           </h1>
-          <p className="mt-2 text-sm font-medium text-[#5B6080]">עודכן לאחרונה: מאי 2026</p>
+          <p className="mt-2 text-sm font-medium text-[#5C6B64]">עודכן לאחרונה: מאי 2026</p>
 
-          <div className="mt-6 space-y-6 text-base leading-8 text-[#9DA3C8]">
+          <div className="mt-6 space-y-6 text-base leading-8 text-[#4F5F58]">
             <p>ברוכים הבאים ל־BY+ / באר יעקב פלוס.</p>
             <p>השימוש באתר מהווה הסכמה לתנאי השימוש המפורטים בעמוד זה.</p>
 
             <section className="space-y-3" aria-labelledby="terms-what">
-              <h2 id="terms-what" className="text-xl font-semibold text-[#EEF0FF]">
+              <h2 id="terms-what" className="text-xl font-semibold text-[#14231E]">
                 מהו BY+?
               </h2>
               <p>
@@ -41,7 +41,7 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-3" aria-labelledby="terms-info">
-              <h2 id="terms-info" className="text-xl font-semibold text-[#EEF0FF]">
+              <h2 id="terms-info" className="text-xl font-semibold text-[#14231E]">
                 המידע באתר
               </h2>
               <p>
@@ -55,7 +55,7 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-3" aria-labelledby="terms-publish">
-              <h2 id="terms-publish" className="text-xl font-semibold text-[#EEF0FF]">
+              <h2 id="terms-publish" className="text-xl font-semibold text-[#14231E]">
                 פרסום עסקים
               </h2>
               <p>
@@ -65,7 +65,7 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-3" aria-labelledby="terms-fair-use">
-              <h2 id="terms-fair-use" className="text-xl font-semibold text-[#EEF0FF]">
+              <h2 id="terms-fair-use" className="text-xl font-semibold text-[#14231E]">
                 שימוש הוגן
               </h2>
               <p>אין להשתמש באתר לצורך:</p>
@@ -78,7 +78,7 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-3" aria-labelledby="terms-responsibility">
-              <h2 id="terms-responsibility" className="text-xl font-semibold text-[#EEF0FF]">
+              <h2 id="terms-responsibility" className="text-xl font-semibold text-[#14231E]">
                 אחריות
               </h2>
               <p>
@@ -91,7 +91,7 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-3" aria-labelledby="terms-changes">
-              <h2 id="terms-changes" className="text-xl font-semibold text-[#EEF0FF]">
+              <h2 id="terms-changes" className="text-xl font-semibold text-[#14231E]">
                 שינויים באתר
               </h2>
               <p>
@@ -101,7 +101,7 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-3" aria-labelledby="terms-contact">
-              <h2 id="terms-contact" className="text-xl font-semibold text-[#EEF0FF]">
+              <h2 id="terms-contact" className="text-xl font-semibold text-[#14231E]">
                 יצירת קשר
               </h2>
               <p>לשאלות, תיקונים או בקשות ניתן לפנות דרך עמוד יצירת הקשר.</p>

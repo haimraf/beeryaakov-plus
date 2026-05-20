@@ -149,7 +149,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   ]);
 
   return (
-    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
       <script
         type="application/ld+json"
@@ -162,46 +162,46 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       >
         <nav
           aria-label="פירורי לחם"
-          className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#9EA8D3]"
+          className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5C6B64]"
         >
           <Link
             href="/"
-            className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5 transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+            className="rounded-full border border-[#E8DDD0] bg-[#FFFEFA] px-3 py-1.5 transition hover:border-[#0F8F83] hover:text-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
           >
             בית
           </Link>
-          <span aria-hidden="true" className="text-[#626B96]">
+          <span aria-hidden="true" className="text-[#A89E8E]">
             /
           </span>
           <Link
             href="/businesses"
-            className="rounded-full border border-[rgba(126,139,230,0.22)] bg-white/[0.04] px-3 py-1.5 transition hover:border-[rgba(45,212,191,0.45)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+            className="rounded-full border border-[#E8DDD0] bg-[#FFFEFA] px-3 py-1.5 transition hover:border-[#0F8F83] hover:text-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
           >
             כל העסקים
           </Link>
-          <span aria-hidden="true" className="text-[#626B96]">
+          <span aria-hidden="true" className="text-[#A89E8E]">
             /
           </span>
           <span
             aria-current="page"
-            className="rounded-full border border-[rgba(126,139,230,0.18)] bg-white/[0.035] px-3 py-1.5"
+            className="rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-3 py-1.5"
           >
             {category.name}
           </span>
         </nav>
 
-        <section className="mb-6 overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.22)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] shadow-[0_22px_70px_rgba(0,0,0,0.32)]">
+        <section className="mb-6 overflow-hidden rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] shadow-[0_22px_55px_rgba(90,64,28,0.10)]">
           <div className="space-y-4 px-5 py-6 sm:px-7">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0F766E]">
               {isAdditional ? "תחום נוסף במאגר" : "קטגוריה מקומית"}
             </p>
 
             <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
               <div className="space-y-3">
-                <h1 className="text-3xl font-black leading-tight text-[#EEF0FF] sm:text-4xl">
+                <h1 className="text-3xl font-black leading-tight text-[#14231E] sm:text-4xl">
                   {category.name} בבאר יעקב
                 </h1>
-                <p className="max-w-3xl text-sm leading-7 text-[#9DA3C8] sm:text-base sm:leading-8">
+                <p className="max-w-3xl text-sm leading-7 text-[#4F5F58] sm:text-base sm:leading-8">
                   {isAdditional
                     ? `${category.name} הוא תחום שעלה מתוך עסקים שכבר במאגר BY+. כל עסק נבדק ידנית לפני פרסום.`
                     : `עסקים ושירותים בתחום ${category.name}, מוצגים בצורה מסודרת ונוחה לשיתוף. כל עסק שעולה ל־BY+ נבדק ידנית לפני פרסום.`}
@@ -210,20 +210,20 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
               <Link
                 href={categoryJoinPath}
-                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#0F8F83] px-5 py-2.5 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
               >
                 הוספת עסק בקטגוריה
               </Link>
             </div>
 
             <ul className="flex flex-wrap gap-2 text-xs font-bold">
-              <li className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-[#5EEAD4]">
+              <li className="rounded-full border border-[#BCE0D2] bg-[#F5FBF7] px-3 py-1.5 text-[#0F766E]">
                 {businesses.length} עסקים בקטגוריה
               </li>
-              <li className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-[#5EEAD4]">
+              <li className="rounded-full border border-[#BCE0D2] bg-[#F5FBF7] px-3 py-1.5 text-[#0F766E]">
                 כרטיסים עם וואטסאפ / חיוג / ניווט
               </li>
-              <li className="rounded-full border border-[rgba(45,212,191,0.32)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-[#5EEAD4]">
+              <li className="rounded-full border border-[#BCE0D2] bg-[#F5FBF7] px-3 py-1.5 text-[#0F766E]">
                 בלי ביקורות מזויפות
               </li>
             </ul>
@@ -240,7 +240,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 >
                   עסקים בקטגוריית {category.name}
                 </h2>
-                <p className="text-xs font-semibold text-[#9EA8D3]">
+                <p className="text-xs font-semibold text-[#5C6B64]">
                   {businesses.length} תוצאות · מסודרות לפי זמינות ופרטי קשר
                 </p>
               </div>
@@ -261,18 +261,18 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             </section>
 
             <section
-              className="mt-7 rounded-3xl border border-[rgba(45,212,191,0.24)] bg-[linear-gradient(140deg,rgba(45,212,191,0.08),rgba(79,111,232,0.08))] px-5 py-5"
+              className="mt-7 rounded-3xl border border-[#DDE9DF] bg-[#F5FBF7] px-5 py-5"
               aria-labelledby="category-join-title"
             >
               <div className="grid gap-4 sm:grid-cols-[1fr_auto_auto] sm:items-center">
                 <div className="space-y-1">
                   <h2
                     id="category-join-title"
-                    className="text-lg font-semibold text-[#EEF0FF]"
+                    className="text-lg font-semibold text-[#14231E]"
                   >
                     מכירים עוד עסק בקטגוריה הזו?
                   </h2>
-                  <p className="text-sm leading-7 text-[#9DA3C8]">
+                  <p className="text-sm leading-7 text-[#4F5F58]">
                     שלחו לנו פרטים לבדיקה, או העבירו לבעל העסק את BY+.
                     ההופעה הבסיסית בחינם.
                   </p>
@@ -280,7 +280,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
                 <Link
                   href={categoryJoinPath}
-                  className="inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:w-auto sm:py-2.5"
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-[#0F8F83] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#0F8F83] sm:w-auto sm:py-2.5"
                 >
                   הוספת עסק / המלצה
                 </Link>
@@ -291,7 +291,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   category={category.name}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:w-auto sm:py-2.5"
+                  className="inline-flex w-full justify-center rounded-xl border border-[#BCE0D2] bg-[#F5FBF7] px-4 py-3 text-sm font-semibold text-[#0F8F83] transition hover:bg-[#DBF1E8] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF] sm:w-auto sm:py-2.5"
                 >
                   שלחו את BY+ לעסק
                 </TrackedLink>
@@ -301,24 +301,24 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         ) : (
           <section
             aria-labelledby="category-empty-title"
-            className="rounded-3xl border border-[rgba(126,139,230,0.2)] bg-[#0B1020]/72 px-5 py-9 text-center sm:px-8"
+            className="rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] px-5 py-9 text-center sm:px-8"
           >
             <div className="mx-auto max-w-xl space-y-4">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5EEAD4]">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0F766E]">
                 המאגר עוד נבנה
               </p>
               <h2
                 id="category-empty-title"
-                className="text-xl font-semibold text-[#EEF0FF] sm:text-2xl"
+                className="text-xl font-semibold text-[#14231E] sm:text-2xl"
               >
                 עדיין אין עסקים בקטגוריית {category.name}.
               </h2>
-              <p className="text-sm leading-7 text-[#C8D0F2]">
+              <p className="text-sm leading-7 text-[#43534C]">
                 מכירים עסק מתאים בבאר יעקב? שלחו לנו המלצה או העבירו לבעל
                 העסק את BY+. אנחנו נבדוק ידנית לפני פרסום.
               </p>
-              <p className="rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] px-4 py-3 text-sm leading-7 text-[#C8D0F2]">
-                <span className="font-semibold text-[#5EEAD4]">
+              <p className="rounded-2xl border border-[#BCE0D2] bg-[#F5FBF7] px-4 py-3 text-sm leading-7 text-[#43534C]">
+                <span className="font-semibold text-[#0F766E]">
                   בעל עסק בתחום {category.name}?
                 </span>{" "}
                 ההופעה הבסיסית ב־BY+ היא בחינם, אבל כל כרטיס עובר בדיקה ידנית.
@@ -329,7 +329,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   href={categoryEmptyJoinPath}
                   eventName="zero_search_invite_click"
                   category={category.name}
-                  className="inline-flex justify-center rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
+                  className="inline-flex justify-center rounded-xl bg-[#0F8F83] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF] sm:py-2.5"
                 >
                   המליצו על עסק
                 </TrackedLink>
@@ -339,13 +339,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   category={category.name}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-4 py-3 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
+                  className="inline-flex justify-center rounded-xl border border-[#BCE0D2] bg-[#F5FBF7] px-4 py-3 text-sm font-semibold text-[#0F8F83] transition hover:bg-[#DBF1E8] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF] sm:py-2.5"
                 >
                   שלחו את BY+ לעסק
                 </TrackedLink>
                 <Link
                   href="/businesses"
-                  className="inline-flex justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-3 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] sm:py-2.5"
+                  className="inline-flex justify-center rounded-xl border border-[#D9CDBB] bg-[#FFFEFA] px-4 py-3 text-sm font-semibold text-[#14231E] transition hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF] sm:py-2.5"
                 >
                   לכל העסקים
                 </Link>

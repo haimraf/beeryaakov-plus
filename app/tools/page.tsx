@@ -96,7 +96,7 @@ const toolCards: ToolCard[] = [
 
 export default function ToolsHubPage() {
   return (
-    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
 
       <main
@@ -104,65 +104,69 @@ export default function ToolsHubPage() {
         className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8"
       >
         <article className="space-y-8">
-          <header className="overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.22)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.32)] sm:p-8">
-            <p className="text-sm font-semibold text-[#2DD4BF]">
-              BY+ | כלים מקומיים
-            </p>
+          <header className="relative overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-16 -left-12 h-48 w-48 rounded-full bg-[#0F8F83]/10 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-[#F5C451]/15 blur-3xl"
+            />
 
-            <h1 className="mt-3 text-4xl font-black leading-tight text-[#EEF0FF] sm:text-5xl">
-              כלים לתושבים ולעסקים בבאר יעקב
-            </h1>
+            <div className="relative space-y-4">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E8D6A8] bg-[#FFF8E8] px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] text-[#9A6504]">
+                BY+ · כלים מקומיים
+              </span>
 
-            <p className="mt-4 text-base leading-8 text-[#9DA3C8] sm:text-lg">
-              BY+ הוא לא רק מדריך עסקים. זה מקום עם{" "}
-              <TextHighlight>כלים קצרים ושימושיים</TextHighlight> שעוזרים
-              לתושבים למצוא תשובה מהר ולעסקים להופיע בצורה מסודרת.
-            </p>
+              <h1 className="text-4xl font-black leading-tight text-[#14231E] sm:text-5xl">
+                כלים לתושבים ולעסקים בבאר יעקב
+              </h1>
 
-            <p className="mt-3 text-sm leading-7 text-[#9DA3C8]">
-              מחפשים עסקים, בעלי מקצוע ונותני שירותים בבאר יעקב, או דרך מסודרת
-              לשתף כרטיס מקומי? הכלים כאן נועדו לעזור למצוא, לבדוק ולשתף מידע
-              בצורה ברורה יותר.
-            </p>
+              <p className="max-w-2xl text-base leading-8 text-[#4F5F58] sm:text-lg">
+                BY+ הוא לא רק מדריך עסקים. זה מקום עם{" "}
+                <TextHighlight>כלים קצרים ושימושיים</TextHighlight> שעוזרים
+                לתושבים למצוא תשובה מהר ולעסקים להופיע בצורה מסודרת.
+              </p>
 
-            <p className="mt-3 text-sm leading-7 text-[#9DA3C8]">
-              BY+ התחיל כמדריך עסקים מקומי, ומתרחב בהדרגה גם לכלים קצרים ושימושיים לתושבים ולעסקים.
-            </p>
+              <p className="max-w-2xl text-sm leading-7 text-[#5C6B64]">
+                מחפשים עסקים, בעלי מקצוע ונותני שירותים בבאר יעקב, או דרך
+                מסודרת לשתף כרטיס מקומי? הכלים כאן נועדו לעזור למצוא, לבדוק
+                ולשתף מידע בצורה ברורה יותר.
+              </p>
 
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                href="/businesses"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                <PublicIcon name="search" className="h-4 w-4" />
-                חיפוש עסקים בבאר יעקב
-              </Link>
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
+                <Link
+                  href="/businesses"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl bg-[#0F8F83] px-5 py-2.5 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                >
+                  <PublicIcon name="search" className="h-4 w-4" />
+                  חיפוש עסקים בבאר יעקב
+                </Link>
 
-              <Link
-                href="/join?source=tools-hub-hero"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-bold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                <PublicIcon name="plus-circle" className="h-4 w-4" />
-                המלצה על עסק חסר
-              </Link>
+                <Link
+                  href="/join?source=tools-hub-hero"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-2.5 text-sm font-bold text-[#14231E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+                >
+                  <PublicIcon name="plus-circle" className="h-4 w-4 text-[#0F8F83]" />
+                  המלצה על עסק חסר
+                </Link>
+              </div>
             </div>
           </header>
 
-          <section
-            aria-labelledby="tools-grid-title"
-            className="space-y-4"
-          >
+          <section aria-labelledby="tools-grid-title" className="space-y-4">
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-[#4F6FE8]">
+              <p className="text-sm font-semibold text-[#0F766E]">
                 כלים שימושיים לבאר יעקב
               </p>
               <h2
                 id="tools-grid-title"
-                className="text-2xl font-semibold leading-tight text-[#EEF0FF]"
+                className="text-2xl font-black leading-tight text-[#14231E]"
               >
                 צ׳קליסטים, מדריך קצר וערכת פרסום
               </h2>
-              <p className="text-sm leading-7 text-[#9DA3C8]">
+              <p className="text-sm leading-7 text-[#4F5F58]">
                 שיחה בקבוצה עוזרת לרגע. כלי מסודר נשאר גם מחר.
               </p>
             </div>
@@ -173,20 +177,20 @@ export default function ToolsHubPage() {
                   {card.href ? (
                     <Link
                       href={card.href}
-                      className="group flex h-full flex-col gap-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.2)] transition hover:-translate-y-0.5 hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                      className="group flex h-full flex-col gap-3 rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
                     >
                       <div className="flex items-start gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(79,111,232,0.16)] text-[#2DD4BF]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5FBF7] text-[#0F8F83]">
                           <PublicIcon name={card.icon} className="h-4 w-4" />
                         </div>
-                        <h3 className="text-lg font-semibold text-[#EEF0FF]">
+                        <h3 className="text-lg font-black text-[#14231E]">
                           {card.title}
                         </h3>
                       </div>
-                      <p className="text-sm leading-7 text-[#9DA3C8]">
+                      <p className="text-sm leading-7 text-[#4F5F58]">
                         {card.body}
                       </p>
-                      <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#2DD4BF] transition group-hover:gap-2">
+                      <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-[#0F8F83] transition group-hover:gap-2">
                         {card.cta}
                         <span aria-hidden="true">←</span>
                       </span>
@@ -194,20 +198,20 @@ export default function ToolsHubPage() {
                   ) : (
                     <div
                       aria-disabled="true"
-                      className="flex h-full flex-col gap-3 rounded-2xl border border-dashed border-[rgba(99,108,200,0.22)] bg-[#13142A] p-5 opacity-80"
+                      className="flex h-full flex-col gap-3 rounded-2xl border border-dashed border-[#E8DDD0] bg-[#FFFBF2] p-5 opacity-90"
                     >
                       <div className="flex items-start gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(99,108,200,0.14)] text-[#9DA3C8]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFF8E8] text-[#9A6504]">
                           <PublicIcon name={card.icon} className="h-4 w-4" />
                         </div>
-                        <h3 className="text-lg font-semibold text-[#C8D0F2]">
+                        <h3 className="text-lg font-black text-[#14231E]">
                           {card.title}
                         </h3>
                       </div>
-                      <p className="text-sm leading-7 text-[#9DA3C8]">
+                      <p className="text-sm leading-7 text-[#4F5F58]">
                         {card.body}
                       </p>
-                      <span className="mt-auto inline-flex w-fit items-center rounded-full border border-[rgba(99,108,200,0.22)] bg-[rgba(99,108,200,0.10)] px-2.5 py-1 text-xs font-bold tracking-wide text-[#9DA3C8]">
+                      <span className="mt-auto inline-flex w-fit items-center rounded-full border border-[#E8D6A8] bg-[#FFF8E8] px-2.5 py-1 text-xs font-bold tracking-wide text-[#9A6504]">
                         {card.cta}
                       </span>
                     </div>
@@ -219,43 +223,43 @@ export default function ToolsHubPage() {
 
           <section
             aria-labelledby="tools-help-links"
-            className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-5 leading-7 text-[#9DA3C8] sm:p-6"
+            className="space-y-3 rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] p-5 leading-7 text-[#4F5F58] sm:p-6"
           >
             <h2
               id="tools-help-links"
-              className="text-xl font-semibold leading-tight text-[#EEF0FF]"
+              className="text-xl font-black leading-tight text-[#14231E]"
             >
               לפני שפונים
             </h2>
-            <p className="text-sm leading-7 text-[#9DA3C8]">
+            <p className="text-sm leading-7 text-[#43534C]">
               רוצים להבין איך BY+ עובד, איך מגישים עסק או נותן שירות לבדיקה
               ומה כולל הכרטיס המקומי? יש לנו הסבר קצר וברור.
             </p>
             <div className="flex flex-wrap gap-3 text-sm">
               <Link
                 href="/how-it-works"
-                className="font-semibold text-[#EEF0FF] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#2DD4BF]"
+                className="font-bold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
               >
                 איך BY+ עובד
               </Link>
               <Link
                 href="/guide"
-                className="font-semibold text-[#EEF0FF] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#2DD4BF]"
+                className="font-bold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
               >
                 מדריך קצר לתושב
               </Link>
               <Link
                 href="/businesses"
-                className="font-semibold text-[#EEF0FF] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#2DD4BF]"
+                className="font-bold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
               >
                 כל העסקים שעלו
               </Link>
             </div>
           </section>
 
-          <p className="border-t border-[rgba(99,108,200,0.18)] pt-6 text-center text-sm font-medium text-[#9DA3C8]">
+          <p className="border-t border-[#E8DDD0] pt-6 text-center text-sm font-medium text-[#5C6B64]">
             BY+ |{" "}
-            <strong className="font-semibold text-[#EEF0FF]">
+            <strong className="font-semibold text-[#14231E]">
               מידע שנשאר גם מחר
             </strong>
             .
