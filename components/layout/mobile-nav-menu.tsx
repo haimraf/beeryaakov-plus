@@ -14,6 +14,7 @@ type MenuLink = {
 const navLinks: MenuLink[] = [
   { href: "/", label: "עמוד הבית", icon: "home" },
   { href: "/businesses", label: "לכל העסקים", icon: "layout-grid" },
+  { href: "/for-businesses", label: "לבעלי עסקים", icon: "plus-circle" },
   { href: "/tools", label: "כלים לתושבים ולעסקים", icon: "sparkles" },
   { href: "/how-it-works", label: "איך זה עובד", icon: "help-circle" },
   { href: "/guide", label: "מדריך BY+", icon: "map-pin" },
@@ -21,7 +22,7 @@ const navLinks: MenuLink[] = [
   { href: "/contact", label: "יצירת קשר", icon: "mail" },
 ];
 
-const joinHref = "/join?submitter=business&source=mobile-menu";
+const joinHref = "/for-businesses?source=mobile-menu";
 
 export default function MobileNavMenu() {
   const [open, setOpen] = useState(false);

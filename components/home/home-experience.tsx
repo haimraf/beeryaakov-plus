@@ -116,7 +116,7 @@ function HeroContent() { return (
                   <span className="me-2">חפשו עסק או שירות</span>
                 </a>
                 <HomeSubmitBusinessLink
-                  href="/join?submitter=business&source=homepage-hero-owner"
+                  href="/for-businesses?source=homepage-owner-cta"
                   className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-3 text-sm font-black text-[#1F342E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] hover:text-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F8F1E7]"
                 >
                   <PublicIcon name="plus-circle" className="h-4 w-4" />

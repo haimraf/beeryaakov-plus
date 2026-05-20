@@ -23,6 +23,7 @@ const helpLinks = [
   { href: "/how-it-works", label: "הסבר מלא על BY+" },
   { href: "/guide", label: "מדריך קצר לתושב" },
   { href: "/tools", label: "כלים לתושבים ולעסקים" },
+  { href: "/for-businesses?source=footer-owners", label: "לבעלי עסקים" },
   { href: "/join?source=footer-help", label: "שליחת עסק לבדיקה" },
   { href: "/businesses", label: "צפייה בכל העסקים" },
 ];
@@ -237,6 +238,9 @@ function getFooterLinkIcon(href: string) {
 }
 
 function getFooterHelpIcon(href: string) {
+  if (href.startsWith("/for-businesses")) {
+    return "plus-circle";
+  }
   if (href.startsWith("/join")) {
     return "shield-check";
   }
