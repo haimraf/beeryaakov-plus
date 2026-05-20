@@ -8,6 +8,10 @@ export type PublicCategory = {
 
 export type VisibleCategory = PublicCategory & {
   count: number;
+  recentCount?: number;
+  founderCount?: number;
+  score?: number;
+  isCuratedFallback?: boolean;
 };
 
 export type AdditionalCategory = {
@@ -56,6 +60,15 @@ export const PUBLIC_CATEGORIES: readonly PublicCategory[] = [
   { name: "חיות מחמד", slug: "pets" },
   { name: "אירועים ופנאי", slug: "events-leisure" },
   { name: "אחר", slug: "other" },
+] as const;
+
+export const HOMEPAGE_CATEGORY_SHORTCUT_LIMIT = 6;
+export const HOMEPAGE_CURATED_CATEGORY_NAMES: readonly string[] = [
+  "קפה ואוכל",
+  "שירותים ומקצוענים",
+  "בית ותיקונים",
+  "משפחה וילדים",
+  "יופי וטיפוח",
 ] as const;
 
 const CATEGORY_BY_NAME = new Map(
@@ -147,6 +160,185 @@ export function getVisibleCategories(
     const count = counts.get(category.slug) ?? 0;
     return count > 0 ? [{ ...category, count }] : [];
   });
+}
+
+type HomepageCategoryShortcutOptions = {
+  limit?: number;
+  now?: number;
+};
+
+type HomepageCategoryStats = VisibleCategory & {
+  founderCount: number;
+  recentCount: number;
+  score: number;
+  curatedRank: number;
+};
+
+const RECENT_CATEGORY_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+function getBusinessPublishedTimestamp(
+  business: Pick<BusinessRow, "published_at">
+): number | null {
+  if (!business.published_at) {
+    return null;
+  }
+  const timestamp = new Date(business.published_at).getTime();
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
+
+function isRecentlyPublishedCategoryBusiness(
+  business: Pick<BusinessRow, "published_at">,
+  now: number
+): boolean {
+  const timestamp = getBusinessPublishedTimestamp(business);
+  return (
+    timestamp !== null &&
+    timestamp <= now &&
+    timestamp >= now - RECENT_CATEGORY_WINDOW_MS
+  );
+}
+
+function createEmptyShortcut(category: PublicCategory): HomepageCategoryStats {
+  return {
+    ...category,
+    count: 0,
+    founderCount: 0,
+    recentCount: 0,
+    score: 0,
+    curatedRank: HOMEPAGE_CURATED_CATEGORY_NAMES.indexOf(category.name),
+  };
+}
+
+function getHomepageCategoryScore(category: HomepageCategoryStats): number {
+  const curatedBoost = category.curatedRank >= 0 ? 0.75 : 0;
+  return (
+    category.count * 10 +
+    Math.min(category.recentCount, 3) * 2 +
+    Math.min(category.founderCount, 3) * 1.5 +
+    curatedBoost
+  );
+}
+
+function compareHomepageCategoryShortcuts(
+  a: HomepageCategoryStats,
+  b: HomepageCategoryStats
+): number {
+  return (
+    b.score - a.score ||
+    b.count - a.count ||
+    b.recentCount - a.recentCount ||
+    b.founderCount - a.founderCount ||
+    a.name.localeCompare(b.name, "he")
+  );
+}
+
+/**
+ * Homepage shortcuts are derived from the already-fetched published
+ * businesses. This keeps the section useful without adding analytics,
+ * schema changes, or another broad Supabase query.
+ */
+export function getHomepageCategoryShortcuts(
+  businesses: ReadonlyArray<BusinessRow>,
+  options: HomepageCategoryShortcutOptions = {}
+): VisibleCategory[] {
+  const limit = options.limit ?? HOMEPAGE_CATEGORY_SHORTCUT_LIMIT;
+  const now = options.now ?? Date.now();
+  const statsByKey = new Map<string, HomepageCategoryStats>();
+
+  for (const business of businesses) {
+    if (business.status !== "published") {
+      continue;
+    }
+
+    const rawName = business.category.trim();
+    if (rawName.length === 0) {
+      continue;
+    }
+
+    const publicCategory = getCategoryByName(rawName);
+    const slug = publicCategory?.slug ?? getAdditionalCategorySlug(rawName);
+    if (!slug) {
+      continue;
+    }
+
+    const key = publicCategory ? `public:${slug}` : `additional:${slug}`;
+    const existing = statsByKey.get(key);
+    const category =
+      existing ??
+      ({
+        name: publicCategory?.name ?? rawName,
+        slug,
+        count: 0,
+        founderCount: 0,
+        recentCount: 0,
+        score: 0,
+        curatedRank: publicCategory
+          ? HOMEPAGE_CURATED_CATEGORY_NAMES.indexOf(publicCategory.name)
+          : -1,
+      } satisfies HomepageCategoryStats);
+
+    category.count += 1;
+    if (business.is_founder_business) {
+      category.founderCount += 1;
+    }
+    if (isRecentlyPublishedCategoryBusiness(business, now)) {
+      category.recentCount += 1;
+    }
+    statsByKey.set(key, category);
+  }
+
+  const scoredCategories = Array.from(statsByKey.values())
+    .map((category) => ({
+      ...category,
+      score: getHomepageCategoryScore(category),
+    }))
+    .sort(compareHomepageCategoryShortcuts);
+
+  if (scoredCategories.length === 0) {
+    return HOMEPAGE_CURATED_CATEGORY_NAMES.flatMap((name) => {
+      const category = getCategoryByName(name);
+      return category
+        ? [{ ...createEmptyShortcut(category), isCuratedFallback: true }]
+        : [];
+    }).slice(0, limit);
+  }
+
+  const selected = scoredCategories.slice(0, limit);
+  const selectedSlugs = new Set(selected.map((category) => category.slug));
+
+  for (const curatedName of HOMEPAGE_CURATED_CATEGORY_NAMES) {
+    const curatedCategory = scoredCategories.find(
+      (category) => category.name === curatedName
+    );
+    if (!curatedCategory || selectedSlugs.has(curatedCategory.slug)) {
+      continue;
+    }
+
+    if (selected.length < limit) {
+      selected.push(curatedCategory);
+      selectedSlugs.add(curatedCategory.slug);
+      continue;
+    }
+
+    const replaceIndex = selected.findLastIndex(
+      (category) => category.curatedRank < 0
+    );
+    if (replaceIndex >= 0) {
+      selectedSlugs.delete(selected[replaceIndex].slug);
+      selected[replaceIndex] = curatedCategory;
+      selectedSlugs.add(curatedCategory.slug);
+    }
+  }
+
+  return selected.sort(compareHomepageCategoryShortcuts).map((category) => ({
+    name: category.name,
+    slug: category.slug,
+    count: category.count,
+    founderCount: category.founderCount,
+    recentCount: category.recentCount,
+    score: category.score,
+    isCuratedFallback: category.isCuratedFallback,
+  }));
 }
 
 /**

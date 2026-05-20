@@ -10,7 +10,10 @@ import PublicIcon from "@/components/shared/public-icon";
 import TextHighlight from "@/components/shared/text-highlight";
 import { countPublishedFounders, FOUNDER_QUOTA, type BusinessRow } from "@/lib/businesses";
 import { compareBusinessesByAvailability } from "@/lib/availability";
-import { getVisibleCategories, normalizeBusinessCategoryName } from "@/lib/categories";
+import {
+  getHomepageCategoryShortcuts,
+  normalizeBusinessCategoryName,
+} from "@/lib/categories";
 import { buildBusinessOwnerInviteShareUrl, buildBusinessPath } from "@/lib/share-links";
 
 type Props = { publishedBusinesses: BusinessRow[] };
@@ -66,7 +69,7 @@ function getBusinessFreshnessTimestamp(business: BusinessRow): number | null {
   return Number.isFinite(timestamp) ? timestamp : null;
 }
 export default function HomeExperience({ publishedBusinesses }: Props) {
-  const visibleCategories = getVisibleCategories(publishedBusinesses);
+  const visibleCategories = getHomepageCategoryShortcuts(publishedBusinesses);
   const sortedPublishedBusinesses = [...publishedBusinesses].sort(compareBusinessesByAvailability);
   const searchableBusinesses = sortedPublishedBusinesses.map(buildSearchableBusiness);
   const recentBusinesses = sortedPublishedBusinesses.slice(0, 7);

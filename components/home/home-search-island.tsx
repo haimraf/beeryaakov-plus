@@ -1,7 +1,14 @@
 ﻿"use client";
 
 import type { ReactNode } from "react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { HomeSearchControlsContext } from "@/components/home/home-search-controls-context";
 import PublishedBusinessCard from "@/components/home/published-business-card";
@@ -78,6 +85,7 @@ export default function HomeSearchIsland({
   // runs at lower priority so keystrokes stay snappy on older devices.
   const deferredQuery = useDeferredValue(query);
   const resultsRef = useRef<HTMLElement | null>(null);
+  const pendingScrollToResultsRef = useRef(false);
   const assignResultsRef = (node: HTMLElement | null) => {
     resultsRef.current = node;
   };
@@ -100,36 +108,75 @@ export default function HomeSearchIsland({
     return base.filter((business) => isBusinessOpenNow(business));
   }, [searchableBusinesses, deferredQuery, selectedCategory, openNowOnly]);
 
+  const scrollToResultsArea = useCallback(() => {
+    const scrollWhenReady = (attemptsRemaining: number) => {
+      requestAnimationFrame(() => {
+        const node = resultsRef.current;
+        if (!node) {
+          if (attemptsRemaining > 0) {
+            scrollWhenReady(attemptsRemaining - 1);
+          }
+          return;
+        }
+
+        requestAnimationFrame(() => {
+          const prefersReducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches;
+
+          const headerOffset = window.innerWidth < 640 ? 72 : 88;
+          const top =
+            node.getBoundingClientRect().top + window.scrollY - headerOffset;
+
+          node.focus({ preventScroll: true });
+          window.scrollTo({
+            top: Math.max(top, 0),
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+          });
+        });
+      });
+    };
+
+    scrollWhenReady(20);
+  }, []);
+
+  const requestScrollToResultsArea = useCallback(() => {
+    pendingScrollToResultsRef.current = true;
+    if (hasResultReadyFilters) {
+      pendingScrollToResultsRef.current = false;
+      scrollToResultsArea();
+    }
+  }, [hasResultReadyFilters, scrollToResultsArea]);
+
   const handleQuickSuggestionClick = (suggestion: string) => {
     setQuery(suggestion);
     trackFunnelEvent("quick_search_click", {
       query: suggestion,
       source: "homepage",
     });
+    requestScrollToResultsArea();
+  };
+
+  useEffect(() => {
+    if (!pendingScrollToResultsRef.current) {
+      return;
+    }
+    if (!hasActiveFilters) {
+      pendingScrollToResultsRef.current = false;
+      return;
+    }
+    if (!hasResultReadyFilters) {
+      return;
+    }
+
+    pendingScrollToResultsRef.current = false;
     scrollToResultsArea();
-  };
-
-  const scrollToResultsArea = () => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const node = resultsRef.current;
-        if (!node) return;
-
-        const prefersReducedMotion = window.matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        ).matches;
-
-        const headerOffset = window.innerWidth < 640 ? 72 : 88;
-        const top =
-          node.getBoundingClientRect().top + window.scrollY - headerOffset;
-
-        window.scrollTo({
-          top: Math.max(top, 0),
-          behavior: prefersReducedMotion ? "auto" : "smooth",
-        });
-      });
-    });
-  };
+  }, [
+    filteredBusinesses.length,
+    hasActiveFilters,
+    hasResultReadyFilters,
+    scrollToResultsArea,
+  ]);
 
   useEffect(() => {
     const trimmedQuery = query.trim();
@@ -194,9 +241,9 @@ export default function HomeSearchIsland({
       setQuery,
       setSelectedCategory,
       setOpenNowOnly,
-      scrollToResultsArea,
+      scrollToResultsArea: requestScrollToResultsArea,
     }),
-    [query, selectedCategory, openNowOnly]
+    [query, selectedCategory, openNowOnly, requestScrollToResultsArea]
   );
 
   return (
@@ -232,7 +279,7 @@ export default function HomeSearchIsland({
               onOpenNowOnlyChange={(nextValue) => {
                 setOpenNowOnly(nextValue);
                 if (nextValue) {
-                  scrollToResultsArea();
+                  requestScrollToResultsArea();
                 }
               }}
               onClearFilters={() => {
@@ -246,7 +293,7 @@ export default function HomeSearchIsland({
                 // state when no business matches). Empty-state no-op so we
                 // don't surprise users with an unexpected jump.
                 if (hasActiveFilters) {
-                  scrollToResultsArea();
+                  requestScrollToResultsArea();
                 }
               }}
             />
@@ -286,7 +333,8 @@ export default function HomeSearchIsland({
           filteredBusinesses.length > 0 ? (
             <section
               ref={assignResultsRef}
-              className="space-y-3"
+              tabIndex={-1}
+              className="space-y-3 focus:outline-none"
               aria-labelledby="filtered-results-title"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -325,7 +373,7 @@ export default function HomeSearchIsland({
               </ul>
             </section>
           ) : (
-            <div ref={assignResultsRef}>
+            <div ref={assignResultsRef} tabIndex={-1} className="focus:outline-none">
               <ZeroSearchLoop
                 query={query}
                 selectedCategory={selectedCategory}

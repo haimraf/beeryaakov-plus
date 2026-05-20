@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
-import PublicIcon from "@/components/shared/public-icon";
 import {
   hasConsentDecision,
   setConsent,
@@ -35,8 +34,8 @@ export default function PrivacyBanner() {
       className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-3 text-right shadow-[0_18px_52px_rgba(90,64,28,0.12),0_0_0_1px_rgba(232,221,208,0.5)] backdrop-blur-xl sm:bottom-5 sm:p-4"
     >
       <div className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-        <span className="hidden h-10 w-10 items-center justify-center rounded-xl border border-[#DDE9DF] bg-[#F2FAF8] text-[#0F8F83] sm:inline-flex">
-          <PublicIcon name="shield-check" className="h-4 w-4" />
+        <span className="hidden h-10 w-10 items-center justify-center rounded-xl border border-[#DDE9DF] bg-[#F2FAF8] text-xl sm:inline-flex">
+          <span aria-hidden="true">🍪</span>
         </span>
         <p className="text-xs leading-6 text-[#4F5F58] sm:text-sm sm:leading-7">
           אנחנו משתמשים בקובצי Cookies חיוניים כדי שהאתר יפעל. אם תאשרו, נשתמש
