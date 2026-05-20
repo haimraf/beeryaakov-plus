@@ -35,10 +35,11 @@ export default function ResidentCategoriesSection({ visibleCategories }: Props) 
     if (controls.openNowOnly) {
       controls.setOpenNowOnly(false);
     }
-    trackFunnelEvent("category_chip_click", {
-      query: category.name,
-      source: "homepage",
-    });
+trackFunnelEvent("quick_search_click", {
+  query: category.name,
+  category: category.name,
+  source: "homepage",
+});
     controls.scrollToResultsArea();
   };
 
