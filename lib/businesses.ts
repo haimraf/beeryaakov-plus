@@ -365,6 +365,42 @@ export async function fetchPublishedBusinesses(): Promise<BusinessRow[]> {
 }
 
 /**
+ * Server-only: fetch a tiny founder-first sample of published businesses,
+ * intended for the `/for-businesses` product-proof section. Unlike
+ * fetchPublishedBusinesses() this caps the result at a handful of rows so
+ * the landing page can stay cache-friendly and fast on cold loads.
+ *
+ * Falls back to an empty array on misconfig / DB error so the caller can
+ * render the graceful "see the full directory" alternative.
+ */
+export async function fetchBusinessOwnerLandingExamples(
+  limit: number = 3
+): Promise<BusinessRow[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!url || !anonKey || limit <= 0) {
+    return [];
+  }
+
+  const supabase = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data, error } = await supabase
+    .from("businesses")
+    .select(PUBLIC_BUSINESS_SELECT)
+    .eq("status", "published")
+    .order("is_founder_business", { ascending: false })
+    .order("published_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    return [];
+  }
+  return (data ?? []) as BusinessRow[];
+}
+
+/**
  * Server-only: fetch a small set of related businesses for a single
  * business detail page.
  *

@@ -75,7 +75,7 @@ export default function SiteHeader() {
           <MobileNavMenu />
 
           <Link
-            href="/join?submitter=business&source=header"
+            href="/for-businesses?source=header"
             className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-[#0F8F83] px-3 py-2 text-sm font-black text-white shadow-[0_10px_26px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] hover:shadow-[0_14px_34px_rgba(15,143,131,0.30)] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFBF2] active:scale-95 sm:px-4"
           >
             <span className="pointer-events-none absolute inset-0 bg-white/0 transition group-hover:bg-white/10" />
