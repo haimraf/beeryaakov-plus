@@ -9,18 +9,18 @@ import ForBusinessesCta from "@/components/for-businesses/for-businesses-cta";
 import PublicIcon, { type PublicIconName } from "@/components/shared/public-icon";
 import TextHighlight from "@/components/shared/text-highlight";
 import {
-  fetchPublishedBusinesses,
+  fetchBusinessOwnerLandingExamples,
   getBusinessTrustBadge,
   type BusinessRow,
 } from "@/lib/businesses";
-import { compareBusinessesByAvailability } from "@/lib/availability";
 
 const TITLE = "לבעלי עסקים | BY+ באר יעקב פלוס";
 const DESCRIPTION =
   "הצטרפות עסקים ונותני שירותים ל־BY+ באר יעקב פלוס: הופעה בסיסית בחינם, בדיקה ידנית ונראות מקומית לתושבי באר יעקב.";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// Marketing landing page — examples don't need per-request freshness. Cache
+// for an hour so cold loads stay snappy and CDN can serve repeated hits.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -223,32 +223,8 @@ const faqItems: Array<{ question: string; answer: string }> = [
   },
 ];
 
-function pickExampleBusinesses(items: BusinessRow[]): BusinessRow[] {
-  if (items.length === 0) return [];
-  const sorted = [...items].sort(compareBusinessesByAvailability);
-
-  const founders = sorted.filter((business) => business.is_founder_business);
-  const others = sorted.filter((business) => !business.is_founder_business);
-
-  const ordered: BusinessRow[] = [];
-  const seen = new Set<string>();
-
-  for (const list of [founders, others]) {
-    for (const business of list) {
-      if (ordered.length >= 3) break;
-      if (seen.has(business.id)) continue;
-      seen.add(business.id);
-      ordered.push(business);
-    }
-    if (ordered.length >= 3) break;
-  }
-
-  return ordered;
-}
-
 export default async function ForBusinessesPage() {
-  const publishedBusinesses = await fetchPublishedBusinesses();
-  const exampleBusinesses = pickExampleBusinesses(publishedBusinesses);
+  const exampleBusinesses = await fetchBusinessOwnerLandingExamples(3);
 
   return (
     <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
