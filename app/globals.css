@@ -386,7 +386,7 @@ html[data-theme="light"] :where([class*="shadow-[0_24px"]) {
   box-shadow: var(--by-shadow-soft) !important;
 }
 
-html[data-theme="light"] header {
+/* html[data-theme="light"] header {
   background-color: var(--by-header-bg) !important;
   box-shadow: 0 12px 34px rgba(39, 52, 98, 0.08);
 }
@@ -397,7 +397,7 @@ html[data-theme="dark"] header {
 
 html[data-theme] footer {
   background-color: var(--by-footer-bg) !important;
-}
+} */
 
 html[data-theme="light"] .by-wave-trigger {
   border-color: rgba(15, 159, 145, 0.34) !important;
@@ -610,14 +610,14 @@ html[data-theme="dark"] :where([class~="text-slate-400"]) {
   color: var(--by-text-3) !important;
 }
 
-html[data-theme="dark"] header nav a:hover {
+/* html[data-theme="dark"] header nav a:hover {
   background-color: rgba(79, 111, 232, 0.16) !important;
   color: var(--by-text) !important;
 }
 
 html[data-theme="dark"] footer a:hover {
   color: var(--by-text) !important;
-}
+} */
 
 html[data-theme="dark"] :where([class~="decoration-slate-300"]) {
   text-decoration-color: rgba(99, 108, 200, 0.45) !important;
