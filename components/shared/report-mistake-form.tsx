@@ -68,7 +68,7 @@ export default function ReportMistakeForm({
 
   return (
     <details
-      className="group rounded-2xl border border-[rgba(126,139,230,0.18)] bg-[#0B1020]/64 transition hover:border-[rgba(45,212,191,0.45)]"
+      className="group rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] transition hover:border-[#0F8F83] shadow-[0_12px_30px_rgba(90,64,28,0.07)]"
       open={open}
       onToggle={(event) => {
         const isOpen = (event.target as HTMLDetailsElement).open;
@@ -84,11 +84,11 @@ export default function ReportMistakeForm({
         }
       }}
     >
-      <summary className="flex cursor-pointer items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-[#C8D0F2] transition group-open:rounded-b-none group-open:border-b group-open:border-[rgba(126,139,230,0.18)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+      <summary className="flex cursor-pointer items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-[#14231E] transition group-open:rounded-b-none group-open:border-b group-open:border-[#E8DDD0] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]">
         <span>דווחו על טעות בכרטיס</span>
         <span
           aria-hidden="true"
-          className="text-xs text-[#7F89B5] transition-transform group-open:rotate-90"
+          className="text-xs text-[#7D6D55] transition-transform group-open:rotate-90"
         >
           ◂
         </span>
@@ -102,7 +102,7 @@ export default function ReportMistakeForm({
         <input type="hidden" name="business_id" value={businessId} />
         <input type="hidden" name="business_slug" value={businessSlug} />
 
-        <p className="rounded-xl border border-[rgba(126,139,230,0.18)] bg-[#080C18]/60 px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
+        <p className="rounded-xl border border-[#DDE9DF] bg-[#F5FBF7] px-3 py-2 text-xs leading-6 text-[#4F5F58]">
           הדיווח מועבר ידנית לצוות BY+ ונבדק לפני עדכון. שום פרט אישי לא נחשף בכרטיס {businessName}.
         </p>
 
@@ -111,7 +111,7 @@ export default function ReportMistakeForm({
           disabled={isPending}
           aria-describedby={`${formId}-types-helper`}
         >
-          <legend className="text-xs font-semibold text-[#9DA3C8]">
+          <legend className="text-xs font-semibold text-[#5C6B64]">
             סוג הטעות
           </legend>
           <p id={`${formId}-types-helper`} className="sr-only">
@@ -121,14 +121,14 @@ export default function ReportMistakeForm({
             {MISTAKE_OPTIONS.map((option) => (
               <label
                 key={option.value}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-[rgba(126,139,230,0.2)] bg-[#080C18]/56 px-3 py-2 text-sm font-medium text-[#C8D0F2] transition hover:border-[rgba(45,212,191,0.45)] focus-within:border-[rgba(45,212,191,0.55)]"
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#E8DDD0] bg-[#FFFEFA] px-3 py-2 text-sm font-medium text-[#4F5F58] transition hover:border-[#0F8F83] focus-within:border-[#0F8F83]"
               >
                 <input
                   type="radio"
                   name="mistake_type"
                   value={option.value}
                   required
-                  className="h-4 w-4 accent-[#2DD4BF]"
+                  className="h-4 w-4 accent-[#0F8F83]"
                 />
                 <span>{option.label}</span>
               </label>
@@ -137,7 +137,7 @@ export default function ReportMistakeForm({
         </fieldset>
 
         <label className="block space-y-1">
-          <span className="text-xs font-semibold text-[#9DA3C8]">
+          <span className="text-xs font-semibold text-[#5C6B64]">
             פרטים נוספים (לא חובה)
           </span>
           <textarea
@@ -146,12 +146,12 @@ export default function ReportMistakeForm({
             maxLength={1000}
             disabled={isPending}
             placeholder="למשל: הטלפון הנכון הוא… / סגור החל מ-1.5 / וכד׳"
-            className="min-h-20 w-full resize-y rounded-xl border border-[rgba(126,139,230,0.22)] bg-[#080C18]/60 px-3 py-2 text-sm text-[#EEF0FF] placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+            className="min-h-20 w-full resize-y rounded-xl border border-[#DDE9DF] bg-[#FFFEFA] px-3 py-2 text-sm text-[#14231E] placeholder:text-[#8A958F] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] disabled:opacity-60"
           />
         </label>
 
         <label className="block space-y-1">
-          <span className="text-xs font-semibold text-[#9DA3C8]">
+          <span className="text-xs font-semibold text-[#5C6B64]">
             יצירת קשר חוזר (לא חובה)
           </span>
           <input
@@ -160,7 +160,7 @@ export default function ReportMistakeForm({
             maxLength={200}
             disabled={isPending}
             placeholder="טלפון או אימייל אם תרצו שנעדכן אתכם כשהטעות תתוקן"
-            className="w-full rounded-xl border border-[rgba(126,139,230,0.22)] bg-[#080C18]/60 px-3 py-2 text-sm text-[#EEF0FF] placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+            className="w-full rounded-xl border border-[#DDE9DF] bg-[#FFFEFA] px-3 py-2 text-sm text-[#14231E] placeholder:text-[#8A958F] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] disabled:opacity-60"
           />
         </label>
 
@@ -168,7 +168,7 @@ export default function ReportMistakeForm({
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex items-center justify-center rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] px-4 py-2 text-sm font-bold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.22)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+            className="inline-flex items-center justify-center rounded-xl bg-[#0F8F83] px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] disabled:opacity-60"
           >
             {isPending ? "שולחים..." : "שליחת דיווח"}
           </button>
@@ -206,7 +206,7 @@ function FormStatus({
         id={`${formId}-status`}
         role="status"
         aria-live="polite"
-        className="text-xs font-semibold text-[#5EEAD4]"
+        className="text-xs font-semibold text-[#0F766E]"
       >
         תודה, קיבלנו והעברנו לצוות.
       </p>
@@ -217,7 +217,7 @@ function FormStatus({
       id={`${formId}-status`}
       role="status"
       aria-live="polite"
-      className="text-xs font-semibold text-[#FCA5A5]"
+      className="text-xs font-semibold text-[#B42318]"
     >
       {FAILURE_LABEL[state.reason]}
     </p>
