@@ -340,3 +340,50 @@ export function buildBusinessFaqEntries(
     answer: entry.acceptedAnswer.text,
   }));
 }
+
+/**
+ * Builds an ItemList schema for list pages, containing the businesses shown on the page.
+ * Capped at 30 items to keep payloads reasonable.
+ */
+export function buildItemListJsonLd(
+  businesses: ReadonlyArray<BusinessRow>,
+  listUrl: string
+) {
+  const capped = businesses.slice(0, 30);
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "url": absoluteUrl(listUrl),
+    "numberOfItems": capped.length,
+    "itemListElement": capped.map((business, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "url": absoluteUrl(buildBusinessUrl(business.slug)),
+    })),
+  };
+}
+
+/**
+ * Builds static FAQPage schema for pages containing visible FAQs (like /about or /how-it-works).
+ */
+export function buildStaticFaqJsonLd(
+  faqs: ReadonlyArray<{ question: string; answer: string }>,
+  pageUrl: string
+) {
+  if (faqs.length === 0) {
+    return null;
+  }
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${absoluteUrl(pageUrl)}#faq`,
+    "mainEntity": faqs.map((faq) => ({
+      "@type": "Question",
+      "name": faq.question,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": faq.answer,
+      },
+    })),
+  };
+}

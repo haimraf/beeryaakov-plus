@@ -9,6 +9,7 @@ import PublicIcon from "@/components/shared/public-icon";
 import TextHighlight from "@/components/shared/text-highlight";
 import { fetchPublishedBusinesses } from "@/lib/businesses";
 import { SITE_URL } from "@/lib/share-links";
+import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 
 export const metadata: Metadata = {
     title: "הוספת עסק ל־BY+ | באר יעקב פלוס",
@@ -21,13 +22,22 @@ export const metadata: Metadata = {
 
 export default async function JoinPage() {
     const publishedBusinesses = await fetchPublishedBusinesses();
+    const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+        { name: "בית", url: "/" },
+        { name: "הצטרפות למיזם", url: "/join" },
+    ]);
 
     return (
         <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
             <SiteHeader />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+            />
 
             <main
                 id="main-content"
+
                 className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-8"
             >
                 <div className="mb-6 flex flex-wrap items-center gap-3 text-sm">

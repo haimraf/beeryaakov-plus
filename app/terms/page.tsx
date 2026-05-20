@@ -1,21 +1,34 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 
+import { SITE_URL } from "@/lib/share-links";
+import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
+
 export const metadata: Metadata = {
   title: "תנאי שימוש",
   description:
     "תנאי השימוש של BY+ באר יעקב פלוס. כללי שימוש באתר, גבולות אחריות, התנהלות עם בעלי עסקים ותושבים, וזכויות שימוש במידע.",
-  alternates: { canonical: "/terms" },
+  alternates: { canonical: `${SITE_URL}/terms` },
 };
 
 export default function TermsPage() {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "בית", url: "/" },
+    { name: "תנאי שימוש", url: "/terms" },
+  ]);
+
   return (
     <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
       <main id="main-content" className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8">
+
         <article className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-8">
           <h1 className="text-3xl font-semibold leading-tight text-[#14231E]">
             תנאי שימוש

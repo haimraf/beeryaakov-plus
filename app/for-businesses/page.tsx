@@ -13,6 +13,8 @@ import {
   getBusinessTrustBadge,
   type BusinessRow,
 } from "@/lib/businesses";
+import { SITE_URL } from "@/lib/share-links";
+import { buildBreadcrumbJsonLd, buildStaticFaqJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 
 const TITLE = "לבעלי עסקים | BY+ באר יעקב פלוס";
 const DESCRIPTION =
@@ -25,11 +27,11 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "/for-businesses" },
+  alternates: { canonical: `${SITE_URL}/for-businesses` },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
-    url: "/for-businesses",
+    url: `${SITE_URL}/for-businesses`,
     images: [
       {
         url: "/og.jpg",
@@ -225,10 +227,25 @@ const faqItems: Array<{ question: string; answer: string }> = [
 
 export default async function ForBusinessesPage() {
   const exampleBusinesses = await fetchBusinessOwnerLandingExamples(3);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "בית", url: "/" },
+    { name: "לבעלי עסקים", url: "/for-businesses" },
+  ]);
+  const faqJsonLd = buildStaticFaqJsonLd(faqItems, "/for-businesses");
 
   return (
     <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+        />
+      )}
 
       <main
         id="main-content"
@@ -307,6 +324,17 @@ function HeroSection() {
             </li>
           ))}
         </ul>
+
+        {/* AI Answer Block / מענה מהיר */}
+        <div className="rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] p-5 shadow-[0_10px_24px_rgba(15,143,131,0.06)] space-y-3">
+          <h2 className="text-sm font-black text-[#0F766E] flex items-center gap-2">
+            <PublicIcon name="shield-check" className="h-4 w-4" />
+            מידע מהיר (מי יכול להצטרף ל-BY+)
+          </h2>
+          <p className="text-sm leading-7 text-[#43534C]">
+            עסקים הפועלים מתוך באר יעקב, וכן בעלי מקצוע ונותני שירות מאזורים סמוכים המעניקים שירות בפועל לתושבי באר יעקב והסביבה, מוזמנים להגיש פרטים. כל כרטיס עובר בדיקה ידנית ואימות פרטים.
+          </p>
+        </div>
       </div>
 
       <aside

@@ -6,12 +6,14 @@ import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import PublicIcon from "@/components/shared/public-icon";
 import TextHighlight from "@/components/shared/text-highlight";
+import { SITE_URL } from "@/lib/share-links";
+import { buildBreadcrumbJsonLd, buildStaticFaqJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 
 export const metadata: Metadata = {
   title: "מי אנחנו | BY+ באר יעקב פלוס",
   description:
-    "BY+ הוא מיזם פרטי ועצמאי שנולד כדי לאפשר לתושבים ולעובדים בבאר יעקב למצוא עסק, שירות או בעל מקצוע מקומי במהירות ובאחריות.",
-  alternates: { canonical: "/about" },
+    "מידע על BY+ באר יעקב פלוס - מדריך מקומי עצמאי ופרטי לעסקים ונותני שירות בבאר יעקב. פרטים על המידע המאומת בבדיקה ידנית, המטרות והשירות לתושבי העיר.",
+  alternates: { canonical: `${SITE_URL}/about` },
 };
 
 const howItWorksSteps = [
@@ -60,9 +62,25 @@ const quickAnswers = [
 ];
 
 export default function AboutPage() {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "בית", url: "/" },
+    { name: "מי אנחנו", url: "/about" },
+  ]);
+  const faqJsonLd = buildStaticFaqJsonLd(quickAnswers, "/about");
+
   return (
     <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+        />
+      )}
 
       <main
         id="main-content"
@@ -91,12 +109,23 @@ export default function AboutPage() {
               <p className="max-w-2xl text-base leading-8 text-[#4F5F58] sm:text-lg">
                 BY+ הוא{" "}
                 <strong className="font-semibold text-[#14231E]">
-                  מיזם טכנולוגי־מקומי עצמאי
+                  מדריך מקומי עצמאי
                 </strong>
                 , שנולד מתוך צורך פשוט: למצוא עסק, שירות או בעל מקצוע בבאר יעקב
                 בלי לחכות לתשובה מזדמנת, בלי לגלול עשרות הודעות ובלי לנחש למי
                 לפנות.
               </p>
+
+              {/* AI Answer Block / מענה מהיר */}
+              <div className="rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] p-5 shadow-[0_10px_24px_rgba(15,143,131,0.06)] space-y-3">
+                <h2 className="text-sm font-black text-[#0F766E] flex items-center gap-2">
+                  <PublicIcon name="shield-check" className="h-4 w-4" />
+                  על המיזם בקצרה (מה זה BY+)
+                </h2>
+                <p className="text-sm leading-7 text-[#43534C]">
+                  BY+ באר יעקב פלוס הוא מדריך מקומי עצמאי שמרכז עסקים ונותני שירות שרלוונטיים לתושבי באר יעקב. כל הכרטיסים במאגר נבדקים ידנית על מנת להציג מידע אמין, עדכני ומדויק בלבד.
+                </p>
+              </div>
 
               <div className="grid gap-3 rounded-2xl border border-[#DDE9DF] bg-[#F5FBF7] p-4 sm:grid-cols-[1fr_auto] sm:items-center">
                 <p className="text-sm leading-7 text-[#43534C]">
@@ -126,9 +155,17 @@ export default function AboutPage() {
                   <PublicIcon name="shopping-bag" className="h-3.5 w-3.5 text-[#0F8F83]" />
                   לבעלי עסקים
                 </Link>
+                <Link
+                  href="/businesses"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D9CDBB] bg-[#FFFEFA] px-3 py-1.5 transition hover:-translate-y-0.5 hover:border-[#0F8F83]"
+                >
+                  <PublicIcon name="search" className="h-3.5 w-3.5 text-[#0F8F83]" />
+                  חיפוש עסקים
+                </Link>
               </div>
             </div>
           </header>
+
 
           <section
             aria-labelledby="why-by-plus"
