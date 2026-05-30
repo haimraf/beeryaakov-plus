@@ -8,13 +8,14 @@
  * URL. We just hand them the same string.
  */
 
-import type { ServiceAreaType } from "@/lib/service-area";
+import type { ServiceAreaType, ServiceMode } from "./service-area";
 
 export type NavigableBusinessFields = {
   address: string | null;
   neighborhood: string | null;
   city: string;
   service_area_type?: ServiceAreaType | null;
+  service_mode?: ServiceMode | null;
 };
 
 export type LocationQuery = {
@@ -137,6 +138,58 @@ export function buildGoogleMapsUrl(
   }
   const encoded = encodeURIComponent(location.query);
   return `https://www.google.com/maps/dir/?api=1&destination=${encoded}`;
+}
+
+export function hasExactPublicBusinessAddress(
+  business: NavigableBusinessFields
+): boolean {
+  return buildBusinessLocationQuery(business)?.precision === "address";
+}
+
+export function shouldShowPublicBusinessNavigationAction(
+  business: NavigableBusinessFields
+): boolean {
+  const location = buildBusinessLocationQuery(business);
+
+  if (!location) {
+    return false;
+  }
+
+  if (location.precision === "address") {
+    return true;
+  }
+
+  if (business.service_area_type === "serves_beer_yaakov") {
+    return false;
+  }
+
+  const mode = business.service_mode?.trim() ?? "";
+
+  if (mode === "online" || mode === "home_visit" || mode === "delivery") {
+    return false;
+  }
+
+  if (mode === "by_appointment") {
+    return false;
+  }
+
+  return true;
+}
+
+export function buildPublicBusinessWazeUrl(
+  business: NavigableBusinessFields
+): string | null {
+  return shouldShowPublicBusinessNavigationAction(business)
+    ? buildWazeUrl(business)
+    : null;
+}
+
+export function buildPublicBusinessGoogleMapsUrl(
+  business: NavigableBusinessFields
+): string | null {
+  return shouldShowPublicBusinessNavigationAction(business)
+    ? buildGoogleMapsUrl(business)
+    : null;
 }
 
 /**
