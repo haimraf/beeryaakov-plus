@@ -6,6 +6,7 @@ import {
 import { getBusinessShortName, type BusinessRow } from "@/lib/businesses";
 import { getCategoryByName } from "@/lib/categories";
 import { getNeighborhoodCentroid } from "@/lib/neighborhoods";
+import { isCustomerLocationServiceMode } from "@/lib/service-area";
 import { SITE_URL, buildBusinessUrl } from "@/lib/share-links";
 
 const SITE_NAME = "באר יעקב פלוס";
@@ -221,6 +222,8 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   const whatsapp = business.public_whatsapp?.trim();
   const isServiceAreaBusiness =
     business.service_area_type === "serves_beer_yaakov";
+  const shouldUseServiceAreaFaqWording =
+    isServiceAreaBusiness || isCustomerLocationServiceMode(business);
   const serviceAreaNote = business.service_area_note?.trim();
   // Use the brand-only short form in question and answer text. The full
   // registered name often carries a tagline that would repeat awkwardly.
@@ -229,12 +232,15 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   type FaqEntry = { question: string; answer: string };
   const entries: FaqEntry[] = [];
 
-  // Where: prefer street address, fall back to neighborhood.
+  // Where: prefer street address for storefronts, but keep service providers
+  // focused on coordination/coverage instead of implying walk-in access.
   if (street) {
-    if (isServiceAreaBusiness) {
+    if (shouldUseServiceAreaFaqWording) {
       entries.push({
-        question: `איפה ${shortName} נמצא?`,
-        answer: `${shortName} נמצא ב${street} ונותן שירות לתושבי באר יעקב.`,
+        question: `באיזה אזור ${shortName} נותן שירות?`,
+        answer: serviceAreaNote
+          ? `${shortName} נותן שירות לפי אזור השירות שמופיע בכרטיס. ${serviceAreaNote}`
+          : `${shortName} נותן שירות לתושבי באר יעקב. לתיאום, אפשר להשתמש בערוצי הקשר שמופיעים בכרטיס.`,
       });
     } else {
       entries.push({
@@ -245,10 +251,12 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
       });
     }
   } else if (neighborhood) {
-    if (isServiceAreaBusiness) {
+    if (shouldUseServiceAreaFaqWording) {
       entries.push({
-        question: `באיזה אזור פועל ${shortName}?`,
-        answer: `${shortName} פועל באזור ${neighborhood} ונותן שירות לתושבי באר יעקב.`,
+        question: `באיזה אזור ${shortName} נותן שירות?`,
+        answer: serviceAreaNote
+          ? `${shortName} נותן שירות לפי אזור השירות שמופיע בכרטיס. ${serviceAreaNote}`
+          : `${shortName} נותן שירות לתושבי באר יעקב. לתיאום, אפשר להשתמש בערוצי הקשר שמופיעים בכרטיס.`,
       });
     } else {
       entries.push({
@@ -270,12 +278,19 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   }
 
   // Service style.
-  if (isServiceAreaBusiness) {
+  if (shouldUseServiceAreaFaqWording) {
+    const isHomeVisitBusiness = business.service_mode === "home_visit";
     entries.push({
-      question: `האם אפשר לקבל שירות מ־${shortName} בבאר יעקב?`,
-      answer: serviceAreaNote
-        ? `כן, אפשר לקבל שירות מ־${shortName} בבאר יעקב. ${serviceAreaNote}`
-        : `כן, אפשר לקבל שירות מ־${shortName} בבאר יעקב.`,
+      question: isHomeVisitBusiness
+        ? `האם ${shortName} מגיע לבית הלקוח?`
+        : `איך מתאמים שירות עם ${shortName}?`,
+      answer: isHomeVisitBusiness
+        ? serviceAreaNote
+          ? `כן, ${shortName} מגיע לבית הלקוח לפי אזור השירות. ${serviceAreaNote}`
+          : `כן, ${shortName} מגיע לבית הלקוח בבאר יעקב. לתיאום, אפשר להשתמש בערוצי הקשר שמופיעים בכרטיס.`
+        : serviceAreaNote
+          ? `אפשר לתאם שירות עם ${shortName} לפי אזור השירות. ${serviceAreaNote}`
+          : `אפשר לתאם שירות עם ${shortName} דרך ערוצי הקשר שמופיעים בכרטיס.`,
     });
   }
 
@@ -295,7 +310,7 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
     const question = isEventsCategory
       ? `איך מתאמים אירוע עם ${shortName}?`
       : isServiceBusiness
-        ? `איך מזמינים שירות מ${shortName}?`
+        ? `איך מזמינים שירות מ־${shortName}?`
         : `איך קובעים תור ב${shortName}?`;
     entries.push({
       question,
