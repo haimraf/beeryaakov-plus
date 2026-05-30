@@ -25,10 +25,12 @@ import {
 } from "@/lib/businesses";
 import {
   buildBusinessLocationQuery,
-  buildGoogleMapsUrl,
-  buildWazeUrl,
+  buildPublicBusinessGoogleMapsUrl,
+  buildPublicBusinessWazeUrl,
   getNavigationLabel,
   getNavigationSubtitle,
+  hasExactPublicBusinessAddress,
+  shouldShowPublicBusinessNavigationAction,
 } from "@/lib/navigation-links";
 import {
   buildBusinessReportIntentPath,
@@ -65,7 +67,6 @@ import {
   getPublicServiceAreaBadgeText,
   getPublicServiceModeText,
   isCustomerLocationServiceMode,
-  normalizeServiceMode,
   shouldShowPublicServiceAreaNote,
   shouldShowServiceAreaBadge,
 } from "@/lib/service-area";
@@ -217,8 +218,9 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     (!hasStructuredHours || isUsefulHoursContext(hours, availabilityBadge?.label));
   const benefit = business.launch_benefit_text?.trim() ?? "";
   const locationQuery = buildBusinessLocationQuery(business);
-  const shouldShowNavigationAction = shouldShowBusinessNavigationAction(business);
-  const hasExactAddress = hasExactBusinessAddress(business);
+  const shouldShowNavigationAction =
+    shouldShowPublicBusinessNavigationAction(business);
+  const hasExactAddress = hasExactPublicBusinessAddress(business);
   // External providers without an exact street address: prefer showing the
   // service area (BY) rather than their out-of-town base. The base is not the
   // useful info here — coverage of BY is — and the dedicated service-area
@@ -240,8 +242,12 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
       ? getCustomerLocationServiceAreaTileValue(business)
       : getSafeLocationLabel(locationQuery?.query ?? "", isServiceAreaBusiness);
   const locationLabel = getBusinessLocationDetailLabel(business);
-  const wazeUrl = shouldShowNavigationAction ? buildWazeUrl(business) : null;
-  const googleMapsUrl = shouldShowNavigationAction ? buildGoogleMapsUrl(business) : null;
+  const wazeUrl = shouldShowNavigationAction
+    ? buildPublicBusinessWazeUrl(business)
+    : null;
+  const googleMapsUrl = shouldShowNavigationAction
+    ? buildPublicBusinessGoogleMapsUrl(business)
+    : null;
   const navigationLabel = getNavigationLabel(business);
   const navigationSubtitle = getNavigationSubtitle(business);
   const availabilityDisclaimer = getAvailabilityDisclaimer(business);
@@ -1331,45 +1337,8 @@ function IconMark({ name }: { name: IconName }) {
 }
 
 
-function hasExactBusinessAddress(business: BusinessRow): boolean {
-  return buildBusinessLocationQuery(business)?.precision === "address";
-}
-
-function shouldShowBusinessNavigationAction(business: BusinessRow): boolean {
-  const locationQuery = buildBusinessLocationQuery(business);
-
-  if (!locationQuery) {
-    return false;
-  }
-
-  if (locationQuery.precision === "address") {
-    return true;
-  }
-
-  // External providers without an exact address have their location tile
-  // overridden to "אזור שירות: באר יעקב" (we don't disclose their out-of-town
-  // neighborhood). Offering a "ניווט לאזור" button that would actually
-  // navigate to that undisclosed neighborhood would contradict the tile, so
-  // suppress navigation in this case.
-  if (shouldShowServiceAreaBadge(business)) {
-    return false;
-  }
-
-  const mode = normalizeServiceMode(business.service_mode);
-
-  if (mode === "online" || mode === "home_visit" || mode === "delivery") {
-    return false;
-  }
-
-  if (mode === "by_appointment" && !hasExactBusinessAddress(business)) {
-    return false;
-  }
-
-  return true;
-}
-
 function getBusinessLocationDetailLabel(business: BusinessRow): string {
-  if (hasExactBusinessAddress(business)) {
+  if (hasExactPublicBusinessAddress(business)) {
     return "כתובת / אזור";
   }
 

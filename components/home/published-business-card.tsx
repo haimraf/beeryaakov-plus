@@ -23,9 +23,10 @@ import {
 } from "@/lib/availability";
 import {
   buildBusinessLocationQuery,
-  buildGoogleMapsUrl,
-  buildWazeUrl,
+  buildPublicBusinessGoogleMapsUrl,
+  buildPublicBusinessWazeUrl,
   getNavigationLabel,
+  hasExactPublicBusinessAddress,
 } from "@/lib/navigation-links";
 import {
   buildBusinessPath,
@@ -34,8 +35,10 @@ import {
 } from "@/lib/share-links";
 import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
 import {
+  getCustomerLocationServiceAreaTileValue,
   getPublicServiceAreaBadgeText,
   getPublicServiceModeText,
+  isCustomerLocationServiceMode,
 } from "@/lib/service-area";
 
 type Props = {
@@ -90,7 +93,19 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
     }`;
 
   const locationQuery = buildBusinessLocationQuery(business);
-  const location = locationQuery?.query ?? "";
+  const hasExactAddress = hasExactPublicBusinessAddress(business);
+  const isServiceAreaBusiness = business.service_area_type === "serves_beer_yaakov";
+  const shouldShowServiceAreaInsteadOfBase =
+    isServiceAreaBusiness && !hasExactAddress;
+  const isLocalCustomerLocationProvider =
+    !isServiceAreaBusiness &&
+    !hasExactAddress &&
+    isCustomerLocationServiceMode(business);
+  const location = shouldShowServiceAreaInsteadOfBase
+    ? "באר יעקב"
+    : isLocalCustomerLocationProvider
+      ? getCustomerLocationServiceAreaTileValue(business)
+      : locationQuery?.query ?? "";
   const hours = business.opening_hours_text?.trim() ?? "";
   const availabilityNote = business.availability_note?.trim() ?? "";
   const structuredHoursSummary = formatStructuredHoursSummary(
@@ -130,10 +145,14 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
   const hasMeaningfulNeighborhood =
     neighborhood.length > 0 && neighborhood !== "אחר / לא בטוח";
 
-  const wazeUrl = buildWazeUrl(business);
-  const googleMapsUrl = buildGoogleMapsUrl(business);
+  const wazeUrl = buildPublicBusinessWazeUrl(business);
+  const googleMapsUrl = buildPublicBusinessGoogleMapsUrl(business);
   const locationPrecision = locationQuery?.precision ?? null;
   const navigationLabel = getNavigationLabel(business);
+  const shouldShowNeighborhoodDetail =
+    hasMeaningfulNeighborhood &&
+    !shouldShowServiceAreaInsteadOfBase &&
+    !isLocalCustomerLocationProvider;
 
   return (
     <article className={cardClass}>
@@ -240,7 +259,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 <dt className="sr-only">כתובת / אזור</dt>
                 <dd className="min-w-0 break-words">
                   <span className={isHomepagePreview ? "text-[#14231E]" : "text-[#DDE3FF]"}>{getSafeLocationLabel(location, serviceAreaBadge)}</span>
-                  {hasMeaningfulNeighborhood ? (
+                  {shouldShowNeighborhoodDetail ? (
                     <span className="text-[#7C8499]">{" — "}{neighborhood}</span>
                   ) : null}
                   {serviceAreaBadge ? (
@@ -253,12 +272,12 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
                 <PublicIcon name="map-pin" className={`mt-0.5 h-4 w-4 shrink-0 ${isHomepagePreview ? "text-[#0F766E]" : "text-[#8AB4F8]"}`} />
                 <dt className="sr-only">אזור</dt>
                 <dd className={`min-w-0 break-words ${isHomepagePreview ? "text-[#14231E]" : "text-[#DDE3FF]"}`}>
-                  {hasMeaningfulNeighborhood ? neighborhood : null}
-                  {hasMeaningfulNeighborhood && serviceAreaBadge ? (
+                  {shouldShowNeighborhoodDetail ? neighborhood : null}
+                  {shouldShowNeighborhoodDetail && serviceAreaBadge ? (
                     <span className="text-[#7C8499]">{" — "}</span>
                   ) : null}
                   {serviceAreaBadge ? (
-                    <span className={hasMeaningfulNeighborhood ? "text-[#7C8499]" : ""}>
+                    <span className={shouldShowNeighborhoodDetail ? "text-[#7C8499]" : ""}>
                       {serviceAreaBadge}
                     </span>
                   ) : null}
@@ -421,7 +440,7 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
             ) : null}
           </div>
         ) : null}
-        {locationPrecision === "neighborhood" ? (
+        {(wazeUrl !== null || googleMapsUrl !== null) && locationPrecision === "neighborhood" ? (
           <p className="text-[11px] text-[#5B6080]">פתיחה במפה לפי אזור</p>
         ) : null}
       </div>
