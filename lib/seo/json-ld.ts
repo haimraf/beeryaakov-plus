@@ -6,6 +6,7 @@ import {
 import { getBusinessShortName, type BusinessRow } from "@/lib/businesses";
 import { getCategoryByName } from "@/lib/categories";
 import { getNeighborhoodCentroid } from "@/lib/neighborhoods";
+import { isCustomerLocationServiceMode } from "@/lib/service-area";
 import { SITE_URL, buildBusinessUrl } from "@/lib/share-links";
 
 const SITE_NAME = "באר יעקב פלוס";
@@ -219,8 +220,15 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   const street = business.address?.trim();
   const phone = business.public_phone?.trim();
   const whatsapp = business.public_whatsapp?.trim();
+  const serviceMode = business.service_mode;
   const isServiceAreaBusiness =
     business.service_area_type === "serves_beer_yaakov";
+  const shouldUseServiceAreaFaqWording =
+    isServiceAreaBusiness || isCustomerLocationServiceMode(business);
+  const isEventsCategory =
+    getCategoryByName(business.category)?.slug === "events-leisure";
+  const isDeliveryBusiness = serviceMode === "delivery";
+  const isPickupBusiness = serviceMode === "pickup";
   const serviceAreaNote = business.service_area_note?.trim();
   // Use the brand-only short form in question and answer text. The full
   // registered name often carries a tagline that would repeat awkwardly.
@@ -229,15 +237,64 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   type FaqEntry = { question: string; answer: string };
   const entries: FaqEntry[] = [];
 
-  // Where: prefer street address, fall back to neighborhood.
+  function buildServiceAreaFaqEntry(): FaqEntry {
+    if (isEventsCategory) {
+      return {
+        question: `באיזה אזור אפשר לתאם אירוע עם ${shortName}?`,
+        answer: serviceAreaNote
+          ? `אפשר לתאם אירוע מול ${shortName} לפי אזור השירות שמופיע בכרטיס. ${serviceAreaNote}`
+          : `אפשר לתאם אירוע מול ${shortName} בבאר יעקב. הפרטים לתיאום מופיעים בכרטיס.`,
+      };
+    }
+
+    if (isDeliveryBusiness) {
+      return {
+        question: `באיזה אזור ניתן לקבל משלוח מ־${shortName}?`,
+        answer: serviceAreaNote
+          ? `המשלוח מתבצע לפי אזור השירות שמופיע בכרטיס. ${serviceAreaNote}`
+          : `ניתן לקבל משלוח או שירות מ־${shortName} לתושבי באר יעקב. הפרטים לתיאום מופיעים בכרטיס.`,
+      };
+    }
+
+    if (serviceMode === "online") {
+      return {
+        question: `איך מקבלים שירות אונליין מ־${shortName}?`,
+        answer: serviceAreaNote
+          ? `השירות מתואם אונליין לפי הפרטים שמופיעים בכרטיס. ${serviceAreaNote}`
+          : `אפשר לתאם שירות אונליין מול ${shortName} דרך ערוצי הקשר שמופיעים בכרטיס.`,
+      };
+    }
+
+    if (serviceMode === "home_visit") {
+      return {
+        question: `באיזה אזור ניתן לקבל שירות מ־${shortName}?`,
+        answer: serviceAreaNote
+          ? `השירות ניתן בבית הלקוח לפי אזור השירות שמופיע בכרטיס. ${serviceAreaNote}`
+          : `השירות ניתן בבית הלקוח בבאר יעקב. לתיאום, אפשר להשתמש בערוצי הקשר שמופיעים בכרטיס.`,
+      };
+    }
+
+    return {
+      question: `באיזה אזור ניתן לקבל שירות מ־${shortName}?`,
+      answer: serviceAreaNote
+        ? `השירות ניתן לפי אזור השירות שמופיע בכרטיס. ${serviceAreaNote}`
+        : `השירות ניתן לתושבי באר יעקב. לתיאום, אפשר להשתמש בערוצי הקשר שמופיעים בכרטיס.`,
+    };
+  }
+
+  function addEntry(entry: FaqEntry) {
+    if (!entries.some((existing) => existing.question === entry.question)) {
+      entries.push(entry);
+    }
+  }
+
+  // Where: prefer street address for storefronts, but keep service providers
+  // focused on coordination/coverage instead of implying walk-in access.
   if (street) {
-    if (isServiceAreaBusiness) {
-      entries.push({
-        question: `איפה ${shortName} נמצא?`,
-        answer: `${shortName} נמצא ב${street} ונותן שירות לתושבי באר יעקב.`,
-      });
+    if (shouldUseServiceAreaFaqWording) {
+      addEntry(buildServiceAreaFaqEntry());
     } else {
-      entries.push({
+      addEntry({
         question: `איפה ${shortName} ממוקם?`,
         answer: `${shortName} ממוקם ב${street}${
           neighborhood ? `, באזור ${neighborhood}` : ""
@@ -245,17 +302,16 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
       });
     }
   } else if (neighborhood) {
-    if (isServiceAreaBusiness) {
-      entries.push({
-        question: `באיזה אזור פועל ${shortName}?`,
-        answer: `${shortName} פועל באזור ${neighborhood} ונותן שירות לתושבי באר יעקב.`,
-      });
+    if (shouldUseServiceAreaFaqWording) {
+      addEntry(buildServiceAreaFaqEntry());
     } else {
-      entries.push({
+      addEntry({
         question: `באיזה אזור פועל ${shortName}?`,
         answer: `${shortName} פועל באזור ${neighborhood}, ${locality}.`,
       });
     }
+  } else if (shouldUseServiceAreaFaqWording) {
+    addEntry(buildServiceAreaFaqEntry());
   }
 
   // How to contact.
@@ -263,19 +319,9 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
     const channels: string[] = [];
     if (whatsapp) channels.push(`וואטסאפ ${whatsapp}`);
     if (phone) channels.push(`טלפון ${phone}`);
-    entries.push({
+    addEntry({
       question: `איך יוצרים קשר עם ${shortName}?`,
-      answer: `${shortName} זמין ב${channels.join(" וב")}.`,
-    });
-  }
-
-  // Service style.
-  if (isServiceAreaBusiness) {
-    entries.push({
-      question: `האם אפשר לקבל שירות מ־${shortName} בבאר יעקב?`,
-      answer: serviceAreaNote
-        ? `כן, אפשר לקבל שירות מ־${shortName} בבאר יעקב. ${serviceAreaNote}`
-        : `כן, אפשר לקבל שירות מ־${shortName} בבאר יעקב.`,
+      answer: `ניתן ליצור קשר עם ${shortName} ב${channels.join(" וב")}.`,
     });
   }
 
@@ -289,17 +335,24 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
       answer: business.opening_hours_text.trim(),
     });
   } else if (business.availability_mode === "by_appointment") {
-    const isEventsCategory =
-      getCategoryByName(business.category)?.slug === "events-leisure";
-    const isServiceBusiness = business.service_area_type === "serves_beer_yaakov";
+    const isOrderBusiness = isDeliveryBusiness || isPickupBusiness;
     const question = isEventsCategory
       ? `איך מתאמים אירוע עם ${shortName}?`
-      : isServiceBusiness
-        ? `איך מזמינים שירות מ${shortName}?`
-        : `איך קובעים תור ב${shortName}?`;
-    entries.push({
+      : isOrderBusiness
+        ? `איך מתאמים הזמנה עם ${shortName}?`
+        : shouldUseServiceAreaFaqWording
+          ? `איך מתאמים שירות עם ${shortName}?`
+          : `איך קובעים תור מול ${shortName}?`;
+    const answer = isEventsCategory
+      ? `אפשר לתאם אירוע מול ${shortName} מראש, דרך ערוצי הקשר שמופיעים בכרטיס.`
+      : isOrderBusiness
+        ? `ההזמנה מתבצעת מול ${shortName} בתיאום מראש, דרך ערוצי הקשר שמופיעים בכרטיס.`
+        : shouldUseServiceAreaFaqWording
+          ? `אפשר לתאם שירות מול ${shortName} מראש, דרך ערוצי הקשר שמופיעים בכרטיס.`
+          : `אפשר לתאם מול ${shortName} מראש, דרך ערוצי הקשר שמופיעים בכרטיס.`;
+    addEntry({
       question,
-      answer: `${shortName} עובד בתיאום מראש. ניתן לתאם בערוצי הקשר שמופיעים בכרטיס.`,
+      answer,
     });
   }
 
