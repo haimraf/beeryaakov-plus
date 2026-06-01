@@ -34,14 +34,13 @@ const FAILURE_LABEL: Record<
 
 type Props = {
   submissionId: string;
-  token: string;
+  token?: string;
   initialStatus: string;
   initialNotes: string | null;
 };
 
 export default function SubmissionManagementForm({
   submissionId,
-  token,
   initialStatus,
   initialNotes,
 }: Props) {
@@ -61,7 +60,6 @@ export default function SubmissionManagementForm({
       action={formAction}
       className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-3"
     >
-      <input type="hidden" name="token" value={token} />
       <input type="hidden" name="id" value={submissionId} />
       <AdminReturnToInput />
 

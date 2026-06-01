@@ -16,7 +16,7 @@ import AdminReturnToInput from "@/components/admin/admin-return-to-input";
 
 type CommonProps = {
   businessId: string;
-  token: string;
+  token?: string;
 };
 
 const SHARED_FAILURE_LABEL: Record<string, string> = {
@@ -31,7 +31,7 @@ function describeFailure(reason: string): string {
   return SHARED_FAILURE_LABEL[reason] ?? "הפעולה נכשלה.";
 }
 
-export function UnpublishBusinessForm({ businessId, token }: CommonProps) {
+export function UnpublishBusinessForm({ businessId }: CommonProps) {
   const [state, formAction, isPending] = useActionState<
     UnpublishBusinessResult | null,
     FormData
@@ -41,7 +41,6 @@ export function UnpublishBusinessForm({ businessId, token }: CommonProps) {
     <AdminActionForm
       action={formAction}
       businessId={businessId}
-      token={token}
       title="בטל פרסום"
       description="מוריד את העסק מהאתר הציבורי ומחזיר אותו לטיוטה. טוב כשצריך לתקן פרטים או לעצור פרסום זמנית. אפשר לפרסם שוב אחר כך."
     >
@@ -57,7 +56,7 @@ export function UnpublishBusinessForm({ businessId, token }: CommonProps) {
   );
 }
 
-export function ArchiveBusinessForm({ businessId, token }: CommonProps) {
+export function ArchiveBusinessForm({ businessId }: CommonProps) {
   const [state, formAction, isPending] = useActionState<
     ArchiveBusinessResult | null,
     FormData
@@ -67,7 +66,6 @@ export function ArchiveBusinessForm({ businessId, token }: CommonProps) {
     <AdminActionForm
       action={formAction}
       businessId={businessId}
-      token={token}
       title="העבר לארכיון"
       description="מסיר את העסק מניהול פעיל ומהאתר הציבורי בלי למחוק אותו. מתאים לעסק שנסגר, ביקש הסרה, או שלא רוצים להתעסק איתו כרגע."
     >
@@ -87,7 +85,7 @@ export function ArchiveBusinessForm({ businessId, token }: CommonProps) {
   );
 }
 
-export function RestoreBusinessForm({ businessId, token }: CommonProps) {
+export function RestoreBusinessForm({ businessId }: CommonProps) {
   const [state, formAction, isPending] = useActionState<
     RestoreBusinessResult | null,
     FormData
@@ -97,7 +95,6 @@ export function RestoreBusinessForm({ businessId, token }: CommonProps) {
     <AdminActionForm
       action={formAction}
       businessId={businessId}
-      token={token}
       title="החזר לטיוטה"
       description="מחזיר עסק מהארכיון למצב טיוטה. הוא עדיין לא יוצג באתר עד שתבדוק ותלחץ על פרסום."
     >
@@ -117,7 +114,7 @@ export function RestoreBusinessForm({ businessId, token }: CommonProps) {
   );
 }
 
-export function DeleteBusinessDraftForm({ businessId, token }: CommonProps) {
+export function DeleteBusinessDraftForm({ businessId }: CommonProps) {
   const [state, formAction, isPending] = useActionState<
     DeleteBusinessDraftResult | null,
     FormData
@@ -136,7 +133,6 @@ export function DeleteBusinessDraftForm({ businessId, token }: CommonProps) {
     <AdminActionForm
       action={formAction}
       businessId={businessId}
-      token={token}
       title="מחק טיוטה"
       description="מוחק את טיוטת העסק בלבד. הפנייה המקורית מהטופס נשארת לתיעוד, ואם היא עדיין בסטטוס “אושר” אפשר ליצור ממנה טיוטה חדשה. אם זו בדיקה שסיימת איתה, שנה את סטטוס הפנייה ל־“נדחה”."
       onSubmit={handleSubmit}
@@ -160,7 +156,6 @@ export function DeleteBusinessDraftForm({ businessId, token }: CommonProps) {
 function AdminActionForm({
   action,
   businessId,
-  token,
   title,
   description,
   children,
@@ -168,7 +163,6 @@ function AdminActionForm({
 }: {
   action: (formData: FormData) => void;
   businessId: string;
-  token: string;
   title: string;
   description: string;
   children: React.ReactNode;
@@ -181,7 +175,6 @@ function AdminActionForm({
       aria-label={title}
       className="w-full space-y-2 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3"
     >
-      <input type="hidden" name="token" value={token} />
       <input type="hidden" name="business_id" value={businessId} />
       <AdminReturnToInput />
       <div className="flex flex-wrap items-center gap-2">{children}</div>

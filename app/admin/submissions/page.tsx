@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
 
 import BusinessEditForm from "@/components/admin/business-edit-form";
 import CorrectSlugForm from "@/components/admin/correct-slug-form";
@@ -53,6 +54,10 @@ import {
   submissionServiceModeOptions,
 } from "@/lib/submissions";
 import { buildBusinessPath, buildBusinessUrl } from "@/lib/share-links";
+import {
+  ADMIN_SESSION_COOKIE_NAME,
+  isAdminSessionCookieValid,
+} from "@/lib/admin-session";
 import { CSV_ROW_LIMIT } from "./export-utils";
 
 // אדמין — לעולם לא לשמור בקאש, צריך לבדוק טוקן בכל בקשה.
@@ -60,7 +65,6 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 type SearchParams = {
-  token?: string | string[];
   status?: string | string[];
   q?: string | string[];
   range?: string | string[];
@@ -414,7 +418,6 @@ function getAnalyticsRangeStartIso(range: AnalyticsRangeValue): string | null {
 }
 
 function buildAdminHref({
-  token,
   statusFilter,
   query,
   analyticsRange,
@@ -422,7 +425,6 @@ function buildAdminHref({
   submissionLimit = DEFAULT_SUBMISSION_RENDER_LIMIT,
   debugPerf = false,
 }: {
-  token: string;
   statusFilter: SubmissionFilterValue;
   query: string;
   analyticsRange: AnalyticsRangeValue;
@@ -431,7 +433,6 @@ function buildAdminHref({
   debugPerf?: boolean;
 }): string {
   const params = new URLSearchParams();
-  params.set("token", token);
   params.set("range", analyticsRange);
   if (debugPerf) {
     params.set("debug", "perf");
@@ -454,16 +455,13 @@ function buildAdminHref({
 type AdminExportKind = "submissions" | "businesses" | "launch-events";
 
 function buildAdminExportHref({
-  token,
   kind,
   analyticsRange,
 }: {
-  token: string;
   kind: AdminExportKind;
   analyticsRange: AnalyticsRangeValue;
 }): string {
   const params = new URLSearchParams();
-  params.set("token", token);
   params.set("kind", kind);
   if (kind === "launch-events") {
     params.set("range", analyticsRange);
@@ -510,8 +508,6 @@ export default async function AdminSubmissionsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const tokenParam =
-    typeof params.token === "string" ? params.token.trim() : "";
   const rawStatus =
     typeof params.status === "string" ? params.status.trim() : "all";
   const statusFilter: SubmissionFilterValue = isSubmissionFilterValue(rawStatus)
@@ -551,13 +547,15 @@ export default async function AdminSubmissionsPage({
     })
   );
   const loadedAt = new Date().toISOString();
+  const adminSessionToken =
+    (await cookies()).get(ADMIN_SESSION_COOKIE_NAME)?.value.trim() ?? "";
 
   // טוקן חייב להיות מוגדר בסביבה ולהתאים בדיוק לערך שנשלח. אחרת — אין גישה,
   // לא טוענים נתונים, ולא חושפים אם הסיבה היא טוקן חסר/חסום או הגדרה חסרה.
-  const hasAccess =
-    expectedToken.length > 0 &&
-    tokenParam.length > 0 &&
-    tokenParam === expectedToken;
+  const hasAccess = isAdminSessionCookieValid(
+    adminSessionToken,
+    expectedToken
+  );
 
   if (!hasAccess) {
     return (
@@ -805,7 +803,6 @@ export default async function AdminSubmissionsPage({
         demandGroups={demandGroups}
         loadedAt={loadedAt}
         analyticsRange={analyticsRange}
-        token={tokenParam}
         statusFilter={statusFilter}
         query={queryParam}
         openCorrectionCount={openCorrectionCount}
@@ -820,13 +817,11 @@ export default async function AdminSubmissionsPage({
         corrections={corrections}
         businessById={businessById}
         businessBySlug={businessBySlug}
-        token={tokenParam}
       />
 
       <DemandCounterSection groups={demandGroups} />
 
       <FilterStrip
-        token={tokenParam}
         active={statusFilter}
         query={queryParam}
         analyticsRange={analyticsRange}
@@ -836,7 +831,6 @@ export default async function AdminSubmissionsPage({
       />
 
       <SubmissionsRenderLimitToggle
-        token={tokenParam}
         statusFilter={statusFilter}
         query={queryParam}
         analyticsRange={analyticsRange}
@@ -856,7 +850,6 @@ export default async function AdminSubmissionsPage({
               node: (
                 <SubmissionCard
                   submission={submission}
-                  token={tokenParam}
                   business={
                     businessBySubmissionId.get(submission.id) ?? null
                   }
@@ -865,7 +858,6 @@ export default async function AdminSubmissionsPage({
             })
           );
           const clearHref = buildAdminHref({
-            token: tokenParam,
             statusFilter,
             query: "",
             analyticsRange,
@@ -927,7 +919,6 @@ function ControlCenter({
   demandGroups,
   loadedAt,
   analyticsRange,
-  token,
   statusFilter,
   query,
   openCorrectionCount,
@@ -944,7 +935,6 @@ function ControlCenter({
   demandGroups: DemandGroup[];
   loadedAt: string;
   analyticsRange: AnalyticsRangeValue;
-  token: string;
   statusFilter: SubmissionFilterValue;
   query: string;
   openCorrectionCount: number;
@@ -1023,7 +1013,6 @@ function ControlCenter({
       hotDemandGroups,
     });
     const actionItems = buildDashboardActionItems({
-      token,
       analyticsRange,
       openCorrectionCount,
       pendingCount: pendingSubmissionCount,
@@ -1060,17 +1049,14 @@ function ControlCenter({
     const neighborhoodCoverage = buildNeighborhoodCoverage(businesses);
     const staleReviews = buildStaleReviews(businesses);
     const submissionsCsvHref = buildAdminExportHref({
-      token,
       kind: "submissions",
       analyticsRange,
     });
     const businessesCsvHref = buildAdminExportHref({
-      token,
       kind: "businesses",
       analyticsRange,
     });
     const launchEventsCsvHref = buildAdminExportHref({
-      token,
       kind: "launch-events",
       analyticsRange,
     });
@@ -1128,7 +1114,6 @@ function ControlCenter({
         <div className="flex flex-wrap items-center gap-3">
           <AnalyticsRangeTabs
             active={analyticsRange}
-            token={token}
             statusFilter={statusFilter}
             query={query}
             view={view}
@@ -1141,7 +1126,6 @@ function ControlCenter({
 
       <AdminDashboardViewTabs
         active={view}
-        token={token}
         statusFilter={statusFilter}
         query={query}
         analyticsRange={analyticsRange}
@@ -1516,7 +1500,6 @@ function DashboardPanel({
 
 function AnalyticsRangeTabs({
   active,
-  token,
   statusFilter,
   query,
   view,
@@ -1524,7 +1507,6 @@ function AnalyticsRangeTabs({
   debugPerf,
 }: {
   active: AnalyticsRangeValue;
-  token: string;
   statusFilter: SubmissionFilterValue;
   query: string;
   view: AdminView;
@@ -1533,7 +1515,6 @@ function AnalyticsRangeTabs({
 }) {
   const buildHref = (range: AnalyticsRangeValue): string =>
     buildAdminHref({
-      token,
       statusFilter,
       query,
       analyticsRange: range,
@@ -1577,7 +1558,6 @@ const ADMIN_VIEW_LABEL: Record<AdminView, string> = {
 
 function AdminDashboardViewTabs({
   active,
-  token,
   statusFilter,
   query,
   analyticsRange,
@@ -1585,7 +1565,6 @@ function AdminDashboardViewTabs({
   debugPerf,
 }: {
   active: AdminView;
-  token: string;
   statusFilter: SubmissionFilterValue;
   query: string;
   analyticsRange: AnalyticsRangeValue;
@@ -1603,7 +1582,6 @@ function AdminDashboardViewTabs({
           <a
             key={view}
             href={buildAdminHref({
-              token,
               statusFilter,
               query,
               analyticsRange,
@@ -2033,7 +2011,6 @@ function buildAttentionItems({
 }
 
 function buildDashboardActionItems({
-  token,
   analyticsRange,
   openCorrectionCount,
   pendingCount,
@@ -2043,7 +2020,6 @@ function buildDashboardActionItems({
   submissionLimit,
   debugPerf,
 }: {
-  token: string;
   analyticsRange: AnalyticsRangeValue;
   openCorrectionCount: number;
   pendingCount: number;
@@ -2066,7 +2042,6 @@ function buildDashboardActionItems({
       count: pendingCount,
       description: "עסקים או תושבים שעדיין לא קיבלו החלטה. מתאים לסבב טיפול קצר.",
       href: buildAdminHref({
-        token,
         statusFilter: "pending",
         query: "",
         analyticsRange,
@@ -3327,7 +3302,6 @@ function CounterPill({
 }
 
 function FilterStrip({
-  token,
   active,
   query,
   analyticsRange,
@@ -3335,7 +3309,6 @@ function FilterStrip({
   submissionLimit,
   debugPerf,
 }: {
-  token: string;
   active: SubmissionFilterValue;
   query: string;
   analyticsRange: AnalyticsRangeValue;
@@ -3349,7 +3322,6 @@ function FilterStrip({
   // so switching status preserves the user's typed query.
   const buildHref = (value: SubmissionFilterValue): string => {
     return buildAdminHref({
-      token,
       statusFilter: value,
       query,
       analyticsRange,
@@ -3386,7 +3358,6 @@ function FilterStrip({
 }
 
 function SubmissionsRenderLimitToggle({
-  token,
   statusFilter,
   query,
   analyticsRange,
@@ -3394,7 +3365,6 @@ function SubmissionsRenderLimitToggle({
   active,
   debugPerf,
 }: {
-  token: string;
   statusFilter: SubmissionFilterValue;
   query: string;
   analyticsRange: AnalyticsRangeValue;
@@ -3414,7 +3384,6 @@ function SubmissionsRenderLimitToggle({
           <a
             key={limit}
             href={buildAdminHref({
-              token,
               statusFilter,
               query,
               analyticsRange,
@@ -3542,12 +3511,10 @@ function CorrectionsInbox({
   corrections,
   businessById,
   businessBySlug,
-  token,
 }: {
   corrections: ReadonlyArray<BusinessCorrectionRow>;
   businessById: ReadonlyMap<string, BusinessRow>;
   businessBySlug: ReadonlyMap<string, BusinessRow>;
-  token: string;
 }) {
   const openCount = countOpenCorrections(corrections);
   const needsReviewCount = corrections.filter(
@@ -3610,7 +3577,6 @@ function CorrectionsInbox({
                 key={correction.id}
                 correction={correction}
                 business={business ?? null}
-                token={token}
               />
             );
           })}
@@ -3632,16 +3598,14 @@ function CorrectionMetric({ label, value }: { label: string; value: number }) {
 function CorrectionCard({
   correction,
   business,
-  token,
 }: {
   correction: BusinessCorrectionRow;
   business: BusinessRow | null;
-  token: string;
 }) {
   const businessSlug = business?.slug ?? correction.business_slug;
   const businessName = business?.name ?? correction.business_slug;
   const publicBusinessPath = buildBusinessPath(businessSlug);
-  const adminSearchParams = new URLSearchParams({ token, q: businessSlug });
+  const adminSearchParams = new URLSearchParams({ q: businessSlug });
   const adminBusinessHref = `/admin/submissions?${adminSearchParams.toString()}`;
   const statusLabel =
     CORRECTION_STATUS_LABEL[correction.status] ?? correction.status;
@@ -3699,7 +3663,6 @@ function CorrectionCard({
 
       <CorrectionManagementForm
         correctionId={correction.id}
-        token={token}
         initialStatus={correction.status}
         initialNotes={correction.admin_notes}
       />
@@ -3709,11 +3672,9 @@ function CorrectionCard({
 
 function SubmissionCard({
   submission,
-  token,
   business,
 }: {
   submission: SubmissionRow;
-  token: string;
   business: BusinessRow | null;
 }) {
   const statusKey = submission.status as SubmissionStatus;
@@ -3956,11 +3917,10 @@ function SubmissionCard({
         <div className="space-y-3 border-t border-[rgba(99,108,200,0.18)] p-3">
           <SubmissionManagementForm
             submissionId={submission.id}
-            token={token}
             initialStatus={submission.status}
             initialNotes={submission.admin_notes}
           />
-          <DeleteSubmissionForm submissionId={submission.id} token={token} />
+          <DeleteSubmissionForm submissionId={submission.id} />
         </div>
       </details>
 
@@ -3996,7 +3956,6 @@ function SubmissionCard({
               </p>
               <CreateBusinessDraftForm
                 submissionId={submission.id}
-                token={token}
               />
             </section>
           );
@@ -4019,7 +3978,7 @@ function SubmissionCard({
       })()}
 
       {business !== null ? (
-        <BusinessDraftSection business={business} token={token} />
+        <BusinessDraftSection business={business} />
       ) : null}
 
       <footer className="space-y-1 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
@@ -4052,10 +4011,8 @@ const READINESS_KEYS: Array<keyof ReadinessChecks> = [
  */
 function BusinessDraftSection({
   business,
-  token,
 }: {
   business: BusinessRow;
-  token: string;
 }) {
   const isDraft = business.status === "draft";
   const isPublished = business.status === "published";
@@ -4240,7 +4197,6 @@ function BusinessDraftSection({
           {ready ? (
             <PublishBusinessForm
               businessId={business.id}
-              token={token}
               ready={ready}
             />
           ) : null}
@@ -4261,7 +4217,7 @@ function BusinessDraftSection({
             ערוך פרטי עסק
           </summary>
           <div className="border-t border-[rgba(99,108,200,0.18)] p-3">
-            <BusinessEditForm business={business} token={token} />
+            <BusinessEditForm business={business} />
           </div>
         </details>
       ) : null}
@@ -4285,7 +4241,6 @@ function BusinessDraftSection({
             <CorrectSlugForm
               businessId={business.id}
               currentSlug={business.slug}
-              token={token}
             />
           </div>
         </details>
@@ -4300,16 +4255,16 @@ function BusinessDraftSection({
       */}
       <div className="flex flex-wrap gap-2 border-t border-[rgba(99,108,200,0.18)] pt-3">
         {isPublished ? (
-          <UnpublishBusinessForm businessId={business.id} token={token} />
+          <UnpublishBusinessForm businessId={business.id} />
         ) : null}
         {!isArchived ? (
-          <ArchiveBusinessForm businessId={business.id} token={token} />
+          <ArchiveBusinessForm businessId={business.id} />
         ) : null}
         {isArchived ? (
-          <RestoreBusinessForm businessId={business.id} token={token} />
+          <RestoreBusinessForm businessId={business.id} />
         ) : null}
         {isDraft ? (
-          <DeleteBusinessDraftForm businessId={business.id} token={token} />
+          <DeleteBusinessDraftForm businessId={business.id} />
         ) : null}
       </div>
     </section>

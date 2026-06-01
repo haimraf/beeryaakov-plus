@@ -22,10 +22,10 @@ const FAILURE_LABEL: Record<
 
 type Props = {
   submissionId: string;
-  token: string;
+  token?: string;
 };
 
-export default function DeleteSubmissionForm({ submissionId, token }: Props) {
+export default function DeleteSubmissionForm({ submissionId }: Props) {
   const [state, formAction, isPending] = useActionState<
     DeleteSubmissionResult | null,
     FormData
@@ -48,7 +48,6 @@ export default function DeleteSubmissionForm({ submissionId, token }: Props) {
       onSubmit={handleSubmit}
       className="space-y-2 rounded-xl border border-[rgba(239,68,68,0.28)] bg-[rgba(239,68,68,0.06)] p-3"
     >
-      <input type="hidden" name="token" value={token} />
       <input type="hidden" name="submission_id" value={submissionId} />
       <AdminReturnToInput />
 

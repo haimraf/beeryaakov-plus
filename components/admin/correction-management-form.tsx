@@ -34,14 +34,13 @@ const FAILURE_LABEL: Record<
 
 type Props = {
   correctionId: string;
-  token: string;
+  token?: string;
   initialStatus: string;
   initialNotes: string | null;
 };
 
 export default function CorrectionManagementForm({
   correctionId,
-  token,
   initialStatus,
   initialNotes,
 }: Props) {
@@ -62,7 +61,6 @@ export default function CorrectionManagementForm({
       action={formAction}
       className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3"
     >
-      <input type="hidden" name="token" value={token} />
       <input type="hidden" name="correction_id" value={correctionId} />
       <AdminReturnToInput />
 
