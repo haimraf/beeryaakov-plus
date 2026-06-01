@@ -22,6 +22,7 @@ const LATIN_FONT_FAMILY = "Geist, Arial, sans-serif";
 // param in lib/share-links.ts invalidates the URL when the design changes.
 const IMMUTABLE_CACHE_HEADER =
   "public, max-age=31536000, s-maxage=31536000, immutable";
+const FALLBACK_CACHE_HEADER = "no-store";
 
 export async function GET(request: Request) {
   try {
@@ -50,6 +51,7 @@ export async function GET(request: Request) {
       serviceAreaLabel: null,
       badge: "נבדק ידנית",
       fonts: [],
+      cacheControl: FALLBACK_CACHE_HEADER,
     });
   }
 }
