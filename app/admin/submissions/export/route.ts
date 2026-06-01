@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
 
 import {
   buildBusinessesCsv,
@@ -9,6 +10,10 @@ import {
   type LaunchEventExportRow,
   type SubmissionExportRow,
 } from "../export-utils";
+import {
+  ADMIN_SESSION_COOKIE_NAME,
+  isAdminSessionCookieValid,
+} from "@/lib/admin-session";
 
 const EXPORT_KIND_VALUES = [
   "submissions",
@@ -53,13 +58,10 @@ function noStoreText(status: number, message: string): Response {
 
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
-  const token = url.searchParams.get("token")?.trim() ?? "";
+  const adminSessionToken =
+    (await cookies()).get(ADMIN_SESSION_COOKIE_NAME)?.value.trim() ?? "";
   const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (
-    expectedToken.length === 0 ||
-    token.length === 0 ||
-    token !== expectedToken
-  ) {
+  if (!isAdminSessionCookieValid(adminSessionToken, expectedToken)) {
     return noStoreText(403, "Forbidden");
   }
 

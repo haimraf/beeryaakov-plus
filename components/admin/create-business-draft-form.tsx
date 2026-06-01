@@ -22,10 +22,10 @@ const FAILURE_LABEL: Record<
 
 type Props = {
   submissionId: string;
-  token: string;
+  token?: string;
 };
 
-export default function CreateBusinessDraftForm({ submissionId, token }: Props) {
+export default function CreateBusinessDraftForm({ submissionId }: Props) {
   const [state, formAction, isPending] = useActionState<
     CreateBusinessDraftResult | null,
     FormData
@@ -36,7 +36,6 @@ export default function CreateBusinessDraftForm({ submissionId, token }: Props) 
       action={formAction}
       className="space-y-2 rounded-xl border border-[rgba(45,212,191,0.25)] bg-[rgba(45,212,191,0.06)] p-3"
     >
-      <input type="hidden" name="token" value={token} />
       <input type="hidden" name="submission_id" value={submissionId} />
       <AdminReturnToInput />
 

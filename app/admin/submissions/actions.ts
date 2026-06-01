@@ -2,6 +2,7 @@
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import {
@@ -34,6 +35,10 @@ import {
   isLikelyValidUrl,
   normalizeUrl,
 } from "@/lib/submissions";
+import {
+  ADMIN_SESSION_COOKIE_NAME,
+  isAdminSessionCookieValid,
+} from "@/lib/admin-session";
 
 // רשימת סטטוסים מותרים — חייבת להיות זהה לסכמת ה-DB
 // (constraint business_submissions_status_check ב-001_create_business_submissions.sql).
@@ -44,16 +49,12 @@ function isAllowedStatus(value: string): value is AllowedStatus {
   return (ALLOWED_STATUSES as readonly string[]).includes(value);
 }
 
-/**
- * Validate the admin token in O(1) without exposing whether the env var is
- * configured. Returns true only when both sides are non-empty AND match.
- */
-function isAdminTokenValid(provided: string, expected: string): boolean {
-  return (
-    expected.length > 0 &&
-    provided.length > 0 &&
-    provided === expected
-  );
+async function hasAdminAccess(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const providedToken =
+    cookieStore.get(ADMIN_SESSION_COOKIE_NAME)?.value.trim() ?? "";
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  return isAdminSessionCookieValid(providedToken, expectedToken);
 }
 
 /**
@@ -128,19 +129,12 @@ export type UpdateSubmissionResult =
 export async function updateSubmission(
   formData: FormData
 ): Promise<UpdateSubmissionResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const id = String(formData.get("id") ?? "").trim();
   const status = String(formData.get("status") ?? "").trim();
   const rawNotes = String(formData.get("admin_notes") ?? "");
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-
   // אין טוקן בסביבה או טוקן לא תואם → דחייה ללא קריאה ל-DB.
-  if (
-    expectedToken.length === 0 ||
-    token.length === 0 ||
-    token !== expectedToken
-  ) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -173,7 +167,7 @@ export async function updateSubmission(
 
   // טוען את הדף מחדש כדי שהאדמין יראה את הסטטוס/הערה החדשים.
   revalidatePath("/admin/submissions");
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 /**
@@ -203,23 +197,23 @@ function isAllowedCorrectionStatus(
 
 function getSafeAdminReturnPath(rawReturnTo: string, fallback: string): string {
   const trimmed = rawReturnTo.trim();
-  if (
-    trimmed === "/admin/submissions" ||
-    trimmed.startsWith("/admin/submissions?") ||
-    trimmed.startsWith("/admin/submissions#")
-  ) {
-    return trimmed;
+  try {
+    const url = new URL(trimmed, "https://admin.local");
+    if (url.pathname !== "/admin/submissions") {
+      return fallback;
+    }
+    url.searchParams.delete("token");
+    const query = url.searchParams.toString();
+    return `${url.pathname}${query ? `?${query}` : ""}${url.hash}`;
+  } catch {
+    return fallback;
   }
-  return fallback;
 }
 
-function getAdminReturnPathFromFormData(
-  formData: FormData,
-  token: string
-): string {
+function getAdminReturnPathFromFormData(formData: FormData): string {
   return getSafeAdminReturnPath(
     String(formData.get("return_to") ?? ""),
-    `/admin/submissions?token=${encodeURIComponent(token)}`
+    "/admin/submissions"
   );
 }
 
@@ -230,13 +224,11 @@ export type UpdateCorrectionResult =
 export async function updateCorrection(
   formData: FormData
 ): Promise<UpdateCorrectionResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const id = String(formData.get("correction_id") ?? "").trim();
   const status = String(formData.get("status") ?? "").trim();
   const rawNotes = String(formData.get("admin_notes") ?? "");
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (!isAdminTokenValid(token, expectedToken)) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -264,7 +256,7 @@ export async function updateCorrection(
   }
 
   revalidatePath("/admin/submissions");
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 export async function updateCorrectionFromForm(
@@ -298,11 +290,9 @@ export type DeleteSubmissionResult =
 export async function deleteSubmission(
   formData: FormData
 ): Promise<DeleteSubmissionResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const submissionId = String(formData.get("submission_id") ?? "").trim();
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (!isAdminTokenValid(token, expectedToken)) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -357,7 +347,7 @@ export async function deleteSubmission(
 
   revalidatePath("/admin/submissions");
   revalidatePublicBusinessPaths({});
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 export async function deleteSubmissionFromForm(
@@ -444,11 +434,9 @@ function mapSubmissionServiceFields(submission: SubmissionLookup): {
 export async function createBusinessDraftFromSubmission(
   formData: FormData
 ): Promise<CreateBusinessDraftResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const submissionId = String(formData.get("submission_id") ?? "").trim();
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (!isAdminTokenValid(token, expectedToken)) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -566,7 +554,7 @@ export async function createBusinessDraftFromSubmission(
 
   revalidatePath("/admin/submissions");
   revalidatePublicBusinessPaths({});
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 export async function createBusinessDraftFromSubmissionFromForm(
@@ -587,11 +575,9 @@ export async function createBusinessDraftFromSubmissionFromForm(
 export async function publishBusiness(
   formData: FormData
 ): Promise<PublishBusinessResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const businessId = String(formData.get("business_id") ?? "").trim();
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (!isAdminTokenValid(token, expectedToken)) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -643,7 +629,7 @@ export async function publishBusiness(
     slug: business.slug,
     category: business.category,
   });
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 export async function publishBusinessFromForm(
@@ -712,11 +698,9 @@ type BusinessEditableInput = {
 export async function updateBusiness(
   formData: FormData
 ): Promise<UpdateBusinessResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const businessId = String(formData.get("business_id") ?? "").trim();
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (!isAdminTokenValid(token, expectedToken)) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -885,7 +869,7 @@ export async function updateBusiness(
   if (currentBusiness.category !== updatePayload.category) {
     revalidatePublicBusinessPaths({ category: currentBusiness.category });
   }
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 function buildStructuredHoursFromFormData(
@@ -1041,11 +1025,9 @@ export type UnpublishBusinessResult =
 export async function unpublishBusiness(
   formData: FormData
 ): Promise<UnpublishBusinessResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const businessId = String(formData.get("business_id") ?? "").trim();
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (!isAdminTokenValid(token, expectedToken)) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -1089,7 +1071,7 @@ export async function unpublishBusiness(
     slug: business.slug,
     category: business.category,
   });
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 export async function unpublishBusinessFromForm(
@@ -1113,11 +1095,9 @@ export type ArchiveBusinessResult =
 export async function archiveBusiness(
   formData: FormData
 ): Promise<ArchiveBusinessResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const businessId = String(formData.get("business_id") ?? "").trim();
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (!isAdminTokenValid(token, expectedToken)) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -1161,7 +1141,7 @@ export async function archiveBusiness(
     slug: business.slug,
     category: business.category,
   });
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 export async function archiveBusinessFromForm(
@@ -1185,11 +1165,9 @@ export type RestoreBusinessResult =
 export async function restoreBusiness(
   formData: FormData
 ): Promise<RestoreBusinessResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const businessId = String(formData.get("business_id") ?? "").trim();
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (!isAdminTokenValid(token, expectedToken)) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -1233,7 +1211,7 @@ export async function restoreBusiness(
     slug: business.slug,
     category: business.category,
   });
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 export async function restoreBusinessFromForm(
@@ -1258,11 +1236,9 @@ export type DeleteBusinessDraftResult =
 export async function deleteBusinessDraft(
   formData: FormData
 ): Promise<DeleteBusinessDraftResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const businessId = String(formData.get("business_id") ?? "").trim();
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (!isAdminTokenValid(token, expectedToken)) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -1302,7 +1278,7 @@ export async function deleteBusinessDraft(
 
   revalidatePath("/admin/submissions");
   revalidatePublicBusinessPaths({});
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 export async function deleteBusinessDraftFromForm(
@@ -1361,13 +1337,11 @@ export type CorrectBusinessSlugResult =
 export async function correctBusinessSlug(
   formData: FormData
 ): Promise<CorrectBusinessSlugResult> {
-  const token = String(formData.get("token") ?? "").trim();
   const businessId = String(formData.get("business_id") ?? "").trim();
   const rawNewSlug = String(formData.get("new_slug") ?? "");
   const confirm = String(formData.get("confirm") ?? "").trim();
 
-  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
-  if (!isAdminTokenValid(token, expectedToken)) {
+  if (!(await hasAdminAccess())) {
     return { ok: false, reason: "forbidden" };
   }
 
@@ -1472,7 +1446,7 @@ export async function correctBusinessSlug(
     oldSlug,
     category: currentBusiness.category,
   });
-  redirect(getAdminReturnPathFromFormData(formData, token));
+  redirect(getAdminReturnPathFromFormData(formData));
 }
 
 export async function correctBusinessSlugFromForm(

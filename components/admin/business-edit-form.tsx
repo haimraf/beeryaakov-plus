@@ -41,7 +41,7 @@ const FAILURE_LABEL: Record<
 
 type Props = {
   business: BusinessRow;
-  token: string;
+  token?: string;
 };
 
 const CUSTOMER_LOCATION_SERVICE_MODES = new Set([
@@ -51,7 +51,7 @@ const CUSTOMER_LOCATION_SERVICE_MODES = new Set([
   "online",
 ]);
 
-export default function BusinessEditForm({ business, token }: Props) {
+export default function BusinessEditForm({ business }: Props) {
   const [availabilityMode, setAvailabilityMode] = useState<AvailabilityMode>(
     normalizeAvailabilityMode(business.availability_mode)
   );
@@ -70,7 +70,6 @@ export default function BusinessEditForm({ business, token }: Props) {
 
   return (
     <form action={formAction} className="space-y-3">
-      <input type="hidden" name="token" value={token} />
       <input type="hidden" name="business_id" value={business.id} />
       <AdminReturnToInput />
 

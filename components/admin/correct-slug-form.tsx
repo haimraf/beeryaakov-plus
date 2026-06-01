@@ -28,13 +28,12 @@ const FAILURE_LABEL: Record<
 type Props = {
   businessId: string;
   currentSlug: string;
-  token: string;
+  token?: string;
 };
 
 export default function CorrectSlugForm({
   businessId,
   currentSlug,
-  token,
 }: Props) {
   const [state, formAction, isPending] = useActionState<
     CorrectBusinessSlugResult | null,
@@ -52,7 +51,6 @@ export default function CorrectSlugForm({
       action={formAction}
       className="space-y-3 rounded-2xl border border-[rgba(252,165,165,0.28)] bg-[rgba(252,165,165,0.05)] p-3"
     >
-      <input type="hidden" name="token" value={token} />
       <input type="hidden" name="business_id" value={businessId} />
       <AdminReturnToInput />
 

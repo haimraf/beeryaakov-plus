@@ -21,11 +21,11 @@ const FAILURE_LABEL: Record<
 
 type Props = {
   businessId: string;
-  token: string;
+  token?: string;
   ready: boolean;
 };
 
-export default function PublishBusinessForm({ businessId, token, ready }: Props) {
+export default function PublishBusinessForm({ businessId, ready }: Props) {
   const [state, formAction, isPending] = useActionState<
     PublishBusinessResult | null,
     FormData
@@ -36,7 +36,6 @@ export default function PublishBusinessForm({ businessId, token, ready }: Props)
       action={formAction}
       className="space-y-2 rounded-xl border border-[rgba(45,212,191,0.25)] bg-[rgba(45,212,191,0.06)] p-3"
     >
-      <input type="hidden" name="token" value={token} />
       <input type="hidden" name="business_id" value={businessId} />
       <AdminReturnToInput />
 

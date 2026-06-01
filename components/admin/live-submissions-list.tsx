@@ -14,8 +14,7 @@ type Props = {
   items: ReadonlyArray<LiveSubmissionItem>;
   /** From the URL — seeds the input on first mount. */
   initialQuery: string;
-  /** Pre-built link used by the empty-state "clear search" button. Includes
-   *  the active token + status; the client just appends `?q=` empty. */
+  /** Pre-built link used by the empty-state "clear search" button. */
   clearHref: string;
   /** Status filter the page is currently in, used in the empty-state copy. */
   statusLabel: string;
