@@ -33,6 +33,7 @@ import {
   shouldShowPublicBusinessNavigationAction,
 } from "@/lib/navigation-links";
 import {
+  buildBusinessCanonicalUrl,
   buildBusinessReportIntentPath,
   buildBusinessUpdateIntentPath,
   buildBusinessUrl,
@@ -96,7 +97,7 @@ export async function generateMetadata({
       if (targetBusiness) {
         return {
           title: `${targetBusiness.name} | BY+`,
-          alternates: { canonical: buildBusinessUrl(targetBusiness.slug) },
+          alternates: { canonical: buildBusinessCanonicalUrl(targetBusiness.slug) },
           robots: { index: false, follow: true },
         };
       }
@@ -121,12 +122,12 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: buildBusinessUrl(business.slug),
+      canonical: buildBusinessCanonicalUrl(business.slug),
     },
     openGraph: {
       title,
       description,
-      url: buildBusinessUrl(business.slug),
+      url: buildBusinessCanonicalUrl(business.slug),
       images: [
         {
           url: ogImage,

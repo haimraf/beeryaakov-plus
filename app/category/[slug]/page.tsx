@@ -19,7 +19,8 @@ import {
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 import {
   buildBusinessOwnerInviteShareUrl,
-  SITE_URL,
+  buildCategoryCanonicalUrl,
+  buildCategoryPath,
 } from "@/lib/share-links";
 import { CATEGORY_LANDING_CONTENT } from "@/lib/category-landing-content";
 
@@ -108,7 +109,7 @@ export async function generateMetadata({
 
   const title = `${category.name} בבאר יעקב | BY+`;
   const description = getMetadataDescription(category.name, category.slug);
-  const path = `/category/${category.slug}`;
+  const path = buildCategoryPath(category.slug);
 
   // Non-canonical (additional) categories are surfaced for UX but are not
   // part of the curated SEO surface, so keep them out of the index even when
@@ -122,7 +123,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `${SITE_URL}${path}`,
+      canonical: buildCategoryCanonicalUrl(category.slug),
     },
     robots: robotsDirective,
     openGraph: {
