@@ -5,8 +5,7 @@ import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import PublicIcon from "@/components/shared/public-icon";
-
-const SITE_URL = "https://beeryaakovplus.co.il";
+import { buildCanonicalUrl } from "@/lib/share-links";
 
 const PARTNERSHIPS_TITLE =
   "פתרונות דיגיטל לעיריות וקהילות | שיתופי פעולה - BY+";
@@ -17,12 +16,12 @@ export const metadata: Metadata = {
   title: PARTNERSHIPS_TITLE,
   description: PARTNERSHIPS_DESCRIPTION,
   alternates: {
-    canonical: `${SITE_URL}/partnerships`,
+    canonical: buildCanonicalUrl("/partnerships"),
   },
   openGraph: {
     title: PARTNERSHIPS_TITLE,
     description: PARTNERSHIPS_DESCRIPTION,
-    url: `${SITE_URL}/partnerships`,
+    url: buildCanonicalUrl("/partnerships"),
     images: [
       {
         url: "/og.jpg",

@@ -5,6 +5,17 @@ import {
 
 export const SITE_URL = "https://beeryaakovplus.co.il";
 
+export function buildCanonicalUrl(path: string = "/"): string {
+  const normalizedPath = path.trim();
+  const url = new URL(
+    normalizedPath.startsWith("/") ? normalizedPath : `/${normalizedPath}`,
+    SITE_URL
+  );
+  url.search = "";
+  url.hash = "";
+  return url.toString();
+}
+
 // Bump when the OG/social image visual design changes. Because the routes
 // return long-lived immutable Cache-Control headers, embedding `v` in the
 // URL is what actually busts the CDN/browser cache.
@@ -12,6 +23,18 @@ const BUSINESS_SOCIAL_ASSET_VERSION = "4";
 
 export function buildBusinessPath(slug: string): string {
   return `/business/${encodeURIComponent(slug)}`;
+}
+
+export function buildBusinessCanonicalUrl(slug: string): string {
+  return buildCanonicalUrl(buildBusinessPath(slug));
+}
+
+export function buildCategoryPath(slug: string): string {
+  return `/category/${encodeURIComponent(slug)}`;
+}
+
+export function buildCategoryCanonicalUrl(slug: string): string {
+  return buildCanonicalUrl(buildCategoryPath(slug));
 }
 
 export function buildBusinessUrl(

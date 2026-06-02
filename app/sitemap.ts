@@ -2,8 +2,11 @@ import type { MetadataRoute } from "next";
 
 import { fetchPublishedBusinesses } from "@/lib/businesses";
 import { getVisibleCategories } from "@/lib/categories";
-
-const SITE_URL = "https://beeryaakovplus.co.il";
+import {
+  buildBusinessCanonicalUrl,
+  buildCanonicalUrl,
+  buildCategoryCanonicalUrl,
+} from "@/lib/share-links";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -15,122 +18,122 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     {
-      url: SITE_URL,
+      url: buildCanonicalUrl("/"),
       lastModified: now,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: `${SITE_URL}/businesses`,
+      url: buildCanonicalUrl("/businesses"),
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${SITE_URL}/founders`,
+      url: buildCanonicalUrl("/founders"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
-      url: `${SITE_URL}/join`,
+      url: buildCanonicalUrl("/join"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.75,
     },
     {
-      url: `${SITE_URL}/for-businesses`,
+      url: buildCanonicalUrl("/for-businesses"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
     },
 
     {
-      url: `${SITE_URL}/how-it-works`,
+      url: buildCanonicalUrl("/how-it-works"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.75,
     },
     {
-      url: `${SITE_URL}/guide`,
+      url: buildCanonicalUrl("/guide"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.65,
     },
     {
-      url: `${SITE_URL}/tools`,
+      url: buildCanonicalUrl("/tools"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/tools/choose-service-provider`,
+      url: buildCanonicalUrl("/tools/choose-service-provider"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
-      url: `${SITE_URL}/tools/business-promo-kit`,
+      url: buildCanonicalUrl("/tools/business-promo-kit"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
-      url: `${SITE_URL}/tools/family-kids`,
+      url: buildCanonicalUrl("/tools/family-kids"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
-      url: `${SITE_URL}/tools/choose-kids-activity`,
+      url: buildCanonicalUrl("/tools/choose-kids-activity"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.55,
     },
     {
-      url: `${SITE_URL}/tools/choose-birthday-provider`,
+      url: buildCanonicalUrl("/tools/choose-birthday-provider"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.55,
     },
     {
-      url: `${SITE_URL}/about`,
+      url: buildCanonicalUrl("/about"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/contact`,
+      url: buildCanonicalUrl("/contact"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
-      url: `${SITE_URL}/partnerships`,
+      url: buildCanonicalUrl("/partnerships"),
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.55,
     },
     {
-      url: `${SITE_URL}/privacy`,
+      url: buildCanonicalUrl("/privacy"),
       lastModified: now,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
-      url: `${SITE_URL}/terms`,
+      url: buildCanonicalUrl("/terms"),
       lastModified: now,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
-      url: `${SITE_URL}/accessibility`,
+      url: buildCanonicalUrl("/accessibility"),
       lastModified: now,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     ...businesses.map((business) => ({
-      url: `${SITE_URL}/business/${encodeURIComponent(business.slug)}`,
+      url: buildBusinessCanonicalUrl(business.slug),
       lastModified: new Date(
         business.last_reviewed_at ?? business.updated_at ?? business.published_at
       ),
@@ -138,7 +141,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     })),
     ...categories.map((category) => ({
-      url: `${SITE_URL}/category/${category.slug}`,
+      url: buildCategoryCanonicalUrl(category.slug),
       lastModified: now,
       changeFrequency: "weekly" as const,
       priority: 0.65,
