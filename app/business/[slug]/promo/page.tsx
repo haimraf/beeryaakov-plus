@@ -12,6 +12,7 @@ import {
   getBusinessTrustBadge,
 } from "@/lib/businesses";
 import {
+  buildBusinessOgImageUrl,
   buildBusinessUrl,
   SITE_URL,
 } from "@/lib/share-links";
@@ -39,11 +40,37 @@ export async function generateMetadata({
   const title = `ערכת פרסום ל־${business.name} | BY+`;
   const description = `טקסטים, קישורים ונכסי שיתוף מוכנים לפרסום הכרטיס של ${business.name} ב־BY+ באר יעקב פלוס.`;
   const canonical = `${SITE_URL}/business/${encodeURIComponent(business.slug)}/promo`;
+  const ogImage =
+    buildBusinessOgImageUrl({
+      name: business.name,
+      category: business.category,
+      serviceAreaLabel: getPublicServiceAreaBadgeText(business),
+      badge: getBusinessTrustBadge(business).label,
+    }) ?? "/og.jpg";
 
   return {
     title,
     description,
     alternates: { canonical },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${business.name} | BY+ באר יעקב פלוס`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
     robots: { index: false, follow: true },
   };
 }

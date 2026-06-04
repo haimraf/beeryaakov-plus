@@ -34,6 +34,7 @@ import {
 } from "@/lib/navigation-links";
 import {
   buildBusinessCanonicalUrl,
+  buildBusinessOgImageUrl,
   buildBusinessReportIntentPath,
   buildBusinessUpdateIntentPath,
   buildBusinessUrl,
@@ -117,7 +118,13 @@ export async function generateMetadata({
   const description = isServiceAreaBusiness
     ? `${business.name} נותן שירות לתושבי באר יעקב. פרטי קשר, ניווט וזמינות ב־BY+ באר יעקב פלוס.`
     : `${business.name} בקטגוריית ${category}. פרטי קשר, ניווט, וואטסאפ וזמינות ב־BY+ באר יעקב פלוס.`;
-  const ogImage = "/og.jpg";
+  const ogImage =
+    buildBusinessOgImageUrl({
+      name: business.name,
+      category,
+      serviceAreaLabel: getPublicServiceAreaBadgeText(business),
+      badge: getBusinessTrustBadge(business).label,
+    }) ?? "/og.jpg";
   return {
     title,
     description,

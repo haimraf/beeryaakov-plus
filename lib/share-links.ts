@@ -82,6 +82,13 @@ export function buildBusinessOgImagePath({
   return `/api/og/business?${params.toString()}`;
 }
 
+export function buildBusinessOgImageUrl(
+  args: Parameters<typeof buildBusinessOgImagePath>[0]
+): string | null {
+  const path = buildBusinessOgImagePath(args);
+  return path ? `${SITE_URL}${path}` : null;
+}
+
 export type BusinessSocialAssetFormat = "square" | "story";
 
 export function buildBusinessSocialAssetPath({
