@@ -78,6 +78,19 @@ type BusinessPageProps = {
 };
 
 export const revalidate = 300;
+type BusinessMetadataOverride = {
+  title: string;
+  description: string;
+};
+
+const BUSINESS_METADATA_OVERRIDES: Record<string, BusinessMetadataOverride> = {
+  "super-pharm-beer-yaakov": {
+    title: "סופר־פארם באר יעקב | קניון, כתובת וטלפון",
+    description:
+      "סניף סופר־פארם בקניון באר יעקב, שא נס 17. בעמוד תמצאו טלפון, ניווט ושעות פעילות. מומלץ לוודא מול הסניף לפני הגעה.",
+  },
+};
+
 
 export async function generateMetadata({
   params,
@@ -112,12 +125,17 @@ export async function generateMetadata({
   const category = business.category.trim();
   const isServiceAreaBusiness =
     business.service_area_type === "serves_beer_yaakov";
-  const title = isServiceAreaBusiness
-    ? `${business.name} לתושבי באר יעקב | ${category} | BY+`
-    : `${business.name} בבאר יעקב | ${category} | BY+`;
-  const description = isServiceAreaBusiness
-    ? `${business.name} נותן שירות לתושבי באר יעקב. פרטי קשר, ניווט וזמינות ב־BY+ באר יעקב פלוס.`
-    : `${business.name} בקטגוריית ${category}. פרטי קשר, ניווט, וואטסאפ וזמינות ב־BY+ באר יעקב פלוס.`;
+  const metadataOverride = BUSINESS_METADATA_OVERRIDES[business.slug];
+  const title =
+    metadataOverride?.title ??
+    (isServiceAreaBusiness
+      ? `${business.name} לתושבי באר יעקב | ${category} | BY+`
+      : `${business.name} בבאר יעקב | ${category} | BY+`);
+  const description =
+    metadataOverride?.description ??
+    (isServiceAreaBusiness
+      ? `${business.name} נותן שירות לתושבי באר יעקב. פרטי קשר, ניווט וזמינות ב־BY+ באר יעקב פלוס.`
+      : `${business.name} בקטגוריית ${category}. פרטי קשר, ניווט, וואטסאפ וזמינות ב־BY+ באר יעקב פלוס.`);
   const ogImage =
     buildBusinessOgImageUrl({
       name: business.name,
