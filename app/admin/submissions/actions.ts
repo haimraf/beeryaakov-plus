@@ -676,6 +676,7 @@ type BusinessEditableInput = {
   availability_note: string;
   timezone: string;
   website_url: string;
+  ordering_url: string;
   social_url: string;
   launch_benefit_text: string;
   admin_notes: string;
@@ -732,6 +733,7 @@ export async function updateBusiness(
     availability_note: String(formData.get("availability_note") ?? ""),
     timezone: "Asia/Jerusalem",
     website_url: String(formData.get("website_url") ?? ""),
+    ordering_url: String(formData.get("ordering_url") ?? ""),
     social_url: String(formData.get("social_url") ?? ""),
     launch_benefit_text: String(formData.get("launch_benefit_text") ?? ""),
     admin_notes: String(formData.get("admin_notes") ?? ""),
@@ -753,6 +755,7 @@ export async function updateBusiness(
   // Soft URL validation. Empty input is fine; bad input is rejected.
   if (
     !isLikelyValidUrl(input.website_url) ||
+    !isLikelyValidUrl(input.ordering_url) ||
     !isLikelyValidUrl(input.social_url)
   ) {
     return { ok: false, reason: "invalid" };
@@ -842,6 +845,7 @@ export async function updateBusiness(
     availability_note: nullableText(input.availability_note),
     timezone: input.timezone,
     website_url: normalizeUrl(input.website_url),
+    ordering_url: normalizeUrl(input.ordering_url),
     social_url: normalizeUrl(input.social_url),
     launch_benefit_text: nullableText(input.launch_benefit_text),
     admin_notes: nullableText(input.admin_notes),

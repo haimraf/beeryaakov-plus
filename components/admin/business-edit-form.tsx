@@ -177,7 +177,7 @@ export default function BusinessEditForm({ business }: Props) {
         onModeChange={setAvailabilityMode}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Field
           label="אתר אינטרנט"
           name="website_url"
@@ -185,6 +185,14 @@ export default function BusinessEditForm({ business }: Props) {
           defaultValue={business.website_url ?? ""}
           disabled={isPending}
           placeholder="example.co.il"
+        />
+        <Field
+          label="קישור להזמנה אונליין"
+          name="ordering_url"
+          inputMode="url"
+          defaultValue={business.ordering_url ?? ""}
+          disabled={isPending}
+          placeholder="tabitisrael.co.il/..."
         />
         <Field
           label="פייסבוק / אינסטגרם"

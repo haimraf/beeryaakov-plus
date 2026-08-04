@@ -34,6 +34,7 @@ import {
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
 import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
+import { getBusinessExternalLinkTheme } from "@/lib/business-external-link-theme";
 import {
   getCustomerLocationServiceAreaTileValue,
   getPublicServiceAreaBadgeText,
@@ -127,7 +128,10 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
   const phone = business.public_phone?.trim() ?? "";
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
+  const orderingUrl = business.ordering_url?.trim() ?? "";
   const externalLinkMeta = getBusinessExternalLinkMeta(website);
+  const orderLinkMeta = getBusinessExternalLinkMeta(orderingUrl);
+  const orderLinkTheme = getBusinessExternalLinkTheme(orderingUrl, orderLinkMeta);
   const social = business.social_url?.trim() ?? "";
   const socialLinkMeta = getBusinessExternalLinkMeta(social);
   const benefit = business.launch_benefit_text?.trim() ?? "";
@@ -322,6 +326,23 @@ function PublishedBusinessCardComponent({ business, featured = false, source }: 
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
+          {orderingUrl ? (
+            <TrackedLink
+              href={orderingUrl}
+              eventName="website_click"
+              businessId={business.id}
+              businessSlug={business.slug}
+              businessName={business.name}
+              category={business.category}
+              source={source}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] sm:flex-none ${orderLinkTheme.buttonClassName}`}
+            >
+              <PublicIcon name="shopping-bag" className="h-4 w-4" />
+              <span>{orderLinkMeta.label}</span>
+            </TrackedLink>
+          ) : null}
           {whatsapp.length > 0 ? (
             <TrackedLink
               href={buildWhatsappLink(whatsapp, business.name)}
