@@ -4,173 +4,78 @@ import Link from "next/link";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
+import PublicIcon from "@/components/shared/public-icon";
 
 export const metadata: Metadata = {
-  title: "אופס, הקישור הזה יצא מהקווים | BY+ באר יעקב פלוס",
+  title: "\u{5d4}\u{5e2}\u{5de}\u{5d5}\u{5d3} \u{5dc}\u{5d0} \u{5e0}\u{5de}\u{5e6}\u{5d0}",
   description:
-    "העמוד שחיפשת לא נמצא ב־BY+, אבל אפשר לחזור למדריך, לחפש עסקים בבאר יעקב או לשלוח המלצה לעסק שחסר.",
-  robots: {
-    index: false,
-    follow: true,
-  },
+    "\u{5d4}\u{5e2}\u{5de}\u{5d5}\u{5d3} \u{5e9}\u{5d7}\u{5d9}\u{5e4}\u{5e9}\u{5ea}\u{5dd} \u{5d0}\u{5d9}\u{5e0}\u{5d5} \u{5d6}\u{5de}\u{5d9}\u{5df} \u{5d1}-BY+. \u{5d0}\u{5e4}\u{5e9}\u{5e8} \u{5dc}\u{5d7}\u{5d6}\u{5d5}\u{5e8} \u{5dc}\u{5e2}\u{5de}\u{5d5}\u{5d3} \u{5d4}\u{5d1}\u{5d9}\u{5ea} \u{5d0}\u{5d5} \u{5dc}\u{5e2}\u{5d1}\u{5d5}\u{5e8} \u{5dc}\u{5db}\u{5dc} \u{5d4}\u{5e2}\u{5e1}\u{5e7}\u{5d9}\u{5dd} \u{5d1}\u{5d1}\u{5d0}\u{5e8} \u{5d9}\u{5e2}\u{5e7}\u{5d1}.",
 };
-
-const quickLinks = [
-  {
-    href: "/",
-    title: "חזרה למדריך",
-    text: "חפשו עסק, שירות או בעל מקצוע בבאר יעקב, מהר, נקי ומסודר.",
-    accent: "from-[#4F6FE8] to-[#8B5CF6]",
-  },
-  {
-    href: "/businesses",
-    title: "כל העסקים",
-    text: "עברו לרשימת העסקים שכבר עלו ל־BY+ ונבדקו ידנית לפני פרסום.",
-    accent: "from-[#2DD4BF] to-[#4F6FE8]",
-  },
-  {
-    href: "/join?source=not-found",
-    title: "עסק חסר?",
-    text: "חיפשתם עסק והוא לא כאן? שלחו המלצה או הגישו עסק לבדיקה.",
-    accent: "from-[#FBBF24] to-[#F97316]",
-  },
-];
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#0D0E1A] text-right text-[#EEF0FF]">
+    <div className="min-h-screen bg-[#FBF7EF] text-right text-[#14231E]">
       <SiteHeader />
 
       <main
         id="main-content"
-        className="relative mx-auto w-full max-w-4xl px-4 py-12 sm:px-8 sm:py-16"
+        className="relative isolate mx-auto flex min-h-[58vh] w-full max-w-6xl items-center overflow-hidden px-4 py-12 sm:px-8 sm:py-16"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-        >
-          <div className="absolute -right-[10%] top-[5%] h-72 w-72 rounded-full bg-[#4F6FE8] opacity-20 mix-blend-screen blur-[120px] [animation:pulse_5s_ease-in-out_infinite]" />
-          <div
-            className="absolute -bottom-[10%] -left-[10%] h-80 w-80 rounded-full bg-[#2DD4BF] opacity-15 mix-blend-screen blur-[120px] [animation:pulse_6s_ease-in-out_infinite]"
-            style={{ animationDelay: "1.5s" }}
-          />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <div className="absolute -right-24 top-8 h-64 w-64 rounded-full bg-[#D9F2EC] blur-3xl sm:h-80 sm:w-80" />
+          <div className="absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[#FFF0C7] blur-3xl sm:h-80 sm:w-80" />
         </div>
 
-        <article className="space-y-8">
-          <header className="space-y-5 overflow-hidden rounded-3xl border border-[rgba(99,108,200,0.18)] bg-[linear-gradient(155deg,rgba(20,24,43,0.92),rgba(9,12,25,0.96))] px-5 py-8 shadow-[0_20px_60px_rgba(0,0,0,0.28)] sm:px-8 sm:py-10">
-            <p className="by-fade-up text-sm font-semibold tracking-wide text-[#4F6FE8]">
-              קוד 404 // הקישור לא נמצא
-            </p>
-
-            <h1 className="by-fade-up-2 max-w-3xl text-4xl font-black leading-tight text-[#EEF0FF] sm:text-5xl">
-              נראה שהגעתם לעמוד שעדיין לא קיים.
-            </h1>
-
-            <p className="by-fade-up-3 max-w-2xl text-base leading-8 text-[#9DA3C8] sm:text-lg">
-              יכול להיות שהקישור השתנה, נמחק או שעסק עדיין לא עלה למאגר. אפשר
-              לחזור למדריך, לעבור לכל העסקים, או לשלוח לנו עסק שחסר לבדיקה.
-            </p>
-
-            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
-              <Link
-                href="/"
-                className="inline-flex min-h-10 items-center justify-center rounded-full bg-gradient-to-r from-[#4F6FE8] via-[#6D5DF6] to-[#8B5CF6] px-5 py-2.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(79,111,232,0.24)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(79,111,232,0.34)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                חזרה לעמוד הבית
-              </Link>
-
-              <Link
-                href="/join?source=not-found-hero"
-                className="inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.10)] px-5 py-2.5 text-sm font-bold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                הוספת עסק / המלצה
-              </Link>
+        <article className="w-full overflow-hidden rounded-[2rem] border border-[#E8DDD0] bg-[#FFFEFA]/95 shadow-[0_22px_60px_rgba(90,64,28,0.12)]">
+          <div className="grid gap-8 px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-[0.75fr_1.25fr] lg:items-center lg:gap-12">
+            <div className="relative flex min-h-52 items-center justify-center overflow-hidden rounded-3xl border border-[#DDE9DF] bg-[#F2FAF8] p-6 sm:min-h-64">
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#0F8F83] via-[#F4C95D] to-[#0F8F83]" />
+              <div className="relative flex h-36 w-36 items-center justify-center rounded-full border-[10px] border-[#FFFEFA] bg-[#0F8F83] text-5xl font-black tracking-tight text-white shadow-[0_16px_36px_rgba(15,143,131,0.24)] sm:h-44 sm:w-44 sm:text-6xl">
+                404
+              </div>
+              <span aria-hidden="true" className="absolute bottom-5 rounded-full border border-[#E4C468] bg-[#FFF7D8] px-3 py-1 text-xs font-black text-[#855B05]">
+                {"\u{5d4}\u{5e2}\u{5de}\u{5d5}\u{5d3} \u{5dc}\u{5d0} \u{5e0}\u{5de}\u{5e6}\u{5d0}"}
+              </span>
             </div>
-          </header>
 
-          <ul className="grid gap-3 md:grid-cols-3">
-            {quickLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="group relative block h-full overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] p-5 transition hover:-translate-y-0.5 hover:border-[rgba(99,108,200,0.4)] hover:shadow-[0_18px_45px_rgba(0,0,0,0.28)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l ${link.accent}`}
-                  />
-                  <h2 className="text-lg font-semibold leading-7 text-[#EEF0FF] transition group-hover:text-white">
-                    {link.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-7 text-[#9DA3C8]">
-                    {link.text}
-                  </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
+            <div className="space-y-6">
+              <p className="inline-flex items-center gap-2 rounded-full border border-[#B8DDD5] bg-[#EAF7F3] px-3 py-1.5 text-xs font-black tracking-wide text-[#0B766D]">
+                <PublicIcon name="search" className="h-3.5 w-3.5" />
+                {"\u{5e7}\u{5d9}\u{5e9}\u{5d5}\u{5e8} \u{5e9}\u{5dc}\u{5d0} \u{5de}\u{5e6}\u{5d0}\u{5e0}\u{5d5}"}
+              </p>
 
-          <section
-            aria-labelledby="not-found-help"
-            className="rounded-2xl border border-[rgba(45,212,191,0.24)] bg-[rgba(45,212,191,0.06)] px-5 py-4 sm:px-6"
-          >
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1">
-                <h2
-                  id="not-found-help"
-                  className="text-lg font-semibold text-[#EEF0FF]"
-                >
-                  הקישור שבור או חסר עסק?
-                </h2>
-                <p className="text-sm leading-7 text-[#9DA3C8]">
-                  אם הגעתם לכאן מקישור ישן, אפשר לדווח לנו. אם חיפשתם עסק
-                  שלא מופיע, שלחו אותו לבדיקה דרך עמוד ההצטרפות.
+              <div className="space-y-3">
+                <h1 className="max-w-2xl text-3xl font-black leading-tight tracking-tight text-[#14231E] sm:text-5xl">
+                  {"\u{5e0}\u{5e8}\u{5d0}\u{5d4} \u{5e9}\u{5d4}\u{5d2}\u{5e2}\u{5ea}\u{5dd} \u{5dc}\u{5e2}\u{5de}\u{5d5}\u{5d3} \u{5e9}\u{5db}\u{5d1}\u{5e8} \u{5dc}\u{5d0} \u{5e0}\u{5de}\u{5e6}\u{5d0} \u{5db}\u{5d0}\u{5df}."}
+                </h1>
+                <p className="max-w-xl text-base leading-8 text-[#4F5F58] sm:text-lg">
+                  {"\u{5d9}\u{5db}\u{5d5}\u{5dc} \u{5dc}\u{5d4}\u{5d9}\u{5d5}\u{5ea} \u{5e9}\u{5d4}\u{5db}\u{5ea}\u{5d5}\u{5d1}\u{5ea} \u{5d4}\u{5e9}\u{5ea}\u{5e0}\u{5ea}\u{5d4}, \u{5e9}\u{5d4}\u{5e7}\u{5d9}\u{5e9}\u{5d5}\u{5e8} \u{5d9}\u{5e9}\u{5df}, \u{5d0}\u{5d5} \u{5e9}\u{5d4}\u{5e2}\u{5e1}\u{5e7} \u{5e2}\u{5d3}\u{5d9}\u{5d9}\u{5df} \u{5dc}\u{5d0} \u{5e4}\u{5d5}\u{5e8}\u{5e1}\u{5dd} \u{5d1}\u{5de}\u{5d0}\u{5d2}\u{5e8}. \u{5d0}\u{5e4}\u{5e9}\u{5e8} \u{5dc}\u{5d4}\u{5de}\u{5e9}\u{5d9}\u{5da} \u{5de}\u{5db}\u{5d0}\u{5df} \u{5d1}\u{5e7}\u{5dc}\u{5d5}\u{5ea}."}
                 </p>
               </div>
 
-              <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
                 <Link
-                  href="/join?source=not-found-help"
-                  className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.12)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.2)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                  href="/"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0F8F83] px-5 py-3 text-sm font-black text-white shadow-[0_10px_26px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] hover:shadow-[0_14px_32px_rgba(15,143,131,0.28)] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
                 >
-                  שליחת עסק לבדיקה
+                  <PublicIcon name="home" className="h-4 w-4" />
+                  {"\u{5d7}\u{5d6}\u{5e8}\u{5d4} \u{5dc}\u{5e2}\u{5de}\u{5d5}\u{5d3} \u{5d4}\u{5d1}\u{5d9}\u{5ea}"}
                 </Link>
 
                 <Link
-                  href="/contact"
-                  className="inline-flex justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-2.5 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
+                  href="/businesses"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#D6C9B9] bg-[#FFFDF8] px-5 py-3 text-sm font-black text-[#31554D] shadow-sm transition hover:-translate-y-0.5 hover:border-[#0F8F83]/45 hover:bg-[#F5FBF7] hover:text-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
                 >
-                  דיווח על קישור שבור
+                  <PublicIcon name="layout-grid" className="h-4 w-4" />
+                  {"\u{5dc}\u{5db}\u{5dc} \u{5d4}\u{5e2}\u{5e1}\u{5e7}\u{5d9}\u{5dd}"}
                 </Link>
               </div>
-            </div>
-          </section>
 
-          <section
-            aria-labelledby="not-found-partnerships"
-            className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] px-5 py-4 sm:px-6"
-          >
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1">
-                <h2
-                  id="not-found-partnerships"
-                  className="text-lg font-semibold text-[#EEF0FF]"
-                >
-                  מייצגים רשות, מועצה או קהילה חכמה?
-                </h2>
-                <p className="text-sm leading-7 text-[#9DA3C8]">
-                  אפשר להקים גרסה מותאמת של BY+ לעיר או קהילה אחרת, דרך מסלול
-                  שיתופי פעולה נפרד.
-                </p>
-              </div>
-              <Link
-                href="/partnerships"
-                className="inline-flex shrink-0 justify-center rounded-xl border border-[rgba(99,108,200,0.36)] bg-[#1C1E33] px-4 py-2.5 text-sm font-semibold text-[#EEF0FF] transition hover:border-[#4F6FE8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A]"
-              >
-                לדף שיתופי הפעולה
-              </Link>
+              <aside className="rounded-2xl border border-[#E8DDD0] bg-[#FFF8E7] px-4 py-3 text-sm leading-7 text-[#5C6B64] sm:px-5">
+                {"\u{5de}\u{5d7}\u{5e4}\u{5e9}\u{5d9}\u{5dd} \u{5e2}\u{5e1}\u{5e7} \u{5e9}\u{5d7}\u{5e1}\u{5e8} \u{5d1}\u{5de}\u{5d0}\u{5d2}\u{5e8}? \u{5d0}\u{5e4}\u{5e9}\u{5e8} "}<Link href="/join?source=not-found" className="font-black text-[#0B766D] underline decoration-[#A9D7CF] underline-offset-4 transition hover:text-[#075B54] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]">{"\u{5dc}\u{5e9}\u{5dc}\u{5d5}\u{5d7} \u{5dc}\u{5e0}\u{5d5} \u{5d4}\u{5de}\u{5dc}\u{5e6}\u{5d4}"}</Link>{" \u{5d5}\u{5e0}\u{5d1}\u{5d3}\u{5d5}\u{5e7} \u{5d0}\u{5d5}\u{5ea}\u{5d5} \u{5dc}\u{5e4}\u{5e0}\u{5d9} \u{5e4}\u{5e8}\u{5e1}\u{5d5}\u{5dd}."}
+              </aside>
             </div>
-          </section>
+          </div>
         </article>
       </main>
 

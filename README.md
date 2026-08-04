@@ -31,6 +31,24 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## IndexNow
+
+Set the server-only `INDEXNOW_KEY` environment variable in Vercel for Production
+(and Preview only if that deployment has a public canonical domain). The key must
+be 8-128 characters and use only letters, numbers, or hyphens. It is never
+committed or exposed through a `NEXT_PUBLIC_` variable.
+
+The application serves the protocol verification file dynamically at:
+
+```
+https://beeryaakovplus.co.il/<INDEXNOW_KEY>.txt
+```
+
+After deployment, open that URL and confirm that its plain-text body is exactly
+the configured key. The app submits canonical `/business/<slug>` URLs only after
+each transition from draft to published, a public-content update, a published slug correction
+(old and new URLs), or removal from publication. See the [official IndexNow documentation](https://www.indexnow.org/documentation).

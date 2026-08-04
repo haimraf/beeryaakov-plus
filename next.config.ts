@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/:indexNowKey([A-Za-z0-9-]{8,128}).txt",
+          destination: "/internal/indexnow/:indexNowKey",
+        },
+      ],
+    };
+  },
+
   async redirects() {
     return [
       {
