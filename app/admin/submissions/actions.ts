@@ -657,9 +657,9 @@ export async function publishBusiness(
     slug: business.slug,
     category: business.category,
   });
-  if (!business.published_at) {
-    scheduleIndexNowBusinessUrls([business.slug]);
-  }
+  // This action only accepts a draft, so every successful call makes the
+  // canonical URL public, including publication after an earlier unpublish.
+  scheduleIndexNowBusinessUrls([business.slug]);
 
   redirect(getAdminReturnPathFromFormData(formData));
 }

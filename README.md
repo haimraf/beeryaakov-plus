@@ -50,5 +50,5 @@ https://beeryaakovplus.co.il/<INDEXNOW_KEY>.txt
 
 After deployment, open that URL and confirm that its plain-text body is exactly
 the configured key. The app submits canonical `/business/<slug>` URLs only after
-their first publication, a public-content update, a published slug correction
+each transition from draft to published, a public-content update, a published slug correction
 (old and new URLs), or removal from publication. See the [official IndexNow documentation](https://www.indexnow.org/documentation).

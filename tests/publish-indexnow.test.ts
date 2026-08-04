@@ -1,0 +1,136 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { BusinessRow } from "@/lib/businesses";
+
+const mocks = vi.hoisted(() => ({
+  business: null as BusinessRow | null,
+  after: vi.fn(),
+  buildBusinessUrl: vi.fn((slug: string) => `https://directory.example/business/${slug}`),
+  dedupeUrls: vi.fn((urls: string[]) => urls),
+  submitIndexNow: vi.fn(),
+  revalidatePath: vi.fn(),
+  redirect: vi.fn(),
+}));
+
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: vi.fn(() => ({
+    from: vi.fn(() => ({
+      select: vi.fn(() => ({
+        eq: vi.fn(() => ({
+          maybeSingle: vi.fn(async () => ({ data: mocks.business, error: null })),
+        })),
+      })),
+      update: vi.fn(() => ({
+        eq: vi.fn(async () => ({ error: null })),
+      })),
+    })),
+  })),
+}));
+
+vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
+vi.mock("next/headers", () => ({
+  cookies: vi.fn(async () => ({ get: vi.fn(() => ({ value: "admin-token" })) })),
+}));
+vi.mock("next/server", () => ({ after: mocks.after }));
+vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
+vi.mock("@/lib/admin-session", () => ({
+  ADMIN_SESSION_COOKIE_NAME: "admin-session",
+  isAdminSessionCookieValid: vi.fn(() => true),
+}));
+vi.mock("@/lib/indexnow", () => ({
+  buildIndexNowBusinessUrl: mocks.buildBusinessUrl,
+  dedupeIndexNowUrls: mocks.dedupeUrls,
+  hasPublicBusinessContentChanged: vi.fn(),
+  submitIndexNow: mocks.submitIndexNow,
+}));
+
+import { publishBusiness } from "@/app/admin/submissions/actions";
+
+function readyDraft(publishedAt: string | null): BusinessRow {
+  return {
+    id: "business-id",
+    created_at: "2026-01-01T00:00:00.000Z",
+    updated_at: "2026-01-01T00:00:00.000Z",
+    source_submission_id: null,
+    name: "Example Business",
+    slug: "example-business",
+    category: "example-category",
+    description: "A ready public business description.",
+    city: "Beer Yaakov",
+    address: "Example address",
+    neighborhood: null,
+    service_area_type: "local",
+    service_mode: null,
+    service_area_note: null,
+    public_phone: "0500000000",
+    public_whatsapp: null,
+    opening_hours_text: null,
+    availability_mode: "by_appointment",
+    opening_hours_structured: null,
+    availability_note: null,
+    timezone: "Asia/Jerusalem",
+    website_url: null,
+    social_url: null,
+    status: "draft",
+    is_founder_business: false,
+    founder_position: null,
+    launch_benefit_text: null,
+    verified_at: null,
+    published_at: publishedAt,
+    last_reviewed_at: null,
+    admin_notes: null,
+  };
+}
+
+function publishFormData(): FormData {
+  const formData = new FormData();
+  formData.set("business_id", "business-id");
+  return formData;
+}
+
+describe("publishBusiness IndexNow notifications", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://project.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+    mocks.after.mockImplementation((callback: () => Promise<void>) => {
+      void callback();
+    });
+    mocks.submitIndexNow.mockResolvedValue(undefined);
+  });
+
+  it("submits the public URL on first publication", async () => {
+    mocks.business = readyDraft(null);
+
+    await expect(publishBusiness(publishFormData())).resolves.toBeUndefined();
+
+    expect(mocks.submitIndexNow).toHaveBeenCalledWith([
+      "https://directory.example/business/example-business",
+    ]);
+  });
+
+  it("submits the public URL when republishing after an unpublish kept publication history", async () => {
+    mocks.business = readyDraft("2026-01-01T00:00:00.000Z");
+
+    await expect(publishBusiness(publishFormData())).resolves.toBeUndefined();
+
+    expect(mocks.submitIndexNow).toHaveBeenCalledWith([
+      "https://directory.example/business/example-business",
+    ]);
+  });
+
+  it("does not let IndexNow scheduling failure abort publication", async () => {
+    mocks.business = readyDraft("2026-01-01T00:00:00.000Z");
+    mocks.after.mockImplementation(() => {
+      throw new Error("scheduler unavailable");
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await expect(publishBusiness(publishFormData())).resolves.toBeUndefined();
+
+    expect(warn).toHaveBeenCalledWith(
+      "[IndexNow] submission could not be scheduled"
+    );
+    warn.mockRestore();
+  });
+});
