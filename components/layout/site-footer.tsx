@@ -197,17 +197,35 @@ export default function SiteFooter() {
               </p>
               <p>© {year} BY+ | באר יעקב פלוס</p>
             </div>
-            <p>
-              נבנה באהבה על ידי{" "}
-              <a
-                href="https://studio-haim.com/"
-                target="_blank"
-                rel="noreferrer noopener"
-                className="font-semibold text-[#0F766E] underline decoration-[#A9D7CF] underline-offset-4 transition hover:text-[#0B4F49] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F4EFE6]"
+            <a
+              href="https://studio-haim.com/"
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={"\u05e0\u05d1\u05e0\u05d4 \u05d1\u05d0\u05d4\u05d1\u05d4 \u05e2\u05dc \u05d9\u05d3\u05d9 Studio Haim"}
+              className="group inline-flex w-fit items-center gap-2 rounded-2xl border border-[#0F8F83]/20 bg-[#FFFEFA]/80 px-3 py-2 font-semibold text-[#31554D] shadow-[0_6px_18px_rgba(90,64,28,0.06)] transition hover:-translate-y-0.5 hover:border-[#0F8F83]/45 hover:bg-[#F5FBF7] hover:shadow-[0_10px_24px_rgba(15,143,131,0.12)] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F4EFE6]"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#EAF7F3] text-sm shadow-inner transition group-hover:scale-110 group-hover:bg-[#DFF2ED]"
               >
-                Studio Haim
-              </a>
-            </p>
+                {"\u2764\uFE0F"}
+              </span>
+              <span className="text-xs text-[#5C6B64]">{"\u05e0\u05d1\u05e0\u05d4 \u05d1\u05be\u2764\uFE0F \u05e2\u05dc \u05d9\u05d3\u05d9"}</span>
+              <span className="text-xs font-black text-[#0F766E] underline decoration-[#A9D7CF] underline-offset-4 transition group-hover:text-[#0B4F49]">Studio Haim</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-3.5 w-3.5 text-[#0F8F83] transition group-hover:-translate-x-0.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M9 7h8v8" />
+              </svg>
+            </a>
           </div>
         </div>
       </footer>

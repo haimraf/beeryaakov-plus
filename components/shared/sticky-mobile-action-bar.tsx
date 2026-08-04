@@ -3,6 +3,8 @@
 import { useSyncExternalStore, useState } from "react";
 import { subscribeToConsent, hasConsentDecision } from "@/lib/consent";
 import { trackLaunchEvent } from "@/lib/launch-events";
+import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
+import { getBusinessExternalLinkTheme } from "@/lib/business-external-link-theme";
 import TrackedLink from "./tracked-link";
 
 type StickyMobileActionBarProps = {
@@ -15,6 +17,7 @@ type StickyMobileActionBarProps = {
   navigateUrl?: string | null;
   navigateEventName: "waze_click" | "google_maps_click";
   whatsappUrl?: string;
+  orderingUrl?: string;
 };
 
 function getSnapshot(): boolean {
@@ -35,6 +38,7 @@ export default function StickyMobileActionBar({
   navigateUrl,
   navigateEventName,
   whatsappUrl,
+  orderingUrl,
 }: StickyMobileActionBarProps) {
   const isConsentDecided = useSyncExternalStore(
     subscribeToConsent,
@@ -43,6 +47,8 @@ export default function StickyMobileActionBar({
   );
 
   const [copied, setCopied] = useState(false);
+  const orderLinkMeta = getBusinessExternalLinkMeta(orderingUrl ?? "");
+  const orderLinkTheme = getBusinessExternalLinkTheme(orderingUrl ?? "", orderLinkMeta);
 
   if (!isConsentDecided) {
     return null;
@@ -84,8 +90,8 @@ export default function StickyMobileActionBar({
     }
   };
 
-  const showWhatsapp = !!whatsapp && !!whatsappUrl;
-  const showLargePhone = !showWhatsapp && !!phone;
+  const showWhatsapp = !!whatsapp && !!whatsappUrl && !orderingUrl;
+  const showLargePhone = !showWhatsapp && !orderingUrl && !!phone;
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-40 border-t border-[#E8DDD0] bg-[#FFFEFA]/95 p-4 shadow-[0_-8px_30px_rgba(20,35,30,0.06)] backdrop-blur-lg pb-safe md:hidden">
@@ -172,6 +178,33 @@ export default function StickyMobileActionBar({
           </svg>
         </button>
 
+        {orderingUrl && (
+          <TrackedLink
+            href={orderingUrl}
+            eventName="website_click"
+            businessId={businessId}
+            businessSlug={businessSlug}
+            category={category}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-[#0F8F83] ${orderLinkTheme.primaryButtonClassName}`}
+          >
+            <svg
+              aria-hidden="true"
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path d="M6 8.5h12l-1 11H7L6 8.5Z" />
+              <path d="M9 8.5a3 3 0 0 1 6 0" />
+            </svg>
+            <span>{orderLinkMeta.label}</span>
+          </TrackedLink>
+        )}
         {showWhatsapp && (
           <TrackedLink
             href={whatsappUrl}

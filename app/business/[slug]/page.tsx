@@ -131,11 +131,12 @@ export async function generateMetadata({
     (isServiceAreaBusiness
       ? `${business.name} לתושבי באר יעקב | ${category} | BY+`
       : `${business.name} בבאר יעקב | ${category} | BY+`);
+  const fallbackDescription = isServiceAreaBusiness
+    ? `${business.name} נותן שירות לתושבי באר יעקב. פרטי קשר, ניווט וזמינות ב־BY+ באר יעקב פלוס.`
+      : `${business.name} בקטגוריית ${category}. פרטי קשר, ניווט, וואטסאפ וזמינות ב־BY+ באר יעקב פלוס.`;
   const description =
     metadataOverride?.description ??
-    (isServiceAreaBusiness
-      ? `${business.name} נותן שירות לתושבי באר יעקב. פרטי קשר, ניווט וזמינות ב־BY+ באר יעקב פלוס.`
-      : `${business.name} בקטגוריית ${category}. פרטי קשר, ניווט, וואטסאפ וזמינות ב־BY+ באר יעקב פלוס.`);
+    (business.description.trim() || fallbackDescription);
   const ogImage =
     buildBusinessOgImageUrl({
       name: business.name,
@@ -193,10 +194,16 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const phone = business.public_phone?.trim() ?? "";
   const whatsapp = business.public_whatsapp?.trim() ?? "";
   const website = business.website_url?.trim() ?? "";
+  const orderingUrl = business.ordering_url?.trim() ?? "";
   const externalLinkMeta = getBusinessExternalLinkMeta(website);
   const externalLinkTheme = getBusinessExternalLinkTheme(
     website,
     externalLinkMeta
+  );
+  const orderLinkMeta = getBusinessExternalLinkMeta(orderingUrl);
+  const orderLinkTheme = getBusinessExternalLinkTheme(
+    orderingUrl,
+    orderLinkMeta
   );
   const social = business.social_url?.trim() ?? "";
   const socialLinkMeta = getBusinessExternalLinkMeta(social);
@@ -490,8 +497,32 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
             </div>
           </section>
 
-          {whatsapp || phone || navigateUrl || website ? (
-            <section className="grid gap-3 border-y border-[#E8DDD0] bg-[#FFFBF2] p-4 shadow-[inset_0_2px_8px_rgba(90,64,28,0.04)] sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+          {whatsapp || phone || navigateUrl || orderingUrl || website ? (
+            <section className="grid gap-3 border-y border-[#E8DDD0] bg-[#FFFBF2] p-4 shadow-[inset_0_2px_8px_rgba(90,64,28,0.04)] sm:grid-cols-2 sm:p-5 lg:grid-cols-4 xl:grid-cols-5">
+              {orderingUrl ? (
+                <TrackedLink
+                  href={orderingUrl}
+                  eventName="website_click"
+                  businessId={business.id}
+                  businessSlug={business.slug}
+                  category={business.category}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group flex min-h-20 items-center gap-2.5 rounded-2xl border px-3 py-3 text-right transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#0F8F83] ${orderLinkTheme.prominentButtonClassName}`}
+                >
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${orderLinkTheme.iconWrapperClassName}`}
+                  >
+                    <IconMark name={getExternalLinkIconName(orderLinkMeta.icon)} />
+                  </span>
+                  <span>
+                    <span className="block text-lg font-black">{orderLinkMeta.label}</span>
+                    <span className={`block text-sm font-semibold ${orderLinkTheme.subtitleClassName}`}>
+                      {orderLinkMeta.subtitle}
+                    </span>
+                  </span>
+                </TrackedLink>
+              ) : null}
               {whatsapp ? (
                 <TrackedLink
                   href={buildBusinessWhatsappContactUrl(whatsapp, business.name)}
@@ -1136,6 +1167,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         phone={phone}
         navigateUrl={navigateUrl}
         navigateEventName={navigateEventName}
+        orderingUrl={orderingUrl || undefined}
         whatsappUrl={whatsapp ? buildBusinessWhatsappContactUrl(whatsapp, business.name) : undefined}
       />
     </div>

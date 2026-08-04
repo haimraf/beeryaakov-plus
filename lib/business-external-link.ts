@@ -3,6 +3,7 @@ export type BusinessExternalLinkKind =
   | "map"
   | "source"
   | "social"
+  | "tabit"
   | "website"
   | "wolt";
 
@@ -29,6 +30,14 @@ export function getBusinessExternalLinkMeta(url: string): BusinessExternalLinkMe
     };
   }
 
+  if (matchesDomain(host, "tabitisrael.co.il")) {
+    return {
+      kind: "tabit",
+      label: "הזמנה אונליין",
+      subtitle: "הזמנה ב־Tabit",
+      icon: "shopping-bag",
+    };
+  }
   if (matchesDomain(host, "facebook.com") || matchesDomain(host, "instagram.com")) {
     return {
       kind: "social",
