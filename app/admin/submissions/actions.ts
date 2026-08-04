@@ -3,6 +3,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 
 import {
@@ -39,6 +40,12 @@ import {
   ADMIN_SESSION_COOKIE_NAME,
   isAdminSessionCookieValid,
 } from "@/lib/admin-session";
+import {
+  buildIndexNowBusinessUrl,
+  dedupeIndexNowUrls,
+  hasPublicBusinessContentChanged,
+  submitIndexNow,
+} from "@/lib/indexnow";
 
 // רשימת סטטוסים מותרים — חייבת להיות זהה לסכמת ה-DB
 // (constraint business_submissions_status_check ב-001_create_business_submissions.sql).
@@ -113,6 +120,27 @@ function revalidatePublicBusinessPaths(args: {
   }
 }
 
+
+/** Queue search-engine notification after the server action response is sent. */
+function scheduleIndexNowBusinessUrls(slugs: ReadonlyArray<string>): void {
+  const urls = dedupeIndexNowUrls(
+    slugs.flatMap((slug) => {
+      const url = buildIndexNowBusinessUrl(slug);
+      return url ? [url] : [];
+    })
+  );
+
+  if (urls.length === 0) {
+    return;
+  }
+
+  try {
+    after(() => submitIndexNow(urls));
+  } catch {
+    // Never let an optional indexing signal affect the successful admin action.
+    console.warn("[IndexNow] submission could not be scheduled");
+  }
+}
 export type UpdateSubmissionResult =
   | { ok: true }
   | { ok: false; reason: "forbidden" | "invalid" | "config" | "db" };
@@ -629,6 +657,10 @@ export async function publishBusiness(
     slug: business.slug,
     category: business.category,
   });
+  if (!business.published_at) {
+    scheduleIndexNowBusinessUrls([business.slug]);
+  }
+
   redirect(getAdminReturnPathFromFormData(formData));
 }
 
@@ -772,14 +804,9 @@ export async function updateBusiness(
 
   const { data: currentBusiness, error: currentBusinessError } = await supabase
     .from("businesses")
-    .select("id,slug,status,category")
+    .select(PUBLIC_BUSINESS_SELECT)
     .eq("id", businessId)
-    .maybeSingle<{
-      id: string;
-      slug: string;
-      status: string;
-      category: string;
-    }>();
+    .maybeSingle<BusinessRow>();
 
   if (currentBusinessError) {
     return { ok: false, reason: "db" };
@@ -869,6 +896,13 @@ export async function updateBusiness(
   if (currentBusiness.category !== updatePayload.category) {
     revalidatePublicBusinessPaths({ category: currentBusiness.category });
   }
+  if (
+    currentBusiness.status === "published" &&
+    hasPublicBusinessContentChanged(currentBusiness, updatePayload)
+  ) {
+    scheduleIndexNowBusinessUrls([updatePayload.slug]);
+  }
+
   redirect(getAdminReturnPathFromFormData(formData));
 }
 
@@ -1071,6 +1105,8 @@ export async function unpublishBusiness(
     slug: business.slug,
     category: business.category,
   });
+  scheduleIndexNowBusinessUrls([business.slug]);
+
   redirect(getAdminReturnPathFromFormData(formData));
 }
 
@@ -1141,6 +1177,10 @@ export async function archiveBusiness(
     slug: business.slug,
     category: business.category,
   });
+  if (business.status === "published") {
+    scheduleIndexNowBusinessUrls([business.slug]);
+  }
+
   redirect(getAdminReturnPathFromFormData(formData));
 }
 
@@ -1369,9 +1409,9 @@ export async function correctBusinessSlug(
   // constraint on businesses.slug will still reject the collision.
   const { data: currentBusiness, error: currentBusinessError } = await supabase
     .from("businesses")
-    .select("id,slug,category")
+    .select("id,slug,category,status")
     .eq("id", businessId)
-    .maybeSingle<{ id: string; slug: string; category: string }>();
+    .maybeSingle<{ id: string; slug: string; category: string; status: string }>();
 
   if (currentBusinessError) {
     return { ok: false, reason: "db" };
@@ -1441,6 +1481,10 @@ export async function correctBusinessSlug(
   }
 
   revalidatePath("/admin/submissions");
+  if (currentBusiness.status === "published") {
+    scheduleIndexNowBusinessUrls([oldSlug, newSlug]);
+  }
+
   revalidatePublicBusinessPaths({
     slug: newSlug,
     oldSlug,
