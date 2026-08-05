@@ -7,7 +7,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 
 import {
-  PUBLIC_BUSINESS_SELECT,
+  ADMIN_BUSINESS_SELECT,
   computeReadiness,
   makeSlug,
   makeUniqueSlug,
@@ -33,6 +33,8 @@ import {
 import { normalizeNeighborhood } from "@/lib/neighborhoods";
 import {
   inferSubmissionCategory,
+  findLikelyDuplicateBusinesses,
+  type DuplicateMatchReason,
   isLikelyValidUrl,
   normalizeUrl,
 } from "@/lib/submissions";
@@ -390,24 +392,35 @@ export async function deleteSubmissionFromForm(
 // and publish a draft after readiness checks pass.
 // =====================================================================
 
+
+export type DuplicateBusinessMatchPreview = {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  reasons: DuplicateMatchReason[];
+};
+
 export type CreateBusinessDraftResult =
   | { ok: true; businessId: string }
   | {
-    ok: false;
-    reason:
-    | "forbidden"
-    | "config"
-    | "not_found"
-    | "not_approved"
-    | "already_exists"
-    | "db";
-  };
+      ok: false;
+      reason:
+        | "forbidden"
+        | "config"
+        | "not_found"
+        | "not_approved"
+        | "already_exists"
+        | "possible_duplicate"
+        | "db";
+      matches?: DuplicateBusinessMatchPreview[];
+    };
 
 export type PublishBusinessResult =
   | { ok: true }
   | {
     ok: false;
-    reason: "forbidden" | "config" | "not_found" | "not_ready" | "db";
+    reason: "forbidden" | "config" | "not_found" | "not_ready" | "wrong_state" | "db";
   };
 
 type SubmissionLookup = {
@@ -514,12 +527,21 @@ export async function createBusinessDraftFromSubmission(
   // enough at MVP scale that this is fine.
   const { data: slugRows, error: slugFetchError } = await supabase
     .from("businesses")
-    .select("slug");
+    .select("id,name,slug,status,public_phone,public_whatsapp,website_url");
   if (slugFetchError) {
     return { ok: false, reason: "db" };
   }
+  const allExistingBusinesses = (slugRows ?? []) as Array<{
+    id: string;
+    name: string;
+    slug: string;
+    status: string;
+    public_phone: string | null;
+    public_whatsapp: string | null;
+    website_url: string | null;
+  }>;
   const existingSlugs = new Set(
-    (slugRows ?? []).map((row: { slug: string }) => row.slug)
+    allExistingBusinesses.map((business) => business.slug)
   );
 
   // The first Founder cohort (50/50) is closed. New drafts are created
@@ -540,6 +562,35 @@ export async function createBusinessDraftFromSubmission(
   const description = submissionRow.request_details.trim();
   const slug = makeUniqueSlug(name, existingSlugs);
   const serviceFields = mapSubmissionServiceFields(submissionRow);
+  const duplicateMatches = findLikelyDuplicateBusinesses(
+    {
+      name,
+      slug,
+      public_phone: submissionRow.public_phone,
+      public_whatsapp: submissionRow.public_whatsapp,
+      website_url: submissionRow.website_url,
+    },
+    allExistingBusinesses.filter(
+      (business) => business.status !== "duplicate_merged"
+    )
+  );
+  const ignoreDuplicateWarning = ["1", "true", "on"].includes(
+    String(formData.get("ignore_duplicate_warning") ?? "").trim()
+  );
+  if (duplicateMatches.length > 0 && !ignoreDuplicateWarning) {
+    return {
+      ok: false,
+      reason: "possible_duplicate",
+      matches: duplicateMatches.slice(0, 5).map(({ business, reasons }) => ({
+        id: business.id,
+        name: business.name,
+        slug: business.slug,
+        status: business.status,
+        reasons,
+      })),
+    };
+  }
+
 
   const nowIso = new Date().toISOString();
 
@@ -592,6 +643,229 @@ export async function createBusinessDraftFromSubmissionFromForm(
   return createBusinessDraftFromSubmission(formData);
 }
 
+const DUPLICATE_MERGE_FIELDS = [
+  "description",
+  "address",
+  "neighborhood",
+  "service_area_type",
+  "service_mode",
+  "service_area_note",
+  "public_phone",
+  "public_whatsapp",
+  "opening_hours_text",
+  "availability_mode",
+  "opening_hours_structured",
+  "availability_note",
+  "website_url",
+  "ordering_url",
+  "social_url",
+] as const;
+
+type DuplicateMergeField = (typeof DUPLICATE_MERGE_FIELDS)[number];
+
+export type DuplicateBusinessMergeResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason:
+        | "forbidden"
+        | "invalid"
+        | "confirmation_required"
+        | "config"
+        | "not_found"
+        | "wrong_state"
+        | "same_business"
+        | "no_fields"
+        | "db";
+    };
+
+function isDuplicateMergeField(value: string): value is DuplicateMergeField {
+  return (DUPLICATE_MERGE_FIELDS as readonly string[]).includes(value);
+}
+
+function hasMergeableValue(value: unknown): boolean {
+  if (typeof value === "string") {
+    return value.trim().length > 0;
+  }
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
+  return value !== null && value !== undefined;
+}
+
+function hasTargetMergeableValue(
+  field: DuplicateMergeField,
+  value: unknown
+): boolean {
+  return field === "availability_mode" && value === "unknown"
+    ? false
+    : hasMergeableValue(value);
+}
+function getDuplicateMergeSourceValues(
+  business: BusinessRow
+): Partial<Record<DuplicateMergeField, unknown>> {
+  const values: Partial<Record<DuplicateMergeField, unknown>> = {
+    description: business.description,
+    address: business.address,
+    neighborhood: business.neighborhood,
+    service_area_type: business.service_area_type,
+    service_mode: business.service_mode,
+    service_area_note: business.service_area_note,
+    public_phone: business.public_phone,
+    public_whatsapp: business.public_whatsapp,
+    opening_hours_text: business.opening_hours_text,
+    availability_note: business.availability_note,
+    website_url: business.website_url,
+    ordering_url: business.ordering_url,
+    social_url: business.social_url,
+  };
+
+  if (business.availability_mode !== "unknown") {
+    values.availability_mode = business.availability_mode;
+  }
+  if (business.opening_hours_structured !== null) {
+    values.opening_hours_structured = business.opening_hours_structured;
+  }
+
+  return Object.fromEntries(
+    Object.entries(values).filter(([, value]) => hasMergeableValue(value))
+  ) as Partial<Record<DuplicateMergeField, unknown>>;
+}
+
+/**
+ * Merge a duplicate draft into an existing canonical business.
+ *
+ * The client only nominates source fields. The server re-reads source and
+ * target, copies only selected non-empty source values, and relies on the
+ * migration RPC for the transaction that updates target, marks source
+ * duplicate_merged, and writes the audit entry together.
+ */
+export async function mergeDuplicateBusinessDraft(
+  formData: FormData
+): Promise<DuplicateBusinessMergeResult> {
+  const sourceBusinessId = String(formData.get("source_business_id") ?? "").trim();
+  const targetBusinessId = String(formData.get("target_business_id") ?? "").trim();
+  const requestedFields = [...new Set(
+    formData
+      .getAll("merge_field")
+      .map((value) => String(value).trim())
+      .filter(isDuplicateMergeField)
+  )];
+  const adminNote = String(formData.get("merge_note") ?? "").trim().slice(0, 2000);
+  const confirmedOverwrite = ["true", "1", "on"].includes(
+    String(formData.get("confirm_overwrite") ?? "").trim()
+  );
+
+  if (!(await hasAdminAccess())) {
+    return { ok: false, reason: "forbidden" };
+  }
+  if (!sourceBusinessId || !targetBusinessId) {
+    return { ok: false, reason: "not_found" };
+  }
+  if (sourceBusinessId === targetBusinessId) {
+    return { ok: false, reason: "same_business" };
+  }
+  if (requestedFields.length === 0) {
+    return { ok: false, reason: "no_fields" };
+  }
+
+  const supabase = createServiceRoleClient();
+  if (!supabase) {
+    return { ok: false, reason: "config" };
+  }
+
+  const [sourceResult, targetResult] = await Promise.all([
+    supabase
+      .from("businesses")
+      .select(ADMIN_BUSINESS_SELECT)
+      .eq("id", sourceBusinessId)
+      .maybeSingle<BusinessRow>(),
+    supabase
+      .from("businesses")
+      .select(ADMIN_BUSINESS_SELECT)
+      .eq("id", targetBusinessId)
+      .maybeSingle<BusinessRow>(),
+  ]);
+  if (sourceResult.error || targetResult.error) {
+    return { ok: false, reason: "db" };
+  }
+  if (!sourceResult.data || !targetResult.data) {
+    return { ok: false, reason: "not_found" };
+  }
+
+  const source = sourceResult.data;
+  const target = targetResult.data;
+  if (source.status !== "draft" || target.status === "duplicate_merged") {
+    return { ok: false, reason: "wrong_state" };
+  }
+
+  const sourceValues = getDuplicateMergeSourceValues(source);
+  const selectedFields = requestedFields.filter((field) =>
+    hasMergeableValue(sourceValues[field])
+  );
+  if (selectedFields.length === 0) {
+    return { ok: false, reason: "no_fields" };
+  }
+  const overwritingFields = selectedFields.filter((field) =>
+    hasTargetMergeableValue(field, target[field])
+  );
+  if (overwritingFields.length > 0 && !confirmedOverwrite) {
+    return { ok: false, reason: "confirmation_required" };
+  }
+
+  const fieldUpdates = Object.fromEntries(
+    selectedFields.map((field) => [field, sourceValues[field]])
+  );
+  const skippedExisting = Object.keys(sourceValues).filter((field) => {
+    const candidate = field as DuplicateMergeField;
+    return !selectedFields.includes(candidate) && hasTargetMergeableValue(candidate, target[candidate]);
+  });
+  const skippedByAdmin = Object.keys(sourceValues).filter((field) => {
+    const candidate = field as DuplicateMergeField;
+    return !selectedFields.includes(candidate) && !hasTargetMergeableValue(candidate, target[candidate]);
+  });
+  const fieldDecisions = {
+    copied: selectedFields,
+    skipped_existing: skippedExisting,
+    skipped_by_admin: skippedByAdmin,
+  };
+
+  const { error: mergeError } = await supabase.rpc(
+    "merge_duplicate_business_draft",
+    {
+      p_source_business_id: sourceBusinessId,
+      p_target_business_id: targetBusinessId,
+      p_field_updates: fieldUpdates,
+      p_field_decisions: fieldDecisions,
+      p_admin_note: adminNote || null,
+    }
+  );
+  if (mergeError) {
+    const code = (mergeError as { code?: string }).code;
+    if (code === "P0002") return { ok: false, reason: "not_found" };
+    if (code === "P0001") return { ok: false, reason: "wrong_state" };
+    if (code === "22023") return { ok: false, reason: "invalid" };
+    return { ok: false, reason: "db" };
+  }
+
+  revalidatePath("/admin/submissions");
+  revalidatePublicBusinessPaths({
+    slug: target.slug,
+    category: target.category,
+  });
+  if (target.status === "published") {
+    scheduleIndexNowBusinessUrls([target.slug]);
+  }
+  redirect(getAdminReturnPathFromFormData(formData));
+}
+
+export async function mergeDuplicateBusinessDraftFromForm(
+  _prevState: DuplicateBusinessMergeResult | null,
+  formData: FormData
+): Promise<DuplicateBusinessMergeResult> {
+  return mergeDuplicateBusinessDraft(formData);
+}
+
 /**
  * Publish a business draft. Only succeeds when:
  * - Token is valid.
@@ -622,7 +896,7 @@ export async function publishBusiness(
   // trust the client-supplied snapshot for the gating decision.
   const { data: business, error: fetchError } = await supabase
     .from("businesses")
-    .select(PUBLIC_BUSINESS_SELECT)
+    .select(ADMIN_BUSINESS_SELECT)
     .eq("id", businessId)
     .maybeSingle<BusinessRow>();
 
@@ -633,23 +907,34 @@ export async function publishBusiness(
     return { ok: false, reason: "not_found" };
   }
 
+  if (business.status !== "draft") {
+    return { ok: false, reason: "wrong_state" };
+  }
+
   const { ready } = computeReadiness(business);
   if (!ready) {
     return { ok: false, reason: "not_ready" };
   }
 
   const nowIso = new Date().toISOString();
-  const { error: updateError } = await supabase
+  const { error: updateError, count } = await supabase
     .from("businesses")
-    .update({
-      status: "published",
-      published_at: nowIso,
-      last_reviewed_at: nowIso,
-    })
-    .eq("id", businessId);
+    .update(
+      {
+        status: "published",
+        published_at: nowIso,
+        last_reviewed_at: nowIso,
+      },
+      { count: "exact" }
+    )
+    .eq("id", businessId)
+    .eq("status", "draft");
 
   if (updateError) {
     return { ok: false, reason: "db" };
+  }
+  if (count !== 1) {
+    return { ok: false, reason: "wrong_state" };
   }
 
   revalidatePath("/admin/submissions");
@@ -807,7 +1092,7 @@ export async function updateBusiness(
 
   const { data: currentBusiness, error: currentBusinessError } = await supabase
     .from("businesses")
-    .select(PUBLIC_BUSINESS_SELECT)
+    .select(ADMIN_BUSINESS_SELECT)
     .eq("id", businessId)
     .maybeSingle<BusinessRow>();
 
@@ -1095,13 +1380,17 @@ export async function unpublishBusiness(
   }
 
   const nowIso = new Date().toISOString();
-  const { error: updateError } = await supabase
+  const { error: updateError, count } = await supabase
     .from("businesses")
-    .update({ status: "draft", last_reviewed_at: nowIso })
-    .eq("id", businessId);
+    .update({ status: "draft", last_reviewed_at: nowIso }, { count: "exact" })
+    .eq("id", businessId)
+    .eq("status", "published");
 
   if (updateError) {
     return { ok: false, reason: "db" };
+  }
+  if (count !== 1) {
+    return { ok: false, reason: "wrong_state" };
   }
 
   revalidatePath("/admin/submissions");
@@ -1162,18 +1451,22 @@ export async function archiveBusiness(
   if (!business) {
     return { ok: false, reason: "not_found" };
   }
-  if (business.status === "archived") {
+  if (business.status !== "draft" && business.status !== "published") {
     return { ok: false, reason: "wrong_state" };
   }
 
   const nowIso = new Date().toISOString();
-  const { error: updateError } = await supabase
+  const { error: updateError, count } = await supabase
     .from("businesses")
-    .update({ status: "archived", last_reviewed_at: nowIso })
-    .eq("id", businessId);
+    .update({ status: "archived", last_reviewed_at: nowIso }, { count: "exact" })
+    .eq("id", businessId)
+    .eq("status", business.status);
 
   if (updateError) {
     return { ok: false, reason: "db" };
+  }
+  if (count !== 1) {
+    return { ok: false, reason: "wrong_state" };
   }
 
   revalidatePath("/admin/submissions");
@@ -1226,9 +1519,9 @@ export async function restoreBusiness(
 
   const { data: business, error: fetchError } = await supabase
     .from("businesses")
-    .select("status,slug,category")
+    .select("status,slug,category,merge_target_business_id")
     .eq("id", businessId)
-    .maybeSingle<{ status: string; slug: string; category: string }>();
+    .maybeSingle<{ status: string; slug: string; category: string; merge_target_business_id: string | null }>();
 
   if (fetchError) {
     return { ok: false, reason: "db" };
@@ -1236,18 +1529,23 @@ export async function restoreBusiness(
   if (!business) {
     return { ok: false, reason: "not_found" };
   }
-  if (business.status !== "archived") {
+  if (business.status !== "archived" || business.merge_target_business_id !== null) {
     return { ok: false, reason: "wrong_state" };
   }
 
   const nowIso = new Date().toISOString();
-  const { error: updateError } = await supabase
+  const { error: updateError, count } = await supabase
     .from("businesses")
-    .update({ status: "draft", last_reviewed_at: nowIso })
-    .eq("id", businessId);
+    .update({ status: "draft", last_reviewed_at: nowIso }, { count: "exact" })
+    .eq("id", businessId)
+    .eq("status", "archived")
+    .is("merge_target_business_id", null);
 
   if (updateError) {
     return { ok: false, reason: "db" };
+  }
+  if (count !== 1) {
+    return { ok: false, reason: "wrong_state" };
   }
 
   revalidatePath("/admin/submissions");
@@ -1297,9 +1595,9 @@ export async function deleteBusinessDraft(
 
   const { data: business, error: fetchError } = await supabase
     .from("businesses")
-    .select("status")
+    .select("status,merge_target_business_id")
     .eq("id", businessId)
-    .maybeSingle<{ status: string }>();
+    .maybeSingle<{ status: string; merge_target_business_id: string | null }>();
 
   if (fetchError) {
     return { ok: false, reason: "db" };
@@ -1307,17 +1605,22 @@ export async function deleteBusinessDraft(
   if (!business) {
     return { ok: false, reason: "not_found" };
   }
-  if (business.status !== "draft") {
+  if (business.status !== "draft" || business.merge_target_business_id !== null) {
     return { ok: false, reason: "wrong_state" };
   }
 
-  const { error: deleteError } = await supabase
+  const { error: deleteError, count } = await supabase
     .from("businesses")
-    .delete()
-    .eq("id", businessId);
+    .delete({ count: "exact" })
+    .eq("id", businessId)
+    .eq("status", "draft")
+    .is("merge_target_business_id", null);
 
   if (deleteError) {
     return { ok: false, reason: "db" };
+  }
+  if (count !== 1) {
+    return { ok: false, reason: "wrong_state" };
   }
 
   revalidatePath("/admin/submissions");

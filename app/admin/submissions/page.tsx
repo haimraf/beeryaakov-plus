@@ -13,6 +13,7 @@ import {
 } from "@/components/admin/business-lifecycle-forms";
 import AdminAnalyticsRefresh from "@/components/admin/admin-analytics-refresh";
 import CreateBusinessDraftForm from "@/components/admin/create-business-draft-form";
+import DuplicateBusinessMergeForm from "@/components/admin/duplicate-business-merge-form";
 import DeleteSubmissionForm from "@/components/admin/delete-submission-form";
 import LiveSubmissionsList, {
   type LiveSubmissionItem,
@@ -22,7 +23,7 @@ import SubmissionManagementForm from "@/components/admin/submission-management-f
 import {
   BUSINESS_STATUS_LABEL,
   FOUNDER_QUOTA,
-  PUBLIC_BUSINESS_SELECT,
+  ADMIN_BUSINESS_SELECT,
   computeReadiness,
   READINESS_LABELS,
   type BusinessRow,
@@ -597,7 +598,7 @@ export default async function AdminSubmissionsPage({
     () =>
       supabase
         .from("businesses")
-        .select(PUBLIC_BUSINESS_SELECT)
+        .select(ADMIN_BUSINESS_SELECT)
         .limit(2000)
   );
 
@@ -769,7 +770,7 @@ export default async function AdminSubmissionsPage({
   const allSubmissions = (latestSubmissionRows.data ?? []) as SubmissionRow[];
   const submissions = (data ?? []) as SubmissionRow[];
 
-  // PUBLIC_BUSINESS_SELECT includes source_submission_id, so the per-card
+  // ADMIN_BUSINESS_SELECT includes source_submission_id, so the per-card
   // submission business map can be derived from the already fetched businesses.
   const businessBySubmissionId = measurePerfSync(
     perfTimings,
@@ -850,6 +851,7 @@ export default async function AdminSubmissionsPage({
               node: (
                 <SubmissionCard
                   submission={submission}
+                  businesses={allBusinesses}
                   business={
                     businessBySubmissionId.get(submission.id) ?? null
                   }
@@ -3673,9 +3675,11 @@ function CorrectionCard({
 function SubmissionCard({
   submission,
   business,
+  businesses,
 }: {
   submission: SubmissionRow;
   business: BusinessRow | null;
+  businesses: BusinessRow[];
 }) {
   const statusKey = submission.status as SubmissionStatus;
   const submitterKey = submission.submitter_type as SubmitterType;
@@ -3978,7 +3982,7 @@ function SubmissionCard({
       })()}
 
       {business !== null ? (
-        <BusinessDraftSection business={business} />
+        <BusinessDraftSection business={business} candidates={businesses} />
       ) : null}
 
       <footer className="space-y-1 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
@@ -4011,14 +4015,22 @@ const READINESS_KEYS: Array<keyof ReadinessChecks> = [
  */
 function BusinessDraftSection({
   business,
+  candidates,
 }: {
   business: BusinessRow;
+  candidates: BusinessRow[];
 }) {
   const isDraft = business.status === "draft";
   const isPublished = business.status === "published";
   const isArchived = business.status === "archived";
+  const isMerged = business.status === "duplicate_merged";
+  const mergedTarget = business.merge_target_business_id
+    ? candidates.find((candidate) => candidate.id === business.merge_target_business_id) ?? null
+    : null;
 
-  const headerText = isPublished
+  const headerText = isMerged
+    ? "הטיוטה מוזגה לכרטיס קיים"
+    : isPublished
     ? "העסק פורסם באתר"
     : isArchived
       ? "העסק בארכיון"
@@ -4029,6 +4041,41 @@ function BusinessDraftSection({
             business.status
           }`;
 
+  if (isMerged) {
+    return (
+      <section
+        id={`business-${business.id}`}
+        aria-label="היסטוריית טיוטה שמוזגה"
+        className="space-y-3 rounded-xl border border-[rgba(251,191,36,0.32)] bg-[rgba(251,191,36,0.06)] p-3"
+      >
+        <h3 className="text-xs font-semibold text-[#FDE68A]">{headerText}</h3>
+        <div className="space-y-1">
+          <p className="text-base font-semibold text-[#EEF0FF]">{business.name}</p>
+          <p className="text-xs text-[#9DA3C8]">טיוטה היסטורית · slug: {business.slug}</p>
+        </div>
+        <p className="text-xs leading-6 text-[#D7D9EA]">
+          הרשומה נשמרה לאודיט ואינה מופיעה ברשימת הטיוטות הפעילות או באתר הציבורי.
+        </p>
+        {mergedTarget ? (
+          <a
+            href={buildBusinessUrl(mergedTarget.slug)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex text-xs font-semibold text-[#5DE5D2] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+          >
+            פתחו את כרטיס היעד: {mergedTarget.name}
+          </a>
+        ) : business.merge_target_business_id ? (
+          <p className="text-xs text-[#9DA3C8]">מזהה עסק היעד: {business.merge_target_business_id}</p>
+        ) : null}
+        {business.duplicate_merge_note ? (
+          <p className="rounded-lg bg-[#111220] px-3 py-2 text-xs leading-6 text-[#D7D9EA]">
+            הערת מיזוג: {business.duplicate_merge_note}
+          </p>
+        ) : null}
+      </section>
+    );
+  }
   const showFounderBadges =
     business.is_founder_business || business.founder_position !== null;
   const businessUrl = buildBusinessUrl(business.slug);
@@ -4045,6 +4092,7 @@ function BusinessDraftSection({
 
   return (
     <section
+      id={`business-${business.id}`}
       aria-label="מצב העסק"
       className="space-y-3 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] p-3"
     >
@@ -4077,6 +4125,10 @@ function BusinessDraftSection({
 
       <ServiceAreaAdminPreview business={business} />
       <AvailabilityAdminPreview business={business} />
+
+      {isDraft ? (
+        <DuplicateBusinessMergeForm source={business} candidates={candidates} />
+      ) : null}
 
       <section className="space-y-3 rounded-xl border border-[rgba(45,212,191,0.22)] bg-[#111220] p-3">
         <div className="min-w-0 space-y-1">

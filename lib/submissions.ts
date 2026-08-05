@@ -271,6 +271,172 @@ export function hasValidContact(value: string | null | undefined): boolean {
   return hasEnoughDigits(value) || looksLikeEmail(value);
 }
 
+export type DuplicateMatchReason =
+  | "same_name"
+  | "same_phone"
+  | "same_whatsapp"
+  | "same_website_domain"
+  | "similar_slug";
+
+export type DuplicateMatchInput = {
+  name?: string | null;
+  slug?: string | null;
+  public_phone?: string | null;
+  public_whatsapp?: string | null;
+  website_url?: string | null;
+};
+
+export type DuplicateBusinessMatch<T extends DuplicateMatchInput> = {
+  business: T;
+  reasons: DuplicateMatchReason[];
+};
+
+/**
+ * Normalizes business names for a conservative duplicate warning. This is
+ * deliberately a warning signal, not a uniqueness key: Hebrew/English names
+ * and franchise spelling can legitimately vary while referring to one place.
+ */
+export function normalizeBusinessNameForDuplicateCheck(
+  value: string | null | undefined
+): string {
+  return (value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0591-\u05C7]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Normalizes Israeli/international phone formatting without guessing digits. */
+export function normalizePhoneForDuplicateCheck(
+  value: string | null | undefined
+): string {
+  const digits = (value ?? "").replace(/\D/g, "");
+  if (digits.startsWith("972") && digits.length >= 11) {
+    return `0${digits.slice(3)}`;
+  }
+  if (digits.startsWith("5") && digits.length === 9) {
+    return `0${digits}`;
+  }
+  return digits;
+}
+
+/** Returns a hostname only, so http/www/path differences do not hide a match. */
+export function normalizeWebsiteDomainForDuplicateCheck(
+  value: string | null | undefined
+): string {
+  const normalized = normalizeUrl(value ?? "");
+  if (!normalized) {
+    return "";
+  }
+  try {
+    return new URL(normalized).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+export function normalizeSlugForDuplicateCheck(
+  value: string | null | undefined
+): string {
+  return (value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Finds likely existing businesses for an admin warning. Any one of the
+ * stable identifiers is enough to surface a candidate; the admin remains in
+ * control and can either merge, update the existing card, or create anyway.
+ */
+export function findLikelyDuplicateBusinesses<T extends DuplicateMatchInput>(
+  draft: DuplicateMatchInput,
+  candidates: ReadonlyArray<T>,
+  options: { excludeBusinessId?: string } = {}
+): DuplicateBusinessMatch<T>[] {
+  const draftName = normalizeBusinessNameForDuplicateCheck(draft.name);
+  const draftPhone = normalizePhoneForDuplicateCheck(draft.public_phone);
+  const draftWhatsapp = normalizePhoneForDuplicateCheck(draft.public_whatsapp);
+  const draftDomain = normalizeWebsiteDomainForDuplicateCheck(draft.website_url);
+  const draftSlug = normalizeSlugForDuplicateCheck(draft.slug);
+
+  return candidates
+    .flatMap((business) => {
+      if (
+        options.excludeBusinessId &&
+        "id" in business &&
+        business.id === options.excludeBusinessId
+      ) {
+        return [];
+      }
+
+      const reasons: DuplicateMatchReason[] = [];
+      const candidateName = normalizeBusinessNameForDuplicateCheck(business.name);
+      const candidatePhone = normalizePhoneForDuplicateCheck(
+        business.public_phone
+      );
+      const candidateWhatsapp = normalizePhoneForDuplicateCheck(
+        business.public_whatsapp
+      );
+      const candidateDomain = normalizeWebsiteDomainForDuplicateCheck(
+        business.website_url
+      );
+      const candidateSlug = normalizeSlugForDuplicateCheck(business.slug);
+
+      if (draftName && candidateName && draftName === candidateName) {
+        reasons.push("same_name");
+      }
+      if (
+        draftPhone &&
+        (draftPhone === candidatePhone || draftPhone === candidateWhatsapp)
+      ) {
+        reasons.push("same_phone");
+      }
+      if (
+        draftWhatsapp &&
+        (draftWhatsapp === candidateWhatsapp || draftWhatsapp === candidatePhone)
+      ) {
+        reasons.push("same_whatsapp");
+      }
+      if (draftDomain && candidateDomain && draftDomain === candidateDomain) {
+        reasons.push("same_website_domain");
+      }
+      if (areBusinessSlugsSimilar(draftSlug, candidateSlug)) {
+        reasons.push("similar_slug");
+      }
+
+      return reasons.length > 0 ? [{ business, reasons }] : [];
+    })
+    .sort((a, b) => b.reasons.length - a.reasons.length);
+}
+
+function areBusinessSlugsSimilar(a: string, b: string): boolean {
+  if (!a || !b || a === b) {
+    return a === b && a.length > 0;
+  }
+
+  if (a.startsWith(`${b}-`) || b.startsWith(`${a}-`)) {
+    return true;
+  }
+
+  const aTokens = new Set(a.split("-").filter((token) => token.length >= 3));
+  const bTokens = new Set(b.split("-").filter((token) => token.length >= 3));
+  if (aTokens.size < 2 || bTokens.size < 2) {
+    return false;
+  }
+
+  let shared = 0;
+  for (const token of aTokens) {
+    if (bTokens.has(token)) {
+      shared += 1;
+    }
+  }
+  return shared >= 2;
+}
+
 /**
  * Soft check: looks like the user typed digits (e.g. a phone number) into a
  * free-text address field. Used for a non-blocking client warning only —
