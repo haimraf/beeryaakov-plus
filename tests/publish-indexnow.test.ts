@@ -5,25 +5,65 @@ import type { BusinessRow } from "@/lib/businesses";
 const mocks = vi.hoisted(() => ({
   business: null as BusinessRow | null,
   after: vi.fn(),
-  buildBusinessUrl: vi.fn((slug: string) => `https://directory.example/business/${slug}`),
+  buildBusinessUrl: vi.fn(
+    (slug: string) => `https://directory.example/business/${slug}`
+  ),
   dedupeUrls: vi.fn((urls: string[]) => urls),
   submitIndexNow: vi.fn(),
   revalidatePath: vi.fn(),
   redirect: vi.fn(),
+  mutateBeforeNextUpdate: false,
+  updateFilters: [] as Array<[string, unknown]>,
 }));
 
 vi.mock("@supabase/supabase-js", () => ({
   createClient: vi.fn(() => ({
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        eq: vi.fn(() => ({
-          maybeSingle: vi.fn(async () => ({ data: mocks.business, error: null })),
-        })),
-      })),
-      update: vi.fn(() => ({
-        eq: vi.fn(async () => ({ error: null })),
-      })),
-    })),
+    from: vi.fn(() => {
+      const filters = new Map<string, unknown>();
+      let updatePayload: Record<string, unknown> | null = null;
+      const query = {
+        select: vi.fn(() => query),
+        update: vi.fn((payload: Record<string, unknown>) => {
+          updatePayload = payload;
+          return query;
+        }),
+        eq: vi.fn((column: string, value: unknown) => {
+          filters.set(column, value);
+          mocks.updateFilters.push([column, value]);
+          return query;
+        }),
+        maybeSingle: vi.fn(async () => ({ data: mocks.business, error: null })),
+        then: (
+          resolve: (value: { error: null; count: number }) => unknown,
+          reject?: (reason: unknown) => unknown
+        ) => {
+          try {
+            if (mocks.mutateBeforeNextUpdate && mocks.business) {
+              mocks.mutateBeforeNextUpdate = false;
+              mocks.business.status = "duplicate_merged";
+              mocks.business.merge_target_business_id = "canonical-business-id";
+            }
+
+            const matches =
+              mocks.business !== null &&
+              [...filters.entries()].every(([column, value]) =>
+                column === "id"
+                  ? mocks.business?.id === value
+                  : column === "status"
+                    ? mocks.business?.status === value
+                    : true
+              );
+            if (matches && mocks.business && updatePayload) {
+              Object.assign(mocks.business, updatePayload);
+            }
+            return Promise.resolve(resolve({ error: null, count: matches ? 1 : 0 }));
+          } catch (error) {
+            return reject ? Promise.resolve(reject(error)) : Promise.reject(error);
+          }
+        },
+      };
+      return query;
+    }),
   })),
 }));
 
@@ -97,6 +137,8 @@ describe("publishBusiness IndexNow notifications", () => {
     vi.clearAllMocks();
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://project.supabase.co";
     process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+    mocks.mutateBeforeNextUpdate = false;
+    mocks.updateFilters = [];
     mocks.after.mockImplementation((callback: () => Promise<void>) => {
       void callback();
     });
@@ -136,5 +178,19 @@ describe("publishBusiness IndexNow notifications", () => {
       "[IndexNow] submission could not be scheduled"
     );
     warn.mockRestore();
+  });
+
+  it("keeps a merged duplicate private when a stale publish action arrives", async () => {
+    mocks.business = readyDraft(null);
+    mocks.mutateBeforeNextUpdate = true;
+
+    await expect(publishBusiness(publishFormData())).resolves.toEqual({
+      ok: false,
+      reason: "wrong_state",
+    });
+
+    expect(mocks.business.status).toBe("duplicate_merged");
+    expect(mocks.updateFilters).toContainEqual(["status", "draft"]);
+    expect(mocks.submitIndexNow).not.toHaveBeenCalled();
   });
 });

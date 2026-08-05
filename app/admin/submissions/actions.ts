@@ -420,7 +420,7 @@ export type PublishBusinessResult =
   | { ok: true }
   | {
     ok: false;
-    reason: "forbidden" | "config" | "not_found" | "not_ready" | "db";
+    reason: "forbidden" | "config" | "not_found" | "not_ready" | "wrong_state" | "db";
   };
 
 type SubmissionLookup = {
@@ -907,23 +907,34 @@ export async function publishBusiness(
     return { ok: false, reason: "not_found" };
   }
 
+  if (business.status !== "draft") {
+    return { ok: false, reason: "wrong_state" };
+  }
+
   const { ready } = computeReadiness(business);
   if (!ready) {
     return { ok: false, reason: "not_ready" };
   }
 
   const nowIso = new Date().toISOString();
-  const { error: updateError } = await supabase
+  const { error: updateError, count } = await supabase
     .from("businesses")
-    .update({
-      status: "published",
-      published_at: nowIso,
-      last_reviewed_at: nowIso,
-    })
-    .eq("id", businessId);
+    .update(
+      {
+        status: "published",
+        published_at: nowIso,
+        last_reviewed_at: nowIso,
+      },
+      { count: "exact" }
+    )
+    .eq("id", businessId)
+    .eq("status", "draft");
 
   if (updateError) {
     return { ok: false, reason: "db" };
+  }
+  if (count !== 1) {
+    return { ok: false, reason: "wrong_state" };
   }
 
   revalidatePath("/admin/submissions");
@@ -1369,13 +1380,17 @@ export async function unpublishBusiness(
   }
 
   const nowIso = new Date().toISOString();
-  const { error: updateError } = await supabase
+  const { error: updateError, count } = await supabase
     .from("businesses")
-    .update({ status: "draft", last_reviewed_at: nowIso })
-    .eq("id", businessId);
+    .update({ status: "draft", last_reviewed_at: nowIso }, { count: "exact" })
+    .eq("id", businessId)
+    .eq("status", "published");
 
   if (updateError) {
     return { ok: false, reason: "db" };
+  }
+  if (count !== 1) {
+    return { ok: false, reason: "wrong_state" };
   }
 
   revalidatePath("/admin/submissions");
@@ -1436,18 +1451,22 @@ export async function archiveBusiness(
   if (!business) {
     return { ok: false, reason: "not_found" };
   }
-  if (business.status === "archived") {
+  if (business.status !== "draft" && business.status !== "published") {
     return { ok: false, reason: "wrong_state" };
   }
 
   const nowIso = new Date().toISOString();
-  const { error: updateError } = await supabase
+  const { error: updateError, count } = await supabase
     .from("businesses")
-    .update({ status: "archived", last_reviewed_at: nowIso })
-    .eq("id", businessId);
+    .update({ status: "archived", last_reviewed_at: nowIso }, { count: "exact" })
+    .eq("id", businessId)
+    .eq("status", business.status);
 
   if (updateError) {
     return { ok: false, reason: "db" };
+  }
+  if (count !== 1) {
+    return { ok: false, reason: "wrong_state" };
   }
 
   revalidatePath("/admin/submissions");
@@ -1500,9 +1519,9 @@ export async function restoreBusiness(
 
   const { data: business, error: fetchError } = await supabase
     .from("businesses")
-    .select("status,slug,category")
+    .select("status,slug,category,merge_target_business_id")
     .eq("id", businessId)
-    .maybeSingle<{ status: string; slug: string; category: string }>();
+    .maybeSingle<{ status: string; slug: string; category: string; merge_target_business_id: string | null }>();
 
   if (fetchError) {
     return { ok: false, reason: "db" };
@@ -1510,18 +1529,23 @@ export async function restoreBusiness(
   if (!business) {
     return { ok: false, reason: "not_found" };
   }
-  if (business.status !== "archived") {
+  if (business.status !== "archived" || business.merge_target_business_id !== null) {
     return { ok: false, reason: "wrong_state" };
   }
 
   const nowIso = new Date().toISOString();
-  const { error: updateError } = await supabase
+  const { error: updateError, count } = await supabase
     .from("businesses")
-    .update({ status: "draft", last_reviewed_at: nowIso })
-    .eq("id", businessId);
+    .update({ status: "draft", last_reviewed_at: nowIso }, { count: "exact" })
+    .eq("id", businessId)
+    .eq("status", "archived")
+    .is("merge_target_business_id", null);
 
   if (updateError) {
     return { ok: false, reason: "db" };
+  }
+  if (count !== 1) {
+    return { ok: false, reason: "wrong_state" };
   }
 
   revalidatePath("/admin/submissions");
@@ -1571,9 +1595,9 @@ export async function deleteBusinessDraft(
 
   const { data: business, error: fetchError } = await supabase
     .from("businesses")
-    .select("status")
+    .select("status,merge_target_business_id")
     .eq("id", businessId)
-    .maybeSingle<{ status: string }>();
+    .maybeSingle<{ status: string; merge_target_business_id: string | null }>();
 
   if (fetchError) {
     return { ok: false, reason: "db" };
@@ -1581,17 +1605,22 @@ export async function deleteBusinessDraft(
   if (!business) {
     return { ok: false, reason: "not_found" };
   }
-  if (business.status !== "draft") {
+  if (business.status !== "draft" || business.merge_target_business_id !== null) {
     return { ok: false, reason: "wrong_state" };
   }
 
-  const { error: deleteError } = await supabase
+  const { error: deleteError, count } = await supabase
     .from("businesses")
-    .delete()
-    .eq("id", businessId);
+    .delete({ count: "exact" })
+    .eq("id", businessId)
+    .eq("status", "draft")
+    .is("merge_target_business_id", null);
 
   if (deleteError) {
     return { ok: false, reason: "db" };
+  }
+  if (count !== 1) {
+    return { ok: false, reason: "wrong_state" };
   }
 
   revalidatePath("/admin/submissions");
