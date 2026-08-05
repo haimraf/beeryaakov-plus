@@ -105,7 +105,7 @@ export default async function BusinessesIndexPage() {
           </span>
         </nav>
 
-        <section className="relative mb-7 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] shadow-[0_22px_55px_rgba(90,64,28,0.10)]">
+        <section className="by-card by-card--raised relative mb-7 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] shadow-[0_22px_55px_rgba(90,64,28,0.10)]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-20 -left-20 h-64 w-64 rounded-full bg-[#0F8F83]/10 blur-3xl"

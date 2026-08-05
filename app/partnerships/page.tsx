@@ -119,7 +119,7 @@ export default function PartnershipsPage() {
       >
         <article className="space-y-10">
           <header className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            <div className="relative overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-8">
+            <div className="by-card by-card--raised relative overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-8">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-16 -left-12 h-48 w-48 rounded-full bg-[#0F8F83]/10 blur-3xl"
@@ -288,7 +288,7 @@ export default function PartnershipsPage() {
 
           <section
             aria-labelledby="next-step"
-            className="rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFF7EA] p-6 text-center shadow-[0_18px_44px_rgba(90,64,28,0.08)] sm:p-8"
+            className="by-card--raised rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFF7EA] p-6 text-center shadow-[0_18px_44px_rgba(90,64,28,0.08)] sm:p-8"
           >
             <p className="text-sm font-semibold text-[#9A6504]">
               דברו איתנו

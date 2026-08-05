@@ -30,7 +30,7 @@ export default function PrivacyPage() {
       />
       <main id="main-content" className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8">
 
-        <article className="rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-8">
+        <article className="by-card rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_14px_32px_rgba(90,64,28,0.07)] sm:p-8">
           <h1 className="text-3xl font-semibold leading-tight text-[#14231E]">
             מדיניות פרטיות
           </h1>

@@ -271,7 +271,7 @@ export default async function FoundersArchivePage() {
 
         <section
           aria-labelledby="founders-cta-title"
-          className="mb-4 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFF7EA] px-5 py-7 shadow-[0_18px_44px_rgba(90,64,28,0.08)] sm:px-8"
+          className="by-card--raised mb-4 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFF7EA] px-5 py-7 shadow-[0_18px_44px_rgba(90,64,28,0.08)] sm:px-8"
         >
           <div className="max-w-3xl space-y-4">
             <p className="text-sm font-semibold text-[#9A6504]">המאגר פתוח</p>

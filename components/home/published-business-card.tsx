@@ -72,7 +72,7 @@ function PublishedBusinessCardComponent({
   // child trackers below.
   const isHomepagePreview = true;
   const cardClass = isHomepagePreview
-    ? `by-fade-up relative flex h-full flex-col justify-between ${compact ? "gap-3 p-4" : "gap-4 p-5"} overflow-hidden rounded-[1.5rem] border border-[#E8DDD0] bg-[#FFFEFA] shadow-[0_16px_38px_rgba(90,64,28,0.08)] transition duration-300 hover:-translate-y-0.5 hover:border-[#0F8F83] ${featured ? "lg:p-6" : ""}`
+    ? `by-fade-up by-card by-card--interactive relative flex h-full flex-col justify-between ${compact ? "gap-3 p-4" : "gap-4 p-5"} overflow-hidden ${featured ? "lg:p-6" : ""}`
     : `by-business-card by-fade-up relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#161728] p-5 shadow-[0_8px_22px_rgba(2,6,20,0.32)] transition duration-300 hover:border-[rgba(99,108,200,0.42)] ${featured ? "lg:p-6" : ""}`;
   const categoryChipClass = isHomepagePreview
     ? "inline-flex items-center gap-1 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-2 py-0.5 font-medium text-[#0F766E]"
@@ -87,7 +87,7 @@ function PublishedBusinessCardComponent({
     ? "inline-flex items-center gap-1 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-2 py-0.5 font-semibold text-[#0F766E]"
     : "inline-flex items-center gap-1 rounded-full border border-[rgba(15,143,131,0.26)] px-2 py-0.5 font-semibold text-[#0F766E]";
   const titleClass = `block break-words font-semibold leading-tight transition focus:outline-none focus:ring-2 ${isHomepagePreview
-    ? "text-[#14231E] hover:text-[#0F766E] focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
+    ? "by-focus-ring text-[#14231E] hover:text-[#0F766E]"
     : "by-business-card__title text-[#EEF0FF] hover:text-[#2DD4BF] focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
     } ${featured ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"}`;
   const descriptionClass = `${isHomepagePreview ? "text-[#5C6B64]" : "by-business-card__description text-[#9DA3C8]"} ${compact ? "line-clamp-2" : "whitespace-pre-line"} leading-6 ${featured ? "text-base" : "text-sm"}`;
