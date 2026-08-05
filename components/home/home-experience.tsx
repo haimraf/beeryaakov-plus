@@ -129,14 +129,14 @@ function HeroContent() {
         <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
           <a
             href={hero.primaryCtaHref}
-            className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-2xl bg-[#0F8F83] px-5 py-3 text-sm font-black text-white shadow-[0_14px_30px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F8F1E7]"
+            className="by-button by-button--primary gap-2.5 px-5 text-sm font-black focus:outline-none"
           >
             <PublicIcon name="search" className="h-4 w-4" />
             <span>{hero.primaryCta}</span>
           </a>
           <HomeSubmitBusinessLink
             href={hero.secondaryCtaHref}
-            className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-2xl border border-[#D9CDBB] bg-[#FFFEFA] px-5 py-3 text-sm font-black text-[#1F342E] shadow-[0_12px_26px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] hover:text-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F8F1E7]"
+            className="by-button by-button--secondary gap-2.5 px-5 text-sm font-black focus:outline-none"
           >
             <PublicIcon name="plus-circle" className="h-4 w-4" />
             <span>{hero.secondaryCta}</span>
@@ -207,7 +207,7 @@ function RecentlyAddedCard({ business }: { business: BusinessRow }) {
       businessName={business.name}
       category={business.category}
       source="homepage"
-      className="group block h-full rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] p-4 shadow-[0_12px_30px_rgba(90,64,28,0.07)] transition hover:-translate-y-0.5 hover:border-[#0F8F83] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FBF7EF]"
+      className="by-card by-card--interactive by-focus-ring group block h-full p-4 focus:outline-none"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
@@ -275,7 +275,7 @@ function JoinByplusSection() {
   return (
     <section
       id="join-byplus"
-      className="grid gap-5 rounded-[1.75rem] border border-[#DDE9DF] bg-[#FFFEFA] p-6 shadow-[0_16px_38px_rgba(90,64,28,0.07)] sm:grid-cols-[1fr_auto] sm:items-center"
+      className="by-card by-card--raised grid gap-5 border-[#DDE9DF] p-6 sm:grid-cols-[1fr_auto] sm:items-center"
       aria-labelledby="join-title"
     >
       <div className="space-y-2">
@@ -288,7 +288,7 @@ function JoinByplusSection() {
       </div>
       <HomeSubmitBusinessLink
         href={joinCta.href}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-2xl bg-[#0F8F83] px-5 py-2.5 text-sm font-black text-white shadow-[0_12px_28px_rgba(15,143,131,0.20)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] active:scale-95 sm:w-auto"
+        className="by-button by-button--primary w-full px-5 text-sm font-black focus:outline-none sm:w-auto"
       >
         {joinCta.label}
       </HomeSubmitBusinessLink>

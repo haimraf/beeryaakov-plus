@@ -339,7 +339,7 @@ function HeroSection() {
 
       <aside
         aria-labelledby="hero-card-preview"
-        className="relative overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-7"
+        className="by-card by-card--raised relative overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-7"
       >
         <div
           aria-hidden="true"
@@ -420,7 +420,7 @@ function PainSection() {
   return (
     <section
       aria-labelledby="pain-title"
-      className="space-y-5 rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_16px_38px_rgba(90,64,28,0.07)] sm:p-7"
+      className="by-card by-card--raised space-y-5 rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_16px_38px_rgba(90,64,28,0.07)] sm:p-7"
     >
       <div className="max-w-3xl space-y-3">
         <p className="text-sm font-semibold text-[#0F766E]">
@@ -500,7 +500,7 @@ function CardAnatomySection() {
   return (
     <section
       aria-labelledby="card-anatomy-title"
-      className="space-y-5 rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_16px_38px_rgba(90,64,28,0.07)] sm:p-7"
+      className="by-card by-card--raised space-y-5 rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_16px_38px_rgba(90,64,28,0.07)] sm:p-7"
     >
       <div className="max-w-3xl space-y-2">
         <p className="text-sm font-semibold text-[#0F766E]">אנטומיה של כרטיס</p>
@@ -594,7 +594,7 @@ function LocalVsServiceSection() {
   return (
     <section
       aria-labelledby="local-vs-service-title"
-      className="space-y-3 rounded-[1.75rem] border border-[#D9CDBB] bg-[#FFF7EA] p-6 shadow-[0_16px_38px_rgba(90,64,28,0.08)] sm:p-7"
+      className="by-card--raised space-y-3 rounded-[1.75rem] border border-[#D9CDBB] bg-[#FFF7EA] p-6 shadow-[0_16px_38px_rgba(90,64,28,0.08)] sm:p-7"
     >
       <p className="text-sm font-semibold text-[#9A6504]">שקוף, לא מטעה</p>
       <h2
@@ -645,7 +645,7 @@ function ProductProofSection({ businesses }: { businesses: BusinessRow[] }) {
   return (
     <section
       aria-labelledby="product-proof-title"
-      className="space-y-5 rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_16px_38px_rgba(90,64,28,0.07)] sm:p-7"
+      className="by-card by-card--raised space-y-5 rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_16px_38px_rgba(90,64,28,0.07)] sm:p-7"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-2xl space-y-2">
@@ -747,7 +747,7 @@ function FinalCtaSection() {
   return (
     <section
       aria-labelledby="final-cta-title"
-      className="grid gap-5 rounded-[1.75rem] border border-[#E8D6A8] bg-[#FFF8E8] p-6 shadow-[0_18px_42px_rgba(90,64,28,0.09)] sm:grid-cols-[1fr_auto] sm:items-center sm:p-7"
+      className="by-card--raised grid gap-5 rounded-[1.75rem] border border-[#E8D6A8] bg-[#FFF8E8] p-6 shadow-[0_18px_42px_rgba(90,64,28,0.09)] sm:grid-cols-[1fr_auto] sm:items-center sm:p-7"
     >
       <div className="space-y-3">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E8D6A8] bg-[#FFF3D6] px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] text-[#9A6504]">

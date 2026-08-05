@@ -43,7 +43,7 @@ export default function SpotlightBusinessCard({ business }: Props) {
 
   return (
     <article
-      className="by-fade-up relative overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 shadow-[0_18px_42px_rgba(90,64,28,0.09)] sm:p-6"
+      className="by-card by-card--raised by-fade-up relative overflow-hidden p-5 sm:p-6"
     >
       <LaunchEventOnView
         eventName="business_card_view"
@@ -118,7 +118,7 @@ export default function SpotlightBusinessCard({ business }: Props) {
               businessName={business.name}
               category={business.category}
               source="homepage"
-              className="block break-words text-xl font-black leading-tight text-[#14231E] transition hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] sm:text-2xl"
+              className="by-focus-ring block break-words text-xl font-black leading-tight text-[#14231E] transition hover:text-[#0F766E] focus:outline-none sm:text-2xl"
             >
               {business.name}
             </BusinessCardClickTracker>

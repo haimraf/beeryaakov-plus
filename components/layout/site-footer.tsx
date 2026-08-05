@@ -44,21 +44,21 @@ export default function SiteFooter() {
         target="_blank"
         rel="noreferrer noopener"
         aria-label="שאלה נקודתית על BY+ בוואטסאפ"
-        className="by-wave-trigger fixed bottom-4 left-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#0F8F83]/35 bg-[#0F8F83] px-3.5 py-2.5 text-xs font-semibold text-white shadow-[0_14px_34px_rgba(15,143,131,0.22)] transition hover:-translate-y-0.5 hover:bg-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F4EFE6] sm:bottom-6 sm:text-sm"
+        className="by-wave-trigger by-button by-button--primary by-button--pill fixed bottom-4 left-4 z-40 gap-1.5 px-3.5 text-xs font-semibold focus:outline-none sm:bottom-6 sm:text-sm"
       >
         <PublicIcon name="whatsapp" className="by-wave-icon h-4 w-4 text-white" />
         <span>שאלה נקודתית</span>
       </a>
 
-      <footer className="relative overflow-hidden border-t border-[#E8DDD0] bg-[#F4EFE6] px-4 py-12 text-sm text-[#5C6B64] transition-colors">
+      <footer className="by-site-footer relative overflow-hidden px-4 py-12 text-sm text-[#5C6B64] transition-colors">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#0F8F83]/30 to-transparent" />
 
         <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 sm:px-4">
-          <div className="grid gap-8 rounded-3xl border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_18px_45px_rgba(90,64,28,0.09)] md:grid-cols-[1.35fr_0.85fr_0.85fr_0.8fr] md:gap-10">
+          <div className="by-footer-panel grid gap-8 p-6 md:grid-cols-[1.35fr_0.85fr_0.85fr_0.8fr] md:gap-10">
             <div className="flex flex-col gap-4">
               <Link
                 href="/"
-                className="flex w-fit items-center gap-3 rounded-2xl border border-[#DDE9DF] bg-[#FFFEFA] px-3 py-2 shadow-[0_8px_20px_rgba(90,64,28,0.08)] transition hover:-translate-y-0.5 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
+                className="by-logo-lockup by-focus-ring flex w-fit items-center gap-3 px-3 py-2 transition hover:-translate-y-0.5 hover:opacity-95 focus:outline-none"
                 aria-label="BY+ - חזרה לעמוד הבית"
               >
                 <Image
@@ -103,7 +103,7 @@ export default function SiteFooter() {
               <div className="flex flex-wrap gap-2">
                 <Link
                   href="/join?source=footer-brand-cta"
-                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#0F8F83]/30 bg-[#EAF7F3] px-2.5 py-1.5 text-xs font-black text-[#0F766E] transition hover:-translate-y-0.5 hover:bg-[#DFF2ED] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
+                  className="by-button by-button--pill by-button--soft w-fit gap-1.5 px-2.5 text-xs font-black focus:outline-none"
                 >
                   <PublicIcon name="plus-circle" className="h-3.5 w-3.5" />
                   הוספת עסק / המלצה
@@ -131,7 +131,7 @@ export default function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex items-center gap-2 rounded-lg px-0 py-2 text-sm font-medium text-[#4F5F58] transition hover:translate-x-[-2px] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
+                      className="by-footer-link inline-flex items-center gap-2 px-0 py-2 text-sm font-medium focus:outline-none"
                     >
                       <PublicIcon
                         name={getFooterLinkIcon(link.href)}
@@ -153,7 +153,7 @@ export default function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex items-center gap-2 rounded-lg px-0 py-2 text-sm font-medium text-[#4F5F58] transition hover:translate-x-[-2px] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
+                      className="by-footer-link inline-flex items-center gap-2 px-0 py-2 text-sm font-medium focus:outline-none"
                     >
                       <PublicIcon
                         name={getFooterHelpIcon(link.href)}
@@ -175,7 +175,7 @@ export default function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex items-center gap-2 rounded-lg px-0 py-2 text-sm font-medium text-[#4F5F58] transition hover:translate-x-[-2px] hover:text-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
+                      className="by-footer-link inline-flex items-center gap-2 px-0 py-2 text-sm font-medium focus:outline-none"
                     >
                       <PublicIcon
                         name={getFooterLegalIcon(link.href)}
@@ -202,7 +202,7 @@ export default function SiteFooter() {
               target="_blank"
               rel="noreferrer noopener"
               aria-label={"\u05e0\u05d1\u05e0\u05d4 \u05d1\u05d0\u05d4\u05d1\u05d4 \u05e2\u05dc \u05d9\u05d3\u05d9 Studio Haim"}
-              className="group inline-flex w-fit items-center gap-2 rounded-2xl border border-[#0F8F83]/20 bg-[#FFFEFA]/80 px-3 py-2 font-semibold text-[#31554D] shadow-[0_6px_18px_rgba(90,64,28,0.06)] transition hover:-translate-y-0.5 hover:border-[#0F8F83]/45 hover:bg-[#F5FBF7] hover:shadow-[0_10px_24px_rgba(15,143,131,0.12)] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#F4EFE6]"
+              className="by-card--interactive by-focus-ring group inline-flex w-fit items-center gap-2 rounded-2xl border border-[#0F8F83]/20 bg-[#FFFEFA]/80 px-3 py-2 font-semibold text-[#31554D] shadow-[0_6px_18px_rgba(90,64,28,0.06)] focus:outline-none"
             >
               <span
                 aria-hidden="true"

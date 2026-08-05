@@ -79,6 +79,262 @@
   --by-radius-lg: 22px;
 }
 
+/*
+ * BY+ Design System 1.2
+ *
+ * These are intentionally semantic rather than page-specific. The public
+ * experience already uses a warm, quiet palette; this layer makes the shared
+ * chrome, cards, and calls to action draw from the same small set of values.
+ * Keep one-off campaign/status surfaces local to their component.
+ */
+:root {
+  --by-ds-surface-canvas: #F4EFE6;
+  --by-ds-surface-subtle: #FFFBF2;
+  --by-ds-surface-raised: #FFFEFA;
+  --by-ds-surface-positive: #F5FBF7;
+  --by-ds-border-subtle: #E8DDD0;
+  --by-ds-border-strong: #D9CDBB;
+  --by-ds-border-positive: #DDE9DF;
+  --by-ds-text-strong: #14231E;
+  --by-ds-text-muted: #5C6B64;
+  --by-ds-text-interactive: #0F766E;
+  --by-ds-brand: #0F8F83;
+  --by-ds-brand-hover: #0B766D;
+  --by-ds-radius-control: 0.75rem;
+  --by-ds-radius-button: 1rem;
+  --by-ds-radius-card: 1.5rem;
+  --by-ds-radius-panel: 1.75rem;
+  --by-ds-shadow-control: 0 8px 20px rgba(90, 64, 28, 0.08);
+  --by-ds-shadow-card: 0 14px 32px rgba(90, 64, 28, 0.07);
+  --by-ds-shadow-raised: 0 22px 55px rgba(90, 64, 28, 0.10);
+  --by-ds-shadow-brand: 0 14px 30px rgba(15, 143, 131, 0.22);
+  --by-ds-focus-ring: 0 0 0 2px var(--by-ds-brand),
+    0 0 0 5px var(--by-ds-surface-subtle);
+}
+
+.by-focus-ring:focus-visible,
+.by-button:focus-visible,
+.by-card--interactive:focus-visible,
+.by-nav-link:focus-visible,
+.by-footer-link:focus-visible {
+  outline: none;
+  box-shadow: var(--by-ds-focus-ring);
+}
+
+.by-card {
+  border: 1px solid var(--by-ds-border-subtle);
+  border-radius: var(--by-ds-radius-card);
+  background: var(--by-ds-surface-raised);
+  box-shadow: var(--by-ds-shadow-card);
+}
+
+.by-card--raised {
+  border-radius: var(--by-ds-radius-panel);
+  box-shadow: var(--by-ds-shadow-raised);
+}
+
+.by-card--interactive {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+@media (hover: hover) {
+  .by-card--interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--by-ds-brand);
+    box-shadow: var(--by-ds-shadow-raised);
+  }
+}
+
+.by-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--by-ds-radius-button);
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.by-button:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.98);
+}
+
+.by-button:disabled,
+.by-button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+
+.by-button--primary {
+  background: var(--by-ds-brand);
+  color: #FFFFFF;
+  box-shadow: var(--by-ds-shadow-brand);
+}
+
+@media (hover: hover) {
+  .by-button--primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(-2px);
+    background: var(--by-ds-brand-hover);
+    box-shadow: 0 18px 38px rgba(15, 143, 131, 0.28);
+  }
+}
+
+.by-button--secondary {
+  border: 1px solid var(--by-ds-border-strong);
+  background: var(--by-ds-surface-raised);
+  color: var(--by-ds-text-strong);
+  box-shadow: var(--by-ds-shadow-control);
+}
+
+@media (hover: hover) {
+  .by-button--secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(-2px);
+    border-color: var(--by-ds-brand);
+    color: var(--by-ds-text-interactive);
+  }
+}
+
+.by-button--soft {
+  border: 1px solid var(--by-ds-border-positive);
+  background: #EAF7F3;
+  color: var(--by-ds-text-interactive);
+}
+
+@media (hover: hover) {
+  .by-button--soft:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(-2px);
+    background: #DFF2ED;
+  }
+}
+
+.by-button--pill {
+  border-radius: 9999px;
+}
+
+.by-icon-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--by-ds-border-positive);
+  border-radius: var(--by-ds-radius-control);
+  background: var(--by-ds-surface-raised);
+  color: var(--by-ds-text-strong);
+  box-shadow: var(--by-ds-shadow-control);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+@media (hover: hover) {
+  .by-icon-button:hover {
+    transform: translateY(-2px);
+    border-color: var(--by-ds-brand);
+    color: var(--by-ds-text-interactive);
+  }
+}
+
+.by-site-header {
+  border-bottom: 1px solid var(--by-ds-border-subtle);
+  background: color-mix(in srgb, var(--by-ds-surface-subtle) 92%, transparent);
+  box-shadow: 0 10px 28px rgba(90, 64, 28, 0.08);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .by-site-header {
+    background: color-mix(in srgb, var(--by-ds-surface-subtle) 82%, transparent);
+  }
+}
+
+.by-logo-lockup {
+  border: 1px solid var(--by-ds-border-positive);
+  border-radius: var(--by-ds-radius-button);
+  background: var(--by-ds-surface-raised);
+  box-shadow: var(--by-ds-shadow-control);
+}
+
+.by-nav-shell {
+  border: 1px solid var(--by-ds-border-subtle);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--by-ds-surface-raised) 84%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68);
+}
+
+.by-nav-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  color: #4F5F58;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+@media (hover: hover) {
+  .by-nav-link:hover {
+    background: var(--by-ds-surface-positive);
+    color: var(--by-ds-text-interactive);
+  }
+}
+
+.by-mobile-nav-panel {
+  border-bottom: 1px solid var(--by-ds-border-subtle);
+  background: var(--by-ds-surface-subtle);
+  box-shadow: 0 22px 45px rgba(90, 64, 28, 0.14);
+}
+
+.by-mobile-nav-link {
+  min-height: 2.75rem;
+  border-radius: var(--by-ds-radius-control);
+}
+
+.by-site-footer {
+  border-top: 1px solid var(--by-ds-border-subtle);
+  background: var(--by-ds-surface-canvas);
+}
+
+.by-footer-panel {
+  border: 1px solid var(--by-ds-border-subtle);
+  border-radius: var(--by-ds-radius-panel);
+  background: var(--by-ds-surface-raised);
+  box-shadow: var(--by-ds-shadow-card);
+}
+
+.by-footer-link {
+  border-radius: var(--by-ds-radius-control);
+  color: #4F5F58;
+  transition:
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+@media (hover: hover) {
+  .by-footer-link:hover {
+    transform: translateX(-2px);
+    color: var(--by-ds-text-interactive);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .by-button,
+  .by-card--interactive,
+  .by-icon-button,
+  .by-nav-link,
+  .by-footer-link {
+    transition: none;
+  }
+}
+
 html,
 body {
   direction: rtl;

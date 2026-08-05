@@ -793,7 +793,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         {faqEntries.length > 0 ? (
           <section
             aria-labelledby="business-faq-title"
-            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-7 shadow-[0_12px_32px_rgba(90,64,28,0.07)]"
+            className="by-card by-card--raised by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-7 shadow-[0_12px_32px_rgba(90,64,28,0.07)]"
           >
             <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <div className="space-y-1">
@@ -835,7 +835,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         {relatedBusinesses.length > 0 ? (
           <section
             aria-labelledby="related-businesses-title"
-            className="by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-7 shadow-[0_12px_32px_rgba(90,64,28,0.07)]"
+            className="by-card by-card--raised by-fade-up mt-6 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-5 sm:p-7 shadow-[0_12px_32px_rgba(90,64,28,0.07)]"
           >
             <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <div className="space-y-1">
