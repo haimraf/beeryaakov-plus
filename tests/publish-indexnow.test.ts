@@ -70,6 +70,7 @@ function readyDraft(publishedAt: string | null): BusinessRow {
     availability_note: null,
     timezone: "Asia/Jerusalem",
     website_url: null,
+    ordering_url: null,
     social_url: null,
     status: "draft",
     is_founder_business: false,
@@ -79,6 +80,9 @@ function readyDraft(publishedAt: string | null): BusinessRow {
     published_at: publishedAt,
     last_reviewed_at: null,
     admin_notes: null,
+    merge_target_business_id: null,
+    duplicate_merged_at: null,
+    duplicate_merge_note: null,
   };
 }
 

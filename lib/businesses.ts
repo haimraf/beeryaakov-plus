@@ -14,7 +14,11 @@ import {
 } from "@/lib/categories";
 import type { ServiceAreaType, ServiceMode } from "@/lib/service-area";
 
-export type BusinessStatus = "draft" | "published" | "archived";
+export type BusinessStatus =
+  | "draft"
+  | "published"
+  | "archived"
+  | "duplicate_merged";
 
 export type BusinessRow = {
   id: string;
@@ -41,7 +45,7 @@ export type BusinessRow = {
   website_url: string | null;
   ordering_url: string | null;
   social_url: string | null;
-  status: string;
+  status: BusinessStatus;
   is_founder_business: boolean;
   founder_position: number | null;
   launch_benefit_text: string | null;
@@ -49,6 +53,9 @@ export type BusinessRow = {
   published_at: string | null;
   last_reviewed_at: string | null;
   admin_notes: string | null;
+  merge_target_business_id: string | null;
+  duplicate_merged_at: string | null;
+  duplicate_merge_note: string | null;
 };
 
 export type ReadinessChecks = {
@@ -78,6 +85,7 @@ export const BUSINESS_STATUS_LABEL: Record<BusinessStatus, string> = {
   draft: "טיוטה",
   published: "פורסם",
   archived: "בארכיון",
+  duplicate_merged: "כפילות מוזגה",
 };
 
 export const FOUNDER_QUOTA = 50;
@@ -329,7 +337,9 @@ export function makeUniqueSlug(
 }
 
 export const PUBLIC_BUSINESS_SELECT =
-  "id,created_at,updated_at,source_submission_id,name,slug,category,description,city,address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,availability_mode,opening_hours_structured,availability_note,timezone,website_url,ordering_url,social_url,status,is_founder_business,founder_position,launch_benefit_text,verified_at,published_at,last_reviewed_at,admin_notes";
+  "id,created_at,updated_at,source_submission_id,name,slug,category,description,city,address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,availability_mode,opening_hours_structured,availability_note,timezone,website_url,ordering_url,social_url,status,is_founder_business,founder_position,launch_benefit_text,verified_at,published_at,last_reviewed_at";
+export const ADMIN_BUSINESS_SELECT =
+  `${PUBLIC_BUSINESS_SELECT},admin_notes,merge_target_business_id,duplicate_merged_at,duplicate_merge_note`;
 
 /**
  * Server-only: fetch all currently published businesses for the public
