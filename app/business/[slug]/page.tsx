@@ -42,6 +42,11 @@ import {
 } from "@/lib/share-links";
 import { resolveBusinessSlugRedirect } from "@/lib/business-slug-redirects";
 import {
+  isSiteOperatorBusiness,
+  SITE_OPERATOR_DISCLOSURE_LABEL,
+  SITE_OPERATOR_DISCLOSURE_TEXT,
+} from "@/lib/site-operator-business";
+import {
   getBusinessExternalLinkMeta,
   type BusinessExternalLinkIcon,
 } from "@/lib/business-external-link";
@@ -219,6 +224,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const showNeighborhoodBadge =
     neighborhood.length > 0 && neighborhood !== "אחר / לא בטוח";
   const trustBadge = getBusinessTrustBadge(business);
+  const isOperatorBusiness = isSiteOperatorBusiness(business);
   const verifiedAtLabel = formatVerifiedDate(business.verified_at);
   const structuredHoursValue = normalizeStructuredHours(
     business.opening_hours_structured
@@ -409,6 +415,15 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     <IconMark name="seal" />
                     {trustBadge.tone === "curated" ? trustBadge.label : "נבדק ידנית"}
                   </span>
+                  {isOperatorBusiness ? (
+                    <span
+                      className="inline-flex items-center gap-2 rounded-full border border-[#D6CEEA] bg-[#F6F3FC] px-3 py-1.5 text-xs font-bold text-[#584A82]"
+                      title={SITE_OPERATOR_DISCLOSURE_TEXT}
+                    >
+                      <IconMark name="info" />
+                      {SITE_OPERATOR_DISCLOSURE_LABEL}
+                    </span>
+                  ) : null}
                   {showNeighborhoodBadge ? (
                     <span className="inline-flex items-center gap-2 rounded-full border border-[#E8DDD0] bg-[#FFFBF2] px-3 py-1.5 text-xs font-bold text-[#4F5F58]">
                       <IconMark name="pin" />
@@ -493,6 +508,11 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 }`}>
                   {getPublicBusinessTrustSubline(business)}
                 </p>
+                {isOperatorBusiness ? (
+                  <p className="mt-4 rounded-2xl border border-[#D6CEEA] bg-[#F6F3FC] p-3 text-xs font-semibold leading-6 text-[#584A82]">
+                    {SITE_OPERATOR_DISCLOSURE_TEXT}
+                  </p>
+                ) : null}
               </div>
             </div>
           </section>
@@ -1213,6 +1233,7 @@ type IconName =
   | "clock"
   | "external"
   | "globe"
+  | "info"
   | "navigate"
   | "phone"
   | "pin"
@@ -1326,6 +1347,16 @@ function IconMark({ name }: { name: IconName }) {
       <svg {...sharedProps}>
         <path d="M12 21s7-4.4 7-11a7 7 0 1 0-14 0c0 6.6 7 11 7 11Z" />
         <circle cx="12" cy="10" r="2.5" />
+      </svg>
+    );
+  }
+
+  if (name === "info") {
+    return (
+      <svg {...sharedProps}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5" />
+        <path d="M12 8h.01" />
       </svg>
     );
   }
