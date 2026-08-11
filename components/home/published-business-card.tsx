@@ -33,6 +33,11 @@ import {
   buildBusinessUpdateIntentPath,
   buildBusinessWhatsappContactUrl,
 } from "@/lib/share-links";
+import {
+  isSiteOperatorBusiness,
+  SITE_OPERATOR_DISCLOSURE_LABEL,
+  SITE_OPERATOR_DISCLOSURE_TEXT,
+} from "@/lib/site-operator-business";
 import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
 import { getBusinessExternalLinkTheme } from "@/lib/business-external-link-theme";
 import {
@@ -68,6 +73,7 @@ function PublishedBusinessCardComponent({
   const accent = getCategoryAccent(business.category);
   const initial = getBusinessInitial(business.name);
   const trustBadge = getBusinessTrustBadge(business);
+  const isOperatorBusiness = isSiteOperatorBusiness(business);
   // Warm/light theme is now the only public theme. Source is still used by
   // child trackers below.
   const isHomepagePreview = true;
@@ -83,6 +89,11 @@ function PublishedBusinessCardComponent({
   const verifiedChipClass = isHomepagePreview
     ? "inline-flex items-center gap-1 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-2 py-0.5 font-semibold text-[#0F766E]"
     : "inline-flex items-center gap-1 rounded-full border border-[rgba(45,212,191,0.30)] px-2 py-0.5 font-semibold text-[#2DD4BF]";
+  // Neutral violet, deliberately not the founder gold or the verified green:
+  // this chip states a relationship, it is not a quality or priority signal.
+  const operatorChipClass = isHomepagePreview
+    ? "inline-flex items-center gap-1 rounded-full border border-[#D6CEEA] bg-[#F6F3FC] px-2 py-0.5 font-semibold text-[#584A82]"
+    : "inline-flex items-center gap-1 rounded-full border border-[rgba(139,92,246,0.32)] px-2 py-0.5 font-semibold text-[#C4B5FD]";
   const serviceAreaChipClass = isHomepagePreview
     ? "inline-flex items-center gap-1 rounded-full border border-[#DDE9DF] bg-[#F5FBF7] px-2 py-0.5 font-semibold text-[#0F766E]"
     : "inline-flex items-center gap-1 rounded-full border border-[rgba(15,143,131,0.26)] px-2 py-0.5 font-semibold text-[#0F766E]";
@@ -211,6 +222,15 @@ function PublishedBusinessCardComponent({
                   {trustBadge.label}
                 </span>
               )}
+              {isOperatorBusiness ? (
+                <span
+                  className={operatorChipClass}
+                  title={SITE_OPERATOR_DISCLOSURE_TEXT}
+                >
+                  <PublicIcon name="info" className="h-3 w-3" />
+                  {SITE_OPERATOR_DISCLOSURE_LABEL}
+                </span>
+              ) : null}
               {serviceAreaBadge ? (
                 <span className={serviceAreaChipClass}>
                   <PublicIcon name="map-pin" className="h-3 w-3" />
