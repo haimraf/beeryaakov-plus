@@ -20,8 +20,45 @@ export const metadata: Metadata = {
     },
 };
 
-export default async function JoinPage() {
-    const publishedBusinesses = await fetchPublishedBusinesses();
+/**
+ * The owner return loop was already built at both ends and never joined in the
+ * middle.
+ *
+ * A business page offers "עדכון פרטי העסק" and "דווחו על טעות", both tracked,
+ * and links to `/join?intent=business-update&business=<slug>`. This page then
+ * ignored the query entirely — measured: zero occurrences of `searchParams` in
+ * the file. An owner who clicked the link on their own listing landed on a page
+ * inviting them to add a business to the directory, as though they had never
+ * been listed. Both ends read as correct on their own; only the journey between
+ * them is broken, which is why a diff would never show it.
+ *
+ * The slug is resolved against the businesses this page already fetches, and
+ * the name comes from that record. A slug that resolves to nothing gets the
+ * update framing without a name, rather than the URL echoed back at the
+ * visitor: an unverified parameter is not a fact about a business.
+ */
+type JoinSearchParams = Record<string, string | string[] | undefined>;
+
+function readParam(params: JoinSearchParams, key: string) {
+    const value = params[key];
+    return typeof value === "string" ? value.trim() : "";
+}
+
+export default async function JoinPage({
+    searchParams,
+}: {
+    searchParams: Promise<JoinSearchParams>;
+}) {
+    const [publishedBusinesses, params] = await Promise.all([
+        fetchPublishedBusinesses(),
+        searchParams,
+    ]);
+
+    const isUpdateIntent = readParam(params, "intent") === "business-update";
+    const requestedSlug = readParam(params, "business");
+    const requestedBusiness = requestedSlug
+        ? publishedBusinesses.find((business) => business.slug === requestedSlug)
+        : undefined;
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
         { name: "בית", url: "/" },
         { name: "הצטרפות למיזם", url: "/join" },
@@ -55,6 +92,36 @@ export default async function JoinPage() {
                         מה מקבל בעל עסק?
                     </Link>
                 </div>
+
+                {isUpdateIntent ? (
+                    <section
+                        aria-labelledby="join-update-intent-title"
+                        className="mb-8 rounded-[1.5rem] border border-[#A7D7C5] bg-[#F2FBF7] p-5 text-sm shadow-sm sm:p-6"
+                    >
+                        <h2
+                            id="join-update-intent-title"
+                            className="text-base font-black text-[#0B5F58] sm:text-lg"
+                        >
+                            {requestedBusiness
+                                ? `הגעתם לעדכן את הפרטים של ${requestedBusiness.name}`
+                                : "הגעתם לעדכן פרטים של עסק שכבר במאגר"}
+                        </h2>
+                        <p className="mt-2 leading-relaxed text-[#3F5A52]">
+                            העסק כבר רשום, ואין צורך להגיש אותו מחדש. מלאו בטופס שלמטה רק
+                            את מה שהשתנה, וציינו שזה עדכון.{" "}
+                            <strong className="font-bold">כל עדכון עובר בדיקה ידנית</strong>{" "}
+                            לפני שהוא עולה לאתר, כך שהשינוי אינו מופיע מיד.
+                        </p>
+                        {requestedBusiness ? (
+                            <Link
+                                href={`/business/${requestedBusiness.slug}`}
+                                className="mt-3 inline-block font-semibold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
+                            >
+                                חזרה לעמוד של {requestedBusiness.name}
+                            </Link>
+                        ) : null}
+                    </section>
+                ) : null}
 
                 <section className="by-card by-card--raised relative mb-8 overflow-hidden rounded-[1.75rem] border border-[#E8DDD0] bg-[#FFFEFA] p-6 shadow-[0_22px_55px_rgba(90,64,28,0.10)] sm:p-8">
                     <div
