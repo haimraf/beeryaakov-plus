@@ -11,6 +11,7 @@ import {
   type SubmissionServiceMode,
 } from "@/lib/submissions";
 import { normalizeNeighborhood } from "@/lib/neighborhoods";
+import { notifySubmissionByEmail } from "@/lib/submission-notification";
 
 const THROTTLED_MESSAGE = "קיבלנו יותר מדי ניסיונות בזמן קצר. נסו שוב בעוד כמה דקות.";
 
@@ -151,6 +152,12 @@ export async function POST(request: Request) {
   if (error) {
     return NextResponse.json({ ok: false, reason: "db" }, { status: 500 });
   }
+
+  await notifySubmissionByEmail({
+    submitterType: submitterTypeRaw,
+    businessName: submission.suggested_business_name,
+    category: submission.suggested_category,
+  });
 
   return NextResponse.json({ ok: true });
 }
