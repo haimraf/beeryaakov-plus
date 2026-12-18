@@ -63,15 +63,15 @@ function getClientIpSignal(headers: Headers): string {
 }
 
 function buildFingerprint(scope: string, headers: Headers): string {
+  // Do not include client-controlled headers such as User-Agent or
+  // Accept-Language: rotating them must not reset the cooldown.
   const ipSignal = getClientIpSignal(headers);
-  const userAgent = normalizeHeaderValue(headers.get("user-agent"));
-  const acceptLanguage = normalizeHeaderValue(headers.get("accept-language"));
   const secret =
     process.env.BYPLUS_PUBLIC_RATE_LIMIT_SECRET?.trim() ||
     process.env.ADMIN_PANEL_TOKEN?.trim() ||
     "byplus-public-rate-limit";
 
-  const raw = `${scope}|${ipSignal}|${userAgent}|${acceptLanguage}|${secret}`;
+  const raw = `${scope}|${ipSignal}|${secret}`;
   return createHash("sha256").update(raw).digest("hex");
 }
 

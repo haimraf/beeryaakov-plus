@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import { enforcePublicCooldown } from "@/lib/public-rate-limit";
 import {
@@ -11,6 +11,7 @@ import {
   type SubmissionServiceMode,
 } from "@/lib/submissions";
 import { normalizeNeighborhood } from "@/lib/neighborhoods";
+import { notifySubmissionByEmail } from "@/lib/submission-notification";
 
 const THROTTLED_MESSAGE = "קיבלנו יותר מדי ניסיונות בזמן קצר. נסו שוב בעוד כמה דקות.";
 
@@ -150,6 +151,19 @@ export async function POST(request: Request) {
   const { error } = await supabase.from("business_submissions").insert([submission]);
   if (error) {
     return NextResponse.json({ ok: false, reason: "db" }, { status: 500 });
+  }
+
+  try {
+    after(() =>
+      notifySubmissionByEmail({
+        submitterType: submitterTypeRaw,
+        businessName: submission.suggested_business_name,
+        category: submission.suggested_category,
+      })
+    );
+  } catch {
+    // The submission is already saved; notification scheduling is best-effort.
+    console.warn("[submission-notification] could not schedule email notification");
   }
 
   return NextResponse.json({ ok: true });
