@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import { enforcePublicCooldown } from "@/lib/public-rate-limit";
 import {
@@ -153,11 +153,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, reason: "db" }, { status: 500 });
   }
 
-  await notifySubmissionByEmail({
-    submitterType: submitterTypeRaw,
-    businessName: submission.suggested_business_name,
-    category: submission.suggested_category,
-  });
+  try {
+    after(() =>
+      notifySubmissionByEmail({
+        submitterType: submitterTypeRaw,
+        businessName: submission.suggested_business_name,
+        category: submission.suggested_category,
+      })
+    );
+  } catch {
+    // The submission is already saved; notification scheduling is best-effort.
+    console.warn("[submission-notification] could not schedule email notification");
+  }
 
   return NextResponse.json({ ok: true });
 }

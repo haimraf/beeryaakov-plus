@@ -13,11 +13,26 @@ describe("submission email notification", () => {
       category: "בתי קפה",
     });
 
-    expect(email.subject).toContain("קפה שכונתי");
+    expect(email.subject).toBe("בקשת הצטרפות חדשה לבאר יעקב פלוס");
+    expect(email.text).toContain("קפה שכונתי");
     expect(email.text).toContain("בעל/ת עסק");
     expect(email.text).toContain("בתי קפה");
     expect(email.text).toContain("https://beeryaakovplus.co.il/admin/submissions");
     expect(email.text).not.toContain("contact_info");
+  });
+
+  it("sanitizes free text and keeps the subject fixed", () => {
+    const email = buildSubmissionNotificationEmail({
+      submitterType: "business",
+      businessName: "קפה\nhttps://example.com admin@example.com " + "א".repeat(120),
+      category: "קטגוריה\r\nwww.example.com",
+    });
+
+    expect(email.subject).toBe("בקשת הצטרפות חדשה לבאר יעקב פלוס");
+    expect(email.text).not.toContain("https://example.com");
+    expect(email.text).not.toContain("admin@example.com");
+    expect(email.text).not.toContain("www.example.com");
+    expect(email.text.split("\n").find((line) => line.startsWith("שם העסק:"))?.length).toBeLessThanOrEqual(90);
   });
 
   it("does nothing when email configuration is missing", async () => {
@@ -73,6 +88,50 @@ describe("submission email notification", () => {
     ).resolves.toBeUndefined();
 
     expect(warn).toHaveBeenCalledWith("[submission-notification] email notification failed");
+    warn.mockRestore();
+  });
+  it.each([429, 500])("fails open when Resend returns %s", async (status) => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response("{}", { status }));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await expect(
+      notifySubmissionByEmail(
+        { submitterType: "business", businessName: "עסק" },
+        {
+          apiKey: "test-key",
+          to: "admin@example.com",
+          from: "notifications@example.com",
+          fetchImpl,
+          now: Date.now() + 4 * 60 * 60 * 1000 + status,
+        }
+      )
+    ).resolves.toBeUndefined();
+
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it("caps notifications per rolling hour on one instance", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response("{}", { status: 200 }));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const now = Date.now() + 8 * 60 * 60 * 1000;
+    const options = {
+      apiKey: "test-key",
+      to: "admin@example.com",
+      from: "notifications@example.com",
+      fetchImpl,
+      maxPerHour: 2,
+      now,
+    };
+
+    await notifySubmissionByEmail({ submitterType: "business" }, options);
+    await notifySubmissionByEmail({ submitterType: "business" }, options);
+    await notifySubmissionByEmail({ submitterType: "business" }, options);
+
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledWith(
+      "[submission-notification] hourly notification budget reached; email skipped"
+    );
     warn.mockRestore();
   });
 });

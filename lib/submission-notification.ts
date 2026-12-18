@@ -11,21 +11,67 @@ type SubmissionNotificationOptions = {
   to?: string;
   from?: string;
   fetchImpl?: typeof fetch;
+  maxPerHour?: number;
+  now?: number;
 };
 
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
+const DEFAULT_MAX_NOTIFICATIONS_PER_HOUR = 20;
+const HOUR_MS = 60 * 60 * 1000;
+
+// Best-effort, per-instance budget. It bounds inbox/quota damage from a burst
+// handled by one server instance; it is not a distributed rate limiter.
+const globalStore = globalThis as typeof globalThis & {
+  __byplusSubmissionNotificationTimes?: number[];
+};
 
 function clean(value: string | null | undefined): string {
   return String(value ?? "").trim();
 }
 
+function cleanFreeText(value: string | null | undefined, maxLength: number): string {
+  return clean(value)
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/https?:\/\/\S+|www\.\S+/gi, "[קישור הוסר]")
+    .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, "[מייל הוסר]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLength)
+    .trim();
+}
+
+function claimNotificationSlot(now: number, maxPerHour: number): boolean {
+  const recent = (globalStore.__byplusSubmissionNotificationTimes ?? []).filter(
+    (sentAt) => now - sentAt < HOUR_MS
+  );
+
+  if (recent.length >= maxPerHour) {
+    globalStore.__byplusSubmissionNotificationTimes = recent;
+    return false;
+  }
+
+  recent.push(now);
+  globalStore.__byplusSubmissionNotificationTimes = recent;
+  return true;
+}
+
+function resolveMaxPerHour(value: number | undefined): number {
+  const configured = value ?? Number.parseInt(
+    process.env.SUBMISSION_NOTIFICATION_MAX_PER_HOUR?.trim() ?? "",
+    10
+  );
+  return Number.isFinite(configured) && configured > 0
+    ? configured
+    : DEFAULT_MAX_NOTIFICATIONS_PER_HOUR;
+}
+
 export function buildSubmissionNotificationEmail(input: SubmissionNotificationInput) {
-  const businessName = clean(input.businessName) || "ללא שם עסק";
-  const category = clean(input.category);
+  const businessName = cleanFreeText(input.businessName, 80) || "ללא שם עסק";
+  const category = cleanFreeText(input.category, 60);
   const submitterLabel = input.submitterType === "business" ? "בעל/ת עסק" : "תושב/ת";
 
   return {
-    subject: `בקשת הצטרפות חדשה לבאר יעקב פלוס: ${businessName}`,
+    subject: "בקשת הצטרפות חדשה לבאר יעקב פלוס",
     text: [
       "התקבלה בקשת הצטרפות חדשה לבאר יעקב פלוס.",
       "",
@@ -54,6 +100,11 @@ export async function notifySubmissionByEmail(
   const from = clean(options.from ?? process.env.SUBMISSION_NOTIFICATION_FROM);
 
   if (!apiKey || !to || !from) {
+    return;
+  }
+
+  if (!claimNotificationSlot(options.now ?? Date.now(), resolveMaxPerHour(options.maxPerHour))) {
+    console.warn("[submission-notification] hourly notification budget reached; email skipped");
     return;
   }
 
