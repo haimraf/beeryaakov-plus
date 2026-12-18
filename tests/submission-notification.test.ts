@@ -56,6 +56,7 @@ describe("submission email notification", () => {
         to: "admin@example.com",
         from: "BY Plus <notifications@example.com>",
         fetchImpl,
+        claimSlot: async () => true,
       }
     );
 
@@ -83,6 +84,7 @@ describe("submission email notification", () => {
           to: "admin@example.com",
           from: "notifications@example.com",
           fetchImpl,
+          claimSlot: async () => true,
         }
       )
     ).resolves.toBeUndefined();
@@ -102,7 +104,7 @@ describe("submission email notification", () => {
           to: "admin@example.com",
           from: "notifications@example.com",
           fetchImpl,
-          now: Date.now() + 4 * 60 * 60 * 1000 + status,
+          claimSlot: async () => true,
         }
       )
     ).resolves.toBeUndefined();
@@ -111,27 +113,28 @@ describe("submission email notification", () => {
     warn.mockRestore();
   });
 
-  it("caps notifications per rolling hour on one instance", async () => {
+  it("does not send when the persistent hourly budget is exhausted", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => new Response("{}", { status: 200 }));
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const now = Date.now() + 8 * 60 * 60 * 1000;
+    const claimSlot = vi
+      .fn<(maxPerHour: number) => Promise<boolean>>()
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false);
     const options = {
       apiKey: "test-key",
       to: "admin@example.com",
       from: "notifications@example.com",
       fetchImpl,
       maxPerHour: 2,
-      now,
+      claimSlot,
     };
 
     await notifySubmissionByEmail({ submitterType: "business" }, options);
     await notifySubmissionByEmail({ submitterType: "business" }, options);
     await notifySubmissionByEmail({ submitterType: "business" }, options);
 
+    expect(claimSlot).toHaveBeenCalledTimes(3);
+    expect(claimSlot).toHaveBeenCalledWith(2);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
-    expect(warn).toHaveBeenCalledWith(
-      "[submission-notification] hourly notification budget reached; email skipped"
-    );
-    warn.mockRestore();
   });
 });

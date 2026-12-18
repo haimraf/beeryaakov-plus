@@ -1,3 +1,5 @@
+import { createClient } from "@supabase/supabase-js";
+
 import { SITE_URL } from "@/lib/share-links";
 
 export type SubmissionNotificationInput = {
@@ -12,18 +14,11 @@ type SubmissionNotificationOptions = {
   from?: string;
   fetchImpl?: typeof fetch;
   maxPerHour?: number;
-  now?: number;
+  claimSlot?: (maxPerHour: number) => Promise<boolean>;
 };
 
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 const DEFAULT_MAX_NOTIFICATIONS_PER_HOUR = 20;
-const HOUR_MS = 60 * 60 * 1000;
-
-// Best-effort, per-instance budget. It bounds inbox/quota damage from a burst
-// handled by one server instance; it is not a distributed rate limiter.
-const globalStore = globalThis as typeof globalThis & {
-  __byplusSubmissionNotificationTimes?: number[];
-};
 
 function clean(value: string | null | undefined): string {
   return String(value ?? "").trim();
@@ -40,19 +35,46 @@ function cleanFreeText(value: string | null | undefined, maxLength: number): str
     .trim();
 }
 
-function claimNotificationSlot(now: number, maxPerHour: number): boolean {
-  const recent = (globalStore.__byplusSubmissionNotificationTimes ?? []).filter(
-    (sentAt) => now - sentAt < HOUR_MS
-  );
+/**
+ * Claims one slot from the persistent Supabase notification budget.
+ *
+ * The RPC is service-role only and serializes claims in Postgres, so the
+ * hourly cap holds across server instances. If the budget cannot be checked,
+ * skip the email rather than sending without a bound; the submission itself
+ * has already been saved.
+ */
+async function claimPersistentNotificationSlot(maxPerHour: number): Promise<boolean> {
+  const url = clean(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const serviceRoleKey = clean(process.env.SUPABASE_SERVICE_ROLE_KEY);
 
-  if (recent.length >= maxPerHour) {
-    globalStore.__byplusSubmissionNotificationTimes = recent;
+  if (!url || !serviceRoleKey) {
+    console.warn("[submission-notification] persistent notification budget is not configured; email skipped");
     return false;
   }
 
-  recent.push(now);
-  globalStore.__byplusSubmissionNotificationTimes = recent;
-  return true;
+  try {
+    const supabase = createClient(url, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await supabase.rpc("claim_submission_notification", {
+      p_max_per_hour: maxPerHour,
+    });
+
+    if (error) {
+      console.warn("[submission-notification] persistent notification budget check failed; email skipped");
+      return false;
+    }
+
+    if (data !== true) {
+      console.warn("[submission-notification] hourly notification budget reached; email skipped");
+      return false;
+    }
+
+    return true;
+  } catch {
+    console.warn("[submission-notification] persistent notification budget check failed; email skipped");
+    return false;
+  }
 }
 
 function resolveMaxPerHour(value: number | undefined): number {
@@ -103,8 +125,9 @@ export async function notifySubmissionByEmail(
     return;
   }
 
-  if (!claimNotificationSlot(options.now ?? Date.now(), resolveMaxPerHour(options.maxPerHour))) {
-    console.warn("[submission-notification] hourly notification budget reached; email skipped");
+  const maxPerHour = resolveMaxPerHour(options.maxPerHour);
+  const claimSlot = options.claimSlot ?? claimPersistentNotificationSlot;
+  if (!(await claimSlot(maxPerHour))) {
     return;
   }
 
