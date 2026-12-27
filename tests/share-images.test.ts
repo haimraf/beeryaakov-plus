@@ -128,9 +128,9 @@ describe("share image route, when there is nothing to draw", () => {
   });
 
   it.each(["/share/business/b%69z-1/og.png", "/share/business/biz-1/og%2Epng"])(
-    "does not draw a second copy for the spelling %s",
+    "neither draws nor caches anything for the spelling %s",
     async (path) => {
-      expect((await image("biz-1", "og.png", path)).status).toBe(404);
+      await expect(image("biz-1", "og.png", path)).rejects.toThrow("encoded");
       expect(db.lookups).toEqual([]);
     }
   );

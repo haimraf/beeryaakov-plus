@@ -53,7 +53,9 @@ export async function GET(
     return imageNotFound();
   }
   if (isEncodedSpelling(request, buildBusinessShareImageBasePath(slug, format))) {
-    return imageNotFound();
+    // Thrown, so that it is not cached. Where the cache does decode paths, as
+    // in `next start`, a cached 404 would take the place of the real image.
+    throw new Error("Share image: encoded spelling of a plain address");
   }
 
   const business = await findPublishedBusinessBySlug(slug);
