@@ -2,7 +2,7 @@
 
 ## 2026-07-29 — Super-Pharm Beer Yaakov metadata
 
-**Status:** Planned metadata override
+**Status:** Closed 2026-12-27, no effect
 
 **Objective:** Improve the search result snippet for the local query `סופר פארם באר יעקב` without changing the business card's H1, content, schema, canonical, or links.
 
@@ -21,3 +21,32 @@
 - Applies only to `super-pharm-beer-yaakov`.
 - No change to the H1, page content, structured data, canonical, or links.
 - Recheck Google Search Console after 28 days against this baseline.
+
+### Result (read in Search Console on 2026-12-27)
+
+- **2026-06-30 to 2026-07-27 (before):** 0 clicks, 1.11K impressions, position 9.6.
+- **2026-07-30 to 2026-08-26 (after):** 1 click, 1.26K impressions, position 9.8.
+- **2026-09-26 to 2026-12-25:** 1 click, 2,594 impressions, position 11.4.
+- The new title brought no measurable change. It stays in place, and the page is not a priority.
+
+## 2026-12-27 — Beer Yaakov public library title and card text
+
+**Status:** Running
+
+**Objective:** Answer "where is the library and when is it open" in the search result. Google's own place box showed a different address from the municipality's contact page on 2026-12-27.
+
+### Baseline
+
+- **2026-11-28 to 2026-12-25:** `/business/beer-yaakov-public-library`: 4 clicks, 638 impressions, 0.6% CTR, position 7.8.
+- **2026-09-26 to 2026-12-25:** 14 clicks, 1,860 impressions, 0.8% CTR, position 8.5.
+
+### Change under test
+
+- **Title (code, this page only):** `ספריית באר יעקב | החושן 5, שעות פתיחה וטלפון`
+- **Card text (database, also the meta description):** `הספרייה העירונית ברחוב החושן 5, צמוד לבית ספר אמירים. השאלת ספרים לילדים ולמבוגרים. ביום שני פתוח רק למבוגרים, וביום חמישי רק לילדים.`
+- The card's opening hours and link were corrected earlier the same day, so all of these are measured together.
+
+### Measurement
+
+- Recheck on 2027-01-31: 2027-01-01 to 2027-01-28 against the 28-day baseline.
+- 10 clicks or more is a success. If it does not work, stop testing titles.

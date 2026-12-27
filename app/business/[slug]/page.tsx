@@ -87,7 +87,8 @@ type BusinessPageProps = {
 export const revalidate = 300;
 type BusinessMetadataOverride = {
   title: string;
-  description: string;
+  // Without an override the page falls back to the card's own description.
+  description?: string;
 };
 
 const BUSINESS_METADATA_OVERRIDES: Record<string, BusinessMetadataOverride> = {
@@ -95,6 +96,9 @@ const BUSINESS_METADATA_OVERRIDES: Record<string, BusinessMetadataOverride> = {
     title: "סופר־פארם באר יעקב | קניון, כתובת וטלפון",
     description:
       "סניף סופר־פארם בקניון באר יעקב, שא נס 17. בעמוד תמצאו טלפון, ניווט ושעות פעילות. מומלץ לוודא מול הסניף לפני הגעה.",
+  },
+  "beer-yaakov-public-library": {
+    title: "ספריית באר יעקב | החושן 5, שעות פתיחה וטלפון",
   },
 };
 
