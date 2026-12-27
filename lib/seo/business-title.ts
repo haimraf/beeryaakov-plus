@@ -16,6 +16,10 @@ export const BUSINESS_METADATA_OVERRIDES: Record<
   "beer-yaakov-public-library": {
     title: "ספריית באר יעקב | החושן 5, שעות פתיחה וטלפון",
   },
+  // The name also means "any stranger", so "כל זר לתושבי באר יעקב" misreads.
+  kolzer: {
+    title: "כל זר | זרי פרחים ומתנות, משלוח לבאר יעקב",
+  },
 };
 
 // "באר יעקב", also when written with a hyphen or a Hebrew maqaf.

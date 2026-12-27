@@ -50,6 +50,7 @@ describe("business titles", () => {
       "הספרייה העירונית באר יעקב",
       "ספריית באר יעקב | החושן 5, שעות פתיחה וטלפון",
     ],
+    ["kolzer", "כל זר", "כל זר | זרי פרחים ומתנות, משלוח לבאר יעקב"],
   ])("keeps the title written for %s", (slug, name, expected) => {
     expect(titles(name, "local", slug)).toEqual({
       pageTitle: expected,
