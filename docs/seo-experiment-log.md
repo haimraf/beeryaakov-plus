@@ -50,3 +50,10 @@
 
 - Recheck on 2027-01-31: 2027-01-01 to 2027-01-28 against the 28-day baseline.
 - 10 clicks or more is a success. If it does not work, stop testing titles.
+
+## 2026-12-27 — Shared title fix on 90 business cards
+
+**Status:** Done. A cleanup, not an experiment
+
+- Card titles ended with the brand twice, and on 8 cards the city was repeated. Each title now carries both once.
+- The library and Super-Pharm titles did not change. This landed on the same day as the library change, so keep it in mind when comparing the library with other cards on 2027-01-31.
