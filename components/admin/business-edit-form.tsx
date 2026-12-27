@@ -9,6 +9,7 @@ import {
 import AdminReturnToInput from "@/components/admin/admin-return-to-input";
 import StructuredHoursEditor from "@/components/admin/hours-editor";
 import type { BusinessRow } from "@/lib/businesses";
+import { isNeighborhoodRelevant } from "@/lib/card-completeness";
 import {
   AVAILABILITY_MODE_LABEL,
   normalizeAvailabilityMode,
@@ -61,8 +62,6 @@ export default function BusinessEditForm({ business }: Props) {
   const [serviceMode, setServiceMode] = useState<string>(
     business.service_mode ?? ""
   );
-  const isCustomerLocationServiceMode =
-    CUSTOMER_LOCATION_SERVICE_MODES.has(serviceMode);
   const [state, formAction, isPending] = useActionState<
     UpdateBusinessResult | null,
     FormData
@@ -122,9 +121,14 @@ export default function BusinessEditForm({ business }: Props) {
           defaultValue={business.neighborhood ?? ""}
           disabled={isPending}
           extraHelperText={
-            isCustomerLocationServiceMode
-              ? "לנותני שירות שמגיעים ללקוח אין חובה לבחור שכונה. אפשר להשאיר אזור ריק ולציין אזור שירות."
-              : undefined
+            isNeighborhoodRelevant({
+              address: business.address,
+              service_area_note: business.service_area_note,
+              service_area_type: serviceAreaType,
+              service_mode: serviceMode,
+            })
+              ? undefined
+              : "לאופן השירות הזה אין צורך בשכונה, ו״ללא״ הוא ערך תקין."
           }
         />
       </div>

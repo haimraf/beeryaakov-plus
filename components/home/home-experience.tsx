@@ -16,6 +16,7 @@ import {
   normalizeBusinessCategoryName,
 } from "@/lib/categories";
 import { HOMEPAGE_CONTENT } from "@/lib/homepage-content";
+import { getMeaningfulNeighborhood } from "@/lib/neighborhoods";
 import { buildBusinessPath } from "@/lib/share-links";
 
 type Props = { publishedBusinesses: BusinessRow[] };
@@ -32,7 +33,7 @@ function buildSearchableBusiness(business: BusinessRow): SearchableBusiness {
         business.name,
         business.description,
         business.address ?? "",
-        business.neighborhood ?? "",
+        getMeaningfulNeighborhood(business.neighborhood) ?? "",
         business.category,
       ].join(" ")
     ),

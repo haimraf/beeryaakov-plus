@@ -61,7 +61,9 @@ import {
   normalizeStructuredHours,
   shouldShowPublicAvailabilityNote,
 } from "@/lib/availability";
+import { computeCardCompleteness } from "@/lib/card-completeness";
 import { getCategoryByName } from "@/lib/categories";
+import { getMeaningfulNeighborhood } from "@/lib/neighborhoods";
 import {
   buildBreadcrumbJsonLd,
   buildBusinessFaqEntries,
@@ -220,9 +222,8 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const isServiceAreaBusiness = shouldShowServiceAreaBadge(business);
   const serviceModeText = getPublicServiceModeText(business);
   const serviceAreaNote = business.service_area_note?.trim() ?? "";
-  const neighborhood = business.neighborhood?.trim() ?? "";
-  const showNeighborhoodBadge =
-    neighborhood.length > 0 && neighborhood !== "אחר / לא בטוח";
+  const neighborhood = getMeaningfulNeighborhood(business.neighborhood) ?? "";
+  const showNeighborhoodBadge = neighborhood.length > 0;
   const trustBadge = getBusinessTrustBadge(business);
   const isOperatorBusiness = isSiteOperatorBusiness(business);
   const verifiedAtLabel = formatVerifiedDate(business.verified_at);
@@ -327,7 +328,11 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
   const navigateEventName = wazeUrl ? "waze_click" : "google_maps_click";
   const statusLabel =
     availabilityBadge?.label ??
-    (shouldShowHours ? hours : "זמינות תתעדכן לאחר בדיקה נוספת");
+    (shouldShowHours
+      ? hours
+      : computeCardCompleteness(business).hours === "missing"
+        ? "זמינות תתעדכן לאחר בדיקה נוספת"
+        : "זמינות בתיאום מול העסק");
   const isStatusLabelUsingHours =
     !availabilityBadge &&
     shouldShowHours &&
@@ -1468,7 +1473,7 @@ function formatVerifiedDate(iso: string | null | undefined): string | null {
 
 function RelatedBusinessTile({ business }: { business: BusinessRow }) {
   const initial = getBusinessInitial(business.name);
-  const neighborhood = business.neighborhood?.trim() ?? "";
+  const neighborhood = getMeaningfulNeighborhood(business.neighborhood);
   return (
     <Link
       href={`/business/${business.slug}`}
@@ -1486,9 +1491,7 @@ function RelatedBusinessTile({ business }: { business: BusinessRow }) {
         </span>
         <span className="mt-0.5 block truncate text-xs text-[#7C8B82]">
           {business.category}
-          {neighborhood && neighborhood !== "אחר / לא בטוח"
-            ? ` · ${neighborhood}`
-            : ""}
+          {neighborhood ? ` · ${neighborhood}` : ""}
         </span>
       </span>
       <span

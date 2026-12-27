@@ -1,5 +1,10 @@
 import type { BusinessRow } from "@/lib/businesses";
 import {
+  computeCardCompleteness,
+  hasNoCustomerArrival,
+  type CompletenessInput,
+} from "@/lib/card-completeness";
+import {
   isSamePublicNoteText,
   normalizePublicNoteText,
   publicNoteContainsSameText,
@@ -363,8 +368,11 @@ export function getAvailabilityDisclaimer(
     | "opening_hours_structured"
     | "opening_hours_text"
     | "availability_note"
-  >
+  > &
+    CompletenessInput
 ): string | null {
+  // "Before you arrive" only makes sense when there is somewhere to arrive at.
+  const beforeVisit = hasNoCustomerArrival(business) ? "מראש" : null;
   const mode = normalizeAvailabilityMode(business.availability_mode);
   const hoursText = business.opening_hours_text?.trim() ?? "";
   const availabilityNote = business.availability_note?.trim() ?? "";
@@ -378,7 +386,7 @@ export function getAvailabilityDisclaimer(
   }
 
   if (hasAnyStructuredHours(business.opening_hours_structured)) {
-    return "השעות מוצגות לפי המידע שנבדק. מומלץ לוודא זמינות מול העסק לפני ההגעה.";
+    return `השעות מוצגות לפי המידע שנבדק. מומלץ לוודא זמינות מול העסק ${beforeVisit ?? "לפני ההגעה"}.`;
   }
 
   if (mode === "by_appointment" || hoursText.includes("בתיאום")) {
@@ -390,6 +398,10 @@ export function getAvailabilityDisclaimer(
   }
 
   if (hoursText.length === 0) {
+    // Hours this kind of service doesn't need are not reported as missing.
+    if (computeCardCompleteness(business).hours !== "missing") {
+      return null;
+    }
     return "לא פורסמו שעות פעילות. מומלץ ליצור קשר עם העסק לפני ההגעה.";
   }
 
@@ -401,7 +413,7 @@ export function getAvailabilityDisclaimer(
     return "מומלץ לוודא זמינות לפני הזמנה.";
   }
 
-  return "הזמינות מוצגת לפי המידע שנבדק. מומלץ לוודא מול העסק לפני הגעה.";
+  return `הזמינות מוצגת לפי המידע שנבדק. מומלץ לוודא מול העסק ${beforeVisit ?? "לפני הגעה"}.`;
 }
 
 export function isAroundTheClockAvailabilityText(value: string): boolean {

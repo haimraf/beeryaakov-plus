@@ -11,6 +11,7 @@ import {
   getBusinessShortName,
   type BusinessRow,
 } from "@/lib/businesses";
+import { getMeaningfulNeighborhood } from "@/lib/neighborhoods";
 import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 import {
   getPublicServiceAreaBadgeText,
@@ -315,9 +316,8 @@ export default async function FoundersArchivePage() {
 function FounderArchiveCard({ business }: { business: BusinessRow }) {
   const shortName = getBusinessShortName(business.name);
   const detailPath = buildBusinessPath(business.slug);
-  const neighborhood = business.neighborhood?.trim() ?? "";
-  const hasMeaningfulNeighborhood =
-    neighborhood.length > 0 && neighborhood !== "אחר / לא בטוח";
+  const neighborhood = getMeaningfulNeighborhood(business.neighborhood);
+  const hasMeaningfulNeighborhood = neighborhood !== null;
   const serviceAreaBadge = getPublicServiceAreaBadgeText(business);
   const serviceModeText = getPublicServiceModeText(business);
   const positionLabel = business.founder_position

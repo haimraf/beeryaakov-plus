@@ -38,6 +38,7 @@ import {
   SITE_OPERATOR_DISCLOSURE_LABEL,
   SITE_OPERATOR_DISCLOSURE_TEXT,
 } from "@/lib/site-operator-business";
+import { getMeaningfulNeighborhood } from "@/lib/neighborhoods";
 import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
 import { getBusinessExternalLinkTheme } from "@/lib/business-external-link-theme";
 import {
@@ -163,9 +164,8 @@ function PublishedBusinessCardComponent({
     business.last_reviewed_at ?? business.updated_at
   );
 
-  const neighborhood = business.neighborhood?.trim() ?? "";
-  const hasMeaningfulNeighborhood =
-    neighborhood.length > 0 && neighborhood !== "אחר / לא בטוח";
+  const neighborhood = getMeaningfulNeighborhood(business.neighborhood);
+  const hasMeaningfulNeighborhood = neighborhood !== null;
 
   const wazeUrl = buildPublicBusinessWazeUrl(business);
   const googleMapsUrl = buildPublicBusinessGoogleMapsUrl(business);

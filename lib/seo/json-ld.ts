@@ -5,7 +5,10 @@ import {
 } from "@/lib/availability";
 import { getBusinessShortName, type BusinessRow } from "@/lib/businesses";
 import { getCategoryByName } from "@/lib/categories";
-import { getNeighborhoodCentroid } from "@/lib/neighborhoods";
+import {
+  getMeaningfulNeighborhood,
+  getNeighborhoodCentroid,
+} from "@/lib/neighborhoods";
 import { isCustomerLocationServiceMode } from "@/lib/service-area";
 import { SITE_URL, buildBusinessUrl } from "@/lib/share-links";
 
@@ -123,7 +126,7 @@ export function buildBusinessJsonLd(business: BusinessRow) {
 
   const street = business.address?.trim();
   const locality = business.city?.trim() || "באר יעקב";
-  const neighborhood = business.neighborhood?.trim();
+  const neighborhood = getMeaningfulNeighborhood(business.neighborhood);
   const address = street
     ? {
         "@type": "PostalAddress" as const,
@@ -145,7 +148,7 @@ export function buildBusinessJsonLd(business: BusinessRow) {
   // we don't have a precise street address. Better to give Google a
   // neighborhood-accurate hint than nothing — a missing geo field hurts
   // local search ranking.
-  const centroid = getNeighborhoodCentroid(neighborhood ?? null);
+  const centroid = getNeighborhoodCentroid(neighborhood);
   const geo = centroid
     ? {
         "@type": "GeoCoordinates" as const,
@@ -216,7 +219,7 @@ export function buildBusinessJsonLd(business: BusinessRow) {
 export function buildBusinessFaqJsonLd(business: BusinessRow) {
   const canonicalUrl = buildBusinessUrl(business.slug);
   const locality = business.city?.trim() || "באר יעקב";
-  const neighborhood = business.neighborhood?.trim();
+  const neighborhood = getMeaningfulNeighborhood(business.neighborhood);
   const street = business.address?.trim();
   const phone = business.public_phone?.trim();
   const whatsapp = business.public_whatsapp?.trim();

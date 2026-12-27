@@ -8,6 +8,7 @@
  * URL. We just hand them the same string.
  */
 
+import { getMeaningfulNeighborhood } from "./neighborhoods";
 import type { ServiceAreaType, ServiceMode } from "./service-area";
 
 export type NavigableBusinessFields = {
@@ -88,7 +89,7 @@ export function buildBusinessLocationQuery(
   business: NavigableBusinessFields
 ): LocationQuery | null {
   const address = nonEmpty(business.address);
-  const neighborhood = nonEmpty(business.neighborhood);
+  const neighborhood = getMeaningfulNeighborhood(business.neighborhood);
   const city = nonEmpty(business.city);
 
   if (address) {
