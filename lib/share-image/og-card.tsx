@@ -1,62 +1,13 @@
 import { ImageResponse } from "next/og";
 
 import { toRtlImageText } from "@/lib/bidi-text";
+import type { ImageFont } from "@/lib/share-image/fonts";
 
-export const runtime = "edge";
-
-type ImageFont = {
-  name: "Noto Sans Hebrew" | "Geist";
-  data: ArrayBuffer;
-  weight: 400 | 700;
-};
-
-const size = {
-  width: 1200,
-  height: 630,
-};
+const size = { width: 1200, height: 630 };
 const IMAGE_FONT_FAMILY = "Noto Sans Hebrew, Geist, Arial, sans-serif";
 const LATIN_FONT_FAMILY = "Geist, Arial, sans-serif";
 
-// Successful renders are deterministic from query params, so they're safe
-// to cache aggressively at the edge and in the browser. Bumping the `v=`
-// param in lib/share-links.ts invalidates the URL when the design changes.
-const IMMUTABLE_CACHE_HEADER =
-  "public, max-age=31536000, s-maxage=31536000, immutable";
-const FALLBACK_CACHE_HEADER = "no-store";
-
-export async function GET(request: Request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const name = cleanParam(searchParams.get("name"));
-    const category = cleanParam(searchParams.get("category"));
-    const serviceAreaLabel = cleanParam(searchParams.get("serviceAreaLabel"));
-    const badge = cleanParam(searchParams.get("badge"));
-
-    const fonts = await loadImageFonts(request.url);
-
-    return renderBusinessOgImage({
-      name: name || "באר יעקב פלוס",
-      category: category || "עסקים ושירותים",
-      serviceAreaLabel,
-      badge,
-      fonts,
-      cacheControl: IMMUTABLE_CACHE_HEADER,
-    });
-  } catch {
-    // Error fallback intentionally skips long-lived caching so a transient
-    // font fetch failure can't pin a degraded image at the edge.
-    return renderBusinessOgImage({
-      name: "באר יעקב פלוס",
-      category: "עסקים ושירותים",
-      serviceAreaLabel: null,
-      badge: "נבדק ידנית",
-      fonts: [],
-      cacheControl: FALLBACK_CACHE_HEADER,
-    });
-  }
-}
-
-function renderBusinessOgImage({
+export function renderBusinessOgImage({
   name,
   category,
   serviceAreaLabel,
@@ -69,7 +20,7 @@ function renderBusinessOgImage({
   serviceAreaLabel: string | null;
   badge: string | null;
   fonts: ImageFont[];
-  cacheControl?: string;
+  cacheControl: string;
 }) {
   const displayName = toRtlImageText(name);
   const displayCategory = toRtlImageText(category);
@@ -279,39 +230,7 @@ function renderBusinessOgImage({
         style: "normal",
         weight: font.weight,
       })),
-      ...(cacheControl
-        ? { headers: { "Cache-Control": cacheControl } }
-        : {}),
+      headers: { "Cache-Control": cacheControl },
     }
   );
-}
-
-async function loadImageFonts(
-  requestUrl: string
-): Promise<ImageFont[]> {
-  const [regular, bold, geist] = await Promise.all([
-    fetchFont("/fonts/NotoSansHebrew-Regular.ttf", requestUrl),
-    fetchFont("/fonts/NotoSansHebrew-Bold.ttf", requestUrl),
-    fetchFont("/fonts/Geist-Regular.ttf", requestUrl),
-  ]);
-
-  return [
-    { name: "Noto Sans Hebrew", data: regular, weight: 400 },
-    { name: "Noto Sans Hebrew", data: bold, weight: 700 },
-    { name: "Geist", data: geist, weight: 400 },
-    { name: "Geist", data: geist, weight: 700 },
-  ];
-}
-
-async function fetchFont(path: string, requestUrl: string): Promise<ArrayBuffer> {
-  const response = await fetch(new URL(path, requestUrl));
-  if (!response.ok) {
-    throw new Error(`Failed to load Hebrew OG font: ${path}`);
-  }
-  return response.arrayBuffer();
-}
-
-function cleanParam(value: string | null): string | null {
-  const cleaned = value?.trim().replace(/\s+/g, " ") ?? "";
-  return cleaned.length > 0 ? cleaned.slice(0, 90) : null;
 }

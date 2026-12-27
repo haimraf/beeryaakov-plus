@@ -1,6 +1,36 @@
 import type { NextConfig } from "next";
 
+// Only a plain image address, without Next's own request headers, may reach the
+// share image route. On Vercel anything else that resolves to the route is
+// cached apart from the image, or not at all, and draws it again: encoded
+// spellings, suffixes such as ".rsc" and ".segments/x.segment.rsc", headers that
+// Vercel turns into those suffixes, and headers that skip the cache
+// (`experimentalBypassFor` in .next/prerender-manifest.json). Redirects run
+// before all of that. `next start` does not behave this way.
+const SHARE_IMAGE_REJECTIONS = [
+  {
+    source:
+      "/share/business/:path((?![a-z0-9-]+/(?:og|square|story)\\.png$).*)",
+  },
+  ...[
+    { key: "rsc" },
+    { key: "next-router-prefetch" },
+    { key: "next-router-segment-prefetch" },
+    { key: "next-action" },
+    { key: "x-nextjs-data" },
+    { key: "content-type", value: "[mM][uU][lL][tT][iI][pP][aA][rR][tT]/.*" },
+  ].map((header) => ({
+    source: "/share/business/:path*",
+    has: [{ type: "header" as const, ...header }],
+  })),
+];
+
 const nextConfig: NextConfig = {
+  // Read from disk at runtime, so they must ship with the function.
+  outputFileTracingIncludes: {
+    "/share/business/*/*": ["./public/fonts/*.ttf"],
+  },
+
   async rewrites() {
     return {
       beforeFiles: [
@@ -14,6 +44,11 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      ...SHARE_IMAGE_REJECTIONS.map((rule) => ({
+        ...rule,
+        destination: "/og.jpg",
+        permanent: false,
+      })),
       {
         source: "/business/btal-hhlkot-vknologih",
         destination: "/business/bat-el-hachlakot",

@@ -31,6 +31,7 @@ import {
   type ServiceMode,
 } from "@/lib/service-area";
 import { normalizeNeighborhood } from "@/lib/neighborhoods";
+import { buildBusinessShareImageBasePath } from "@/lib/share-links";
 import {
   inferSubmissionCategory,
   findLikelyDuplicateBusinesses,
@@ -105,12 +106,14 @@ function revalidatePublicBusinessPaths(args: {
   if (cleanSlug) {
     revalidatePath(`/business/${cleanSlug}`);
     revalidatePath(`/business/${cleanSlug}/promo`);
+    revalidateShareImages(cleanSlug);
   }
 
   const cleanOldSlug = args.oldSlug?.trim();
   if (cleanOldSlug && cleanOldSlug !== cleanSlug) {
     revalidatePath(`/business/${cleanOldSlug}`);
     revalidatePath(`/business/${cleanOldSlug}/promo`);
+    revalidateShareImages(cleanOldSlug);
   }
 
   const categoryName = args.category?.trim();
@@ -122,6 +125,13 @@ function revalidatePublicBusinessPaths(args: {
   }
 }
 
+
+/** Clear the cached share images, so the next request draws the new content. */
+function revalidateShareImages(slug: string): void {
+  for (const format of ["og", "square", "story"] as const) {
+    revalidatePath(buildBusinessShareImageBasePath(slug, format));
+  }
+}
 
 /** Queue search-engine notification after the server action response is sent. */
 function scheduleIndexNowBusinessUrls(slugs: ReadonlyArray<string>): void {
@@ -337,7 +347,7 @@ export async function deleteSubmission(
 
   const { data: linkedBusinesses, error: linkedFetchError } = await supabase
     .from("businesses")
-    .select("id,status")
+    .select("id,status,slug")
     .eq("source_submission_id", submissionId);
 
   if (linkedFetchError) {
@@ -377,6 +387,9 @@ export async function deleteSubmission(
 
   revalidatePath("/admin/submissions");
   revalidatePublicBusinessPaths({});
+  for (const business of linkedBusinesses ?? []) {
+    revalidatePublicBusinessPaths({ slug: business.slug });
+  }
   redirect(getAdminReturnPathFromFormData(formData));
 }
 
@@ -1595,9 +1608,13 @@ export async function deleteBusinessDraft(
 
   const { data: business, error: fetchError } = await supabase
     .from("businesses")
-    .select("status,merge_target_business_id")
+    .select("status,slug,merge_target_business_id")
     .eq("id", businessId)
-    .maybeSingle<{ status: string; merge_target_business_id: string | null }>();
+    .maybeSingle<{
+      status: string;
+      slug: string;
+      merge_target_business_id: string | null;
+    }>();
 
   if (fetchError) {
     return { ok: false, reason: "db" };
@@ -1624,7 +1641,7 @@ export async function deleteBusinessDraft(
   }
 
   revalidatePath("/admin/submissions");
-  revalidatePublicBusinessPaths({});
+  revalidatePublicBusinessPaths({ slug: business.slug });
   redirect(getAdminReturnPathFromFormData(formData));
 }
 

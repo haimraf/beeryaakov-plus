@@ -16,10 +16,9 @@ export function buildCanonicalUrl(path: string = "/"): string {
   return url.toString();
 }
 
-// Bump when the OG/social image visual design changes. Because the routes
-// return long-lived immutable Cache-Control headers, embedding `v` in the
-// URL is what actually busts the CDN/browser cache.
-const BUSINESS_SOCIAL_ASSET_VERSION = "4";
+// Bump when the visual design of the share images changes (the content part of
+// `v` below takes care of business edits on its own).
+const BUSINESS_SOCIAL_ASSET_VERSION = "5";
 
 export function buildBusinessPath(slug: string): string {
   return `/business/${encodeURIComponent(slug)}`;
@@ -48,95 +47,67 @@ export function buildBusinessUrl(
   return url.toString();
 }
 
-export function buildBusinessOgImagePath({
-  name,
-  category,
-  serviceAreaLabel,
-  badge,
-}: {
-  name: string;
-  category: string;
-  serviceAreaLabel?: string | null;
-  badge?: string | null;
-}): string | null {
-  const cleanName = name.trim();
-  const cleanCategory = category.trim();
-  if (!cleanName || !cleanCategory) {
-    return null;
-  }
+export type BusinessShareImageFormat = "og" | "square" | "story";
 
-  const params = new URLSearchParams({
-    name: cleanName,
-    category: cleanCategory,
-    v: BUSINESS_SOCIAL_ASSET_VERSION,
-  });
-  const cleanServiceAreaLabel = serviceAreaLabel?.trim();
-  const cleanBadge = badge?.trim();
-  if (cleanServiceAreaLabel) {
-    params.set("serviceAreaLabel", cleanServiceAreaLabel);
-  }
-  if (cleanBadge) {
-    params.set("badge", cleanBadge);
-  }
-
-  return `/api/og/business?${params.toString()}`;
-}
-
-export function buildBusinessOgImageUrl(
-  args: Parameters<typeof buildBusinessOgImagePath>[0]
-): string | null {
-  const path = buildBusinessOgImagePath(args);
-  return path ? `${SITE_URL}${path}` : null;
-}
-
-export type BusinessSocialAssetFormat = "square" | "story";
-
-export function buildBusinessSocialAssetPath({
-  format,
-  name,
-  category,
-  serviceAreaLabel,
-  badge,
-  slug,
-}: {
-  format: BusinessSocialAssetFormat;
-  name: string;
-  category: string;
-  serviceAreaLabel?: string | null;
-  badge?: string | null;
+type BusinessShareImageArgs = {
   slug: string;
-}): string | null {
+  name: string;
+  category: string;
+  serviceAreaLabel?: string | null;
+  badge?: string | null;
+};
+
+/** The address the server caches by: one per business and format. */
+export function buildBusinessShareImageBasePath(
+  slug: string,
+  format: BusinessShareImageFormat
+): string {
+  return `/share/business/${encodeURIComponent(slug.trim())}/${format}.png`;
+}
+
+/**
+ * The picture is drawn from the database, not from this URL. `v` is a
+ * fingerprint of the text shown in it: the server ignores it, but browsers and
+ * link-preview crawlers see a new address whenever the content changes.
+ */
+export function buildBusinessShareImagePath(
+  format: BusinessShareImageFormat,
+  { slug, name, category, serviceAreaLabel, badge }: BusinessShareImageArgs
+): string | null {
+  const cleanSlug = slug.trim();
   const cleanName = name.trim();
   const cleanCategory = category.trim();
-  const cleanSlug = slug.trim();
-  if (!cleanName || !cleanCategory || !cleanSlug) {
+  if (!cleanSlug || !cleanName || !cleanCategory) {
     return null;
   }
 
-  const params = new URLSearchParams({
-    format,
-    name: cleanName,
-    category: cleanCategory,
-    slug: cleanSlug,
-    v: BUSINESS_SOCIAL_ASSET_VERSION,
-  });
-  const cleanServiceAreaLabel = serviceAreaLabel?.trim();
-  const cleanBadge = badge?.trim();
-  if (cleanServiceAreaLabel) {
-    params.set("serviceAreaLabel", cleanServiceAreaLabel);
-  }
-  if (cleanBadge) {
-    params.set("badge", cleanBadge);
-  }
-
-  return `/api/social/business?${params.toString()}`;
+  const fingerprint = hashText(
+    JSON.stringify([
+      cleanName,
+      cleanCategory,
+      serviceAreaLabel?.trim() ?? "",
+      badge?.trim() ?? "",
+    ])
+  );
+  return `${buildBusinessShareImageBasePath(cleanSlug, format)}?v=${BUSINESS_SOCIAL_ASSET_VERSION}-${fingerprint}`;
 }
 
-export function buildBusinessSocialAssetUrl(
-  args: Parameters<typeof buildBusinessSocialAssetPath>[0]
+export function buildBusinessShareImageUrl(
+  format: BusinessShareImageFormat,
+  args: BusinessShareImageArgs
 ): string | null {
-  const path = buildBusinessSocialAssetPath(args);
+  const path = buildBusinessShareImagePath(format, args);
   return path ? `${SITE_URL}${path}` : null;
+}
+
+// 32-bit FNV-1a. Synchronous and dependency-free because the promo kit builds
+// these URLs in the browser too. Not a security measure.
+function hashText(value: string): string {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = Math.imul(hash ^ value.charCodeAt(index), 0x01000193);
+  }
+  return (hash >>> 0).toString(36);
 }
 
 export function buildWhatsappShareUrl(message: string): string {

@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 
 import {
-  buildBusinessOgImagePath,
-  buildBusinessSocialAssetPath,
-  buildBusinessSocialAssetUrl,
+  buildBusinessShareImagePath,
+  buildBusinessShareImageUrl,
   buildBusinessUrl,
   buildWhatsappShareUrl,
   SITE_URL,
@@ -80,33 +79,19 @@ export default function BusinessPromoKit({
   }, []);
 
   const businessUrl = buildBusinessUrl(slug);
-  const ogPath = buildBusinessOgImagePath({
+  const imageArgs = {
+    slug,
     name: businessName,
     category,
     serviceAreaLabel,
     badge,
-  });
+  };
+  const ogPath = buildBusinessShareImagePath("og", imageArgs);
   const ogImageUrl = ogPath ? `${SITE_URL}${ogPath}` : null;
-  const squareAssetArgs = {
-    format: "square" as const,
-    name: businessName,
-    category,
-    serviceAreaLabel,
-    badge,
-    slug,
-  };
-  const storyAssetArgs = {
-    format: "story" as const,
-    name: businessName,
-    category,
-    serviceAreaLabel,
-    badge,
-    slug,
-  };
-  const squareAssetPath = buildBusinessSocialAssetPath(squareAssetArgs);
-  const squareAssetUrl = buildBusinessSocialAssetUrl(squareAssetArgs);
-  const storyAssetPath = buildBusinessSocialAssetPath(storyAssetArgs);
-  const storyAssetUrl = buildBusinessSocialAssetUrl(storyAssetArgs);
+  const squareAssetPath = buildBusinessShareImagePath("square", imageArgs);
+  const squareAssetUrl = buildBusinessShareImageUrl("square", imageArgs);
+  const storyAssetPath = buildBusinessShareImagePath("story", imageArgs);
+  const storyAssetUrl = buildBusinessShareImageUrl("story", imageArgs);
 
   const customerMessage = CUSTOMER_MESSAGE_TEMPLATE(businessUrl);
   const groupPost = GROUP_POST_TEMPLATE(businessName, businessUrl);
