@@ -1,15 +1,9 @@
 import { ImageResponse } from "next/og";
 
 import { toRtlImageText } from "@/lib/bidi-text";
-
-export const runtime = "edge";
+import type { ImageFont } from "@/lib/share-image/fonts";
 
 type SocialAssetFormat = "square" | "story";
-type ImageFont = {
-  name: "Noto Sans Hebrew" | "Geist";
-  data: ArrayBuffer;
-  weight: 400 | 700;
-};
 
 const SIZES: Record<SocialAssetFormat, { width: number; height: number }> = {
   square: { width: 1080, height: 1080 },
@@ -20,51 +14,7 @@ const LATIN_FONT_FAMILY = "Geist, Arial, sans-serif";
 const ACTION_HINT = "וואטסאפ · חיוג · ניווט · שיתוף";
 const AVAILABILITY_HINT = "זמינות לפי פרטי הכרטיס";
 
-// Successful renders are deterministic from query params. Bumping the `v=`
-// param in lib/share-links.ts invalidates the URL when the design changes.
-const IMMUTABLE_CACHE_HEADER =
-  "public, max-age=31536000, s-maxage=31536000, immutable";
-
-export async function GET(request: Request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const format = getFormat(searchParams.get("format"));
-    const name = cleanParam(searchParams.get("name"), 90);
-    const category = cleanParam(searchParams.get("category"), 64);
-    const serviceAreaLabel = cleanParam(
-      searchParams.get("serviceAreaLabel"),
-      54
-    );
-    const badge = cleanParam(searchParams.get("badge"), 54);
-    const slug = cleanSlug(searchParams.get("slug"));
-    const fonts = await loadImageFonts(request.url);
-
-    return renderBusinessSocialAsset({
-      format,
-      name: name || "באר יעקב פלוס",
-      category: category || "עסקים ושירותים",
-      serviceAreaLabel,
-      badge,
-      slug,
-      fonts,
-      cacheControl: IMMUTABLE_CACHE_HEADER,
-    });
-  } catch {
-    // Error fallback intentionally skips long-lived caching so a transient
-    // font fetch failure can't pin a degraded image at the edge.
-    return renderBusinessSocialAsset({
-      format: "square",
-      name: "באר יעקב פלוס",
-      category: "עסקים ושירותים",
-      serviceAreaLabel: null,
-      badge: "נבדק ידנית",
-      slug: null,
-      fonts: [],
-    });
-  }
-}
-
-function renderBusinessSocialAsset({
+export function renderBusinessSocialAsset({
   format,
   name,
   category,
@@ -81,7 +31,7 @@ function renderBusinessSocialAsset({
   badge: string | null;
   slug: string | null;
   fonts: ImageFont[];
-  cacheControl?: string;
+  cacheControl: string;
 }) {
   const isStory = format === "story";
   const size = SIZES[format];
@@ -106,7 +56,7 @@ function renderBusinessSocialAsset({
   // trust/founder badge, conservative availability copy, action hint, domain,
   // and the public business path. Intentionally not shown: raw phone numbers,
   // unverified promises, municipal/official approval language, live "open now"
-  // claims, or long free-text hours. These images are cached immutably, so
+  // claims, or long free-text hours. These images are cached for a long time, so
   // availability and hours copy must stay conservative and durable.
   return new ImageResponse(
     (
@@ -375,50 +325,9 @@ function renderBusinessSocialAsset({
         style: "normal",
         weight: font.weight,
       })),
-      ...(cacheControl
-        ? { headers: { "Cache-Control": cacheControl } }
-        : {}),
+      headers: { "Cache-Control": cacheControl },
     }
   );
-}
-
-async function loadImageFonts(
-  requestUrl: string
-): Promise<ImageFont[]> {
-  const [regular, bold, geist] = await Promise.all([
-    fetchFont("/fonts/NotoSansHebrew-Regular.ttf", requestUrl),
-    fetchFont("/fonts/NotoSansHebrew-Bold.ttf", requestUrl),
-    fetchFont("/fonts/Geist-Regular.ttf", requestUrl),
-  ]);
-
-  return [
-    { name: "Noto Sans Hebrew", data: regular, weight: 400 },
-    { name: "Noto Sans Hebrew", data: bold, weight: 700 },
-    { name: "Geist", data: geist, weight: 400 },
-    { name: "Geist", data: geist, weight: 700 },
-  ];
-}
-
-async function fetchFont(path: string, requestUrl: string): Promise<ArrayBuffer> {
-  const response = await fetch(new URL(path, requestUrl));
-  if (!response.ok) {
-    throw new Error(`Failed to load Hebrew social font: ${path}`);
-  }
-  return response.arrayBuffer();
-}
-
-function getFormat(value: string | null): SocialAssetFormat {
-  return value === "story" ? "story" : "square";
-}
-
-function cleanParam(value: string | null, maxLength: number): string | null {
-  const cleaned = value?.trim().replace(/\s+/g, " ") ?? "";
-  return cleaned.length > 0 ? cleaned.slice(0, maxLength) : null;
-}
-
-function cleanSlug(value: string | null): string | null {
-  const cleaned = value?.trim().replace(/^\/+|\/+$/g, "") ?? "";
-  return cleaned.length > 0 ? cleaned.slice(0, 90) : null;
 }
 
 function getNameFontSize(name: string, isStory: boolean): number {

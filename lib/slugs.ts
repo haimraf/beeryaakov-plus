@@ -247,3 +247,12 @@ export function isValidBusinessSlug(slug: string): boolean {
   }
   return STRICT_BUSINESS_SLUG_PATTERN.test(candidate);
 }
+
+/**
+ * Cheap check that a slug from a URL could belong to a business, before asking
+ * the database. Looser on length than {@link isValidBusinessSlug}: generated
+ * slugs may carry a uniqueness suffix beyond MAX_SLUG_LENGTH.
+ */
+export function couldBeBusinessSlug(slug: string): boolean {
+  return slug.length <= 80 && STRICT_BUSINESS_SLUG_PATTERN.test(slug);
+}

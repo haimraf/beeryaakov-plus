@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Read from disk at runtime, so they must ship with the function.
+  outputFileTracingIncludes: {
+    "/share/business/*/*": ["./public/fonts/*.ttf"],
+  },
+
   async rewrites() {
     return {
       beforeFiles: [

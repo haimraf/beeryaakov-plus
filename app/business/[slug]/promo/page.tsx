@@ -12,7 +12,7 @@ import {
   getBusinessTrustBadge,
 } from "@/lib/businesses";
 import {
-  buildBusinessOgImageUrl,
+  buildBusinessShareImageUrl,
   buildBusinessUrl,
   SITE_URL,
 } from "@/lib/share-links";
@@ -41,7 +41,8 @@ export async function generateMetadata({
   const description = `טקסטים, קישורים ונכסי שיתוף מוכנים לפרסום הכרטיס של ${business.name} ב־BY+ באר יעקב פלוס.`;
   const canonical = `${SITE_URL}/business/${encodeURIComponent(business.slug)}/promo`;
   const ogImage =
-    buildBusinessOgImageUrl({
+    buildBusinessShareImageUrl("og", {
+      slug: business.slug,
       name: business.name,
       category: business.category,
       serviceAreaLabel: getPublicServiceAreaBadgeText(business),

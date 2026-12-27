@@ -34,7 +34,7 @@ import {
 } from "@/lib/navigation-links";
 import {
   buildBusinessCanonicalUrl,
-  buildBusinessOgImageUrl,
+  buildBusinessShareImageUrl,
   buildBusinessReportIntentPath,
   buildBusinessUpdateIntentPath,
   buildBusinessUrl,
@@ -132,7 +132,8 @@ export async function generateMetadata({
     metadataOverride?.description ??
     (business.description.trim() || fallbackDescription);
   const ogImage =
-    buildBusinessOgImageUrl({
+    buildBusinessShareImageUrl("og", {
+      slug: business.slug,
       name: business.name,
       category,
       serviceAreaLabel: getPublicServiceAreaBadgeText(business),

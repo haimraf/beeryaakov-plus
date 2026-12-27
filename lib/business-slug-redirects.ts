@@ -18,6 +18,17 @@ import { createClient } from "@supabase/supabase-js";
  */
 const STATIC_BUSINESS_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
   "ktif-dnial": "katif-daniel",
+  // Page URLs for these are redirected in next.config.ts. They are repeated
+  // here for the share images, which were shared under the old slugs too.
+  "btal-hhlkot-vknologih": "bat-el-hachlakot",
+  "betal-hachlakot": "bat-el-hachlakot",
+  "hpla-shl-hgt": "pele-hagat",
+  "ailnit-hsrt-shiar-bliizr-vshizof-bhtzh": "ilanit-laser-tan",
+  "dnh-khn-grshon-bniit-atrim-vdpi-nhith": "dana-cohen-websites",
+  "nsaolm-shl-itzirh-btzba": "ns-paint-creation",
+  "nopr-loi": "nofar-levi",
+  "korin-alihv": "korin-eliyahu",
+  "hmsprh-shl-dodshli": "dodsheli-barbershop",
 };
 
 function normalizeSlugInput(slug: string): string | null {
@@ -66,6 +77,24 @@ export async function resolveBusinessSlugRedirect(
   const normalized = normalizeSlugInput(slug);
   if (!normalized) return null;
 
+  try {
+    return await lookupBusinessSlugRedirect(normalized);
+  } catch {
+    return resolveStaticBusinessSlugRedirect(normalized);
+  }
+}
+
+/**
+ * Same resolution, but throws when the database can't answer. For callers
+ * that cache the result for long and so must not take a failure for "no
+ * redirect" (the share images).
+ */
+export async function lookupBusinessSlugRedirect(
+  slug: string
+): Promise<string | null> {
+  const normalized = normalizeSlugInput(slug);
+  if (!normalized) return null;
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
@@ -80,7 +109,10 @@ export async function resolveBusinessSlugRedirect(
       .eq("old_slug", normalized)
       .maybeSingle<{ new_slug: string }>();
 
-    if (!error && data) {
+    if (error) {
+      throw new Error(`Slug redirect lookup failed (${error.message})`);
+    }
+    if (data) {
       const target = data.new_slug?.trim().toLowerCase() ?? "";
       if (target.length > 0 && target !== normalized) {
         return target;
