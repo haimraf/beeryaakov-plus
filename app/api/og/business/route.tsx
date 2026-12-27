@@ -110,7 +110,6 @@ function renderBusinessOgImage({
             border: "1px solid #E8DDD0",
             borderRadius: 36,
             background: "#FFFEFA",
-            boxShadow: "0 24px 64px rgba(90,64,28,0.10)",
           }}
         />
         <div
