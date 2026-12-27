@@ -44,12 +44,15 @@ export function generateStaticParams() {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ slug: string; asset: string }> }
 ) {
   const { slug, asset } = await params;
   const format = Object.hasOwn(FORMATS, asset) ? FORMATS[asset] : null;
   if (!format || !couldBeBusinessSlug(slug)) {
+    return imageNotFound();
+  }
+  if (isEncodedSpelling(request, buildBusinessShareImageBasePath(slug, format))) {
     return imageNotFound();
   }
 
@@ -89,6 +92,21 @@ export async function GET(
   // ImageResponse draws while streaming. Finish here, so that a failed render
   // is an error and not a broken picture kept in the cache.
   return new Response(await image.arrayBuffer(), { headers: image.headers });
+}
+
+// `params` arrive decoded, but Vercel caches by the path as it was written, so
+// "s%74udio" would be drawn and stored next to "studio". next.config.ts turns
+// these away first; this is the second line, before anything is drawn.
+function isEncodedSpelling(request: Request, canonicalPath: string): boolean {
+  const { pathname } = new URL(request.url);
+  try {
+    return (
+      pathname !== canonicalPath &&
+      decodeURIComponent(pathname) === canonicalPath
+    );
+  } catch {
+    return false;
+  }
 }
 
 // Next takes the lifetime of a static response from the shortest `revalidate`

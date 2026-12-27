@@ -96,9 +96,13 @@ beforeEach(() => {
 });
 
 describe("share image route, when there is nothing to draw", () => {
-  const image = async (slug: string, asset = "og.png") => {
+  const image = async (
+    slug: string,
+    asset = "og.png",
+    path = `/share/business/${slug}/${asset}`
+  ) => {
     const { GET } = await import("@/app/share/business/[slug]/[asset]/route");
-    return GET(new Request("http://site.example/"), {
+    return GET(new Request(`http://site.example${path}`), {
       params: Promise.resolve({ slug, asset }),
     });
   };
@@ -122,6 +126,14 @@ describe("share image route, when there is nothing to draw", () => {
     expect((await image(slug, asset)).status).toBe(404);
     expect(db.lookups).toEqual([]);
   });
+
+  it.each(["/share/business/b%69z-1/og.png", "/share/business/biz-1/og%2Epng"])(
+    "does not draw a second copy for the spelling %s",
+    async (path) => {
+      expect((await image("biz-1", "og.png", path)).status).toBe(404);
+      expect(db.lookups).toEqual([]);
+    }
+  );
 
   it.each(["businesses", "business_slug_redirects"])(
     "throws instead of a cacheable 404 when reading %s fails",

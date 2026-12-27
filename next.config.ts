@@ -1,5 +1,28 @@
 import type { NextConfig } from "next";
 
+// Requests that would make Vercel draw a share image again although it is
+// cached: it caches every percent-encoded spelling of a path separately, and
+// skips the cache for these two headers (`experimentalBypassFor` in
+// .next/prerender-manifest.json). No real image request looks like this; the
+// addresses consist of a-z, 0-9, "-", "." and "/".
+const SHARE_IMAGE_CACHE_BYPASSES = [
+  { source: "/share/business/:path(.*%.*)" },
+  {
+    source: "/share/business/:path*",
+    has: [{ type: "header" as const, key: "next-action" }],
+  },
+  {
+    source: "/share/business/:path*",
+    has: [
+      {
+        type: "header" as const,
+        key: "content-type",
+        value: "[mM][uU][lL][tT][iI][pP][aA][rR][tT]/.*",
+      },
+    ],
+  },
+];
+
 const nextConfig: NextConfig = {
   // Read from disk at runtime, so they must ship with the function.
   outputFileTracingIncludes: {
@@ -19,6 +42,11 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      ...SHARE_IMAGE_CACHE_BYPASSES.map((rule) => ({
+        ...rule,
+        destination: "/og.jpg",
+        permanent: false,
+      })),
       {
         source: "/business/btal-hhlkot-vknologih",
         destination: "/business/bat-el-hachlakot",
