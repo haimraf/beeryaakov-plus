@@ -10,6 +10,7 @@ import BusinessCardClickTracker from "@/components/shared/business-card-click-tr
 import PublicIcon from "@/components/shared/public-icon";
 import TextHighlight from "@/components/shared/text-highlight";
 import { compareBusinessesByAvailability } from "@/lib/availability";
+import { compactSearchText, normalizeSearchText } from "@/lib/business-search";
 import { type BusinessRow } from "@/lib/businesses";
 import {
   getHomepageCategoryShortcuts,
@@ -21,14 +22,10 @@ import { buildBusinessPath } from "@/lib/share-links";
 
 type Props = { publishedBusinesses: BusinessRow[] };
 
-function normalize(value: string): string {
-  return value.trim().toLowerCase();
-}
-
 function buildSearchableBusiness(business: BusinessRow): SearchableBusiness {
   return {
     business,
-    haystack: normalize(
+    haystack: normalizeSearchText(
       [
         business.name,
         business.description,
@@ -37,6 +34,8 @@ function buildSearchableBusiness(business: BusinessRow): SearchableBusiness {
         business.category,
       ].join(" ")
     ),
+    compactName: compactSearchText(business.name),
+    category: business.category,
     normalizedCategory: normalizeBusinessCategoryName(business.category),
   };
 }

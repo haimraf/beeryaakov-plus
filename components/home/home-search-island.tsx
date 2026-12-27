@@ -14,15 +14,15 @@ import { HomeSearchControlsContext } from "@/components/home/home-search-control
 import PublishedBusinessCard from "@/components/home/published-business-card";
 import SearchForm from "@/components/home/search-form";
 import { isBusinessOpenNow } from "@/lib/availability";
+import { searchBusinesses, type SearchableFields } from "@/lib/business-search";
 import type { BusinessRow } from "@/lib/businesses";
 import { trackFunnelEvent } from "@/lib/funnel-events";
 import { trackLaunchEvent } from "@/lib/launch-events";
 import { trackSearchEvent } from "@/lib/search-events";
 import { buildBusinessOwnerInviteShareUrl } from "@/lib/share-links";
 
-export type SearchableBusiness = {
+export type SearchableBusiness = SearchableFields & {
   business: BusinessRow;
-  haystack: string;
   normalizedCategory: string;
 };
 
@@ -48,22 +48,14 @@ function filterSearchableBusinesses(
   query: string,
   selectedCategory: string
 ): BusinessRow[] {
-  const q = normalize(query);
   const normalizedSelectedCategory = normalize(selectedCategory);
-  const result: BusinessRow[] = [];
-  for (const entry of items) {
-    if (
-      normalizedSelectedCategory !== "" &&
-      entry.normalizedCategory !== normalizedSelectedCategory
-    ) {
-      continue;
-    }
-    if (q.length > 0 && !entry.haystack.includes(q)) {
-      continue;
-    }
-    result.push(entry.business);
-  }
-  return result;
+  const inCategory =
+    normalizedSelectedCategory === ""
+      ? items
+      : items.filter(
+          (entry) => entry.normalizedCategory === normalizedSelectedCategory
+        );
+  return searchBusinesses(inCategory, query).map((entry) => entry.business);
 }
 
 export default function HomeSearchIsland({
