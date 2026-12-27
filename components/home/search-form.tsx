@@ -75,7 +75,7 @@ export default function SearchForm({
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="לדוגמה: קפה, טכנאי מזגנים, אופטיקה, פילאטיס..."
+          placeholder="לדוגמה: קפה, חשמלאי, אופטיקה, פילאטיס..."
           className="min-w-0 flex-1 bg-transparent text-lg text-[#14231E] placeholder:text-[#8A958F] focus:outline-none"
         />
 
