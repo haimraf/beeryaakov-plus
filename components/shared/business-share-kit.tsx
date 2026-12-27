@@ -6,6 +6,7 @@ import {
   buildBusinessShareUrl,
   buildBusinessUrl,
 } from "@/lib/share-links";
+import { quoteBusinessName } from "@/lib/business-name";
 import { trackLaunchEvent } from "@/lib/launch-events";
 import {
   trackFunnelEvent,
@@ -57,8 +58,8 @@ export default function BusinessShareKit({
   const businessUrl = buildBusinessUrl(slug);
   const whatsappShareUrl = buildBusinessShareUrl(businessName, slug);
   const shareTitle = `${businessName} | BY+ באר יעקב פלוס`;
-  const shareText = `כרטיס BY+ של ${businessName}: פרטי קשר, ניווט ושיתוף במקום אחד.`;
-  const groupText = `מחפשים את ${businessName} בבאר יעקב?\nמצאתי כרטיס מסודר ב־BY+ עם פרטי קשר, ניווט ושיתוף:\n${businessUrl}`;
+  const shareText = `כרטיס BY+ של ${quoteBusinessName(businessName)}: פרטי קשר, ניווט ושיתוף במקום אחד.`;
+  const groupText = `מחפשים את ${quoteBusinessName(businessName)} בבאר יעקב?\nמצאתי כרטיס מסודר ב־BY+ עם פרטי קשר, ניווט ושיתוף:\n${businessUrl}`;
 
   const flash = useCallback((next: Feedback) => {
     setFeedback(next);

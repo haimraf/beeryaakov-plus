@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { quoteBusinessName } from "@/lib/business-name";
+
 type Props = {
   businessName: string;
 };
@@ -12,7 +14,7 @@ export default function CopyVerificationMessageButton({ businessName }: Props) {
   async function handleCopy() {
     const message = [
       `היי, כאן BY+ באר יעקב פלוס.`,
-      `קיבלנו פרטים על ${businessName} ורוצים לוודא כמה דברים לפני פרסום באתר:`,
+      `קיבלנו פרטים על ${quoteBusinessName(businessName)} ורוצים לוודא כמה דברים לפני פרסום באתר:`,
       `1. האם אפשר לפרסם את מספר הטלפון/וואטסאפ הזה באתר?`,
       `2. מה אזור השירות או הכתובת המדויקת לפרסום?`,
       `3. מה שעות הפעילות או הזמינות? אם אין שעות קבועות, אפשר לכתוב “בתיאום מראש”.`,

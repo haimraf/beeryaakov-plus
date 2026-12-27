@@ -1,3 +1,4 @@
+import { quoteBusinessName } from "@/lib/business-name";
 import {
   appendMarketingUtmParams,
   MARKETING_LINK_PRESETS,
@@ -120,7 +121,7 @@ export function buildBusinessShareUrl(name: string, slug: string): string {
     MARKETING_LINK_PRESETS.whatsappBusinessCardShare()
   );
   return buildWhatsappShareUrl(
-    `מצאתי את ${name} בבאר יעקב+!
+    `מצאתי את ${quoteBusinessName(name)} בבאר יעקב+!
 הנה הפרטים:
 ${businessUrl}
 
@@ -168,7 +169,7 @@ export function buildBusinessWhatsappContactUrl(
   }
 
   const message = encodeURIComponent(
-    `היי, הגעתי אליכם דרך האתר BY+ באר יעקב פלוס. אשמח לקבל פרטים לגבי ${businessName}.`
+    `היי, הגעתי אליכם דרך האתר BY+ באר יעקב פלוס. אשמח לקבל פרטים לגבי ${quoteBusinessName(businessName)}.`
   );
   if (
     digitsOnly.startsWith("0") &&

@@ -6,6 +6,7 @@ import {
   submitBusinessCorrection,
   type SubmitCorrectionResult,
 } from "@/app/business/actions";
+import { quoteBusinessName } from "@/lib/business-name";
 import { trackLaunchEvent } from "@/lib/launch-events";
 
 type Props = {
@@ -103,7 +104,7 @@ export default function ReportMistakeForm({
         <input type="hidden" name="business_slug" value={businessSlug} />
 
         <p className="rounded-xl border border-[#DDE9DF] bg-[#F5FBF7] px-3 py-2 text-xs leading-6 text-[#4F5F58]">
-          הדיווח מועבר ידנית לצוות BY+ ונבדק לפני עדכון. שום פרט אישי לא נחשף בכרטיס {businessName}.
+          הדיווח מועבר ידנית לצוות BY+ ונבדק לפני עדכון. שום פרט אישי לא נחשף בכרטיס {quoteBusinessName(businessName)}.
         </p>
 
         <fieldset

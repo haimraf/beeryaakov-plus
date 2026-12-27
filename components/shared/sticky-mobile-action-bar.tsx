@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, useState } from "react";
+import { quoteBusinessName } from "@/lib/business-name";
 import { subscribeToConsent, hasConsentDecision } from "@/lib/consent";
 import { trackLaunchEvent } from "@/lib/launch-events";
 import { getBusinessExternalLinkMeta } from "@/lib/business-external-link";
@@ -72,7 +73,7 @@ export default function StickyMobileActionBar({
       try {
         await navigator.share({
           title: businessName,
-          text: `BY+ באר יעקב פלוס: כרטיס העסק של ${businessName}`,
+          text: `${quoteBusinessName(businessName)} | כרטיס העסק ב־BY+`,
           url: window.location.href,
         });
         return;

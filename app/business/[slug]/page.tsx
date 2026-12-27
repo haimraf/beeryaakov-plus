@@ -13,6 +13,7 @@ import StickyMobileActionBar from "@/components/shared/sticky-mobile-action-bar"
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
+import { quoteBusinessName } from "@/lib/business-name";
 import {
   fetchBusinessRecentViewCount,
   fetchPublishedBusinessBySlug,
@@ -126,8 +127,8 @@ export async function generateMetadata({
   const metadataOverride = BUSINESS_METADATA_OVERRIDES[business.slug];
   const { pageTitle, socialTitle } = buildBusinessTitles(business);
   const fallbackDescription = isServiceAreaBusiness
-    ? `${business.name} נותן שירות לתושבי באר יעקב. פרטי קשר, ניווט וזמינות ב־BY+ באר יעקב פלוס.`
-      : `${business.name} בקטגוריית ${category}. פרטי קשר, ניווט, וואטסאפ וזמינות ב־BY+ באר יעקב פלוס.`;
+    ? `${quoteBusinessName(business.name)} נותן שירות לתושבי באר יעקב. פרטי קשר, ניווט וזמינות ב־BY+ באר יעקב פלוס.`
+      : `${quoteBusinessName(business.name)} בקטגוריית ${category}. פרטי קשר, ניווט, וואטסאפ וזמינות ב־BY+ באר יעקב פלוס.`;
   const description =
     metadataOverride?.description ??
     (business.description.trim() || fallbackDescription);
@@ -814,7 +815,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   שאלות נפוצות
                 </p>
                 <h2 id="business-faq-title" className="text-2xl font-black text-[#14231E]">
-                  מה כדאי לדעת על {getBusinessShortName(business.name)}
+                  מה כדאי לדעת על {quoteBusinessName(getBusinessShortName(business.name))}
                 </h2>
               </div>
               <p className="text-xs leading-6 text-[#7C8B82]">
