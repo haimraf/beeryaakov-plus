@@ -194,3 +194,75 @@ describe("publishBusiness IndexNow notifications", () => {
     expect(mocks.submitIndexNow).not.toHaveBeenCalled();
   });
 });
+
+describe("publishBusiness completeness gate", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://project.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+    mocks.mutateBeforeNextUpdate = false;
+    mocks.updateFilters = [];
+  });
+
+  const withoutLocationAndHours = {
+    address: null,
+    neighborhood: null,
+    availability_mode: "unknown",
+    opening_hours_text: null,
+  } as const;
+
+  it("blocks a physical business without a location or hours", async () => {
+    mocks.business = {
+      ...readyDraft(null),
+      ...withoutLocationAndHours,
+      service_mode: "at_business",
+    };
+
+    await expect(publishBusiness(publishFormData())).resolves.toEqual({
+      ok: false,
+      reason: "not_ready",
+    });
+    expect(mocks.business.status).toBe("draft");
+  });
+
+  it("does not block an online service on address, neighborhood or hours", async () => {
+    mocks.business = {
+      ...readyDraft(null),
+      ...withoutLocationAndHours,
+      service_mode: "online",
+    };
+
+    await expect(publishBusiness(publishFormData())).resolves.toBeUndefined();
+    expect(mocks.business.status).toBe("published");
+  });
+
+  it("needs a service area, not an address, for home visits", async () => {
+    mocks.business = {
+      ...readyDraft(null),
+      ...withoutLocationAndHours,
+      service_mode: "home_visit",
+    };
+    await expect(publishBusiness(publishFormData())).resolves.toEqual({
+      ok: false,
+      reason: "not_ready",
+    });
+
+    mocks.business.service_area_note = "שירות בבאר יעקב והסביבה";
+    await expect(publishBusiness(publishFormData())).resolves.toBeUndefined();
+    expect(mocks.business.status).toBe("published");
+  });
+
+  it("still blocks an online service without contact details", async () => {
+    mocks.business = {
+      ...readyDraft(null),
+      ...withoutLocationAndHours,
+      service_mode: "online",
+      public_phone: null,
+    };
+
+    await expect(publishBusiness(publishFormData())).resolves.toEqual({
+      ok: false,
+      reason: "not_ready",
+    });
+  });
+});

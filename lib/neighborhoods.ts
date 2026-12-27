@@ -52,6 +52,17 @@ export type CanonicalNeighborhood =
  */
 export const NEIGHBORHOOD_OTHER = "אחר / לא בטוח";
 
+/**
+ * The neighborhood as a real area, or null when it is empty or the
+ * "אחר / לא בטוח" opt-out, which names no place.
+ */
+export function getMeaningfulNeighborhood(
+  value: string | null | undefined
+): string | null {
+  const trimmed = value?.trim() ?? "";
+  return trimmed.length > 0 && trimmed !== NEIGHBORHOOD_OTHER ? trimmed : null;
+}
+
 export const NEIGHBORHOOD_FIELD_LABEL = "אזור העסק";
 
 export const NEIGHBORHOOD_FIELD_HELPER =

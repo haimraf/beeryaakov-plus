@@ -12,6 +12,11 @@ import {
   getCategoryNamesForPublicCategory,
   normalizeBusinessCategoryName,
 } from "@/lib/categories";
+import {
+  computeCardCompleteness,
+  type FieldState,
+} from "@/lib/card-completeness";
+import { getMeaningfulNeighborhood } from "@/lib/neighborhoods";
 import type { ServiceAreaType, ServiceMode } from "@/lib/service-area";
 
 export type BusinessStatus =
@@ -68,7 +73,9 @@ export type ReadinessChecks = {
 };
 
 export type ReadinessResult = {
+  /** false only when a detail this kind of service needs is missing. */
   checks: ReadinessChecks;
+  states: Record<keyof ReadinessChecks, FieldState>;
   ready: boolean;
 };
 
@@ -283,41 +290,35 @@ function nonEmpty(value: string | null | undefined): boolean {
 
 /**
  * Compute the readiness checklist for a business draft.
- * A business is "ready to publish" only if all six fields are present.
+ * A business is "ready to publish" when no field is missing. A field that is
+ * not relevant to how the service is given does not block publishing.
  */
 export function computeReadiness(business: BusinessRow): ReadinessResult {
-  const hasName = nonEmpty(business.name);
-  const hasCategory = nonEmpty(business.category);
-  const hasDescription = nonEmpty(business.description);
-  const hasContact =
-    nonEmpty(business.public_phone) || nonEmpty(business.public_whatsapp);
-  const hasLocation =
-    nonEmpty(business.address) || nonEmpty(business.neighborhood);
-  const hasHours =
-    nonEmpty(business.opening_hours_text) ||
-    business.availability_mode === "by_appointment" ||
-    business.availability_mode === "flexible" ||
-    business.availability_mode === "temporarily_closed" ||
-    (business.availability_mode === "regular_hours" &&
-      business.opening_hours_structured !== null);
+  const { location, hours } = computeCardCompleteness(business);
+  const required = (value: string | null | undefined): FieldState =>
+    nonEmpty(value) ? "present" : "missing";
 
-  const checks: ReadinessChecks = {
-    hasName,
-    hasCategory,
-    hasDescription,
-    hasContact,
-    hasLocation,
-    hasHours,
+  const states: ReadinessResult["states"] = {
+    hasName: required(business.name),
+    hasCategory: required(business.category),
+    hasDescription: required(business.description),
+    hasContact:
+      nonEmpty(business.public_phone) || nonEmpty(business.public_whatsapp)
+        ? "present"
+        : "missing",
+    hasLocation: location,
+    hasHours: hours,
   };
-  const ready =
-    hasName &&
-    hasCategory &&
-    hasDescription &&
-    hasContact &&
-    hasLocation &&
-    hasHours;
+  const checks: ReadinessChecks = {
+    hasName: states.hasName !== "missing",
+    hasCategory: states.hasCategory !== "missing",
+    hasDescription: states.hasDescription !== "missing",
+    hasContact: states.hasContact !== "missing",
+    hasLocation: states.hasLocation !== "missing",
+    hasHours: states.hasHours !== "missing",
+  };
 
-  return { checks, ready };
+  return { checks, states, ready: Object.values(checks).every(Boolean) };
 }
 
 export function makeSlug(name: string): string {
@@ -439,7 +440,7 @@ export async function fetchRelatedBusinesses({
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
   const normalizedCategory = normalizeBusinessCategoryName(category);
   const categoryNames = getCategoryNamesForPublicCategory(category);
-  const normalizedNeighborhood = neighborhood?.trim() ?? "";
+  const normalizedNeighborhood = getMeaningfulNeighborhood(neighborhood) ?? "";
 
   if (!url || !anonKey || categoryNames.length === 0) {
     return [];

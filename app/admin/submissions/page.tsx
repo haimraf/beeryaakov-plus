@@ -41,7 +41,13 @@ import {
   getVisibleCategories,
   normalizeBusinessCategoryName,
 } from "@/lib/categories";
+import {
+  computeCardCompleteness,
+  hasNoCustomerArrival,
+  needsServiceArea,
+} from "@/lib/card-completeness";
 import { buildBusinessLocationQuery } from "@/lib/navigation-links";
+import { getMeaningfulNeighborhood } from "@/lib/neighborhoods";
 import {
   SERVICE_AREA_TYPE_LABEL,
   SERVICE_MODE_LABEL,
@@ -1234,9 +1240,9 @@ function ControlCenter({
           )}
         </DashboardPanel>
 
-        <DashboardPanel title="טיוטות מוכנות/חסרות">
+        <DashboardPanel title="טיוטות: פרטים מלאים/חסרים">
           <div className="grid grid-cols-2 gap-2 text-xs">
-            <MetricTile label="מוכנות לפרסום" value={readyDrafts.length} tone="teal" />
+            <MetricTile label="פרטים מלאים" value={readyDrafts.length} tone="teal" />
             <MetricTile label="חסר מידע" value={incompleteDrafts.length} tone="amber" />
           </div>
           <ul className="mt-3 space-y-2">
@@ -1244,7 +1250,7 @@ function ControlCenter({
               <li key={business.id} className="text-xs leading-6 text-[#9DA3C8]">
                 <span className="font-semibold text-[#EEF0FF]">{business.name}</span>
                 {" · "}
-                {ready ? "מוכן" : "חסר מידע"}
+                {ready ? "פרטים מלאים" : "חסר מידע"}
               </li>
             ))}
           </ul>
@@ -1998,9 +2004,9 @@ function buildAttentionItems({
       toneClass: "text-[#9AA9FF]",
     },
     {
-      label: "טיוטות מוכנות",
+      label: "טיוטות עם פרטים מלאים",
       count: readyDrafts.length,
-      description: "אפשר לפרסם אחרי מבט אחרון על פרטי העסק.",
+      description: "אין פרטים חסרים. ההחלטה אם לפרסם נשארת ידנית.",
       toneClass: "text-[#FBBF24]",
     },
     {
@@ -2054,9 +2060,9 @@ function buildDashboardActionItems({
       tone: pendingCount > 0 ? "amber" : "teal",
     },
     {
-      label: "טיוטות לפרסום",
+      label: "טיוטות עם פרטים מלאים",
       count: readyDraftCount,
-      description: "עסקים שנראים מוכנים וצריכים רק מבט אחרון לפני יציאה לאוויר.",
+      description: "אין פרטים חסרים. זה לא אומר שהעסק מתאים לאתר, וההחלטה ידנית.",
       href: "#control-center-title",
       tone: readyDraftCount > 0 ? "indigo" : "teal",
     },
@@ -2426,17 +2432,20 @@ function buildBusinessHealthIssues(
     {
       label: "בלי כתובת/אזור",
       businesses: published.filter(
-        (business) => !business.address?.trim() && !business.neighborhood?.trim()
+        (business) => computeCardCompleteness(business).location === "missing"
       ),
       count: 0,
     },
     {
       // verified_at is auto-stamped on draft creation, so every published
       // business has it — no signal there. Neighborhood, on the other hand,
-      // is admin-editable and missing on many rows, which actually matters
-      // for local SEO. Surface that instead.
+      // is admin-editable and matters for local SEO, so surface that instead,
+      // but only for businesses where a neighborhood is relevant.
       label: "בלי שכונה",
-      businesses: published.filter((business) => !business.neighborhood?.trim()),
+      businesses: published.filter(
+        (business) =>
+          computeCardCompleteness(business).neighborhood === "missing"
+      ),
       count: 0,
     },
   ];
@@ -2642,7 +2651,7 @@ function buildNeighborhoodCoverage(
   const counts = new Map<string, number>();
   let withoutNeighborhood = 0;
   for (const business of published) {
-    const label = business.neighborhood?.trim();
+    const label = getMeaningfulNeighborhood(business.neighborhood);
     if (!label) {
       withoutNeighborhood += 1;
       continue;
@@ -3038,7 +3047,7 @@ ${topZeroSearches.length > 0 ? topZeroSearches.map((search) => `- ${search.label
 ${hotDemand.length > 0 ? hotDemand.map((group) => `- ${group.label}: ${group.count}`).join("\n") : "- אין כרגע"}
 
 פעולה מומלצת:
-לטפל בטיוטות מוכנות, ואז לפנות לעסקים עם 3+ ביקושים חוזרים.`;
+לעבור על טיוטות עם פרטים מלאים, ואז לפנות לעסקים עם 3+ ביקושים חוזרים.`;
 }
 
 function isAfterTimestamp(iso: string | null | undefined, timestamp: number): boolean {
@@ -4010,7 +4019,8 @@ const READINESS_KEYS: Array<keyof ReadinessChecks> = [
  *   published → "העסק פורסם באתר" + name/category/slug + founder badges only
  *   archived  → "העסק בארכיון" + name/category/slug + founder badges only
  *
- * No duplicated headers. No "מוכן לפרסום" message when already published.
+ * No duplicated headers. No completeness message when already published.
+ * A complete draft is not an approved one: publishing stays a manual decision.
  * No publish button outside of draft state.
  */
 function BusinessDraftSection({
@@ -4084,9 +4094,13 @@ function BusinessDraftSection({
     partnerShareText
   )}`;
 
-  const { checks, ready } = computeReadiness(business);
+  const { checks, states, ready } = computeReadiness(business);
+  const getReadinessLabel = (key: keyof ReadinessChecks) =>
+    key === "hasLocation" && needsServiceArea(business)
+      ? "אזור שירות"
+      : READINESS_LABELS[key];
   const missingLabels = READINESS_KEYS.filter((key) => !checks[key]).map(
-    (key) => READINESS_LABELS[key]
+    getReadinessLabel
   );
   const publicationNotes = getPublicationNotes(business);
 
@@ -4107,6 +4121,13 @@ function BusinessDraftSection({
           // Step 1.15: show the exact destination string we'd hand to Waze /
           // Google Maps so admin can sanity-check it before publishing.
           const navTarget = buildBusinessLocationQuery(business);
+          if (!navTarget && states.hasLocation !== "missing") {
+            return (
+              <p className="text-xs text-[#5B6080]">
+                יעד ניווט: לא נדרש לאופן השירות
+              </p>
+            );
+          }
           if (!navTarget) {
             return (
               <p className="text-xs text-[#FBBF24]">
@@ -4209,7 +4230,9 @@ function BusinessDraftSection({
                 ready ? "text-[#2DD4BF]" : "text-[#FBBF24]"
               }`}
             >
-              {ready ? "מוכן לפרסום" : "חסר מידע לפרסום"}
+              {ready
+                ? "כל הפרטים הנדרשים קיימים. הפרסום בהחלטה ידנית."
+                : "חסר מידע לפרסום"}
             </p>
             <ul className="space-y-1 text-xs leading-6">
               {READINESS_KEYS.map((key) => (
@@ -4219,8 +4242,19 @@ function BusinessDraftSection({
                     checks[key] ? "text-[#9DA3C8]" : "text-[#FBBF24]"
                   }`}
                 >
-                  <span aria-hidden="true">{checks[key] ? "✓" : "•"}</span>
-                  <span>{READINESS_LABELS[key]}</span>
+                  <span aria-hidden="true">
+                    {states[key] === "present"
+                      ? "✓"
+                      : states[key] === "not_relevant"
+                        ? "○"
+                        : "•"}
+                  </span>
+                  <span>
+                    {getReadinessLabel(key)}
+                    {states[key] === "not_relevant"
+                      ? " (לא רלוונטי לאופן השירות)"
+                      : ""}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -4400,7 +4434,8 @@ const OUTSIDE_CITY_MARKERS = [
 function getSubmissionAdminNotes(submission: SubmissionRow): string[] {
   const notes: string[] = [];
   const address = submission.business_address?.trim() ?? "";
-  const neighborhood = submission.neighborhood?.trim() ?? "";
+  const hasNeighborhood =
+    getMeaningfulNeighborhood(submission.neighborhood) !== null;
   const serviceAreaType = normalizeServiceAreaType(submission.service_area_type);
   const publicPhone = submission.public_phone?.trim() ?? "";
   const publicWhatsapp = submission.public_whatsapp?.trim() ?? "";
@@ -4437,7 +4472,7 @@ function getSubmissionAdminNotes(submission: SubmissionRow): string[] {
     );
   }
 
-  if (address.length === 0 && neighborhood.length > 0) {
+  if (hasNeighborhood && address.length === 0 && !hasNoCustomerArrival(submission)) {
     notes.push(
       "יש אזור בלי כתובת מדויקת. זה בסדר לעסק שירות, אבל כדאי לוודא שזה מכוון."
     );
@@ -4485,7 +4520,8 @@ ${businessUrl}`;
 function getPublicationNotes(business: BusinessRow): string[] {
   const notes: string[] = [];
   const address = business.address?.trim() ?? "";
-  const neighborhood = business.neighborhood?.trim() ?? "";
+  const hasNeighborhood =
+    getMeaningfulNeighborhood(business.neighborhood) !== null;
   const hours = business.opening_hours_text?.trim() ?? "";
   const publicPhone = business.public_phone?.trim() ?? "";
   const publicWhatsapp = business.public_whatsapp?.trim() ?? "";
@@ -4510,7 +4546,7 @@ function getPublicationNotes(business: BusinessRow): string[] {
     notes.push("אין עדיין דרך יצירת קשר ציבורית תקינה לכרטיס.");
   }
 
-  if (address.length === 0 && neighborhood.length > 0) {
+  if (hasNeighborhood && address.length === 0 && !hasNoCustomerArrival(business)) {
     notes.push("יש אזור בלי כתובת מדויקת. זה בסדר לעסק שירות, אבל כדאי לוודא שזה מכוון.");
   }
 

@@ -24,6 +24,11 @@ import {
     normalizeNeighborhood,
 } from "@/lib/neighborhoods";
 import type { BusinessRow } from "@/lib/businesses";
+import {
+    computeCardCompleteness,
+    isNeighborhoodRelevant,
+    needsServiceArea,
+} from "@/lib/card-completeness";
 import { FACEBOOK_PAGE_URL } from "@/lib/social-links";
 import PublicIcon from "@/components/shared/public-icon";
 
@@ -134,6 +139,17 @@ export default function JoinForm({ publishedBusinesses }: Props) {
         isBusinessSubmission &&
         (formData.service_area_type === "serves_beer_yaakov" ||
             formData.service_mode === "nearby_location");
+    const completenessInput = {
+        ...formData,
+        address: formData.business_address,
+    };
+    const isNeighborhoodOptional =
+        isBusinessSubmission && !isNeighborhoodRelevant(completenessInput);
+    const isServiceAreaNeeded =
+        isBusinessSubmission && needsServiceArea(completenessInput);
+    const areHoursOptional =
+        isBusinessSubmission &&
+        computeCardCompleteness(completenessInput).hours === "not_relevant";
     const publicPhoneLooksShort =
         formData.public_phone.trim().length > 0 &&
         !hasEnoughDigits(formData.public_phone);
@@ -962,10 +978,13 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                         <div className="space-y-2">
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <label
-                                                    className="block text-sm font-medium text-[#14231E]"
+                                                    className="flex items-center gap-2 text-sm font-medium text-[#14231E]"
                                                     htmlFor="join-service-area-note"
                                                 >
-                                                    הערה קצרה על השירות לאזור
+                                                    <span>הערה קצרה על השירות לאזור</span>
+                                                    {isServiceAreaNeeded ? (
+                                                        <FieldHint tone="recommended">מומלץ</FieldHint>
+                                                    ) : null}
                                                 </label>
                                                 <FieldHelp title="מה לכתוב כאן?">
                                                     כתבו איך תושב מבאר יעקב יכול לקבל את השירות: הגעה לבית, משלוחים, אונליין או בתיאום מראש.
@@ -1043,14 +1062,14 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 ) : null}
                             </div>
 
-                            <div className={`space-y-2 ${isExternalProvider ? "opacity-70" : ""}`}>
+                            <div className="space-y-2">
                                 <label
                                     className="flex items-center gap-2 text-sm font-medium text-[#14231E]"
                                     htmlFor="join-neighborhood"
                                 >
                                     <span>{NEIGHBORHOOD_FIELD_LABEL}</span>
-                                    <FieldHint tone={isExternalProvider ? "optional" : "recommended"}>
-                                        {isExternalProvider ? "לא חובה" : "מומלץ"}
+                                    <FieldHint tone={isNeighborhoodOptional ? "optional" : "recommended"}>
+                                        {isNeighborhoodOptional ? "לא חובה" : "מומלץ"}
                                     </FieldHint>
                                 </label>
                                 <p
@@ -1059,6 +1078,8 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                 >
                                     {isExternalProvider
                                         ? "אין צורך לבחור שכונה אם אתם נותנים שירות לכל באר יעקב. אפשר להשאיר ריק ולכתוב בהערה: שירות לכל באר יעקב."
+                                        : isNeighborhoodOptional
+                                        ? "לאופן השירות שבחרתם אין צורך לבחור שכונה. אפשר להשאיר ריק."
                                         : "אזור / בסיס פעילות עוזר לנו להציג את הכרטיס נכון. לא חובה אם לא בטוחים."}
                                 </p>
                                 <select
@@ -1153,7 +1174,9 @@ export default function JoinForm({ publishedBusinesses }: Props) {
                                     </FieldHelp>
                                 </div>
                                 <p className="text-xs leading-6 text-[#4F5F58]">
-                                    אפשר לכתוב שעות רגילות, או פשוט ‘בתיאום מראש’.
+                                    {areHoursOptional
+                                        ? "לאופן השירות שבחרתם אין חובה לשעות קבועות. אפשר להשאיר ריק או לכתוב ‘בתיאום מראש’."
+                                        : "אפשר לכתוב שעות רגילות, או פשוט ‘בתיאום מראש’."}
                                 </p>
                                 <textarea
                                     id="join-opening-hours"
