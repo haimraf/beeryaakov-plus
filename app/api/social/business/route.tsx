@@ -133,7 +133,6 @@ function renderBusinessSocialAsset({
             border: "1px solid #E8DDD0",
             borderRadius: isStory ? 54 : 46,
             background: "#FFFEFA",
-            boxShadow: "0 32px 80px rgba(90,64,28,0.10)",
           }}
         />
         <div
