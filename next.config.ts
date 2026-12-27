@@ -1,26 +1,28 @@
 import type { NextConfig } from "next";
 
-// Requests that would make Vercel draw a share image again although it is
-// cached: it caches every percent-encoded spelling of a path separately, and
-// skips the cache for these two headers (`experimentalBypassFor` in
-// .next/prerender-manifest.json). No real image request looks like this; the
-// addresses consist of a-z, 0-9, "-", "." and "/".
-const SHARE_IMAGE_CACHE_BYPASSES = [
-  { source: "/share/business/:path(.*%.*)" },
+// Only a plain image address, without Next's own request headers, may reach the
+// share image route. On Vercel anything else that resolves to the route is
+// cached apart from the image, or not at all, and draws it again: encoded
+// spellings, suffixes such as ".rsc" and ".segments/x.segment.rsc", headers that
+// Vercel turns into those suffixes, and headers that skip the cache
+// (`experimentalBypassFor` in .next/prerender-manifest.json). Redirects run
+// before all of that. `next start` does not behave this way.
+const SHARE_IMAGE_REJECTIONS = [
   {
-    source: "/share/business/:path*",
-    has: [{ type: "header" as const, key: "next-action" }],
+    source:
+      "/share/business/:path((?![a-z0-9-]+/(?:og|square|story)\\.png$).*)",
   },
-  {
+  ...[
+    { key: "rsc" },
+    { key: "next-router-prefetch" },
+    { key: "next-router-segment-prefetch" },
+    { key: "next-action" },
+    { key: "x-nextjs-data" },
+    { key: "content-type", value: "[mM][uU][lL][tT][iI][pP][aA][rR][tT]/.*" },
+  ].map((header) => ({
     source: "/share/business/:path*",
-    has: [
-      {
-        type: "header" as const,
-        key: "content-type",
-        value: "[mM][uU][lL][tT][iI][pP][aA][rR][tT]/.*",
-      },
-    ],
-  },
+    has: [{ type: "header" as const, ...header }],
+  })),
 ];
 
 const nextConfig: NextConfig = {
@@ -42,7 +44,7 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
-      ...SHARE_IMAGE_CACHE_BYPASSES.map((rule) => ({
+      ...SHARE_IMAGE_REJECTIONS.map((rule) => ({
         ...rule,
         destination: "/og.jpg",
         permanent: false,
