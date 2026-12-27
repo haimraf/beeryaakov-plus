@@ -7,6 +7,7 @@ import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import PublicIcon from "@/components/shared/public-icon";
+import { quoteBusinessName } from "@/lib/business-name";
 import {
   fetchPublishedBusinessBySlug,
   getBusinessTrustBadge,
@@ -37,8 +38,8 @@ export async function generateMetadata({
     };
   }
 
-  const title = `ערכת פרסום ל־${business.name} | BY+`;
-  const description = `טקסטים, קישורים ונכסי שיתוף מוכנים לפרסום הכרטיס של ${business.name} ב־BY+ באר יעקב פלוס.`;
+  const title = `ערכת פרסום ל־${quoteBusinessName(business.name)} | BY+`;
+  const description = `טקסטים, קישורים ונכסי שיתוף מוכנים לפרסום הכרטיס של ${quoteBusinessName(business.name)} ב־BY+ באר יעקב פלוס.`;
   const canonical = `${SITE_URL}/business/${encodeURIComponent(business.slug)}/promo`;
   const ogImage =
     buildBusinessShareImageUrl("og", {
@@ -137,7 +138,7 @@ export default async function BusinessPromoPage({
             </span>
 
             <h1 className="text-2xl font-black leading-[1.15] text-[#14231E] sm:text-4xl lg:text-5xl">
-              ערכת פרסום ל־{business.name}
+              ערכת פרסום ל־{quoteBusinessName(business.name)}
             </h1>
 
             <p className="max-w-2xl text-sm leading-7 text-[#4F5F58] sm:text-lg sm:leading-8">

@@ -9,6 +9,7 @@ import {
   buildWhatsappShareUrl,
   SITE_URL,
 } from "@/lib/share-links";
+import { quoteBusinessName } from "@/lib/business-name";
 import { trackLaunchEvent } from "@/lib/launch-events";
 
 type BusinessPromoKitProps = {
@@ -40,7 +41,7 @@ const CUSTOMER_MESSAGE_TEMPLATE = (businessUrl: string) =>
 נשמח שתשמרו ותשתפו למי שמחפש אותנו 🙏`;
 
 const GROUP_POST_TEMPLATE = (businessName: string, businessUrl: string) =>
-  `מחפשים את ${businessName} בבאר יעקב?  הכרטיס שלנו מופיע עכשיו ב־BY+, עם פרטי קשר, ניווט ועדכונים במקום אחד:
+  `מחפשים את ${quoteBusinessName(businessName)} בבאר יעקב?  הכרטיס שלנו מופיע עכשיו ב־BY+, עם פרטי קשר, ניווט ועדכונים במקום אחד:
 ${businessUrl}
 BY+ | תשובה מקומית ב־10 שניות`;
 
@@ -306,7 +307,7 @@ export default function BusinessPromoKit({
             imageClassName="h-full w-full object-cover"
             width={1080}
             height={1080}
-            alt={`תמונת פוסט עבור ${businessName} ב־BY+`}
+            alt={`תמונת פוסט עבור ${quoteBusinessName(businessName)} ב־BY+`}
             fallbackTitle="תמונת הפוסט מוכנה לפתיחה בכרטיסייה חדשה."
             fallbackBody="אפשר לפתוח את התמונה בכרטיסייה חדשה או להעתיק את הקישור."
             openLabel="פתיחת תמונת פוסט"
@@ -331,7 +332,7 @@ export default function BusinessPromoKit({
             imageClassName="h-full w-full object-cover"
             width={1080}
             height={1920}
-            alt={`תמונת סטטוס עבור ${businessName} ב־BY+`}
+            alt={`תמונת סטטוס עבור ${quoteBusinessName(businessName)} ב־BY+`}
             fallbackTitle="תמונת הסטטוס מוכנה לפתיחה בכרטיסייה חדשה."
             fallbackBody="אפשר לפתוח את התמונה בכרטיסייה חדשה או להעתיק את הקישור."
             openLabel="פתיחת תמונת סטטוס"
@@ -362,7 +363,7 @@ export default function BusinessPromoKit({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={ogPath}
-              alt={`תמונת שיתוף עבור ${businessName} ב־BY+`}
+              alt={`תמונת שיתוף עבור ${quoteBusinessName(businessName)} ב־BY+`}
               loading="lazy"
               decoding="async"
               className="block h-auto w-full"

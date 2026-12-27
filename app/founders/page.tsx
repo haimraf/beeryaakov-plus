@@ -5,6 +5,7 @@ import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import PrivacyBanner from "@/components/privacy/privacy-banner";
 import PublicIcon from "@/components/shared/public-icon";
+import { quoteBusinessName } from "@/lib/business-name";
 import {
   fetchPublishedBusinesses,
   FOUNDER_QUOTA,
@@ -373,7 +374,7 @@ function FounderArchiveCard({ business }: { business: BusinessRow }) {
 
       <Link
         href={detailPath}
-        aria-label={`לכרטיס העסק של ${shortName || business.name}`}
+        aria-label={`לכרטיס העסק של ${quoteBusinessName(shortName || business.name)}`}
         className="mt-auto inline-flex items-center gap-1 text-xs font-bold text-[#0F8F83] transition hover:text-[#0B766D] focus:outline-none focus:ring-2 focus:ring-[#0F8F83] focus:ring-offset-2 focus:ring-offset-[#FFFEFA]"
       >
         לכרטיס העסק

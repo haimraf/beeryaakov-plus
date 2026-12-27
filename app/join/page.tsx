@@ -7,6 +7,7 @@ import PrivacyBanner from "@/components/privacy/privacy-banner";
 import JoinForm from "@/components/join/join-form";
 import PublicIcon from "@/components/shared/public-icon";
 import TextHighlight from "@/components/shared/text-highlight";
+import { quoteBusinessName } from "@/lib/business-name";
 import { fetchPublishedBusinesses } from "@/lib/businesses";
 import { SITE_URL } from "@/lib/share-links";
 import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
@@ -103,7 +104,7 @@ export default async function JoinPage({
                             className="text-base font-black text-[#0B5F58] sm:text-lg"
                         >
                             {requestedBusiness
-                                ? `הגעתם לעדכן את הפרטים של ${requestedBusiness.name}`
+                                ? `הגעתם לעדכן את הפרטים של ${quoteBusinessName(requestedBusiness.name)}`
                                 : "הגעתם לעדכן פרטים של עסק שכבר במאגר"}
                         </h2>
                         <p className="mt-2 leading-relaxed text-[#3F5A52]">
@@ -117,7 +118,7 @@ export default async function JoinPage({
                                 href={`/business/${requestedBusiness.slug}`}
                                 className="mt-3 inline-block font-semibold text-[#0F8F83] underline decoration-[#0F8F83]/40 underline-offset-4 transition hover:text-[#0B766D]"
                             >
-                                חזרה לעמוד של {requestedBusiness.name}
+                                חזרה לעמוד של {quoteBusinessName(requestedBusiness.name)}
                             </Link>
                         ) : null}
                     </section>

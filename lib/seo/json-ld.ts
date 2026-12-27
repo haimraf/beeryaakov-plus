@@ -3,6 +3,7 @@ import {
   WEEKDAYS,
   type StructuredOpeningHours,
 } from "@/lib/availability";
+import { quoteBusinessName } from "@/lib/business-name";
 import { getBusinessShortName, type BusinessRow } from "@/lib/businesses";
 import { getCategoryByName } from "@/lib/categories";
 import {
@@ -235,7 +236,7 @@ export function buildBusinessFaqJsonLd(business: BusinessRow) {
   const serviceAreaNote = business.service_area_note?.trim();
   // Use the brand-only short form in question and answer text. The full
   // registered name often carries a tagline that would repeat awkwardly.
-  const shortName = getBusinessShortName(business.name);
+  const shortName = quoteBusinessName(getBusinessShortName(business.name));
 
   type FaqEntry = { question: string; answer: string };
   const entries: FaqEntry[] = [];
