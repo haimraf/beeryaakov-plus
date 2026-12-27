@@ -65,6 +65,10 @@ import { computeCardCompleteness } from "@/lib/card-completeness";
 import { getCategoryByName } from "@/lib/categories";
 import { getMeaningfulNeighborhood } from "@/lib/neighborhoods";
 import {
+  BUSINESS_METADATA_OVERRIDES,
+  buildBusinessTitles,
+} from "@/lib/seo/business-title";
+import {
   buildBreadcrumbJsonLd,
   buildBusinessFaqEntries,
   buildBusinessFaqJsonLd,
@@ -85,23 +89,6 @@ type BusinessPageProps = {
 };
 
 export const revalidate = 300;
-type BusinessMetadataOverride = {
-  title: string;
-  // Without an override the page falls back to the card's own description.
-  description?: string;
-};
-
-const BUSINESS_METADATA_OVERRIDES: Record<string, BusinessMetadataOverride> = {
-  "super-pharm-beer-yaakov": {
-    title: "סופר־פארם באר יעקב | קניון, כתובת וטלפון",
-    description:
-      "סניף סופר־פארם בקניון באר יעקב, שא נס 17. בעמוד תמצאו טלפון, ניווט ושעות פעילות. מומלץ לוודא מול הסניף לפני הגעה.",
-  },
-  "beer-yaakov-public-library": {
-    title: "ספריית באר יעקב | החושן 5, שעות פתיחה וטלפון",
-  },
-};
-
 
 export async function generateMetadata({
   params,
@@ -137,11 +124,7 @@ export async function generateMetadata({
   const isServiceAreaBusiness =
     business.service_area_type === "serves_beer_yaakov";
   const metadataOverride = BUSINESS_METADATA_OVERRIDES[business.slug];
-  const title =
-    metadataOverride?.title ??
-    (isServiceAreaBusiness
-      ? `${business.name} לתושבי באר יעקב | ${category} | BY+`
-      : `${business.name} בבאר יעקב | ${category} | BY+`);
+  const { pageTitle, socialTitle } = buildBusinessTitles(business);
   const fallbackDescription = isServiceAreaBusiness
     ? `${business.name} נותן שירות לתושבי באר יעקב. פרטי קשר, ניווט וזמינות ב־BY+ באר יעקב פלוס.`
       : `${business.name} בקטגוריית ${category}. פרטי קשר, ניווט, וואטסאפ וזמינות ב־BY+ באר יעקב פלוס.`;
@@ -156,13 +139,13 @@ export async function generateMetadata({
       badge: getBusinessTrustBadge(business).label,
     }) ?? "/og.jpg";
   return {
-    title,
+    title: pageTitle,
     description,
     alternates: {
       canonical: buildBusinessCanonicalUrl(business.slug),
     },
     openGraph: {
-      title,
+      title: socialTitle,
       description,
       url: buildBusinessCanonicalUrl(business.slug),
       images: [
@@ -176,7 +159,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: socialTitle,
       description,
       images: [ogImage],
     },
