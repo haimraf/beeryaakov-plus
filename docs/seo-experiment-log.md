@@ -60,15 +60,15 @@
 
 ## 2026-12-29 — Shared title fix on category pages
 
-**Status:** Prepared, not live. A cleanup, not an experiment
+**Status:** Done, live since 2026-12-29 (PR #154). A cleanup, not an experiment
 
 - Category titles ended with the brand twice, the same fault that was fixed on the cards on 2026-12-27. The title now comes from `lib/seo/category-title.ts` and leaves the brand to the root layout.
 - Category names, headings, descriptions, links and structured data do not change.
 - **Library experiment:** no effect expected. The library is listed under `שימושי בעיר`, which has no category page, and from 2026-09-26 to 2026-12-26 no category page appeared in Search Console for a query about the library.
 
-## Fitness category title
+## 2026-12-29 — Fitness category title
 
-**Status:** Prepared, not live. An experiment, separate from the cleanup above
+**Status:** Running, live since 2026-12-29 (PR #154). An experiment, separate from the cleanup above
 
 **Objective:** Match how people search (`חדר כושר באר יעקב`, `מכון כושר באר יעקב`) and grow relevant clicks to the fitness category and the Green Box One card together. A shift in ranking between the two pages is not a success by itself.
 
@@ -85,6 +85,6 @@
 
 ### Measurement
 
-- First evaluation after 56 full days from the day it goes live. Write that day here.
+- First evaluation on 2027-02-26: the 56 full days from 2026-12-30 to 2027-02-23 against the baseline.
 - 30 clicks together is an ambitious target, not a pass or fail line. Read it with impressions, position and the queries that Search Console shows.
 - The brand cleanup reaches this page on the same day, and card titles changed on 2026-12-27, so the effect of each cannot be told apart.
