@@ -57,3 +57,11 @@
 
 - Card titles ended with the brand twice, and on 8 cards the city was repeated. Each title now carries both once.
 - The library and Super-Pharm titles did not change. This landed on the same day as the library change, so keep it in mind when comparing the library with other cards on 2027-01-31.
+
+## 2026-12-29 — Shared title fix on category pages
+
+**Status:** Prepared, not live. A cleanup, not an experiment
+
+- Category titles ended with the brand twice, the same fault that was fixed on the cards on 2026-12-27. The title now comes from `lib/seo/category-title.ts` and leaves the brand to the root layout.
+- Category names, headings, descriptions, links and structured data do not change.
+- **Library experiment:** no effect expected. The library is listed under `שימושי בעיר`, which has no category page, and from 2026-09-26 to 2026-12-26 no category page appeared in Search Console for a query about the library.
