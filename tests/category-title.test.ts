@@ -25,6 +25,15 @@ describe("category titles", () => {
     });
   });
 
+  it("uses the search title for fitness without renaming the category", () => {
+    const fitness = PUBLIC_CATEGORIES.find(({ slug }) => slug === "fitness")!;
+
+    expect(fitness.name).toBe("כושר ותנועה");
+    expect(buildCategoryTitles(fitness).pageTitle).toBe(
+      "חדר כושר ואימונים בבאר יעקב",
+    );
+  });
+
   it("covers a category that is not on the public list", () => {
     expect(buildCategoryTitles({ name: "גינון", slug: "ginun" }).pageTitle).toBe(
       "גינון בבאר יעקב",

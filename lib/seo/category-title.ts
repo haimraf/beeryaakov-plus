@@ -8,7 +8,9 @@ type CategoryTitleInput = {
  * share titles. The category name stays as it is, because businesses are
  * matched to their category by that name.
  */
-export const CATEGORY_TITLE_OVERRIDES: Record<string, string> = {};
+export const CATEGORY_TITLE_OVERRIDES: Record<string, string> = {
+  fitness: "חדר כושר ואימונים בבאר יעקב",
+};
 
 /**
  * `pageTitle` leaves the brand out, because the root layout's title template
