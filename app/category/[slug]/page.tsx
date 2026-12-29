@@ -16,6 +16,7 @@ import {
   getAdditionalCategoryBySlug,
   getCategoryBySlug,
 } from "@/lib/categories";
+import { buildCategoryTitles } from "@/lib/seo/category-title";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/seo/json-ld";
 import {
   buildBusinessOwnerInviteShareUrl,
@@ -100,14 +101,14 @@ export async function generateMetadata({
 
   if (!resolved) {
     return {
-      title: "קטגוריה לא נמצאה | BY+",
+      title: "קטגוריה לא נמצאה",
     };
   }
 
   const { category, businesses } = resolved;
   const hasPublishedBusinesses = businesses.length > 0;
 
-  const title = `${category.name} בבאר יעקב | BY+`;
+  const { pageTitle, socialTitle } = buildCategoryTitles(category);
   const description = getMetadataDescription(category.name, category.slug);
   const path = buildCategoryPath(category.slug);
 
@@ -120,14 +121,14 @@ export async function generateMetadata({
       : undefined;
 
   return {
-    title,
+    title: pageTitle,
     description,
     alternates: {
       canonical: buildCategoryCanonicalUrl(category.slug),
     },
     robots: robotsDirective,
     openGraph: {
-      title,
+      title: socialTitle,
       description,
       url: path,
       images: [
@@ -141,7 +142,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: socialTitle,
       description,
       images: ["/og.jpg"],
     },
