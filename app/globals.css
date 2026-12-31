@@ -406,6 +406,22 @@ html {
   }
 }
 
+/* The same, once the banner is gone. A margin larger than the free room would
+   push enlarged buttons under the header, so below the button it is only what
+   the layers need, or what is left. From 48rem there is no action bar and the
+   header is taller; 15.2rem is that header and a button of the same height. */
+@media (height < 480px) {
+  .by-card-page:not(:has([data-privacy-banner])) .by-contact-actions > a {
+    scroll-margin-bottom: calc(4.8rem + clamp(0px, 100dvh - 20rem, 0.5rem));
+  }
+}
+
+@media (height < 480px) and (width >= 48rem) {
+  .by-card-page:not(:has([data-privacy-banner])) .by-contact-actions > a {
+    scroll-margin-block: 7.6rem clamp(0px, 100dvh - 15.2rem, 6.5rem);
+  }
+}
+
 /* With enlarged text the banner stops growing at 40% of the screen. Its text
    scrolls and both choices stay in view. At normal text size it is at most
    198px high, so the 200px floor keeps it whole on a phone on its side. */
