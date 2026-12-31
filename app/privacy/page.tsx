@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           <h1 className="text-3xl font-semibold leading-tight text-[#14231E]">
             מדיניות פרטיות
           </h1>
-          <p className="mt-2 text-sm font-medium text-[#5C6B64]">עודכן לאחרונה: מאי 2026</p>
+          <p className="mt-2 text-sm font-medium text-[#5C6B64]">עודכן לאחרונה: דצמבר 2026</p>
 
           <div className="mt-6 space-y-6 text-base leading-8 text-[#4F5F58]">
             <p>
@@ -145,6 +145,12 @@ export default function PrivacyPage() {
                 או רק בכלים החיוניים. אם תבחרו ב‑&ldquo;רק חיוניים&rdquo;, Google Analytics
                 ו‑Meta Pixel לא ייטענו. כדי לשנות את הבחירה בהמשך,{" "}
                 <CookiePreferencesButton />.
+              </p>
+              <p>
+                בלי קשר לבחירה שלכם, האתר סופר צפיות ולחיצות, בעיקר בכרטיסי עסק,
+                וגם חיפושים, כולל המילים שהוקלדו והקטגוריה שנבחרה. לרישום הזה לא
+                מצורפים שם, פרטי קשר או מזהה של המבקר. גם כלי המדידה של Vercel,
+                שמארחת את האתר, אינם תלויים בבחירה הזו.
               </p>
               <p>
                 איננו מוכרים מידע אישי, ואיננו מאחדים את נתוני המדידה האלה עם
