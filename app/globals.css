@@ -372,7 +372,7 @@ html {
 }
 
 .by-card-page:has([data-privacy-banner]) .by-contact-actions > a {
-  scroll-margin-bottom: min(14rem, 40dvh + 0.8rem);
+  scroll-margin-bottom: min(14rem, max(40dvh, 200px) + 0.8rem);
 }
 
 @media (width >= 40rem) {
@@ -381,17 +381,39 @@ html {
   }
 
   .by-card-page:has([data-privacy-banner]) .by-contact-actions > a {
-    scroll-margin-bottom: min(14rem, 40dvh + 1.75rem);
+    scroll-margin-bottom: min(19.5rem, max(40dvh, 200px) + 1.75rem);
+  }
+}
+
+/* A phone on its side: little room, so the margins fit the layers closely. */
+@media (height < 480px) {
+  .by-contact-actions > a {
+    scroll-margin-top: 4.8rem;
+  }
+
+  .by-card-page:has([data-privacy-banner]) .by-contact-actions > a {
+    scroll-margin-bottom: 10.2rem;
+  }
+}
+
+@media (height < 480px) and (width >= 40rem) {
+  .by-contact-actions > a {
+    scroll-margin-top: 6rem;
+  }
+
+  .by-card-page:has([data-privacy-banner]) .by-contact-actions > a {
+    scroll-margin-bottom: 12.2rem;
   }
 }
 
 /* With enlarged text the banner stops growing at 40% of the screen. Its text
-   scrolls and both choices stay in view. At normal text size it is shorter. */
+   scrolls and both choices stay in view. At normal text size it is at most
+   198px high, so the 200px floor keeps it whole on a phone on its side. */
 .by-card-page [data-privacy-banner] {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  max-height: 40dvh;
+  max-height: max(40dvh, 200px);
 }
 
 .by-card-page [data-privacy-banner] > div {
@@ -400,6 +422,7 @@ html {
 }
 
 .by-card-page [data-privacy-banner] p {
+  color-scheme: light;
   max-height: 100%;
   overflow-y: auto;
 }
