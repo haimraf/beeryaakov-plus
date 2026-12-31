@@ -361,6 +361,66 @@ html {
   scroll-margin-top: 5rem;
 }
 
+/* Business card page only. The fixed layers (header, privacy banner, mobile
+   action bar) must not cover a contact action that has keyboard focus. */
+.by-contact-actions {
+  container-type: inline-size;
+}
+
+.by-contact-actions > a {
+  scroll-margin-block: 4.8rem 6.5rem;
+}
+
+.by-card-page:has([data-privacy-banner]) .by-contact-actions > a {
+  scroll-margin-bottom: min(14rem, 40dvh + 0.8rem);
+}
+
+@media (width >= 40rem) {
+  .by-contact-actions > a {
+    scroll-margin-top: 8rem;
+  }
+
+  .by-card-page:has([data-privacy-banner]) .by-contact-actions > a {
+    scroll-margin-bottom: min(14rem, 40dvh + 1.75rem);
+  }
+}
+
+/* With enlarged text the banner stops growing at 40% of the screen. Its text
+   scrolls and both choices stay in view. At normal text size it is shorter. */
+.by-card-page [data-privacy-banner] {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  max-height: 40dvh;
+}
+
+.by-card-page [data-privacy-banner] > div {
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.by-card-page [data-privacy-banner] p {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+/* Narrower than 15 letter heights means a phone with much enlarged text. The
+   decorative icon makes room, so that the words fit inside their buttons. */
+@container (width < 15rem) {
+  .by-contact-actions > a {
+    margin-inline: -0.75rem;
+    padding: 0.125rem 0.5rem;
+  }
+
+  .by-contact-actions > a > span:first-child {
+    display: none;
+  }
+
+  .by-card-page [data-privacy-banner] button {
+    padding-inline: 0.25rem;
+  }
+}
+
 /* כיבוד העדפת משתמש: בלי גלילה חלקה ובלי אנימציות כניסה. */
 @media (prefers-reduced-motion: reduce) {
   html {
