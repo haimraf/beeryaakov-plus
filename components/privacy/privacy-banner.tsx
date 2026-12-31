@@ -39,9 +39,8 @@ export default function PrivacyBanner() {
           <span aria-hidden="true">🍪</span>
         </span>
         <p className="text-xs leading-6 text-[#4F5F58] sm:text-sm sm:leading-7">
-          אנחנו משתמשים בקובצי Cookies חיוניים כדי שהאתר יפעל. אם תאשרו, נשתמש
-          גם ב‑Google Analytics להבנת השימוש באתר וב‑Meta Pixel למדידת קמפיינים
-          עתידיים. האתר הוא יוזמה פרטית ועצמאית, לא אתר רשמי של העירייה.{" "}
+          האתר משתמש בעוגיות חיוניות, ובאישורכם גם בכלים של Google ו‑Meta למדידת
+          שימוש וקמפיינים.{" "}
           <Link
             href="/privacy"
             className="font-semibold text-[#0F766E] underline decoration-[rgba(15,118,110,0.3)] underline-offset-4 transition hover:text-[#0B5C56] focus:outline-none focus:ring-2 focus:ring-[#0F8F83]"
