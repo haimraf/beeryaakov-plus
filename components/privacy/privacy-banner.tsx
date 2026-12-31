@@ -31,6 +31,7 @@ export default function PrivacyBanner() {
   return (
     <section
       aria-label="הודעת פרטיות וקובצי Cookies"
+      data-privacy-banner=""
       className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[#E8DDD0] bg-[#FFFEFA] p-3 text-right shadow-[0_18px_52px_rgba(90,64,28,0.12),0_0_0_1px_rgba(232,221,208,0.5)] backdrop-blur-xl sm:bottom-5 sm:p-4"
     >
       <div className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-center">
