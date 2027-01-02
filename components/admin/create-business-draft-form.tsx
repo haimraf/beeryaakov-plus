@@ -52,8 +52,8 @@ export default function CreateBusinessDraftForm({ submissionId }: Props) {
       <AdminReturnToInput />
 
       <div className="space-y-1">
-        <p className="text-xs font-semibold text-[#EEF0FF]">צור טיוטת עסק</p>
-        <p className="text-xs leading-6 text-[#9DA3C8]">
+        <p className="text-sm font-semibold text-[#EEF0FF]">צור טיוטת עסק</p>
+        <p className="text-sm leading-6 text-[#9DA3C8]">
           הפעולה אינה מפרסמת את העסק. היא יוצרת כרטיס פנימי שאפשר להשלים ולבדוק לפני פרסום.
         </p>
       </div>
@@ -62,7 +62,7 @@ export default function CreateBusinessDraftForm({ submissionId }: Props) {
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-xl bg-[#2DD4BF] px-3 py-2 text-sm font-semibold text-[#0D0E1A] shadow-sm transition hover:bg-[#5DE5D2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl bg-[#2DD4BF] px-3 py-2 text-base font-semibold text-[#0D0E1A] shadow-sm transition hover:bg-[#5DE5D2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending ? "יוצר…" : "צור טיוטת עסק"}
         </button>
@@ -72,7 +72,7 @@ export default function CreateBusinessDraftForm({ submissionId }: Props) {
       {state && !state.ok && state.reason === "possible_duplicate" ? (
         <section
           role="alert"
-          className="space-y-2 rounded-xl border border-[rgba(251,191,36,0.42)] bg-[rgba(251,191,36,0.08)] p-3 text-xs leading-6 text-[#FDE68A]"
+          className="space-y-2 rounded-xl border border-[rgba(251,191,36,0.42)] bg-[rgba(251,191,36,0.08)] p-3 text-sm leading-6 text-[#FDE68A]"
         >
           <p className="font-semibold">ייתכן שהעסק כבר קיים במאגר</p>
           <p>
@@ -91,7 +91,7 @@ export default function CreateBusinessDraftForm({ submissionId }: Props) {
                     : ""}
                 </span>
                 <a
-                  href={`/admin/submissions#business-${encodeURIComponent(match.id)}`}
+                  href={`/admin/submissions?view=businesses&business=${encodeURIComponent(match.id)}`}
                   className="font-semibold text-[#5DE5D2] underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                 >
                   עדכון עסק קיים
@@ -125,14 +125,14 @@ function ActionStatus({
 
   if (state.ok) {
     return (
-      <p role="status" aria-live="polite" className="text-xs font-medium text-[#2DD4BF]">
+      <p role="status" aria-live="polite" className="text-sm font-medium text-[#2DD4BF]">
         טיוטה נוצרה.
       </p>
     );
   }
 
   return (
-    <p role="status" aria-live="polite" className="text-xs font-medium text-[#FCA5A5]">
+    <p role="status" aria-live="polite" className="text-sm font-medium text-[#FCA5A5]">
       {FAILURE_LABEL[state.reason]}
     </p>
   );

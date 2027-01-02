@@ -15,14 +15,20 @@ import AdminAnalyticsRefresh from "@/components/admin/admin-analytics-refresh";
 import CreateBusinessDraftForm from "@/components/admin/create-business-draft-form";
 import DuplicateBusinessMergeForm from "@/components/admin/duplicate-business-merge-form";
 import DeleteSubmissionForm from "@/components/admin/delete-submission-form";
-import LiveSubmissionsList, {
-  type LiveSubmissionItem,
-} from "@/components/admin/live-submissions-list";
+import LiveRowList from "@/components/admin/live-row-list";
 import PublishBusinessForm from "@/components/admin/publish-business-form";
+import SubmissionDecisionForm from "@/components/admin/submission-decision-form";
 import SubmissionManagementForm from "@/components/admin/submission-management-form";
 import {
+  buildBusinessSearchKey,
+  buildWorklist,
+  formatWaiting,
+  isReviewStale,
+  isUpdateRequest,
+  type WorkItem,
+} from "@/lib/admin-worklist";
+import {
   BUSINESS_STATUS_LABEL,
-  FOUNDER_QUOTA,
   ADMIN_BUSINESS_SELECT,
   computeReadiness,
   READINESS_LABELS,
@@ -76,7 +82,9 @@ type SearchParams = {
   q?: string | string[];
   range?: string | string[];
   view?: string | string[];
-  limit?: string | string[];
+  business?: string | string[];
+  submission?: string | string[];
+  filter?: string | string[];
   debug?: string | string[];
 };
 
@@ -108,17 +116,18 @@ const ANALYTICS_RANGE_VALUES = ["7d", "30d", "all"] as const;
 type AnalyticsRangeValue = (typeof ANALYTICS_RANGE_VALUES)[number];
 
 const DEFAULT_ANALYTICS_RANGE: AnalyticsRangeValue = "7d";
-const SMART_GROWTH_EVENT_LIMIT = 250;
+/** The weekly and monthly comparisons need 30 days, whatever range is shown. */
+const REPORT_WINDOW_DAYS = 30;
 
-const ADMIN_VIEW_VALUES = ["overview", "analytics", "reports", "health"] as const;
+const ADMIN_VIEW_VALUES = [
+  "overview",
+  "businesses",
+  "submissions",
+  "analytics",
+] as const;
 type AdminView = (typeof ADMIN_VIEW_VALUES)[number];
 
 const DEFAULT_ADMIN_VIEW: AdminView = "overview";
-
-const SUBMISSION_RENDER_LIMIT_VALUES = [50, 200] as const;
-type SubmissionRenderLimit = (typeof SUBMISSION_RENDER_LIMIT_VALUES)[number];
-
-const DEFAULT_SUBMISSION_RENDER_LIMIT: SubmissionRenderLimit = 50;
 
 type AdminPerfTiming = {
   label: string;
@@ -127,26 +136,6 @@ type AdminPerfTiming = {
 
 function roundPerfDuration(durationMs: number): number {
   return Math.round(durationMs * 10) / 10;
-}
-
-function measurePerfSync<T>(
-  timings: AdminPerfTiming[] | null,
-  label: string,
-  task: () => T
-): T {
-  if (!timings) {
-    return task();
-  }
-
-  const startedAt = performance.now();
-  try {
-    return task();
-  } finally {
-    timings.push({
-      label,
-      durationMs: roundPerfDuration(performance.now() - startedAt),
-    });
-  }
 }
 
 async function measurePerfAsync<T>(
@@ -181,10 +170,6 @@ function isAnalyticsRangeValue(value: string): value is AnalyticsRangeValue {
 
 function isAdminView(value: string): value is AdminView {
   return (ADMIN_VIEW_VALUES as readonly string[]).includes(value);
-}
-
-function isSubmissionRenderLimit(value: string): value is `${SubmissionRenderLimit}` {
-  return SUBMISSION_RENDER_LIMIT_VALUES.some((limit) => `${limit}` === value);
 }
 
 type SubmissionRow = {
@@ -297,13 +282,6 @@ type BusinessHealthIssue = {
   businesses: BusinessRow[];
 };
 
-type FoundersStats = {
-  publishedCount: number;
-  remaining: number;
-  list: BusinessRow[];
-  draftCandidates: BusinessRow[];
-};
-
 type ResponseTimeStats = {
   sampleSize: number;
   medianHours: number | null;
@@ -319,28 +297,10 @@ type WoWMetric = {
   delta: number | null;
 };
 
-type SubmissionSourceBucket = {
-  label: string;
-  count: number;
-};
-
 type NeighborhoodCoverageRow = {
   label: string;
   count: number;
   isFallback: boolean;
-};
-
-type StaleReviewRow = {
-  business: BusinessRow;
-  daysSince: number | null;
-};
-
-type DashboardActionItem = {
-  label: string;
-  count: number;
-  description: string;
-  href: string;
-  tone: "amber" | "indigo" | "teal" | "rose";
 };
 
 type SmartGrowthInsight = {
@@ -424,39 +384,42 @@ function getAnalyticsRangeStartIso(range: AnalyticsRangeValue): string | null {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 }
 
+function getEventsLoadStartIso(range: AnalyticsRangeValue): string | null {
+  return range === "all"
+    ? null
+    : new Date(Date.now() - REPORT_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
+
 function buildAdminHref({
-  statusFilter,
-  query,
-  analyticsRange,
   view = DEFAULT_ADMIN_VIEW,
-  submissionLimit = DEFAULT_SUBMISSION_RENDER_LIMIT,
-  debugPerf = false,
+  statusFilter = "all",
+  analyticsRange = DEFAULT_ANALYTICS_RANGE,
+  businessFilter = "published",
+  business,
+  submission,
 }: {
-  statusFilter: SubmissionFilterValue;
-  query: string;
-  analyticsRange: AnalyticsRangeValue;
   view?: AdminView;
-  submissionLimit?: SubmissionRenderLimit;
-  debugPerf?: boolean;
+  statusFilter?: SubmissionFilterValue;
+  analyticsRange?: AnalyticsRangeValue;
+  businessFilter?: BusinessFilterValue;
+  business?: string;
+  submission?: string;
 }): string {
   const params = new URLSearchParams();
-  params.set("range", analyticsRange);
-  if (debugPerf) {
-    params.set("debug", "perf");
+  if (view !== DEFAULT_ADMIN_VIEW) params.set("view", view);
+  if (view === "analytics" && analyticsRange !== DEFAULT_ANALYTICS_RANGE) {
+    params.set("range", analyticsRange);
   }
-  if (view !== DEFAULT_ADMIN_VIEW) {
-    params.set("view", view);
-  }
-  if (submissionLimit !== DEFAULT_SUBMISSION_RENDER_LIMIT) {
-    params.set("limit", `${submissionLimit}`);
-  }
-  if (statusFilter !== "all") {
+  if (view === "submissions" && statusFilter !== "all") {
     params.set("status", statusFilter);
   }
-  if (query.length > 0) {
-    params.set("q", query);
+  if (view === "businesses" && businessFilter !== "published") {
+    params.set("filter", businessFilter);
   }
-  return `/admin/submissions?${params.toString()}`;
+  if (business) params.set("business", business);
+  if (submission) params.set("submission", submission);
+  const query = params.toString();
+  return `/admin/submissions${query ? `?${query}` : ""}`;
 }
 
 type AdminExportKind = "submissions" | "businesses" | "launch-events";
@@ -515,56 +478,36 @@ export default async function AdminSubmissionsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const rawStatus =
-    typeof params.status === "string" ? params.status.trim() : "all";
+  const read = (key: keyof SearchParams): string => {
+    const value = params[key];
+    return typeof value === "string" ? value.trim() : "";
+  };
+  const rawStatus = read("status");
   const statusFilter: SubmissionFilterValue = isSubmissionFilterValue(rawStatus)
     ? rawStatus
     : "all";
-  const queryParam =
-    typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
-  const rawRange =
-    typeof params.range === "string" ? params.range.trim() : DEFAULT_ANALYTICS_RANGE;
+  const queryParam = read("q").slice(0, 120);
+  const rawRange = read("range");
   const analyticsRange: AnalyticsRangeValue = isAnalyticsRangeValue(rawRange)
     ? rawRange
     : DEFAULT_ANALYTICS_RANGE;
-  const rawView =
-    typeof params.view === "string" ? params.view.trim() : DEFAULT_ADMIN_VIEW;
-  const adminView: AdminView = isAdminView(rawView)
-    ? rawView
-    : DEFAULT_ADMIN_VIEW;
-  const rawLimit =
-    typeof params.limit === "string"
-      ? params.limit.trim()
-      : `${DEFAULT_SUBMISSION_RENDER_LIMIT}`;
-  const submissionRenderLimit: SubmissionRenderLimit =
-    isSubmissionRenderLimit(rawLimit)
-      ? (Number(rawLimit) as SubmissionRenderLimit)
-      : DEFAULT_SUBMISSION_RENDER_LIMIT;
-  const debugPerf =
-    typeof params.debug === "string" && params.debug.trim() === "perf";
-  const perfTimings = debugPerf ? [] as AdminPerfTiming[] : null;
-  const analyticsRangeStartIso = getAnalyticsRangeStartIso(analyticsRange);
-  const { expectedToken, supabaseUrl, serviceRoleKey } = measurePerfSync(
-    perfTimings,
-    "token/config validation",
-    () => ({
-      expectedToken: process.env.ADMIN_PANEL_TOKEN?.trim() ?? "",
-      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL?.trim(),
-      serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY?.trim(),
-    })
-  );
+  const rawFilter = read("filter");
+  const businessFilter: BusinessFilterValue = isBusinessFilterValue(rawFilter)
+    ? rawFilter
+    : "published";
+  const adminView = resolveAdminView(read("view"));
+  const debugPerf = read("debug") === "perf";
+  const perfTimings = debugPerf ? ([] as AdminPerfTiming[]) : null;
+  const expectedToken = process.env.ADMIN_PANEL_TOKEN?.trim() ?? "";
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   const loadedAt = new Date().toISOString();
   const adminSessionToken =
     (await cookies()).get(ADMIN_SESSION_COOKIE_NAME)?.value.trim() ?? "";
 
   // טוקן חייב להיות מוגדר בסביבה ולהתאים בדיוק לערך שנשלח. אחרת — אין גישה,
   // לא טוענים נתונים, ולא חושפים אם הסיבה היא טוקן חסר/חסום או הגדרה חסרה.
-  const hasAccess = isAdminSessionCookieValid(
-    adminSessionToken,
-    expectedToken
-  );
-
-  if (!hasAccess) {
+  if (!isAdminSessionCookieValid(adminSessionToken, expectedToken)) {
     return (
       <Shell>
         <AccessDenied />
@@ -583,50 +526,31 @@ export default async function AdminSubmissionsPage({
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const shouldLoadExpandedAnalytics = adminView !== DEFAULT_ADMIN_VIEW;
-  const shouldLoadReportSubmissions = adminView !== DEFAULT_ADMIN_VIEW;
 
-  // Start independent admin reads eagerly so Supabase/network wait overlaps.
-  // The diagnostics keep per-query labels for before/after comparison.
-  const submissionStatusRowsPromise = measurePerfAsync(
-    perfTimings,
-    "submission status/count fetch",
-    () =>
-      supabase
-        .from("business_submissions")
-        .select("status,created_at,request_details,suggested_business_name,suggested_category")
-        .limit(2000)
-  );
+  const isAnalyticsView = adminView === "analytics";
+  // The weekly and monthly comparisons always need 30 days, so a shorter range
+  // only narrows what is shown, never what is compared.
+  const eventsSinceIso = getEventsLoadStartIso(analyticsRange);
 
-  const businessRowsPromise = measurePerfAsync(
-    perfTimings,
-    "businesses fetch",
-    () =>
-      supabase
-        .from("businesses")
-        .select(ADMIN_BUSINESS_SELECT)
-        .limit(2000)
-  );
-
-  const correctionRowsPromise = measurePerfAsync(
-    perfTimings,
-    "corrections fetch",
-    () =>
-      supabase
-        .from("business_corrections")
-        .select(
-          "id,created_at,business_id,business_slug,mistake_type,details,contact_info,status,admin_notes,resolved_at"
-        )
-        .order("created_at", { ascending: false })
-        .limit(200)
-  );
-
-  const analyticsRowsPromise = measurePerfAsync(
-    perfTimings,
-    "launch/search analytics fetch",
-    () =>
+  const [submissionsResult, businessesResult, correctionsResult, launchEventRows, searchEventRows] =
+    await measurePerfAsync(perfTimings, "parallel dashboard fetch wait", () =>
       Promise.all([
-        shouldLoadExpandedAnalytics
+        supabase
+          .from("business_submissions")
+          .select(
+            "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
+          )
+          .order("created_at", { ascending: false })
+          .limit(1000),
+        supabase.from("businesses").select(ADMIN_BUSINESS_SELECT).limit(1000),
+        supabase
+          .from("business_corrections")
+          .select(
+            "id,created_at,business_id,business_slug,mistake_type,details,contact_info,status,admin_notes,resolved_at"
+          )
+          .order("created_at", { ascending: false })
+          .limit(200),
+        isAnalyticsView
           ? fetchPagedRows<LaunchEventRow>(() => {
               let query = supabase
                 .from("launch_events")
@@ -634,25 +558,11 @@ export default async function AdminSubmissionsPage({
                   "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
                 )
                 .order("created_at", { ascending: false });
-              if (analyticsRangeStartIso) {
-                query = query.gte("created_at", analyticsRangeStartIso);
-              }
+              if (eventsSinceIso) query = query.gte("created_at", eventsSinceIso);
               return query;
             })
-          : (async () => {
-              let query = supabase
-                .from("launch_events")
-                .select(
-                  "id,created_at,event_name,business_id,business_slug,category,source,ref,metadata"
-                )
-                .order("created_at", { ascending: false });
-              if (analyticsRangeStartIso) {
-                query = query.gte("created_at", analyticsRangeStartIso);
-              }
-              const { data } = await query.limit(SMART_GROWTH_EVENT_LIMIT);
-              return (data ?? []) as LaunchEventRow[];
-            })(),
-        shouldLoadExpandedAnalytics
+          : Promise.resolve([] as LaunchEventRow[]),
+        isAnalyticsView
           ? fetchPagedRows<SearchEventRow>(() => {
               let query = supabase
                 .from("search_events")
@@ -660,83 +570,14 @@ export default async function AdminSubmissionsPage({
                   "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
                 )
                 .order("created_at", { ascending: false });
-              if (analyticsRangeStartIso) {
-                query = query.gte("created_at", analyticsRangeStartIso);
-              }
+              if (eventsSinceIso) query = query.gte("created_at", eventsSinceIso);
               return query;
             })
-          : (async () => {
-              let query = supabase
-                .from("search_events")
-                .select(
-                  "id,created_at,query,normalized_query,selected_category,result_count,has_results,source,ref,metadata"
-                )
-                .order("created_at", { ascending: false });
-              if (analyticsRangeStartIso) {
-                query = query.gte("created_at", analyticsRangeStartIso);
-              }
-              const { data } = await query.limit(SMART_GROWTH_EVENT_LIMIT);
-              return (data ?? []) as SearchEventRow[];
-            })(),
+          : Promise.resolve([] as SearchEventRow[]),
       ])
-  );
+    );
 
-  const reportSubmissionsPromise = shouldLoadReportSubmissions
-    ? measurePerfAsync(
-      perfTimings,
-      "report submissions fetch",
-      () =>
-        supabase
-          .from("business_submissions")
-          .select(
-            "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
-          )
-          .order("created_at", { ascending: false })
-          .limit(2000)
-      )
-    : Promise.resolve({ data: [] as SubmissionRow[] | null });
-
-  // SQL filter is status-only. Free-text search is handled client-side
-  // by LiveSubmissionsList so typing in the search box doesn't hit the
-  // server on every keystroke. The default first render is intentionally
-  // slim (50 cards), with an explicit admin query toggle for the larger
-  // 200-card working set when needed.
-  let submissionsQuery = supabase
-    .from("business_submissions")
-    .select(
-      "id,created_at,updated_at,status,submitter_type,submitter_name,contact_info,request_details,suggested_business_name,suggested_category,city,source,consent_given,admin_notes,business_address,neighborhood,service_area_type,service_mode,service_area_note,public_phone,public_whatsapp,opening_hours_text,website_url,social_url"
-    )
-    .order("created_at", { ascending: false })
-    .limit(submissionRenderLimit);
-  if (statusFilter !== "all") {
-    submissionsQuery = submissionsQuery.eq("status", statusFilter);
-  }
-
-  const mainSubmissionsPromise = measurePerfAsync(
-    perfTimings,
-    "main submissions fetch",
-    () => submissionsQuery
-  );
-
-  const [
-    { data: submissionStatusRows },
-    { data: businessRows },
-    { data: correctionRows, error: correctionRowsError },
-    [launchEventRows, searchEventRows],
-    latestSubmissionRows,
-    { data, error },
-  ] = await measurePerfAsync(perfTimings, "parallel dashboard fetch wait", () =>
-    Promise.all([
-      submissionStatusRowsPromise,
-      businessRowsPromise,
-      correctionRowsPromise,
-      analyticsRowsPromise,
-      reportSubmissionsPromise,
-      mainSubmissionsPromise,
-    ])
-  );
-
-  if (error) {
+  if (submissionsResult.error || businessesResult.error) {
     return (
       <Shell>
         <FetchError />
@@ -744,146 +585,834 @@ export default async function AdminSubmissionsPage({
     );
   }
 
-  const submissionTotals = countByStatus(
-    (submissionStatusRows ?? []) as Array<{ status: string }>
+  const submissions = (submissionsResult.data ?? []) as SubmissionRow[];
+  const businesses = (businessesResult.data ?? []) as BusinessRow[];
+  const corrections = (correctionsResult.data ?? []) as BusinessCorrectionRow[];
+  const submissionById = new Map(submissions.map((row) => [row.id, row]));
+  const businessById = new Map(businesses.map((row) => [row.id, row]));
+  const businessBySlug = new Map(businesses.map((row) => [row.slug, row]));
+  const businessBySubmissionId = new Map(
+    businesses
+      .filter((row) => row.source_submission_id !== null)
+      .map((row) => [row.source_submission_id as string, row])
   );
-  const totalSubmissions = (submissionStatusRows ?? []).length;
-  const demandGroups = buildDemandGroups(
-    (submissionStatusRows ?? []) as DemandSourceRow[]
-  );
+  const worklist = buildWorklist({ submissions, businesses, corrections });
+  const openBusiness = businessById.get(read("business")) ?? null;
+  const openSubmission = submissionById.get(read("submission")) ?? null;
 
-  const allBusinesses = (businessRows ?? []) as BusinessRow[];
-  const businessTotals = countByStatus(allBusinesses);
-  const totalBusinesses = allBusinesses.length;
-  const businessById = new Map(allBusinesses.map((business) => [business.id, business]));
-  const businessBySlug = new Map(
-    allBusinesses.map((business) => [business.slug, business])
-  );
+  return (
+    <Shell loadedAt={loadedAt}>
+      <AdminTabs
+        active={adminView}
+        counts={{
+          overview: worklist.length,
+          businesses: businesses.filter((row) => row.status === "published").length,
+          submissions: submissions.length,
+        }}
+      />
 
-  const corrections = correctionRowsError
-    ? []
-    : ((correctionRows ?? []) as BusinessCorrectionRow[]);
-  const openCorrectionCount = countOpenCorrections(corrections);
+      {correctionsResult.error ? (
+        <p className="mb-4 rounded-xl border border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.08)] px-4 py-3 text-base text-[#FBBF24]">
+          לא הצלחתי לטעון את הדיווחים מהציבור, אז הם לא ברשימה הזו.
+        </p>
+      ) : null}
 
-  const launchEvents = launchEventRows.filter(
-    (event) => typeof event.event_name === "string"
+      {adminView === "overview" ? (
+        <WorklistView
+          items={worklist}
+          businesses={businesses}
+          businessById={businessById}
+          businessBySlug={businessBySlug}
+          closedCorrections={corrections.filter(
+            (correction) => !isOpenCorrectionReport(correction)
+          )}
+        />
+      ) : null}
+
+      {adminView === "businesses" ? (
+        openBusiness ? (
+          <BusinessView
+            business={openBusiness}
+            businesses={businesses}
+            submission={
+              openBusiness.source_submission_id
+                ? (submissionById.get(openBusiness.source_submission_id) ?? null)
+                : null
+            }
+          />
+        ) : (
+          <BusinessesView
+            businesses={businesses}
+            submissionById={submissionById}
+            filter={businessFilter}
+            query={queryParam}
+          />
+        )
+      ) : null}
+
+      {adminView === "submissions" ? (
+        openSubmission ? (
+          <div className="space-y-3">
+            <BackLink href={buildAdminHref({ view: "submissions" })} label="לכל הפניות" />
+            <SubmissionCard
+              submission={openSubmission}
+              businesses={businesses}
+              business={businessBySubmissionId.get(openSubmission.id) ?? null}
+            />
+          </div>
+        ) : (
+          <SubmissionsView
+            submissions={submissions}
+            businessBySubmissionId={businessBySubmissionId}
+            filter={statusFilter}
+            query={queryParam}
+          />
+        )
+      ) : null}
+
+      {adminView === "analytics" ? (
+        <AnalyticsView
+          submissions={submissions}
+          businesses={businesses}
+          launchEvents={launchEventRows}
+          searchEvents={searchEventRows}
+          analyticsRange={analyticsRange}
+        />
+      ) : null}
+
+      {debugPerf ? <AdminPerfDiagnostics timings={perfTimings ?? []} /> : null}
+    </Shell>
   );
-  const searchEvents = searchEventRows.filter(
+}
+
+const BUSINESS_FILTER_VALUES = [
+  "published",
+  "stale",
+  "draft",
+  "archived",
+] as const;
+type BusinessFilterValue = (typeof BUSINESS_FILTER_VALUES)[number];
+
+const BUSINESS_FILTER_LABEL: Record<BusinessFilterValue, string> = {
+  published: "באתר",
+  stale: "לא נבדקו חודשיים",
+  draft: "טיוטות",
+  archived: "ארכיון",
+};
+
+function isBusinessFilterValue(value: string): value is BusinessFilterValue {
+  return (BUSINESS_FILTER_VALUES as readonly string[]).includes(value);
+}
+
+function matchesBusinessFilter(
+  business: BusinessRow,
+  filter: BusinessFilterValue
+): boolean {
+  if (filter === "stale") {
+    return (
+      business.status === "published" && isReviewStale(business.last_reviewed_at)
+    );
+  }
+  if (filter === "archived") {
+    return business.status === "archived" || business.status === "duplicate_merged";
+  }
+  return business.status === filter;
+}
+
+/** Old bookmarks of the reports and health tabs land on the numbers tab. */
+function resolveAdminView(value: string): AdminView {
+  if (value === "reports" || value === "health") return "analytics";
+  return isAdminView(value) ? value : DEFAULT_ADMIN_VIEW;
+}
+
+const ADMIN_VIEW_LABEL: Record<AdminView, string> = {
+  overview: "לטיפול",
+  businesses: "עסקים",
+  submissions: "פניות",
+  analytics: "נתונים",
+};
+
+function AdminTabs({
+  active,
+  counts,
+}: {
+  active: AdminView;
+  counts: Partial<Record<AdminView, number>>;
+}) {
+  return (
+    <nav
+      aria-label="לשוניות ניהול"
+      className="sticky top-0 z-40 -mx-4 mb-4 bg-[#0D0E1A] px-4 py-2 sm:mx-0 sm:px-0"
+    >
+      <ul className="grid grid-cols-4 gap-1 rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#111220] p-1">
+        {ADMIN_VIEW_VALUES.map((view) => {
+          const isActive = view === active;
+          const count = counts[view];
+          return (
+            <li key={view}>
+              <a
+                href={buildAdminHref({ view })}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex min-h-11 flex-col items-center justify-center rounded-xl px-1 py-1 text-base font-semibold leading-5 transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:flex-row sm:gap-2 ${
+                  isActive
+                    ? "bg-[#4F6FE8] text-white"
+                    : "text-[#C3C8E8] hover:bg-[rgba(99,108,200,0.16)]"
+                }`}
+              >
+                {ADMIN_VIEW_LABEL[view]}
+                {count !== undefined ? (
+                  <span
+                    className={`text-sm font-medium ${
+                      isActive ? "text-white" : "text-[#9DA3C8]"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                ) : null}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+function BackLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      href={href}
+      className="inline-flex min-h-11 items-center gap-2 rounded-xl px-1 text-base font-semibold text-[#9AA9FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+    >
+      <span aria-hidden="true">→</span>
+      {label}
+    </a>
+  );
+}
+
+type AdminWorkItem = WorkItem<SubmissionRow, BusinessRow, BusinessCorrectionRow>;
+
+const WORK_KIND_TAG: Record<AdminWorkItem["kind"], { label: string; tone: string }> = {
+  correction: { label: "דיווח מהציבור", tone: "bg-[rgba(239,68,68,0.16)] text-[#FCA5A5]" },
+  new: { label: "עסק חדש", tone: "bg-[rgba(251,191,36,0.16)] text-[#FBBF24]" },
+  update: { label: "עדכון לכרטיס קיים", tone: "bg-[rgba(79,111,232,0.22)] text-[#B5C0FF]" },
+  approved: { label: "אושר, עוד בלי כרטיס", tone: "bg-[rgba(45,212,191,0.16)] text-[#2DD4BF]" },
+  draft: { label: "טיוטה, עוד לא באתר", tone: "bg-[rgba(45,212,191,0.16)] text-[#2DD4BF]" },
+  needs_info: { label: "מחכה להשלמה מהעסק", tone: "bg-[rgba(99,108,200,0.2)] text-[#C3C8E8]" },
+};
+
+function WorklistView({
+  items,
+  businesses,
+  businessById,
+  businessBySlug,
+  closedCorrections,
+}: {
+  items: ReadonlyArray<AdminWorkItem>;
+  businesses: BusinessRow[];
+  businessById: ReadonlyMap<string, BusinessRow>;
+  businessBySlug: ReadonlyMap<string, BusinessRow>;
+  closedCorrections: ReadonlyArray<BusinessCorrectionRow>;
+}) {
+  const findCorrectionBusiness = (correction: BusinessCorrectionRow) =>
+    (correction.business_id ? businessById.get(correction.business_id) : null) ??
+    businessBySlug.get(correction.business_slug) ??
+    null;
+
+  return (
+    <section aria-labelledby="worklist-title" className="space-y-3">
+      <h2 id="worklist-title" className="text-xl font-semibold text-[#EEF0FF]">
+        {items.length === 0
+          ? "הכול טופל, שום דבר לא מחכה לך"
+          : items.length === 1
+            ? "דבר אחד מחכה לך"
+            : `${items.length} דברים מחכים לך`}
+      </h2>
+
+      <ul className="space-y-2">
+        {items.map((item) => {
+          const tag = WORK_KIND_TAG[item.kind];
+          const business =
+            item.kind === "correction"
+              ? findCorrectionBusiness(item.correction)
+              : item.kind === "update" || item.kind === "draft"
+                ? item.business
+                : null;
+          const title =
+            item.kind === "correction"
+              ? (business?.name ?? item.correction.business_slug)
+              : (business?.name ??
+                (item.submission
+                  ? item.submission.suggested_business_name?.trim() ||
+                    item.submission.submitter_name
+                  : ""));
+          const line =
+            item.kind === "correction"
+              ? (CORRECTION_TYPE_LABEL[item.correction.mistake_type] ??
+                item.correction.mistake_type)
+              : (item.submission?.suggested_category ?? business?.category ?? "");
+          return (
+            <li key={item.key}>
+              <details className="group overflow-hidden rounded-2xl border border-[rgba(99,108,200,0.22)] bg-[#161728]">
+                <summary className="flex cursor-pointer list-none items-center gap-3 p-4 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#2DD4BF]">
+                  <span className="min-w-0 flex-1 space-y-1">
+                    <span className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className={`rounded-full px-2.5 py-0.5 font-semibold ${tag.tone}`}>
+                        {tag.label}
+                      </span>
+                      <span className="text-[#9DA3C8]">{formatWaiting(item.since)}</span>
+                    </span>
+                    <span className="block break-words text-lg font-semibold leading-7 text-[#EEF0FF]">
+                      {title}
+                    </span>
+                    <span className="block text-base text-[#C3C8E8]">{line}</span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="text-xl text-[#9DA3C8] transition-transform group-open:rotate-180"
+                  >
+                    ⌄
+                  </span>
+                </summary>
+                <div className="space-y-4 border-t border-[rgba(99,108,200,0.18)] p-4">
+                  {item.kind === "correction" ? (
+                    <CorrectionWork correction={item.correction} business={business} />
+                  ) : item.kind === "draft" ? (
+                    <BusinessDraftSection business={item.business} candidates={businesses} />
+                  ) : (
+                    <SubmissionWork item={item} business={business} />
+                  )}
+                </div>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+
+      {closedCorrections.length > 0 ? (
+        <FoldedPanel title={`דיווחים שכבר טופלו (${closedCorrections.length})`}>
+          <div className="space-y-3">
+            {closedCorrections.map((correction) => (
+              <CorrectionCard
+                key={correction.id}
+                correction={correction}
+                business={findCorrectionBusiness(correction)}
+              />
+            ))}
+          </div>
+        </FoldedPanel>
+      ) : null}
+    </section>
+  );
+}
+
+const PRIMARY_LINK =
+  "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#2DD4BF] px-4 py-2 text-base font-semibold text-[#0D0E1A] transition hover:bg-[#5DE5D2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]";
+const QUIET_LINK =
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-[rgba(99,108,200,0.4)] px-4 py-2 text-base font-semibold text-[#C3C8E8] transition hover:text-white focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]";
+
+function CorrectionWork({
+  correction,
+  business,
+}: {
+  correction: BusinessCorrectionRow;
+  business: BusinessRow | null;
+}) {
+  return (
+    <>
+      <dl className="space-y-2 text-base leading-7">
+        <Field label="מה דווח" value={correction.details ?? "בלי פירוט"} multiline />
+        <Field label="מי דיווח" value={correction.contact_info ?? "בעילום שם"} />
+      </dl>
+      {business ? (
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={buildAdminHref({ view: "businesses", business: business.id })}
+            className={PRIMARY_LINK}
+          >
+            לפתוח את הכרטיס
+          </a>
+          {business.public_phone ? (
+            <a href={`tel:${business.public_phone}`} className={QUIET_LINK}>
+              להתקשר לעסק
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+      <CorrectionManagementForm
+        correctionId={correction.id}
+        initialStatus={correction.status}
+        initialNotes={correction.admin_notes}
+      />
+    </>
+  );
+}
+
+function SubmissionWork({
+  item,
+  business,
+}: {
+  item: Extract<AdminWorkItem, { kind: "new" | "update" | "approved" | "needs_info" }>;
+  business: BusinessRow | null;
+}) {
+  const { submission } = item;
+  const notes = item.kind === "update" ? [] : getSubmissionAdminNotes(submission);
+  return (
+    <>
+      <p className="whitespace-pre-line break-words text-base leading-7 text-[#EEF0FF]">
+        {submission.request_details}
+      </p>
+      {item.kind === "update" ? (
+        business ? (
+          <a
+            href={buildAdminHref({ view: "businesses", business: business.id })}
+            className={PRIMARY_LINK}
+          >
+            לפתוח את הכרטיס ולעדכן
+          </a>
+        ) : (
+          <a href={buildAdminHref({ view: "businesses" })} className={PRIMARY_LINK}>
+            לחפש את הכרטיס ברשימה
+          </a>
+        )
+      ) : null}
+      <dl className="space-y-2 text-base leading-7">
+        <Field label="איש קשר" value={`${submission.submitter_name} · ${submission.contact_info}`} />
+        <Field label="טלפון לפרסום" value={submission.public_phone} />
+        {item.kind === "update" ? null : (
+          <>
+            <Field label="איך השירות ניתן" value={formatSubmissionServiceMode(submission.service_mode)} />
+            <Field
+              label="כתובת או אזור"
+              value={
+                [submission.business_address, submission.neighborhood, submission.service_area_note]
+                  .filter(Boolean)
+                  .join(" · ") || null
+              }
+            />
+            <Field label="שעות" value={submission.opening_hours_text} multiline />
+          </>
+        )}
+        <Field label="אתר" value={submission.website_url} link />
+        <Field label="רשתות" value={submission.social_url} link />
+      </dl>
+      {notes.length > 0 ? (
+        <ul className="space-y-1 rounded-xl bg-[rgba(251,191,36,0.1)] p-3 text-base leading-7 text-[#FBBF24]">
+          {notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      ) : null}
+      {item.kind === "approved" ? (
+        <CreateBusinessDraftForm submissionId={submission.id} />
+      ) : (
+        <SubmissionDecisionForm
+          submissionId={submission.id}
+          initialNotes={submission.admin_notes}
+          isUpdate={isUpdateRequest(submission)}
+        />
+      )}
+      <a
+        href={buildAdminHref({ view: "submissions", submission: submission.id })}
+        className="inline-flex min-h-11 items-center text-base font-semibold text-[#9AA9FF] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+      >
+        הפנייה המלאה ומחיקה
+      </a>
+    </>
+  );
+}
+
+function FilterPills({
+  label,
+  items,
+}: {
+  label: string;
+  items: ReadonlyArray<{ key: string; label: string; count: number; href: string; active: boolean }>;
+}) {
+  return (
+    <nav aria-label={label} className="flex flex-wrap gap-2">
+      {items.map((item) => (
+        <a
+          key={item.key}
+          href={item.href}
+          aria-current={item.active ? "page" : undefined}
+          className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
+            item.active
+              ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.2)] text-white"
+              : "border-[rgba(99,108,200,0.3)] text-[#C3C8E8] hover:text-white"
+          }`}
+        >
+          {item.label}
+          <span className="font-medium text-[#9DA3C8]">{item.count}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+const ROW_LINK =
+  "flex min-h-16 items-center gap-3 px-4 py-3 transition hover:bg-[#1C1E33] focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#2DD4BF]";
+
+function BusinessesView({
+  businesses,
+  submissionById,
+  filter,
+  query,
+}: {
+  businesses: BusinessRow[];
+  submissionById: ReadonlyMap<string, SubmissionRow>;
+  filter: BusinessFilterValue;
+  query: string;
+}) {
+  const shown = businesses
+    .filter((business) => matchesBusinessFilter(business, filter))
+    .sort((a, b) =>
+      filter === "stale"
+        ? (a.last_reviewed_at ?? "").localeCompare(b.last_reviewed_at ?? "")
+        : a.name.localeCompare(b.name, "he")
+    );
+
+  return (
+    <section aria-label="עסקים" className="space-y-3">
+      <FilterPills
+        label="סינון עסקים"
+        items={BUSINESS_FILTER_VALUES.map((value) => ({
+          key: value,
+          label: BUSINESS_FILTER_LABEL[value],
+          count: businesses.filter((business) => matchesBusinessFilter(business, value)).length,
+          href: buildAdminHref({ view: "businesses", businessFilter: value }),
+          active: value === filter,
+        }))}
+      />
+      <LiveRowList
+        initialQuery={query}
+        label="חיפוש עסק"
+        placeholder="שם עסק, טלפון או קטגוריה"
+        emptyText="לא נמצא עסק כזה ברשימה הזו."
+        rows={shown.map((business) => ({
+          id: business.id,
+          searchKey: buildBusinessSearchKey(
+            business,
+            submissionById.get(business.source_submission_id ?? "") ?? null
+          ),
+          node: (
+            <a
+              href={buildAdminHref({ view: "businesses", business: business.id })}
+              className={ROW_LINK}
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-base font-semibold leading-6 text-[#EEF0FF]">
+                  {business.name}
+                </span>
+                <span className="block text-sm leading-6 text-[#9DA3C8]">
+                  {business.category}
+                  {business.last_reviewed_at
+                    ? ` · נבדק: ${formatWaiting(business.last_reviewed_at)}`
+                    : " · לא נבדק"}
+                </span>
+              </span>
+              <span aria-hidden="true" className="text-xl text-[#9DA3C8]">
+                ‹
+              </span>
+            </a>
+          ),
+        }))}
+      />
+    </section>
+  );
+}
+
+function BusinessView({
+  business,
+  businesses,
+  submission,
+}: {
+  business: BusinessRow;
+  businesses: BusinessRow[];
+  submission: SubmissionRow | null;
+}) {
+  return (
+    <div className="space-y-3">
+      <BackLink href={buildAdminHref({ view: "businesses" })} label="לכל העסקים" />
+      <BusinessDraftSection business={business} candidates={businesses} />
+      {submission ? (
+        <a
+          href={buildAdminHref({ view: "submissions", submission: submission.id })}
+          className="inline-flex min-h-11 items-center text-base font-semibold text-[#9AA9FF] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+        >
+          הפנייה שממנה נולד הכרטיס
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+function SubmissionsView({
+  submissions,
+  businessBySubmissionId,
+  filter,
+  query,
+}: {
+  submissions: ReadonlyArray<SubmissionRow>;
+  businessBySubmissionId: ReadonlyMap<string, BusinessRow>;
+  filter: SubmissionFilterValue;
+  query: string;
+}) {
+  const shown = submissions.filter(
+    (submission) => filter === "all" || submission.status === filter
+  );
+  return (
+    <section aria-label="פניות" className="space-y-3">
+      <FilterPills
+        label="סינון לפי סטטוס פנייה"
+        items={SUBMISSION_FILTER_VALUES.map((value) => ({
+          key: value,
+          label: SUBMISSION_FILTER_LABEL[value],
+          count:
+            value === "all"
+              ? submissions.length
+              : submissions.filter((submission) => submission.status === value).length,
+          href: buildAdminHref({ view: "submissions", statusFilter: value }),
+          active: value === filter,
+        }))}
+      />
+      <LiveRowList
+        initialQuery={query}
+        label="חיפוש פנייה"
+        placeholder="שם, טלפון או מילה מהפנייה"
+        emptyText="לא נמצאה פנייה כזו."
+        rows={shown.map((submission) => {
+          const business = businessBySubmissionId.get(submission.id) ?? null;
+          return {
+            id: submission.id,
+            searchKey: `${buildSubmissionSearchKey(submission)} ${(business?.name ?? "").toLowerCase()}`,
+            node: (
+              <a
+                href={buildAdminHref({ view: "submissions", submission: submission.id })}
+                className={ROW_LINK}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words text-base font-semibold leading-6 text-[#EEF0FF]">
+                    {business?.name ??
+                      (submission.suggested_business_name?.trim() || submission.submitter_name)}
+                  </span>
+                  <span className="block text-sm leading-6 text-[#9DA3C8]">
+                    {STATUS_LABEL[submission.status as SubmissionStatus] ?? submission.status}
+                    {" · "}
+                    {new Date(submission.created_at).toLocaleDateString("he-IL")}
+                    {isUpdateRequest(submission) ? " · עדכון לכרטיס" : ""}
+                    {submission.submitter_type === "resident" ? " · המלצת תושב/ת" : ""}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="text-xl text-[#9DA3C8]">
+                  ‹
+                </span>
+              </a>
+            ),
+          };
+        })}
+      />
+    </section>
+  );
+}
+
+function FoldedPanel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="group rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728]">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-base font-semibold text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+        {title}
+        <span
+          aria-hidden="true"
+          className="text-xl text-[#9DA3C8] transition-transform group-open:rotate-180"
+        >
+          ⌄
+        </span>
+      </summary>
+      <div className="space-y-4 border-t border-[rgba(99,108,200,0.18)] p-4">{children}</div>
+    </details>
+  );
+}
+
+function AnalyticsView({
+  submissions,
+  businesses,
+  launchEvents: loadedEvents,
+  searchEvents: loadedSearches,
+  analyticsRange,
+}: {
+  submissions: SubmissionRow[];
+  businesses: BusinessRow[];
+  launchEvents: LaunchEventRow[];
+  searchEvents: SearchEventRow[];
+  analyticsRange: AnalyticsRangeValue;
+}) {
+  const allSearches = loadedSearches.filter(
     (event) =>
       typeof event.result_count === "number" &&
       (Boolean(event.query?.trim()) || Boolean(event.selected_category?.trim()))
   );
-  const allSubmissions = (latestSubmissionRows.data ?? []) as SubmissionRow[];
-  const submissions = (data ?? []) as SubmissionRow[];
-
-  // ADMIN_BUSINESS_SELECT includes source_submission_id, so the per-card
-  // submission business map can be derived from the already fetched businesses.
-  const businessBySubmissionId = measurePerfSync(
-    perfTimings,
-    "business-by-submission fetch removed (derived from businesses fetch)",
-    () =>
-      new Map(
-        allBusinesses
-          .filter((row) => row.source_submission_id !== null)
-          .map((row) => [row.source_submission_id as string, row])
-      )
+  const rangeStart = getAnalyticsRangeStartIso(analyticsRange);
+  const inRange = <T extends { created_at: string }>(rows: T[]): T[] =>
+    rangeStart ? rows.filter((row) => isAfterTimestamp(row.created_at, new Date(rangeStart).getTime())) : rows;
+  const launchEvents = inRange(loadedEvents);
+  const searchEvents = inRange(allSearches);
+  const eventTotals = countEvents(launchEvents);
+  const demandGroups = buildDemandGroups(
+    submissions.filter((submission) => !isUpdateRequest(submission))
   );
+  const reportInput = {
+    submissions,
+    businesses,
+    launchEvents: loadedEvents,
+    searchEvents: allSearches,
+    demandGroups,
+  };
+  const healthIssues = buildBusinessHealthIssues(businesses).filter((issue) => issue.count > 0);
+  const actions =
+    (eventTotals.whatsapp_click ?? 0) +
+    (eventTotals.phone_click ?? 0) +
+    (eventTotals.waze_click ?? 0) +
+    (eventTotals.google_maps_click ?? 0) +
+    (eventTotals.website_click ?? 0) +
+    (eventTotals.social_click ?? 0);
 
   return (
-    <Shell>
-      <CountersStrip
-        submissionTotals={submissionTotals}
-        totalSubmissions={totalSubmissions}
-        businessTotals={businessTotals}
-        totalBusinesses={totalBusinesses}
+    <section aria-label="נתונים" className="space-y-3">
+      <AnalyticsRangeTabs active={analyticsRange} />
+      <dl className="grid grid-cols-3 gap-2">
+        {[
+          ["כניסות לעמודי עסק", eventTotals.business_detail_view ?? 0],
+          ["פניות לעסקים", actions],
+          ["חיפושים באתר", searchEvents.length],
+        ].map(([label, value]) => (
+          <div
+            key={label}
+            className="flex flex-col-reverse justify-end rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-3"
+          >
+            <dt className="text-sm leading-5 text-[#C3C8E8]">{label}</dt>
+            <dd className="text-3xl font-bold text-[#EEF0FF]">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <SmartGrowthInsightsPanel
+        insights={buildSmartGrowthInsights({
+          businesses,
+          launchEvents: loadedEvents,
+          searchEvents: allSearches,
+        })}
       />
 
-      {openCorrectionCount > 0 ? (
-        <CorrectionsAttentionCard openCount={openCorrectionCount} />
-      ) : null}
-
-      <ControlCenter
-        submissions={allSubmissions}
-        businesses={allBusinesses}
-        launchEvents={launchEvents}
-        searchEvents={searchEvents}
-        demandGroups={demandGroups}
-        loadedAt={loadedAt}
-        analyticsRange={analyticsRange}
-        statusFilter={statusFilter}
-        query={queryParam}
-        openCorrectionCount={openCorrectionCount}
-        pendingSubmissionCount={submissionTotals.pending ?? 0}
-        view={adminView}
-        submissionLimit={submissionRenderLimit}
-        debugPerf={debugPerf}
-        perfTimings={perfTimings}
-      />
-
-      <CorrectionsInbox
-        corrections={corrections}
-        businessById={businessById}
-        businessBySlug={businessBySlug}
-      />
-
-      <DemandCounterSection groups={demandGroups} />
-
-      <FilterStrip
-        active={statusFilter}
-        query={queryParam}
-        analyticsRange={analyticsRange}
-        view={adminView}
-        submissionLimit={submissionRenderLimit}
-        debugPerf={debugPerf}
-      />
-
-      <SubmissionsRenderLimitToggle
-        statusFilter={statusFilter}
-        query={queryParam}
-        analyticsRange={analyticsRange}
-        view={adminView}
-        active={submissionRenderLimit}
-        debugPerf={debugPerf}
-      />
-
-      {submissions.length === 0 ? (
-        <EmptyState filter={statusFilter} />
-      ) : (
-        (() => {
-          const liveItems: LiveSubmissionItem[] = submissions.map(
-            (submission) => ({
-              id: submission.id,
-              searchKey: buildSubmissionSearchKey(submission),
-              node: (
-                <SubmissionCard
-                  submission={submission}
-                  businesses={allBusinesses}
-                  business={
-                    businessBySubmissionId.get(submission.id) ?? null
-                  }
-                />
-              ),
-            })
-          );
-          const clearHref = buildAdminHref({
-            statusFilter,
-            query: "",
-            analyticsRange,
-            view: adminView,
-            submissionLimit: submissionRenderLimit,
-            debugPerf,
-          });
-          return (
-            <LiveSubmissionsList
-              items={liveItems}
-              initialQuery={queryParam}
-              clearHref={clearHref}
-              statusLabel={SUBMISSION_FILTER_LABEL[statusFilter]}
+      <FoldedPanel title="עסקים, לפי כניסות ופניות">
+        <TopBusinessesList rows={buildTopBusinessActions(launchEvents, businesses)} />
+      </FoldedPanel>
+      <FoldedPanel title="חיפושים באתר">
+        <SearchIntelligenceList
+          topSearches={buildTopSearches(searchEvents)}
+          zeroResultSearches={buildZeroResultSearches(searchEvents)}
+        />
+      </FoldedPanel>
+      <FoldedPanel title="השבוע מול השבוע שעבר">
+        <WoWPanel metrics={buildWoWMetrics(reportInput)} />
+      </FoldedPanel>
+      <FoldedPanel title="בריאות הכרטיסים">
+        <HealthIssuesList issues={healthIssues} />
+      </FoldedPanel>
+      <FoldedPanel title="כיסוי קטגוריות ושכונות">
+        <CategoryCoverageList rows={buildCategoryCoverage(businesses, demandGroups)} />
+        <NeighborhoodCoveragePanel rows={buildNeighborhoodCoverage(businesses)} />
+      </FoldedPanel>
+      <FoldedPanel title="זמן תגובה לפניות">
+        <ResponseTimePanel stats={buildResponseTimeStats(submissions)} />
+      </FoldedPanel>
+      <FoldedPanel title="דוחות להעתקה">
+        {[
+          ["שבועי", buildWeeklyReport(reportInput)],
+          ["חודשי", buildMonthlyReport(reportInput)],
+        ].map(([label, text]) => (
+          <label key={label} className="block space-y-2 text-base font-semibold text-[#EEF0FF]">
+            {label}
+            <textarea
+              readOnly
+              value={text}
+              className="min-h-48 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-base font-normal leading-7 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
             />
-          );
-        })()
-      )}
-    </Shell>
+          </label>
+        ))}
+      </FoldedPanel>
+      <FoldedPanel title="ייצוא לאקסל">
+        <ExportCsvPanel
+          submissionsHref={buildAdminExportHref({ kind: "submissions", analyticsRange })}
+          businessesHref={buildAdminExportHref({ kind: "businesses", analyticsRange })}
+          launchEventsHref={buildAdminExportHref({ kind: "launch-events", analyticsRange })}
+          submissionsCount={submissions.length}
+          businessesCount={businesses.length}
+          launchEventsCount={launchEvents.length}
+        />
+      </FoldedPanel>
+    </section>
+  );
+}
+
+function TopBusinessesList({ rows }: { rows: ReadonlyArray<TopBusinessAction> }) {
+  if (rows.length === 0) {
+    return <EmptyDashboardText text="אין עדיין נתונים בטווח הזה." />;
+  }
+  return (
+    <ol className="space-y-2">
+      {rows.slice(0, 10).map((business) => (
+        <li key={business.key} className="flex items-center justify-between gap-3 text-base">
+          <span className="min-w-0 break-words font-semibold text-[#EEF0FF]">{business.name}</span>
+          <span className="shrink-0 text-sm text-[#C3C8E8]">
+            {business.views} כניסות · {business.actions} פניות
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function CategoryCoverageList({ rows }: { rows: ReadonlyArray<CategoryCoverage> }) {
+  return (
+    <ul className="space-y-2">
+      {[...rows]
+        .sort((a, b) => a.businessCount - b.businessCount)
+        .map((category) => (
+          <li key={category.name} className="flex items-center justify-between gap-3 text-base">
+            <span className="text-[#EEF0FF]">{category.name}</span>
+            <span className="text-[#C3C8E8]">{category.businessCount}</span>
+          </li>
+        ))}
+    </ul>
+  );
+}
+
+function HealthIssuesList({ issues }: { issues: ReadonlyArray<BusinessHealthIssue> }) {
+  if (issues.length === 0) {
+    return <EmptyDashboardText text="לא חסר שום פרט שנדרש לאופן השירות של העסק." />;
+  }
+  return (
+    <ul className="space-y-3">
+      {issues.map((issue) => (
+        <li key={issue.label} className="space-y-1 text-base">
+          <p className="font-semibold text-[#EEF0FF]">
+            {issue.label}: {issue.count}
+          </p>
+          <ul className="flex flex-wrap gap-x-4">
+            {issue.businesses.slice(0, 8).map((business) => (
+              <li key={business.id}>
+                <a
+                  href={buildAdminHref({ view: "businesses", business: business.id })}
+                  className="inline-flex min-h-10 items-center text-[#9AA9FF] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+                >
+                  {business.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -911,548 +1440,10 @@ function buildSubmissionSearchKey(submission: SubmissionRow): string {
     .toLowerCase();
 }
 
-function countByStatus(rows: ReadonlyArray<{ status: string }>): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const row of rows) {
-    counts[row.status] = (counts[row.status] ?? 0) + 1;
-  }
-  return counts;
-}
-
-function ControlCenter({
-  submissions,
-  businesses,
-  launchEvents,
-  searchEvents,
-  demandGroups,
-  loadedAt,
-  analyticsRange,
-  statusFilter,
-  query,
-  openCorrectionCount,
-  pendingSubmissionCount,
-  view,
-  submissionLimit,
-  debugPerf,
-  perfTimings,
-}: {
-  submissions: SubmissionRow[];
-  businesses: BusinessRow[];
-  launchEvents: LaunchEventRow[];
-  searchEvents: SearchEventRow[];
-  demandGroups: DemandGroup[];
-  loadedAt: string;
-  analyticsRange: AnalyticsRangeValue;
-  statusFilter: SubmissionFilterValue;
-  query: string;
-  openCorrectionCount: number;
-  pendingSubmissionCount: number;
-  view: AdminView;
-  submissionLimit: SubmissionRenderLimit;
-  debugPerf: boolean;
-  perfTimings: AdminPerfTiming[] | null;
-}) {
-  const {
-    recentSubmissions,
-    readyDrafts,
-    incompleteDrafts,
-    draftPreviewRows,
-    eventTotals,
-    cardViews,
-    detailViews,
-    totalViews,
-    topBusinesses,
-    topSearches,
-    zeroResultSearches,
-    smartGrowthInsights,
-    categoryCoverage,
-    healthIssues,
-    attentionItems,
-    actionItems,
-    outreachTargets,
-    weeklyReport,
-    monthlyReport,
-    foundersStats,
-    responseTimeStats,
-    wowMetrics,
-    sourceBreakdown,
-    neighborhoodCoverage,
-    staleReviews,
-    submissionsCsvHref,
-    businessesCsvHref,
-    launchEventsCsvHref,
-  } = measurePerfSync(perfTimings, "derived dashboard calculations", () => {
-    const recentSubmissions = submissions.slice(0, 5);
-    const draftRows = businesses.filter((business) => business.status === "draft");
-    const readyDrafts: BusinessRow[] = [];
-    const incompleteDrafts: BusinessRow[] = [];
-    for (const business of draftRows) {
-      if (computeReadiness(business).ready) {
-        readyDrafts.push(business);
-      } else {
-        incompleteDrafts.push(business);
-      }
-    }
-    const hotDemandGroups = demandGroups.filter((group) => group.count >= 3);
-    const draftPreviewRows = [
-      ...readyDrafts.slice(0, 3).map((business) => ({ business, ready: true })),
-      ...incompleteDrafts
-        .slice(0, 3)
-        .map((business) => ({ business, ready: false })),
-    ].slice(0, 5);
-    const eventTotals = countEvents(launchEvents);
-    const cardViews = eventTotals.business_card_view ?? 0;
-    const detailViews = eventTotals.business_detail_view ?? 0;
-    const totalViews = cardViews + detailViews;
-    const topBusinesses = buildTopBusinessActions(launchEvents, businesses);
-    const topSearches = buildTopSearches(searchEvents);
-    const zeroResultSearches = buildZeroResultSearches(searchEvents);
-    const smartGrowthInsights = buildSmartGrowthInsights({
-      businesses,
-      launchEvents,
-      searchEvents,
-    });
-    const categoryCoverage = buildCategoryCoverage(businesses, demandGroups);
-    const healthIssues = buildBusinessHealthIssues(businesses);
-    const attentionItems = buildAttentionItems({
-      businesses,
-      readyDrafts,
-      pendingSubmissionCount,
-      hotDemandGroups,
-    });
-    const actionItems = buildDashboardActionItems({
-      analyticsRange,
-      openCorrectionCount,
-      pendingCount: pendingSubmissionCount,
-      readyDraftCount: readyDrafts.length,
-      hotDemandCount: hotDemandGroups.length,
-      view,
-      submissionLimit,
-      debugPerf,
-    });
-    const outreachTargets = hotDemandGroups.slice(0, 6);
-    const weeklyReport = buildWeeklyReport({
-      submissions,
-      businesses,
-      launchEvents,
-      searchEvents,
-      demandGroups,
-    });
-    const monthlyReport = buildMonthlyReport({
-      submissions,
-      businesses,
-      launchEvents,
-      searchEvents,
-      demandGroups,
-    });
-    const foundersStats = buildFoundersStats(businesses);
-    const responseTimeStats = buildResponseTimeStats(submissions);
-    const wowMetrics = buildWoWMetrics({
-      submissions,
-      launchEvents,
-      searchEvents,
-      businesses,
-    });
-    const sourceBreakdown = buildSubmissionSourceBreakdown(submissions);
-    const neighborhoodCoverage = buildNeighborhoodCoverage(businesses);
-    const staleReviews = buildStaleReviews(businesses);
-    const submissionsCsvHref = buildAdminExportHref({
-      kind: "submissions",
-      analyticsRange,
-    });
-    const businessesCsvHref = buildAdminExportHref({
-      kind: "businesses",
-      analyticsRange,
-    });
-    const launchEventsCsvHref = buildAdminExportHref({
-      kind: "launch-events",
-      analyticsRange,
-    });
-
-    return {
-      recentSubmissions,
-      readyDrafts,
-      incompleteDrafts,
-      draftPreviewRows,
-      eventTotals,
-      cardViews,
-      detailViews,
-      totalViews,
-      topBusinesses,
-      topSearches,
-      zeroResultSearches,
-      smartGrowthInsights,
-      categoryCoverage,
-      healthIssues,
-      attentionItems,
-      actionItems,
-      outreachTargets,
-      weeklyReport,
-      monthlyReport,
-      foundersStats,
-      responseTimeStats,
-      wowMetrics,
-      sourceBreakdown,
-      neighborhoodCoverage,
-      staleReviews,
-      submissionsCsvHref,
-      businessesCsvHref,
-      launchEventsCsvHref,
-    };
-  });
-  const diagnosticsTimings = perfTimings ?? [];
-
-  return (
-    <section aria-labelledby="control-center-title" className="mb-6 space-y-4">
-      {debugPerf ? (
-        <AdminPerfDiagnostics
-          timings={diagnosticsTimings}
-          view={view}
-          analyticsRange={analyticsRange}
-          submissionLimit={submissionLimit}
-        />
-      ) : null}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold text-[#4F6FE8]">מרכז שליטה</p>
-          <h2 id="control-center-title" className="text-2xl font-semibold text-[#EEF0FF]">
-            מה קרה, מה חסר, ולמי לפנות עכשיו
-          </h2>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <AnalyticsRangeTabs
-            active={analyticsRange}
-            statusFilter={statusFilter}
-            query={query}
-            view={view}
-            submissionLimit={submissionLimit}
-            debugPerf={debugPerf}
-          />
-          <AdminAnalyticsRefresh loadedAt={loadedAt} />
-        </div>
-      </div>
-
-      <AdminDashboardViewTabs
-        active={view}
-        statusFilter={statusFilter}
-        query={query}
-        analyticsRange={analyticsRange}
-        submissionLimit={submissionLimit}
-        debugPerf={debugPerf}
-      />
-
-      <section
-        aria-labelledby="attention-title"
-        className="overflow-hidden rounded-2xl border border-[rgba(251,191,36,0.35)] bg-[radial-gradient(circle_at_92%_18%,rgba(251,191,36,0.22),transparent_34%),linear-gradient(135deg,rgba(251,191,36,0.12),rgba(79,111,232,0.09))] p-4 shadow-[0_18px_50px_rgba(251,191,36,0.08)]"
-      >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-[#FBBF24]">שים לב</p>
-            <h3 id="attention-title" className="text-lg font-semibold text-[#EEF0FF]">
-              דברים חדשים שדורשים מבט
-            </h3>
-          </div>
-          <span className="rounded-full border border-[rgba(251,191,36,0.45)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-bold text-[#FBBF24]">
-            {attentionItems.filter((item) => item.count > 0).length} פעילים
-          </span>
-        </div>
-        <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
-          {attentionItems.map((item) => (
-            <article
-              key={item.label}
-              className={`rounded-xl border p-3 backdrop-blur ${
-                item.count > 0
-                  ? "border-[rgba(238,240,255,0.12)] bg-[rgba(13,14,26,0.58)]"
-                  : "border-[rgba(99,108,200,0.12)] bg-[rgba(13,14,26,0.32)]"
-              }`}
-            >
-              <p
-                className={`text-2xl font-bold ${
-                  item.count > 0 ? item.toneClass : "text-[#5B6080]"
-                }`}
-              >
-                {item.count}
-              </p>
-              <h4 className="mt-1 text-sm font-semibold text-[#EEF0FF]">
-                {item.label}
-              </h4>
-              <p className="mt-1 text-xs leading-6 text-[#C3C8E8]">
-                {item.description}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <DashboardPanel title="מה לעשות עכשיו">
-        <ActionPlanList items={actionItems} />
-      </DashboardPanel>
-
-      <DashboardPanel title="מה BY+ למד השבוע?">
-        <SmartGrowthInsightsPanel insights={smartGrowthInsights} />
-      </DashboardPanel>
-
-      {view === "reports" ? (
-        <div className="grid gap-4 xl:grid-cols-3">
-        <DashboardPanel title="נבחרת המייסדים">
-          <FoundersPanel stats={foundersStats} />
-        </DashboardPanel>
-
-        <DashboardPanel title="גיל פניות וזמן תגובה">
-          <ResponseTimePanel stats={responseTimeStats} />
-        </DashboardPanel>
-
-        <DashboardPanel title="שבוע מול שבוע">
-          <WoWPanel metrics={wowMetrics} />
-        </DashboardPanel>
-        </div>
-      ) : null}
-
-      {view === "reports" ? (
-        <div className="grid gap-4 xl:grid-cols-3">
-        <DashboardPanel title="פניות חדשות">
-          {recentSubmissions.length > 0 ? (
-            <ul className="space-y-2">
-              {recentSubmissions.map((submission) => (
-                <li
-                  key={submission.id}
-                  className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="break-words text-sm font-semibold text-[#EEF0FF]">
-                      {submission.suggested_business_name?.trim() ||
-                        submission.submitter_name}
-                    </p>
-                    <span className="shrink-0 text-xs text-[#5B6080]">
-                      {STATUS_LABEL[submission.status as SubmissionStatus] ??
-                        submission.status}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[#9DA3C8]">
-                    {submission.suggested_category || "ללא קטגוריה"} ·{" "}
-                    {formatDate(submission.created_at)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyDashboardText text="אין פניות להצגה כרגע." />
-          )}
-        </DashboardPanel>
-
-        <DashboardPanel title="טיוטות: פרטים מלאים/חסרים">
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <MetricTile label="פרטים מלאים" value={readyDrafts.length} tone="teal" />
-            <MetricTile label="חסר מידע" value={incompleteDrafts.length} tone="amber" />
-          </div>
-          <ul className="mt-3 space-y-2">
-            {draftPreviewRows.map(({ business, ready }) => (
-              <li key={business.id} className="text-xs leading-6 text-[#9DA3C8]">
-                <span className="font-semibold text-[#EEF0FF]">{business.name}</span>
-                {" · "}
-                {ready ? "פרטים מלאים" : "חסר מידע"}
-              </li>
-            ))}
-          </ul>
-        </DashboardPanel>
-
-        <DashboardPanel title="קליקים ושיתופים">
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <MetricTile label="צפיות" value={totalViews} tone="indigo" />
-            <MetricTile label="וואטסאפ" value={eventTotals.whatsapp_click ?? 0} tone="teal" />
-            <MetricTile label="חיוג" value={eventTotals.phone_click ?? 0} tone="muted" />
-            <MetricTile
-              label="ניווט"
-              value={(eventTotals.waze_click ?? 0) + (eventTotals.google_maps_click ?? 0)}
-              tone="amber"
-            />
-            <MetricTile label="שיתופים" value={eventTotals.share_business_click ?? 0} tone="indigo" />
-            <MetricTile label="לבעלי עסקים" value={eventTotals.send_to_business_owner_click ?? 0} tone="teal" />
-          </div>
-          <p className="mt-2 text-xs leading-6 text-[#9DA3C8]">
-            {cardViews} צפיות כרטיס · {detailViews} צפיות עמוד עסק
-          </p>
-        </DashboardPanel>
-        </div>
-      ) : null}
-
-      {view === "health" ? (
-        <div className="grid gap-4 xl:grid-cols-3">
-        <DashboardPanel title="עסקים מובילים לפי פעולה">
-          {topBusinesses.length > 0 ? (
-            <ol className="space-y-2">
-              {topBusinesses.slice(0, 6).map((business, index) => {
-                const ratioLabel = formatPercent(
-                  business.actions,
-                  business.views
-                );
-                const ratioTone =
-                  business.views >= 5 && business.actions === 0
-                    ? "text-[#FCA5A5]"
-                    : "text-[#9DA3C8]";
-                return (
-                  <li
-                    key={business.key}
-                    className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3 text-xs leading-6"
-                  >
-                    <p className="font-semibold text-[#EEF0FF]">
-                      {index + 1}. {business.name}
-                    </p>
-                    <p className="text-[#9DA3C8]">
-                      פעולות: {business.actions} · צפיות: {business.views} · שיתופים: {business.shares}
-                    </p>
-                    <p className={ratioTone}>יחס המרה: {ratioLabel}</p>
-                  </li>
-                );
-              })}
-            </ol>
-          ) : (
-            <EmptyDashboardText text="אין עדיין מספיק אירועי שימוש." />
-          )}
-        </DashboardPanel>
-
-        <DashboardPanel title="כיסוי קטגוריות">
-          <ul className="space-y-2">
-            {categoryCoverage.slice(0, 8).map((category) => (
-              <li
-                key={category.name}
-                className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs"
-              >
-                <span className="font-semibold text-[#EEF0FF]">{category.name}</span>
-                <span className={category.gap === "demand_gap" ? "text-[#FBBF24]" : "text-[#9DA3C8]"}>
-                  {category.businessCount} עסקים · {category.demandCount} ביקושים
-                </span>
-              </li>
-            ))}
-          </ul>
-        </DashboardPanel>
-
-        <DashboardPanel title="בריאות SEO/תוכן">
-          <ul className="space-y-2">
-            {healthIssues.map((issue) => (
-              <li
-                key={issue.label}
-                className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3 text-xs leading-6"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#EEF0FF]">{issue.label}</span>
-                  <span className={issue.count > 0 ? "text-[#FBBF24]" : "text-[#2DD4BF]"}>
-                    {issue.count}
-                  </span>
-                </div>
-                {issue.businesses.length > 0 ? (
-                  <p className="mt-1 text-[#9DA3C8]">
-                    {issue.businesses.slice(0, 3).map((business) => business.name).join(" · ")}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </DashboardPanel>
-        </div>
-      ) : null}
-
-      {view === "health" ? (
-        <div className="grid gap-4 xl:grid-cols-3">
-        <DashboardPanel title="פילוח מקור פנייה">
-          <SubmissionSourcesPanel buckets={sourceBreakdown} />
-        </DashboardPanel>
-
-        <DashboardPanel title="כיסוי לפי שכונה">
-          <NeighborhoodCoveragePanel rows={neighborhoodCoverage} />
-        </DashboardPanel>
-
-        <DashboardPanel title="עסקים ללא סקירה (60 ימים+)">
-          <StaleReviewsPanel rows={staleReviews} />
-        </DashboardPanel>
-        </div>
-      ) : null}
-
-      {view === "analytics" ? (
-        <div className="grid gap-4 xl:grid-cols-3">
-          <DashboardPanel title="מקורות הגעה">
-            <TrafficSourcesList events={launchEvents} />
-          </DashboardPanel>
-
-          <DashboardPanel title="חיפושים באתר">
-            <SearchIntelligenceList
-              topSearches={topSearches}
-              zeroResultSearches={zeroResultSearches}
-            />
-          </DashboardPanel>
-
-          <DashboardPanel title="עסקים שכדאי לפנות אליהם עכשיו">
-            {outreachTargets.length > 0 ? (
-              <ul className="space-y-2">
-                {outreachTargets.map((group) => (
-                  <li
-                    key={group.key}
-                    className="rounded-xl border border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.07)] p-3 text-xs leading-6"
-                  >
-                    <p className="font-semibold text-[#EEF0FF]">{group.label}</p>
-                    <p className="text-[#FBBF24]">
-                      {group.count} ביקושים{group.category ? ` · ${group.category}` : ""}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyDashboardText text="אין כרגע ביקוש חוזר ברמת 3+." />
-            )}
-            <div className="mt-3 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3 text-xs leading-6 text-[#9DA3C8]">
-              <p className="font-semibold text-[#EEF0FF]">P2 בהמשך</p>
-              <p>QR להדפסה, דוחות אוטומטיים וערכות שיתוף מתקדמות יתווספו אחרי אישור שלב Business Toolkit.</p>
-            </div>
-          </DashboardPanel>
-        </div>
-      ) : null}
-
-      {view === "reports" ? (
-        <div className="grid gap-4 xl:grid-cols-3">
-          <DashboardPanel title="דוח שבועי מהיר">
-            <textarea
-              readOnly
-              value={weeklyReport}
-              className="min-h-48 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-            />
-          </DashboardPanel>
-
-          <DashboardPanel title="דוח חודשי מהיר">
-            <textarea
-              readOnly
-              value={monthlyReport}
-              className="min-h-48 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-            />
-          </DashboardPanel>
-        </div>
-      ) : null}
-
-      {view === "reports" ? (
-        <DashboardPanel title="ייצוא CSV (עד 500 שורות אחרונות)">
-          <ExportCsvPanel
-            submissionsHref={submissionsCsvHref}
-            businessesHref={businessesCsvHref}
-            launchEventsHref={launchEventsCsvHref}
-            submissionsCount={submissions.length}
-            businessesCount={businesses.length}
-            launchEventsCount={launchEvents.length}
-          />
-        </DashboardPanel>
-      ) : null}
-    </section>
-  );
-}
-
 function AdminPerfDiagnostics({
   timings,
-  view,
-  analyticsRange,
-  submissionLimit,
 }: {
   timings: ReadonlyArray<AdminPerfTiming>;
-  view: AdminView;
-  analyticsRange: AnalyticsRangeValue;
-  submissionLimit: SubmissionRenderLimit;
 }) {
   return (
     <section
@@ -1461,16 +1452,13 @@ function AdminPerfDiagnostics({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase text-[#2DD4BF]">
+          <p className="text-sm font-semibold uppercase text-[#2DD4BF]">
             Performance diagnostics
           </p>
           <h2 className="text-base font-semibold text-[#EEF0FF]">
             Server timing snapshot
           </h2>
         </div>
-        <p className="text-xs leading-6 text-[#C3C8E8]">
-          view {view} / range {analyticsRange} / limit {submissionLimit}
-        </p>
       </div>
       <dl className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {timings.map((timing) => (
@@ -1478,7 +1466,7 @@ function AdminPerfDiagnostics({
             key={timing.label}
             className="rounded-xl border border-[rgba(238,240,255,0.12)] bg-[#111220] px-3 py-2"
           >
-            <dt className="text-xs leading-5 text-[#9DA3C8]">
+            <dt className="text-sm leading-6 text-[#9DA3C8]">
               {timing.label}
             </dt>
             <dd className="mt-1 text-sm font-semibold text-[#EEF0FF]">
@@ -1491,46 +1479,7 @@ function AdminPerfDiagnostics({
   );
 }
 
-function DashboardPanel({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4">
-      <h3 className="mb-3 text-sm font-semibold text-[#EEF0FF]">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-function AnalyticsRangeTabs({
-  active,
-  statusFilter,
-  query,
-  view,
-  submissionLimit,
-  debugPerf,
-}: {
-  active: AnalyticsRangeValue;
-  statusFilter: SubmissionFilterValue;
-  query: string;
-  view: AdminView;
-  submissionLimit: SubmissionRenderLimit;
-  debugPerf: boolean;
-}) {
-  const buildHref = (range: AnalyticsRangeValue): string =>
-    buildAdminHref({
-      statusFilter,
-      query,
-      analyticsRange: range,
-      view,
-      submissionLimit,
-      debugPerf,
-    });
-
+function AnalyticsRangeTabs({ active }: { active: AnalyticsRangeValue }) {
   return (
     <nav
       aria-label="טווח מדדי שימוש"
@@ -1541,8 +1490,8 @@ function AnalyticsRangeTabs({
         return (
           <a
             key={range}
-            href={buildHref(range)}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
+            href={buildAdminHref({ view: "analytics", analyticsRange: range })}
+            className={`rounded-full px-3 py-1 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
               isActive
                 ? "bg-[#4F6FE8] text-white"
                 : "text-[#9DA3C8] hover:bg-[rgba(99,108,200,0.16)] hover:text-[#EEF0FF]"
@@ -1557,98 +1506,8 @@ function AnalyticsRangeTabs({
   );
 }
 
-const ADMIN_VIEW_LABEL: Record<AdminView, string> = {
-  overview: "סקירה",
-  analytics: "אנליטיקה",
-  reports: "דוחות",
-  health: "בריאות",
-};
-
-function AdminDashboardViewTabs({
-  active,
-  statusFilter,
-  query,
-  analyticsRange,
-  submissionLimit,
-  debugPerf,
-}: {
-  active: AdminView;
-  statusFilter: SubmissionFilterValue;
-  query: string;
-  analyticsRange: AnalyticsRangeValue;
-  submissionLimit: SubmissionRenderLimit;
-  debugPerf: boolean;
-}) {
-  return (
-    <nav
-      aria-label="תצוגת לוח ניהול"
-      className="flex flex-wrap gap-2"
-    >
-      {ADMIN_VIEW_VALUES.map((view) => {
-        const isActive = view === active;
-        return (
-          <a
-            key={view}
-            href={buildAdminHref({
-              statusFilter,
-              query,
-              analyticsRange,
-              view,
-              submissionLimit,
-              debugPerf,
-            })}
-            className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
-              isActive
-                ? "border-[#2DD4BF] bg-[rgba(45,212,191,0.12)] text-[#EEF0FF]"
-                : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
-            }`}
-            aria-current={isActive ? "page" : undefined}
-          >
-            {ADMIN_VIEW_LABEL[view]}
-          </a>
-        );
-      })}
-    </nav>
-  );
-}
-
-function ActionPlanList({ items }: { items: ReadonlyArray<DashboardActionItem> }) {
-  const toneClasses: Record<DashboardActionItem["tone"], string> = {
-    amber: "border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)] text-[#FBBF24]",
-    indigo: "border-[rgba(79,111,232,0.28)] bg-[rgba(79,111,232,0.08)] text-[#9AA9FF]",
-    teal: "border-[rgba(45,212,191,0.28)] bg-[rgba(45,212,191,0.08)] text-[#2DD4BF]",
-    rose: "border-[rgba(239,68,68,0.28)] bg-[rgba(239,68,68,0.08)] text-[#FCA5A5]",
-  };
-
-  return (
-    <ol className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
-      {items.map((item, index) => (
-        <li key={item.label}>
-          <a
-            href={item.href}
-            className={`block h-full rounded-xl border p-3 transition hover:border-[rgba(238,240,255,0.22)] hover:bg-[#1C1E33] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${toneClasses[item.tone]}`}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <p className="text-xs font-semibold text-[#9DA3C8]">
-                {index + 1}
-              </p>
-              <p className="text-2xl font-bold">{item.count}</p>
-            </div>
-            <h4 className="mt-1 text-sm font-semibold text-[#EEF0FF]">
-              {item.label}
-            </h4>
-            <p className="mt-1 text-xs leading-6 text-[#C3C8E8]">
-              {item.description}
-            </p>
-          </a>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 function EmptyDashboardText({ text }: { text: string }) {
-  return <p className="text-xs leading-6 text-[#9DA3C8]">{text}</p>;
+  return <p className="text-sm leading-6 text-[#9DA3C8]">{text}</p>;
 }
 
 function SmartGrowthInsightsPanel({
@@ -1674,7 +1533,7 @@ function SmartGrowthInsightsPanel({
       {insights.map((insight) => (
         <article
           key={insight.title}
-          className={`rounded-xl border p-3 text-xs leading-6 ${toneClasses[insight.tone]}`}
+          className={`rounded-xl border p-3 text-sm leading-6 ${toneClasses[insight.tone]}`}
         >
           <h4 className="text-sm font-semibold text-[#EEF0FF]">
             {insight.title}
@@ -1707,59 +1566,7 @@ function MetricTile({
   return (
     <div className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] p-3">
       <p className={`text-lg font-bold ${toneClasses[tone]}`}>{value}</p>
-      <p className="mt-1 leading-5 text-[#9DA3C8]">{label}</p>
-    </div>
-  );
-}
-
-function FoundersPanel({ stats }: { stats: FoundersStats }) {
-  const percent = Math.min(
-    100,
-    Math.round((stats.publishedCount / FOUNDER_QUOTA) * 100)
-  );
-  return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2 text-xs">
-        <MetricTile
-          label="פורסמו"
-          value={stats.publishedCount}
-          tone="amber"
-        />
-        <MetricTile label="נשארו" value={stats.remaining} tone="teal" />
-      </div>
-      <div className="space-y-1">
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[#0D0E1A]">
-          <div
-            className="h-full bg-gradient-to-l from-[#FBBF24] via-[#F97316] to-[#EC4899]"
-            style={{ width: `${percent}%` }}
-            aria-hidden="true"
-          />
-        </div>
-        <p className="text-xs text-[#9DA3C8]">
-          {stats.publishedCount} / {FOUNDER_QUOTA} ({percent}%)
-        </p>
-      </div>
-      {stats.list.length > 0 ? (
-        <ol className="space-y-1 text-xs leading-6">
-          {stats.list.slice(0, 5).map((business) => (
-            <li key={business.id} className="text-[#9DA3C8]">
-              <span className="font-semibold text-[#EEF0FF]">
-                {business.founder_position
-                  ? `#${business.founder_position}`
-                  : "—"}
-              </span>{" "}
-              · {business.name}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <EmptyDashboardText text="עדיין אין עסקי מייסדים שפורסמו." />
-      )}
-      {stats.draftCandidates.length > 0 ? (
-        <p className="text-xs text-[#FBBF24]">
-          {stats.draftCandidates.length} טיוטות עם סימון מייסד ממתינות לפרסום.
-        </p>
-      ) : null}
+      <p className="mt-1 leading-6 text-[#9DA3C8]">{label}</p>
     </div>
   );
 }
@@ -1770,7 +1577,7 @@ function ResponseTimePanel({ stats }: { stats: ResponseTimeStats }) {
     : "—";
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2 text-xs">
+      <div className="grid grid-cols-2 gap-2 text-sm">
         <MetricTile
           label="חציון לטיפול"
           value={stats.medianHours !== null ? Math.round(stats.medianHours) : 0}
@@ -1782,7 +1589,7 @@ function ResponseTimePanel({ stats }: { stats: ResponseTimeStats }) {
           tone={stats.pendingOver7Days > 0 ? "amber" : "muted"}
         />
       </div>
-      <ul className="space-y-1 text-xs leading-6 text-[#9DA3C8]">
+      <ul className="space-y-1 text-sm leading-6 text-[#9DA3C8]">
         <li>
           <span className="font-semibold text-[#EEF0FF]">חציון:</span>{" "}
           {formatHoursLabel(stats.medianHours)} ({stats.sampleSize} פניות
@@ -1806,7 +1613,7 @@ function WoWPanel({ metrics }: { metrics: ReadonlyArray<WoWMetric> }) {
     return <EmptyDashboardText text="אין עדיין נתונים להשוואה." />;
   }
   return (
-    <ul className="space-y-2 text-xs leading-6">
+    <ul className="space-y-2 text-sm leading-6">
       {metrics.map((metric) => {
         const delta = formatDelta(metric.delta);
         return (
@@ -1832,34 +1639,6 @@ function WoWPanel({ metrics }: { metrics: ReadonlyArray<WoWMetric> }) {
   );
 }
 
-function SubmissionSourcesPanel({
-  buckets,
-}: {
-  buckets: ReadonlyArray<SubmissionSourceBucket>;
-}) {
-  if (buckets.length === 0) {
-    return <EmptyDashboardText text="אין עדיין פניות במערכת." />;
-  }
-  const total = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
-  return (
-    <ul className="space-y-2">
-      {buckets.slice(0, 8).map((bucket) => (
-        <li
-          key={bucket.label}
-          className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-semibold text-[#EEF0FF]">{bucket.label}</span>
-            <span className="text-[#9DA3C8]">
-              {bucket.count} ({formatPercent(bucket.count, total)})
-            </span>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function NeighborhoodCoveragePanel({
   rows,
 }: {
@@ -1873,7 +1652,7 @@ function NeighborhoodCoveragePanel({
       {rows.slice(0, 10).map((row) => (
         <li
           key={row.label}
-          className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs ${
+          className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm ${
             row.isFallback
               ? "border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.07)]"
               : "border-[rgba(99,108,200,0.16)] bg-[#111220]"
@@ -1883,38 +1662,6 @@ function NeighborhoodCoveragePanel({
           <span className={row.isFallback ? "text-[#FBBF24]" : "text-[#9DA3C8]"}>
             {row.count}
           </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function StaleReviewsPanel({
-  rows,
-}: {
-  rows: ReadonlyArray<StaleReviewRow>;
-}) {
-  if (rows.length === 0) {
-    return <EmptyDashboardText text="כל העסקים נסקרו לאחרונה." />;
-  }
-  return (
-    <ul className="space-y-2">
-      {rows.slice(0, 6).map((row) => (
-        <li
-          key={row.business.id}
-          className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs leading-6"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-semibold text-[#EEF0FF]">
-              {row.business.name}
-            </span>
-            <span className="text-[#FBBF24]">
-              {row.daysSince === null
-                ? "לא נסקר מעולם"
-                : `${row.daysSince} ימים`}
-            </span>
-          </div>
-          <p className="text-[#9DA3C8]">{row.business.category}</p>
         </li>
       ))}
     </ul>
@@ -1938,10 +1685,10 @@ function ExportCsvPanel({
 }) {
   const dateSuffix = new Date().toISOString().slice(0, 10);
   const buttonClass =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-2 text-xs font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]";
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-2 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.18)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]";
   return (
     <div className="space-y-3">
-      <p className="text-xs leading-6 text-[#9DA3C8]">
+      <p className="text-sm leading-6 text-[#9DA3C8]">
         הורדה מקומית של הנתונים. הקובץ נוצר בצד השרת ומכיל BOM ל-Excel. לייצוא
         מלא ללא הגבלת שורות, השתמשו ב-Supabase SQL Editor.
       </p>
@@ -1970,110 +1717,6 @@ function ExportCsvPanel({
       </div>
     </div>
   );
-}
-
-function buildAttentionItems({
-  businesses,
-  readyDrafts,
-  pendingSubmissionCount,
-  hotDemandGroups,
-}: {
-  businesses: ReadonlyArray<BusinessRow>;
-  readyDrafts: ReadonlyArray<BusinessRow>;
-  pendingSubmissionCount: number;
-  hotDemandGroups: ReadonlyArray<DemandGroup>;
-}) {
-  const since = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const newPublishedBusinesses = businesses.filter(
-    (business) =>
-      business.status === "published" &&
-      (isAfterTimestamp(business.published_at, since) ||
-        isAfterTimestamp(business.updated_at, since))
-  );
-  return [
-    {
-      label: "עסקים חדשים/מעודכנים",
-      count: newPublishedBusinesses.length,
-      description: "כדאי לשתף, לבדוק נראות ולוודא שהכרטיס נראה חד.",
-      toneClass: "text-[#2DD4BF]",
-    },
-    {
-      label: "עסקים ממתינים",
-      count: pendingSubmissionCount,
-      description: "פניות במצב ממתין שדורשות סינון או חזרה לפונה.",
-      toneClass: "text-[#9AA9FF]",
-    },
-    {
-      label: "טיוטות עם פרטים מלאים",
-      count: readyDrafts.length,
-      description: "אין פרטים חסרים. ההחלטה אם לפרסם נשארת ידנית.",
-      toneClass: "text-[#FBBF24]",
-    },
-    {
-      label: "ביקושים חמים",
-      count: hotDemandGroups.length,
-      description: "קבוצות ביקוש עם 3+ פניות, מתאים לפנייה יזומה.",
-      toneClass: "text-[#FCA5A5]",
-    },
-  ];
-}
-
-function buildDashboardActionItems({
-  analyticsRange,
-  openCorrectionCount,
-  pendingCount,
-  readyDraftCount,
-  hotDemandCount,
-  view,
-  submissionLimit,
-  debugPerf,
-}: {
-  analyticsRange: AnalyticsRangeValue;
-  openCorrectionCount: number;
-  pendingCount: number;
-  readyDraftCount: number;
-  hotDemandCount: number;
-  view: AdminView;
-  submissionLimit: SubmissionRenderLimit;
-  debugPerf: boolean;
-}): DashboardActionItem[] {
-  return [
-    {
-      label: "תיקונים פתוחים",
-      count: openCorrectionCount,
-      description: "דיווחי טעות מהציבור. זה הדבר הראשון שמחליש אמון אם נשאר פתוח.",
-      href: "#admin-corrections-inbox",
-      tone: openCorrectionCount > 0 ? "rose" : "teal",
-    },
-    {
-      label: "פניות ממתינות",
-      count: pendingCount,
-      description: "עסקים או תושבים שעדיין לא קיבלו החלטה. מתאים לסבב טיפול קצר.",
-      href: buildAdminHref({
-        statusFilter: "pending",
-        query: "",
-        analyticsRange,
-        view,
-        submissionLimit,
-        debugPerf,
-      }),
-      tone: pendingCount > 0 ? "amber" : "teal",
-    },
-    {
-      label: "טיוטות עם פרטים מלאים",
-      count: readyDraftCount,
-      description: "אין פרטים חסרים. זה לא אומר שהעסק מתאים לאתר, וההחלטה ידנית.",
-      href: "#control-center-title",
-      tone: readyDraftCount > 0 ? "indigo" : "teal",
-    },
-    {
-      label: "ביקושים חמים",
-      count: hotDemandCount,
-      description: "בקשות חוזרות מאותו סוג. כאן נמצאות הזדמנויות גיוס העסק הבא.",
-      href: "#repeat-demand-title",
-      tone: hotDemandCount > 0 ? "amber" : "teal",
-    },
-  ];
 }
 
 function buildSmartGrowthInsights({
@@ -2152,7 +1795,7 @@ function buildSmartGrowthInsights({
   }
 
   const lowActionBusiness = [...recentBusinessActions]
-    .filter((business) => business.views >= 5)
+    .filter((business) => business.views >= 10)
     .sort((a, b) => {
       const aRatio = a.views > 0 ? a.actions / a.views : 0;
       const bRatio = b.views > 0 ? b.actions / b.views : 0;
@@ -2164,12 +1807,9 @@ function buildSmartGrowthInsights({
     );
   if (lowActionBusiness) {
     insights.push({
-      title: "יש כרטיס שנראה, אבל פחות מפעיל",
-      evidence: `${lowActionBusiness.name} קיבל ${lowActionBusiness.views} צפיות ורק ${lowActionBusiness.actions} פעולות (${formatPercent(
-        lowActionBusiness.actions,
-        lowActionBusiness.views
-      )}).`,
-      recommendation: "כדאי לשפר תיאור, CTA או וואטסאפ לפני שמגבירים הפצה.",
+      title: "נכנסים לכרטיס, אבל לא פונים",
+      evidence: `${lowActionBusiness.name} קיבל השבוע ${lowActionBusiness.views} כניסות ו-${lowActionBusiness.actions} פניות.`,
+      recommendation: "כדאי לבדוק שהטלפון והתיאור בכרטיס נכונים.",
       tone: "rose",
     });
   }
@@ -2201,7 +1841,8 @@ function buildSmartGrowthInsights({
     (business) => business.status === "published"
   );
   const missingWhatsappBusinesses = publishedBusinesses.filter(
-    (business) => !business.public_whatsapp?.trim()
+    (business) =>
+      !business.public_whatsapp?.trim() && hasMobilePhone(business.public_phone)
   );
   const missingStructuredHoursBusinesses = publishedBusinesses.filter(
     (business) =>
@@ -2214,7 +1855,7 @@ function buildSmartGrowthInsights({
   if (missingWhatsappCount > 0 || missingStructuredHoursCount > 0) {
     const evidenceParts = [
       missingWhatsappCount > 0
-        ? `${missingWhatsappCount} בלי וואטסאפ${formatSmartGrowthMissingExamples(
+        ? `${missingWhatsappCount} עם נייד ובלי וואטסאפ${formatSmartGrowthMissingExamples(
             missingWhatsappBusinesses
           )}`
         : null,
@@ -2225,14 +1866,19 @@ function buildSmartGrowthInsights({
         : null,
     ].filter((part): part is string => part !== null);
     insights.push({
-      title: "יש עדיין חיכוך בסיסי בכרטיסים",
+      title: "חסר פרט שעוזר לפנות",
       evidence: `מבין העסקים המפורסמים: ${evidenceParts.join(" · ")}.`,
-      recommendation: "כדאי להשלים פרטי פעולה שימושיים כדי להגדיל סיכוי לפנייה.",
+      recommendation: "אפשר לבקש מהעסק אישור ולהוסיף.",
       tone: "amber",
     });
   }
 
   return insights.slice(0, 5);
+}
+
+/** WhatsApp is only missing where there is a mobile number to open it with. */
+function hasMobilePhone(phone: string | null): boolean {
+  return /^(?:972|0)?5\d{8}$/.test((phone ?? "").replace(/\D/g, ""));
 }
 
 const SMART_GROWTH_NOISE_LABELS = new Set(["test", "טסט", "בדיקה"]);
@@ -2326,7 +1972,8 @@ function buildTopBusinessActions(
         shares: 0,
       };
 
-    if (event.event_name === "business_detail_view" || event.event_name === "business_card_view") {
+    // Opening the page counts. A card that scrolled past in a list doesn't.
+    if (event.event_name === "business_detail_view") {
       row.views += 1;
     }
     if (isActionEvent(event.event_name)) {
@@ -2454,33 +2101,6 @@ function buildBusinessHealthIssues(
     ...issue,
     count: issue.businesses.length,
   }));
-}
-
-function buildFoundersStats(
-  businesses: ReadonlyArray<BusinessRow>
-): FoundersStats {
-  const allFounders = businesses.filter(
-    (business) =>
-      business.is_founder_business || business.founder_position !== null
-  );
-  const publishedFounders = allFounders
-    .filter((business) => business.status === "published")
-    .sort((a, b) => {
-      const ap = a.founder_position ?? Number.MAX_SAFE_INTEGER;
-      const bp = b.founder_position ?? Number.MAX_SAFE_INTEGER;
-      return ap - bp;
-    });
-  const draftCandidates = businesses.filter(
-    (business) =>
-      business.status === "draft" &&
-      (business.is_founder_business || business.founder_position !== null)
-  );
-  return {
-    publishedCount: publishedFounders.length,
-    remaining: Math.max(0, FOUNDER_QUOTA - publishedFounders.length),
-    list: publishedFounders,
-    draftCandidates,
-  };
 }
 
 function buildResponseTimeStats(
@@ -2629,19 +2249,6 @@ function buildWoWMetrics({
   ];
 }
 
-function buildSubmissionSourceBreakdown(
-  submissions: ReadonlyArray<SubmissionRow>
-): SubmissionSourceBucket[] {
-  const counts = new Map<string, number>();
-  for (const submission of submissions) {
-    const label = submission.source?.trim() || "לא ידוע";
-    counts.set(label, (counts.get(label) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([label, count]) => ({ label, count }))
-    .sort((a, b) => b.count - a.count);
-}
-
 function buildNeighborhoodCoverage(
   businesses: ReadonlyArray<BusinessRow>
 ): NeighborhoodCoverageRow[] {
@@ -2669,39 +2276,6 @@ function buildNeighborhoodCoverage(
     });
   }
   return result;
-}
-
-function buildStaleReviews(
-  businesses: ReadonlyArray<BusinessRow>
-): StaleReviewRow[] {
-  const sixtyDaysAgoMs = 60 * 24 * 3600 * 1000;
-  const now = Date.now();
-  const published = businesses.filter(
-    (business) => business.status === "published"
-  );
-  const stale: StaleReviewRow[] = [];
-  for (const business of published) {
-    const lastReviewedTs = business.last_reviewed_at
-      ? new Date(business.last_reviewed_at).getTime()
-      : null;
-    if (lastReviewedTs === null || !Number.isFinite(lastReviewedTs)) {
-      stale.push({ business, daysSince: null });
-      continue;
-    }
-    const ageMs = now - lastReviewedTs;
-    if (ageMs >= sixtyDaysAgoMs) {
-      stale.push({
-        business,
-        daysSince: Math.floor(ageMs / (24 * 3600 * 1000)),
-      });
-    }
-  }
-  stale.sort((a, b) => {
-    const ad = a.daysSince ?? Number.MAX_SAFE_INTEGER;
-    const bd = b.daysSince ?? Number.MAX_SAFE_INTEGER;
-    return bd - ad;
-  });
-  return stale;
 }
 
 function buildMonthlyReport({
@@ -2760,7 +2334,7 @@ function formatDelta(delta: number | null): {
   toneClass: string;
 } {
   if (delta === null) {
-    return { text: "—", toneClass: "text-[#5B6080]" };
+    return { text: "—", toneClass: "text-[#9DA3C8]" };
   }
   if (delta > 0) {
     return { text: `+${delta}%`, toneClass: "text-[#2DD4BF]" };
@@ -2791,32 +2365,6 @@ function formatPercent(numerator: number, denominator: number): string {
   return `${Math.round((numerator / denominator) * 100)}%`;
 }
 
-function TrafficSourcesList({ events }: { events: ReadonlyArray<LaunchEventRow> }) {
-  const sources = countTrafficSources(events);
-  if (sources.length === 0) {
-    return <EmptyDashboardText text="אין עדיין אירועי מקור הגעה." />;
-  }
-
-  return (
-    <div className="space-y-2">
-      <p className="text-xs leading-6 text-[#9DA3C8]">
-        מקורות הגעה מציגים מאיפה נכנסו לאתר, לא לחיצות על כפתורי שיתוף.
-      </p>
-      <ul className="space-y-2">
-        {sources.slice(0, 8).map((source) => (
-          <li
-            key={source.label}
-            className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs"
-          >
-            <span className="font-semibold text-[#EEF0FF]">{source.label}</span>
-            <span className="text-[#9DA3C8]">{source.count}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function SearchIntelligenceList({
   topSearches,
   zeroResultSearches,
@@ -2837,13 +2385,13 @@ function SearchIntelligenceList({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-[#9DA3C8]">חיפושים מובילים</p>
+        <p className="text-sm font-semibold text-[#9DA3C8]">חיפושים מובילים</p>
         {topSearches.length > 0 ? (
           <ul className="space-y-2">
             {topSearches.slice(0, 6).map((search) => (
               <li
                 key={search.label}
-                className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-xs leading-6"
+                className="rounded-xl border border-[rgba(99,108,200,0.16)] bg-[#111220] px-3 py-2 text-sm leading-6"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="break-words font-semibold text-[#EEF0FF]">
@@ -2863,8 +2411,8 @@ function SearchIntelligenceList({
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-[#FBBF24]">ביקושים חסרים במאגר</p>
-        <p className="text-[11px] leading-5 text-[#9DA3C8]">
+        <p className="text-sm font-semibold text-[#FBBF24]">ביקושים חסרים במאגר</p>
+        <p className="text-sm leading-6 text-[#9DA3C8]">
           מונחים שתושבים חיפשו ולא קיבלו תוצאה. מתאים לגיוס עסקים חדשים.
         </p>
         {zeroResultSearches.length > 0 ? (
@@ -2872,7 +2420,7 @@ function SearchIntelligenceList({
             {zeroResultSearches.slice(0, 5).map((search) => (
               <li
                 key={search.label}
-                className="rounded-xl border border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.07)] px-3 py-2 text-xs leading-6"
+                className="rounded-xl border border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.07)] px-3 py-2 text-sm leading-6"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="break-words font-semibold text-[#EEF0FF]">
@@ -2894,31 +2442,6 @@ function SearchIntelligenceList({
       </div>
     </div>
   );
-}
-
-function countTrafficSources(events: ReadonlyArray<LaunchEventRow>) {
-  const counts = new Map<string, number>();
-  for (const event of events) {
-    const label = getTrafficSourceLabel(event);
-    counts.set(label, (counts.get(label) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([label, count]) => ({ label, count }))
-    .sort((a, b) => b.count - a.count);
-}
-
-function getTrafficSourceLabel(event: LaunchEventRow): string {
-  const ref = event.ref?.trim();
-  if (ref === "whatsapp_share") {
-    return "שיתוף וואטסאפ";
-  }
-  if (ref === "business_owner_share") {
-    return "שיתוף בעל עסק";
-  }
-  if (ref) {
-    return `ref: ${ref}`;
-  }
-  return event.source?.trim() || "כניסה ישירה/לא מזוהה";
 }
 
 function buildTopSearches(events: ReadonlyArray<SearchEventRow>) {
@@ -3118,306 +2641,13 @@ function normalizeDemandText(value: string): string {
     .slice(0, 160);
 }
 
-function DemandCounterSection({ groups }: { groups: DemandGroup[] }) {
-  if (groups.length === 0) {
-    return null;
-  }
-
-  return (
-    <section
-      aria-labelledby="repeat-demand-title"
-      className="mb-6 rounded-2xl border border-[rgba(45,212,191,0.22)] bg-[rgba(45,212,191,0.06)] p-4"
-    >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="space-y-1">
-          <h2 id="repeat-demand-title" className="text-sm font-semibold text-[#EEF0FF]">
-            ביקושים חוזרים
-          </h2>
-          <p className="text-xs leading-6 text-[#9DA3C8]">
-            קבוצות מתוך פניות קיימות בלבד, לפי שם עסק מוצע או תוכן הבקשה.
-          </p>
-        </div>
-        <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
-          {groups.length} קבוצות
-        </span>
-      </div>
-
-      <div className="grid gap-2 md:grid-cols-2">
-        {groups.map((group) => (
-          <article
-            key={group.key}
-            className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 space-y-1">
-                <h3 className="break-words text-sm font-semibold text-[#EEF0FF]">
-                  {group.label}
-                </h3>
-                <p className="text-xs text-[#5B6080]">
-                  עדכון אחרון: {formatDate(group.latestCreatedAt)}
-                  {group.category ? ` · ${group.category}` : ""}
-                </p>
-              </div>
-              <span className="shrink-0 rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-2.5 py-1 text-xs font-bold text-[#2DD4BF]">
-                {group.count}
-              </span>
-            </div>
-            <p className="mt-2 text-xs leading-6 text-[#9DA3C8]">
-              סטטוסים: {formatStatusMix(group.statusCounts)}
-            </p>
-            {group.count >= 3 ? (
-              <details className="mt-3 rounded-xl border border-[rgba(251,191,36,0.24)] bg-[rgba(251,191,36,0.07)]">
-                <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-xs font-semibold text-[#FBBF24] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
-                  הודעת פנייה מוכנה
-                </summary>
-                <div className="border-t border-[rgba(251,191,36,0.16)] p-3">
-                  <textarea
-                    readOnly
-                    value={buildDemandOutreachCopy(group)}
-                    className="min-h-32 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-                  />
-                </div>
-              </details>
-            ) : null}
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function formatStatusMix(statusCounts: Record<string, number>): string {
-  return Object.entries(statusCounts)
-    .sort(([, a], [, b]) => b - a)
-    .map(([status, count]) => {
-      const label = STATUS_LABEL[status as SubmissionStatus] ?? status;
-      return `${label} ${count}`;
-    })
-    .join(" · ");
-}
-
-function buildDemandOutreachCopy(group: DemandGroup): string {
-  const categoryLine = group.category ? `\nבקטגוריה: ${group.category}` : "";
-  const countLine =
-    group.count > 0
-      ? `${group.label} — ${group.count} תושבים בבאר יעקב כבר חיפשו אתכם ב־BY+.`
-      : `${group.label} — כמה תושבים בבאר יעקב כבר חיפשו אתכם ב־BY+.`;
-
-  return `${countLine}${categoryLine}
-רוצים להופיע במאגר המקומי?
-השאירו פרטים כאן:
-https://beeryaakovplus.co.il`;
-}
-
-function CountersStrip({
-  submissionTotals,
-  totalSubmissions,
-  businessTotals,
-  totalBusinesses,
+function Shell({
+  children,
+  loadedAt,
 }: {
-  submissionTotals: Record<string, number>;
-  totalSubmissions: number;
-  businessTotals: Record<string, number>;
-  totalBusinesses: number;
+  children: React.ReactNode;
+  loadedAt?: string;
 }) {
-  return (
-    <section
-      aria-label="סיכום נתונים"
-      className="mb-6 grid gap-4 lg:grid-cols-2"
-    >
-      <div className="space-y-2 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#EEF0FF]">פניות הצטרפות</h2>
-          <span className="text-xs text-[#5B6080]">סה״כ {totalSubmissions}</span>
-        </div>
-        <div className="flex flex-wrap gap-2 text-xs">
-          <CounterPill
-            label="ממתינות"
-            count={submissionTotals.pending ?? 0}
-            tone="amber"
-          />
-          <CounterPill
-            label="צריכות השלמה"
-            count={submissionTotals.needs_info ?? 0}
-            tone="indigo"
-          />
-          <CounterPill
-            label="אושרו"
-            count={submissionTotals.approved ?? 0}
-            tone="teal"
-          />
-          <CounterPill
-            label="נדחו"
-            count={submissionTotals.rejected ?? 0}
-            tone="rose"
-          />
-        </div>
-      </div>
-
-      <div className="space-y-2 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#EEF0FF]">עסקים בנבחרת</h2>
-          <span className="text-xs text-[#5B6080]">סה״כ {totalBusinesses}</span>
-        </div>
-        <div className="flex flex-wrap gap-2 text-xs">
-          <CounterPill
-            label="טיוטות"
-            count={businessTotals.draft ?? 0}
-            tone="indigo"
-          />
-          <CounterPill
-            label="פורסמו"
-            count={businessTotals.published ?? 0}
-            tone="teal"
-          />
-          <CounterPill
-            label="בארכיון"
-            count={businessTotals.archived ?? 0}
-            tone="muted"
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CounterPill({
-  label,
-  count,
-  tone,
-}: {
-  label: string;
-  count: number;
-  tone: "amber" | "indigo" | "teal" | "rose" | "muted";
-}) {
-  const toneClasses: Record<typeof tone, string> = {
-    amber:
-      "border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.1)] text-[#FBBF24]",
-    indigo:
-      "border-[rgba(79,111,232,0.4)] bg-[rgba(79,111,232,0.1)] text-[#9AA9FF]",
-    teal:
-      "border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.1)] text-[#2DD4BF]",
-    rose:
-      "border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.1)] text-[#FCA5A5]",
-    muted:
-      "border-[rgba(99,108,200,0.3)] bg-[rgba(99,108,200,0.08)] text-[#9DA3C8]",
-  };
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ${toneClasses[tone]}`}
-    >
-      <span className="font-bold">{count}</span>
-      <span>{label}</span>
-    </span>
-  );
-}
-
-function FilterStrip({
-  active,
-  query,
-  analyticsRange,
-  view,
-  submissionLimit,
-  debugPerf,
-}: {
-  active: SubmissionFilterValue;
-  query: string;
-  analyticsRange: AnalyticsRangeValue;
-  view: AdminView;
-  submissionLimit: SubmissionRenderLimit;
-  debugPerf: boolean;
-}) {
-  // Status pills only. The free-text search input lives inside
-  // LiveSubmissionsList so it can filter live without round-tripping
-  // through Next's router. We carry the current `q` in the status hrefs
-  // so switching status preserves the user's typed query.
-  const buildHref = (value: SubmissionFilterValue): string => {
-    return buildAdminHref({
-      statusFilter: value,
-      query,
-      analyticsRange,
-      view,
-      submissionLimit,
-      debugPerf,
-    });
-  };
-
-  return (
-    <nav
-      aria-label="סינון לפי סטטוס פנייה"
-      className="mb-4 flex flex-wrap gap-2"
-    >
-      {SUBMISSION_FILTER_VALUES.map((value) => {
-        const isActive = active === value;
-        return (
-          <a
-            key={value}
-            href={buildHref(value)}
-            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#0D0E1A] ${
-              isActive
-                ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
-                : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
-            }`}
-            aria-current={isActive ? "page" : undefined}
-          >
-            {SUBMISSION_FILTER_LABEL[value]}
-          </a>
-        );
-      })}
-    </nav>
-  );
-}
-
-function SubmissionsRenderLimitToggle({
-  statusFilter,
-  query,
-  analyticsRange,
-  view,
-  active,
-  debugPerf,
-}: {
-  statusFilter: SubmissionFilterValue;
-  query: string;
-  analyticsRange: AnalyticsRangeValue;
-  view: AdminView;
-  active: SubmissionRenderLimit;
-  debugPerf: boolean;
-}) {
-  return (
-    <nav
-      aria-label="כמות פניות בתצוגה"
-      className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[#9DA3C8]"
-    >
-      <span className="font-semibold text-[#EEF0FF]">כרטיסים בטעינה:</span>
-      {SUBMISSION_RENDER_LIMIT_VALUES.map((limit) => {
-        const isActive = limit === active;
-        return (
-          <a
-            key={limit}
-            href={buildAdminHref({
-              statusFilter,
-              query,
-              analyticsRange,
-              view,
-              submissionLimit: limit,
-              debugPerf,
-            })}
-            className={`rounded-full border px-3 py-1.5 font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
-              isActive
-                ? "border-[#4F6FE8] bg-[rgba(79,111,232,0.15)] text-[#EEF0FF]"
-                : "border-[rgba(99,108,200,0.25)] bg-[#161728] text-[#9DA3C8] hover:border-[rgba(99,108,200,0.5)] hover:text-[#EEF0FF]"
-            }`}
-            aria-current={isActive ? "page" : undefined}
-          >
-            {limit}
-          </a>
-        );
-      })}
-    </nav>
-  );
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div
       dir="rtl"
@@ -3425,14 +2655,11 @@ function Shell({ children }: { children: React.ReactNode }) {
     >
       <main
         id="main-content"
-        className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8"
+        className="mx-auto w-full max-w-4xl px-4 pb-10 pt-4 sm:px-8"
       >
-        <header className="mb-8 space-y-2">
-          <p className="text-sm font-semibold text-[#4F6FE8]">ניהול</p>
-          <h1 className="text-3xl font-semibold leading-tight">פניות הצטרפות</h1>
-          <p className="text-base leading-7 text-[#9DA3C8]">
-            כאן יוצגו עסקים ותושבים שהשאירו פרטים דרך האתר.
-          </p>
+        <header className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <h1 className="text-2xl font-semibold leading-tight">ניהול BY+</h1>
+          {loadedAt ? <AdminAnalyticsRefresh loadedAt={loadedAt} /> : null}
         </header>
         {children}
       </main>
@@ -3468,142 +2695,8 @@ function FetchError() {
   );
 }
 
-function EmptyState({ filter }: { filter: SubmissionFilterValue }) {
-  const message =
-    filter === "all"
-      ? "עדיין אין פניות להצגה."
-      : `אין פניות במצב "${SUBMISSION_FILTER_LABEL[filter]}".`;
-  return (
-    <div className="rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#161728] px-5 py-12 text-center">
-      <p className="text-base leading-7 text-[#9DA3C8]">{message}</p>
-    </div>
-  );
-}
-
 function isOpenCorrectionReport(correction: BusinessCorrectionRow): boolean {
   return correction.status !== "resolved" && correction.status !== "rejected";
-}
-
-function countOpenCorrections(
-  corrections: ReadonlyArray<BusinessCorrectionRow>
-): number {
-  return corrections.filter(isOpenCorrectionReport).length;
-}
-
-function CorrectionsAttentionCard({ openCount }: { openCount: number }) {
-  return (
-    <section className="rounded-2xl border border-[rgba(251,191,36,0.5)] bg-[rgba(251,191,36,0.1)] p-4 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold text-[#FBBF24]">
-            יש דיווחי תיקון שמחכים לבדיקה
-          </p>
-          <p className="text-xs leading-6 text-[#EEF0FF]">
-            דיווחים לא משנים כרטיסים אוטומטית — יש לבדוק ידנית לפני עדכון עסק.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-[rgba(251,191,36,0.45)] bg-[rgba(251,191,36,0.14)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-            {openCount} פתוחים
-          </span>
-          <a
-            href="#admin-corrections-inbox"
-            className="rounded-xl border border-[rgba(251,191,36,0.55)] bg-[#FBBF24] px-4 py-2 text-sm font-semibold text-[#0D0E1A] transition hover:bg-[#FCD34D] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#161728]"
-          >
-            מעבר לתיקוני כרטיסים
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CorrectionsInbox({
-  corrections,
-  businessById,
-  businessBySlug,
-}: {
-  corrections: ReadonlyArray<BusinessCorrectionRow>;
-  businessById: ReadonlyMap<string, BusinessRow>;
-  businessBySlug: ReadonlyMap<string, BusinessRow>;
-}) {
-  const openCount = countOpenCorrections(corrections);
-  const needsReviewCount = corrections.filter(
-    (correction) => correction.status === "open"
-  ).length;
-  const resolvedCount = corrections.filter(
-    (correction) => correction.status === "resolved"
-  ).length;
-  const hasOpenReports = openCount > 0;
-
-  return (
-    <section
-      id="admin-corrections-inbox"
-      aria-labelledby="corrections-inbox-title"
-      className={`scroll-mt-6 space-y-4 rounded-2xl border p-4 shadow-[0_14px_40px_rgba(0,0,0,0.2)] sm:p-5 ${
-        hasOpenReports
-          ? "border-[rgba(251,191,36,0.45)] bg-[rgba(251,191,36,0.08)]"
-          : "border-[rgba(99,108,200,0.18)] bg-[#161728]"
-      }`}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <p className="text-xs font-semibold text-[#4F6FE8]">תיקוני כרטיסים</p>
-          <h2
-            id="corrections-inbox-title"
-            className="text-xl font-semibold leading-8 text-[#EEF0FF]"
-          >
-            דיווחים מהציבור לבדיקה ידנית
-          </h2>
-          {hasOpenReports ? (
-            <span className="inline-flex rounded-full border border-[rgba(251,191,36,0.45)] bg-[rgba(251,191,36,0.14)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
-              {openCount} פתוחים
-            </span>
-          ) : null}
-          <p className="max-w-2xl text-sm leading-7 text-[#9DA3C8]">
-            דיווחים לא משנים כרטיסים אוטומטית. יש לבדוק ידנית לפני עדכון עסק.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-3">
-        <CorrectionMetric label="פתוחים" value={openCount} />
-        <CorrectionMetric label="צריכים בדיקה" value={needsReviewCount} />
-        <CorrectionMetric label="טופלו" value={resolvedCount} />
-      </div>
-
-      {corrections.length === 0 ? (
-        <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-4 py-5 text-center text-sm leading-7 text-[#9DA3C8]">
-          אין כרגע דיווחים פתוחים. כשמישהו ידווח על טעות בכרטיס, זה יופיע כאן לבדיקה ידנית.
-        </p>
-      ) : (
-        <div className="space-y-3">
-          {corrections.map((correction) => {
-            const business =
-              (correction.business_id
-                ? businessById.get(correction.business_id)
-                : null) ?? businessBySlug.get(correction.business_slug);
-            return (
-              <CorrectionCard
-                key={correction.id}
-                correction={correction}
-                business={business ?? null}
-              />
-            );
-          })}
-        </div>
-      )}
-    </section>
-  );
-}
-
-function CorrectionMetric({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2">
-      <p className="text-[11px] font-semibold text-[#5B6080]">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-[#EEF0FF]">{value}</p>
-    </div>
-  );
 }
 
 function CorrectionCard({
@@ -3616,8 +2709,6 @@ function CorrectionCard({
   const businessSlug = business?.slug ?? correction.business_slug;
   const businessName = business?.name ?? correction.business_slug;
   const publicBusinessPath = buildBusinessPath(businessSlug);
-  const adminSearchParams = new URLSearchParams({ q: businessSlug });
-  const adminBusinessHref = `/admin/submissions?${adminSearchParams.toString()}`;
   const statusLabel =
     CORRECTION_STATUS_LABEL[correction.status] ?? correction.status;
   const statusBadge =
@@ -3630,21 +2721,21 @@ function CorrectionCard({
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusBadge}`}>
+            <span className={`rounded-full border px-3 py-1 text-sm font-semibold ${statusBadge}`}>
               {statusLabel}
             </span>
-            <span className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1 text-xs font-medium text-[#9DA3C8]">
+            <span className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1 text-sm font-medium text-[#9DA3C8]">
               {typeLabel}
             </span>
           </div>
           <h3 className="break-words text-lg font-semibold leading-7 text-[#EEF0FF]">
             {businessName}
           </h3>
-          <p className="break-all text-xs text-[#5B6080]">
+          <p className="break-all text-sm text-[#9DA3C8]">
             slug: {businessSlug} · נשלח: {formatDate(correction.created_at)}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2 text-xs font-semibold">
+        <div className="flex flex-wrap gap-2 text-sm font-semibold">
           <a
             href={publicBusinessPath}
             target="_blank"
@@ -3653,12 +2744,14 @@ function CorrectionCard({
           >
             כרטיס ציבורי
           </a>
-          <a
-            href={adminBusinessHref}
-            className="rounded-xl border border-[rgba(99,108,200,0.35)] bg-[#1C1E33] px-3 py-2 text-[#9AA9FF] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-          >
-            חיפוש באדמין
-          </a>
+          {business ? (
+            <a
+              href={buildAdminHref({ view: "businesses", business: business.id })}
+              className="rounded-xl border border-[rgba(99,108,200,0.35)] bg-[#1C1E33] px-3 py-2 text-[#9AA9FF] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+            >
+              לפתוח את הכרטיס
+            </a>
+          ) : null}
         </div>
       </header>
 
@@ -3736,21 +2829,21 @@ function SubmissionCard({
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusBadge}`}
+            className={`rounded-full border px-3 py-1 text-sm font-semibold ${statusBadge}`}
           >
             {statusLabel}
           </span>
-          <span className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1 text-xs font-medium text-[#9DA3C8]">
+          <span className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1 text-sm font-medium text-[#9DA3C8]">
             {submitterLabel}
           </span>
           {isResidentRecommendation ? (
-            <span className="rounded-full border border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.1)] px-3 py-1 text-xs font-medium text-[#FBBF24]">
+            <span className="rounded-full border border-[rgba(251,191,36,0.35)] bg-[rgba(251,191,36,0.1)] px-3 py-1 text-sm font-medium text-[#FBBF24]">
               לא פנייה רשמית של בעל העסק
             </span>
           ) : null}
         </div>
         <time
-          className="text-xs text-[#5B6080]"
+          className="text-sm text-[#9DA3C8]"
           dateTime={submission.created_at}
         >
           תאריך פנייה: {formatDate(submission.created_at)}
@@ -3760,7 +2853,7 @@ function SubmissionCard({
       <section className="rounded-2xl border border-[rgba(79,111,232,0.22)] bg-[#111220] p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <p className="text-xs font-semibold text-[#4F6FE8]">
+            <p className="text-sm font-semibold text-[#4F6FE8]">
               {cardContextLabel}
             </p>
             <h2 className="break-words text-xl font-semibold leading-8 text-[#EEF0FF]">
@@ -3773,7 +2866,7 @@ function SubmissionCard({
                 : `איש קשר: ${submission.submitter_name}`}
             </p>
           </div>
-          <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
+          <span className="rounded-full border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-3 py-1 text-sm font-semibold text-[#2DD4BF]">
             {businessStateLabel}
           </span>
         </div>
@@ -3813,7 +2906,7 @@ function SubmissionCard({
       </details>
 
       {adminNotes.length > 0 ? (
-        <section className="space-y-1 rounded-xl border border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)] p-3 text-xs leading-6 text-[#FBBF24]">
+        <section className="space-y-1 rounded-xl border border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)] p-3 text-sm leading-6 text-[#FBBF24]">
           <p className="font-semibold">בדיקות לפני טיפול</p>
           <ul className="space-y-1">
             {adminNotes.map((note) => (
@@ -3841,7 +2934,7 @@ function SubmissionCard({
               : "פרטי עסק (אופציונלי)"}
           </summary>
           <dl className="space-y-2 border-t border-[rgba(99,108,200,0.18)] p-3 text-sm leading-7">
-            <div className="rounded-xl border border-[rgba(79,111,232,0.22)] bg-[rgba(79,111,232,0.08)] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
+            <div className="rounded-xl border border-[rgba(79,111,232,0.22)] bg-[rgba(79,111,232,0.08)] px-3 py-2 text-sm leading-6 text-[#9DA3C8]">
               {isResidentRecommendation
                 ? "מידע שנשלח על ידי תושב/ת לצורך בדיקה ידנית. לא לפרסם לפני אימות מול העסק."
                 : "מידע שנשלח בטופס — לא מוצג לציבור עד אישור."}
@@ -3957,12 +3050,12 @@ function SubmissionCard({
               aria-label="יצירת טיוטת עסק"
               className="space-y-2 border-t border-[rgba(99,108,200,0.18)] pt-3"
             >
-              <h3 className="text-xs font-semibold text-[#9DA3C8]">
+              <h3 className="text-sm font-semibold text-[#9DA3C8]">
                 {isResidentRecommendation
                   ? "טיוטת עסק מתוך המלצה זו"
                   : "עסק חדש מתוך פנייה זו"}
               </h3>
-              <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
+              <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] px-3 py-2 text-sm leading-6 text-[#9DA3C8]">
                 {isResidentRecommendation
                   ? "זו המלצה שנכנסה כתושב/ת. יצירת טיוטה לא מפרסמת את העסק; היא רק יוצרת כרטיס פנימי שתוכל לערוך, להשלים פרטי קשר/קטגוריה/כתובת/שעות, ורק אז לפרסם."
                   : "אין כרגע עסק מקושר לפנייה הזו. אם מחקת טיוטת ניסיון וסיימת איתה, שנה את סטטוס הפנייה ל־“נדחה” ושמור. אם רוצים לבנות את העסק מחדש, אפשר ליצור טיוטה חדשה מהפנייה."}
@@ -3980,7 +3073,7 @@ function SubmissionCard({
               aria-label="הערה לפנייה מאושרת מתושב"
               className="space-y-2 border-t border-[rgba(99,108,200,0.18)] pt-3"
             >
-              <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
+              <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#1C1E33] px-3 py-2 text-sm leading-6 text-[#9DA3C8]">
                 המלצת תושב — נדרש טיפול ידני לפני יצירת עסק.
               </p>
             </section>
@@ -3994,7 +3087,7 @@ function SubmissionCard({
         <BusinessDraftSection business={business} candidates={businesses} />
       ) : null}
 
-      <footer className="space-y-1 border-t border-[rgba(99,108,200,0.18)] pt-3 text-[11px] text-[#5B6080]">
+      <footer className="space-y-1 border-t border-[rgba(99,108,200,0.18)] pt-3 text-sm text-[#9DA3C8]">
         <p>עודכן לאחרונה: {formatDate(submission.updated_at)}</p>
         <p className="break-all">מזהה פנייה: {submission.id}</p>
       </footer>
@@ -4058,12 +3151,12 @@ function BusinessDraftSection({
         aria-label="היסטוריית טיוטה שמוזגה"
         className="space-y-3 rounded-xl border border-[rgba(251,191,36,0.32)] bg-[rgba(251,191,36,0.06)] p-3"
       >
-        <h3 className="text-xs font-semibold text-[#FDE68A]">{headerText}</h3>
+        <h3 className="text-sm font-semibold text-[#FDE68A]">{headerText}</h3>
         <div className="space-y-1">
           <p className="text-base font-semibold text-[#EEF0FF]">{business.name}</p>
-          <p className="text-xs text-[#9DA3C8]">טיוטה היסטורית · slug: {business.slug}</p>
+          <p className="text-sm text-[#9DA3C8]">טיוטה היסטורית · slug: {business.slug}</p>
         </div>
-        <p className="text-xs leading-6 text-[#D7D9EA]">
+        <p className="text-sm leading-6 text-[#D7D9EA]">
           הרשומה נשמרה לאודיט ואינה מופיעה ברשימת הטיוטות הפעילות או באתר הציבורי.
         </p>
         {mergedTarget ? (
@@ -4071,15 +3164,15 @@ function BusinessDraftSection({
             href={buildBusinessUrl(mergedTarget.slug)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex text-xs font-semibold text-[#5DE5D2] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+            className="inline-flex text-sm font-semibold text-[#5DE5D2] underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
           >
             פתחו את כרטיס היעד: {mergedTarget.name}
           </a>
         ) : business.merge_target_business_id ? (
-          <p className="text-xs text-[#9DA3C8]">מזהה עסק היעד: {business.merge_target_business_id}</p>
+          <p className="text-sm text-[#9DA3C8]">מזהה עסק היעד: {business.merge_target_business_id}</p>
         ) : null}
         {business.duplicate_merge_note ? (
-          <p className="rounded-lg bg-[#111220] px-3 py-2 text-xs leading-6 text-[#D7D9EA]">
+          <p className="rounded-lg bg-[#111220] px-3 py-2 text-sm leading-6 text-[#D7D9EA]">
             הערת מיזוג: {business.duplicate_merge_note}
           </p>
         ) : null}
@@ -4110,11 +3203,11 @@ function BusinessDraftSection({
       aria-label="מצב העסק"
       className="space-y-3 rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] p-3"
     >
-      <h3 className="text-xs font-semibold text-[#9DA3C8]">{headerText}</h3>
+      <h3 className="text-sm font-semibold text-[#9DA3C8]">{headerText}</h3>
 
       <div className="space-y-1">
         <p className="text-base font-semibold text-[#EEF0FF]">{business.name}</p>
-        <p className="text-xs text-[#5B6080]">
+        <p className="text-sm text-[#9DA3C8]">
           קטגוריה: {business.category} · slug: {business.slug}
         </p>
         {(() => {
@@ -4123,20 +3216,20 @@ function BusinessDraftSection({
           const navTarget = buildBusinessLocationQuery(business);
           if (!navTarget && states.hasLocation !== "missing") {
             return (
-              <p className="text-xs text-[#5B6080]">
+              <p className="text-sm text-[#9DA3C8]">
                 יעד ניווט: לא נדרש לאופן השירות
               </p>
             );
           }
           if (!navTarget) {
             return (
-              <p className="text-xs text-[#FBBF24]">
+              <p className="text-sm text-[#FBBF24]">
                 יעד ניווט: חסר (אין כתובת או אזור)
               </p>
             );
           }
           return (
-            <p className="text-xs text-[#5B6080]">
+            <p className="text-sm text-[#9DA3C8]">
               יעד ניווט: {navTarget.query}
               {navTarget.precision === "neighborhood" ? " (לפי אזור)" : ""}
             </p>
@@ -4151,59 +3244,15 @@ function BusinessDraftSection({
         <DuplicateBusinessMergeForm source={business} candidates={candidates} />
       ) : null}
 
-      <section className="space-y-3 rounded-xl border border-[rgba(45,212,191,0.22)] bg-[#111220] p-3">
-        <div className="min-w-0 space-y-1">
-          <h4 className="text-sm font-semibold text-[#EEF0FF]">
-            ערכת שיתוף לעסק
-          </h4>
-          <h4 className="text-xs font-semibold text-[#EEF0FF]">
-            קישור ישיר לכרטיס העסק
-          </h4>
-          <a
-            href={businessUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="break-all text-xs font-medium text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-          >
-            {businessUrl}
-          </a>
-          <p className="text-xs leading-6 text-[#9DA3C8]">
-            QR להדפסה יתווסף בהמשך.
-          </p>
-        </div>
-        <div className="space-y-2">
-          <label
-            className="block text-xs font-semibold text-[#9DA3C8]"
-            htmlFor={`partner-share-text-${business.id}`}
-          >
-            טקסט שיתוף ללקוחות
-          </label>
-          <textarea
-            id={`partner-share-text-${business.id}`}
-            readOnly
-            value={partnerShareText}
-            className="min-h-28 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-xs leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-          />
-        </div>
-        <a
-          href={partnerWhatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-2.5 text-xs font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
-        >
-          שתף ללקוחות בוואטסאפ
-        </a>
-      </section>
-
       {showFounderBadges ? (
         <div className="flex flex-wrap gap-2">
           {business.is_founder_business ? (
-            <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-xs font-semibold text-[#FBBF24]">
+            <span className="rounded-full border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.12)] px-3 py-1 text-sm font-semibold text-[#FBBF24]">
               עסק מייסד
             </span>
           ) : null}
           {business.founder_position !== null ? (
-            <span className="rounded-full border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.06)] px-3 py-1 text-xs font-medium text-[#FBBF24]">
+            <span className="rounded-full border border-[rgba(251,191,36,0.25)] bg-[rgba(251,191,36,0.06)] px-3 py-1 text-sm font-medium text-[#FBBF24]">
               מיקום בנבחרת המייסדים: #{business.founder_position}
             </span>
           ) : null}
@@ -4219,14 +3268,14 @@ function BusinessDraftSection({
         <>
           {business.launch_benefit_text &&
           business.launch_benefit_text.trim().length > 0 ? (
-            <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
+            <p className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-sm leading-6 text-[#9DA3C8]">
               הטבת השקה: {business.launch_benefit_text}
             </p>
           ) : null}
 
           <div className="space-y-2">
             <p
-              className={`text-xs font-semibold ${
+              className={`text-sm font-semibold ${
                 ready ? "text-[#2DD4BF]" : "text-[#FBBF24]"
               }`}
             >
@@ -4234,7 +3283,7 @@ function BusinessDraftSection({
                 ? "כל הפרטים הנדרשים קיימים. הפרסום בהחלטה ידנית."
                 : "חסר מידע לפרסום"}
             </p>
-            <ul className="space-y-1 text-xs leading-6">
+            <ul className="space-y-1 text-sm leading-6">
               {READINESS_KEYS.map((key) => (
                 <li
                   key={key}
@@ -4259,7 +3308,7 @@ function BusinessDraftSection({
               ))}
             </ul>
             {!ready && missingLabels.length > 0 ? (
-              <p className="text-xs leading-6 text-[#FBBF24]">
+              <p className="text-sm leading-6 text-[#FBBF24]">
                 פריטים חסרים: {missingLabels.join(", ")}
               </p>
             ) : null}
@@ -4270,7 +3319,7 @@ function BusinessDraftSection({
           ) : null}
 
           {publicationNotes.length > 0 ? (
-            <div className="space-y-1 rounded-xl border border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)] p-3 text-xs leading-6 text-[#FBBF24]">
+            <div className="space-y-1 rounded-xl border border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)] p-3 text-sm leading-6 text-[#FBBF24]">
               <p className="font-semibold">בדיקה לפני פרסום</p>
               <ul className="space-y-1">
                 {publicationNotes.map((note) => (
@@ -4296,7 +3345,7 @@ function BusinessDraftSection({
       */}
       {!isArchived ? (
         <details className="group rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220]">
-          <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-xs font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+          <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
             <span className="mr-1 inline-block transition-transform group-open:rotate-90">
               ▸
             </span>
@@ -4304,6 +3353,51 @@ function BusinessDraftSection({
           </summary>
           <div className="border-t border-[rgba(99,108,200,0.18)] p-3">
             <BusinessEditForm business={business} />
+          </div>
+        </details>
+      ) : null}
+
+      {isPublished ? (
+      <details className="group rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220]">
+          <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-sm font-semibold text-[#9DA3C8] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+            <span className="mr-1 inline-block transition-transform group-open:rotate-90">
+              ▸
+            </span>
+            קישור וטקסט לשיתוף
+          </summary>
+          <div className="space-y-3 border-t border-[rgba(99,108,200,0.18)] p-3">
+        <div className="min-w-0 space-y-1">
+          <a
+            href={businessUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-all text-sm font-medium text-[#2DD4BF] underline decoration-[rgba(45,212,191,0.35)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+          >
+            {businessUrl}
+          </a>
+        </div>
+        <div className="space-y-2">
+          <label
+            className="block text-sm font-semibold text-[#9DA3C8]"
+            htmlFor={`partner-share-text-${business.id}`}
+          >
+            טקסט שיתוף ללקוחות
+          </label>
+          <textarea
+            id={`partner-share-text-${business.id}`}
+            readOnly
+            value={partnerShareText}
+            className="min-h-28 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.22)] bg-[#0D0E1A] px-3 py-2 text-sm leading-6 text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+          />
+        </div>
+        <a
+          href={partnerWhatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex justify-center rounded-xl border border-[rgba(45,212,191,0.35)] bg-[rgba(45,212,191,0.1)] px-4 py-2.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+        >
+          שתף ללקוחות בוואטסאפ
+        </a>
           </div>
         </details>
       ) : null}
@@ -4317,7 +3411,7 @@ function BusinessDraftSection({
       */}
       {isPublished ? (
         <details className="group rounded-xl border border-[rgba(252,165,165,0.28)] bg-[#111220]">
-          <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-xs font-semibold text-[#FCA5A5] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+          <summary className="cursor-pointer list-none rounded-xl px-3 py-2 text-sm font-semibold text-[#FCA5A5] transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
             <span className="mr-1 inline-block transition-transform group-open:rotate-90">
               ▸
             </span>
@@ -4365,7 +3459,7 @@ function AvailabilityAdminPreview({ business }: { business: BusinessRow }) {
     hasAnyStructuredHours(business.opening_hours_structured);
 
   return (
-    <div className="space-y-1 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-xs leading-6">
+    <div className="space-y-1 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-sm leading-6">
       <p className="font-semibold text-[#EEF0FF]">
         מצב זמינות: {modeLabel}
       </p>
@@ -4386,7 +3480,7 @@ function AvailabilityAdminPreview({ business }: { business: BusinessRow }) {
             : `יוצג לציבור: ${availability.label}`}
         </p>
       )}
-      <p className="text-[#5B6080]">
+      <p className="text-[#9DA3C8]">
         שעות טקסט חופשי משמשות להצגה בלבד. רק שעות מובנות מחשבות “פתוח עכשיו”.
       </p>
     </div>
@@ -4403,7 +3497,7 @@ function ServiceAreaAdminPreview({ business }: { business: BusinessRow }) {
   const serviceNote = business.service_area_note?.trim() ?? "";
 
   return (
-    <div className="space-y-1 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-xs leading-6">
+    <div className="space-y-1 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-sm leading-6">
       <p className="font-semibold text-[#EEF0FF]">
         סוג שירות: {serviceTypeLabel}
       </p>
@@ -4587,7 +3681,7 @@ function Field({
 
   return (
     <div className="flex flex-wrap gap-2 sm:flex-nowrap">
-      <dt className="min-w-[7rem] shrink-0 text-xs font-semibold text-[#5B6080]">
+      <dt className="min-w-[7rem] shrink-0 text-sm font-semibold text-[#9DA3C8]">
         {label}
       </dt>
       <dd

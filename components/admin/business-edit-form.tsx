@@ -228,7 +228,7 @@ export default function BusinessEditForm({ business }: Props) {
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2 text-base font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending ? "שומר..." : "שמור שינויים"}
         </button>
@@ -254,17 +254,17 @@ function AvailabilityFields({
   return (
     <section className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-[#EEF0FF]">
+        <h3 className="text-base font-semibold text-[#EEF0FF]">
           זמינות מובנית
         </h3>
-        <p className="text-xs leading-6 text-[#9DA3C8]">
+        <p className="text-sm leading-6 text-[#9DA3C8]">
           כאן קובעים אם האתר יכול להציג פתוח/סגור. רק מצב “שעות קבועות” עם
           שעות מלאות מחשב זמינות אוטומטית.
         </p>
       </div>
 
       <label className="block space-y-1">
-        <span className="text-xs font-semibold text-[#9DA3C8]">
+        <span className="text-sm font-semibold text-[#9DA3C8]">
           מצב זמינות
         </span>
         <select
@@ -274,7 +274,7 @@ function AvailabilityFields({
           onChange={(event) =>
             onModeChange(normalizeAvailabilityMode(event.target.value))
           }
-          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-base text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
         >
           <option value="unknown">{AVAILABILITY_MODE_LABEL.unknown}</option>
           <option value="regular_hours">
@@ -292,8 +292,8 @@ function AvailabilityFields({
 
       {mode === "regular_hours" ? (
         <div className="space-y-2">
-          <h4 className="text-sm font-semibold text-[#EEF0FF]">שעות פעילות</h4>
-          <p className="text-xs leading-6 text-[#9DA3C8]">
+          <h4 className="text-base font-semibold text-[#EEF0FF]">שעות פעילות</h4>
+          <p className="text-sm leading-6 text-[#9DA3C8]">
             הסירו סימון בתיבת “פתוח” כדי לסמן יום סגור. אפשר להוסיף יותר מטווח
             אחד באותו יום (למשל בוקר וצהריים).
           </p>
@@ -343,10 +343,10 @@ function ServiceAreaFields({
   return (
     <section className="space-y-3 rounded-2xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-[#EEF0FF]">
+        <h3 className="text-base font-semibold text-[#EEF0FF]">
           אזור שירות
         </h3>
-        <p className="text-xs leading-6 text-[#9DA3C8]">
+        <p className="text-sm leading-6 text-[#9DA3C8]">
           כאן מסמנים אם העסק נמצא בבאר יעקב או שהוא עסק קרוב שנותן שירות לתושבי העיר.
           זה מוצג לציבור כדי לשמור על שקיפות.
         </p>
@@ -354,7 +354,7 @@ function ServiceAreaFields({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1">
-          <span className="text-xs font-semibold text-[#9DA3C8]">
+          <span className="text-sm font-semibold text-[#9DA3C8]">
             סוג מיקום / שירות
           </span>
           <select
@@ -364,7 +364,7 @@ function ServiceAreaFields({
             onChange={(event) =>
               onTypeChange(normalizeServiceAreaType(event.target.value))
             }
-            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-base text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
           >
             <option value="local">{SERVICE_AREA_TYPE_LABEL.local}</option>
             <option value="serves_beer_yaakov">
@@ -375,7 +375,7 @@ function ServiceAreaFields({
         </label>
 
         <label className="block space-y-1">
-          <span className="text-xs font-semibold text-[#9DA3C8]">
+          <span className="text-sm font-semibold text-[#9DA3C8]">
             אופן שירות
           </span>
           <select
@@ -383,7 +383,7 @@ function ServiceAreaFields({
             value={mode}
             disabled={disabled}
             onChange={(event) => onModeChange(event.target.value)}
-            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-base text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
           >
             <option value="">לא צוין</option>
             <option value="at_business">
@@ -460,13 +460,13 @@ function Field({
 }) {
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-semibold text-[#9DA3C8]">
+      <span className="text-sm font-semibold text-[#9DA3C8]">
         {label}
         {required ? <span className="mr-1 text-[#FCA5A5]">*</span> : null}
       </span>
 
       {helperText ? (
-        <span className="block text-xs leading-5 text-[#5B6080]">
+        <span className="block text-sm leading-5 text-[#9DA3C8]">
           {helperText}
         </span>
       ) : null}
@@ -479,7 +479,7 @@ function Field({
         required={required}
         disabled={disabled}
         placeholder={placeholder}
-        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-base text-[#EEF0FF] shadow-sm placeholder:text-[#9DA3C8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
       />
     </label>
   );
@@ -531,12 +531,12 @@ function TextareaField({
 
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-semibold text-[#9DA3C8]">
+      <span className="text-sm font-semibold text-[#9DA3C8]">
         {label}
         {required ? <span className="mr-1 text-[#FCA5A5]">*</span> : null}
       </span>
       {helperText ? (
-        <span className="block text-xs leading-5 text-[#5B6080]">
+        <span className="block text-sm leading-5 text-[#9DA3C8]">
           {helperText}
         </span>
       ) : null}
@@ -547,7 +547,7 @@ function TextareaField({
         required={required}
         disabled={disabled}
         placeholder={placeholder}
-        className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+        className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-base text-[#EEF0FF] shadow-sm placeholder:text-[#9DA3C8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
       />
       {presets && presets.length > 0 ? (
         <span className="flex flex-wrap gap-1.5 pt-1">
@@ -557,7 +557,7 @@ function TextareaField({
               type="button"
               disabled={disabled}
               onClick={() => applyPreset(preset.value)}
-              className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-2.5 py-1 text-[11px] font-medium text-[#9DA3C8] transition hover:border-[#4F6FE8] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-2.5 py-1 text-sm font-medium text-[#9DA3C8] transition hover:border-[#4F6FE8] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
             >
               + {preset.label}
             </button>
@@ -587,14 +587,14 @@ function NeighborhoodField({
   const showLegacy = !isCanonical && defaultValue.trim().length > 0;
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-semibold text-[#9DA3C8]">
+      <span className="text-sm font-semibold text-[#9DA3C8]">
         {NEIGHBORHOOD_FIELD_LABEL}
       </span>
-      <span className="block text-[11px] leading-5 text-[#5B6080]">
+      <span className="block text-sm leading-5 text-[#9DA3C8]">
         {NEIGHBORHOOD_FIELD_HELPER}
       </span>
       {extraHelperText ? (
-        <span className="block text-[11px] leading-5 text-[#8EA2FF]">
+        <span className="block text-sm leading-5 text-[#8EA2FF]">
           {extraHelperText}
         </span>
       ) : null}
@@ -602,7 +602,7 @@ function NeighborhoodField({
         name="neighborhood"
         defaultValue={isCanonical ? defaultValue : ""}
         disabled={disabled}
-        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-base text-[#EEF0FF] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
       >
         <option value="">— ללא —</option>
         {ALL_NEIGHBORHOOD_VALUES.map((option) => (
@@ -612,7 +612,7 @@ function NeighborhoodField({
         ))}
       </select>
       {showLegacy ? (
-        <span className="block text-[11px] leading-5 text-[#FBBF24]">
+        <span className="block text-sm leading-5 text-[#FBBF24]">
           ערך קודם בשדה: {defaultValue} — בחרו ערך מהרשימה כדי לעדכן.
         </span>
       ) : null}
@@ -631,7 +631,7 @@ function CategoryField({
   // the admin nudges toward known buckets.
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-semibold text-[#9DA3C8]">
+      <span className="text-sm font-semibold text-[#9DA3C8]">
         קטגוריה<span className="mr-1 text-[#FCA5A5]">*</span>
       </span>
       <input
@@ -642,7 +642,7 @@ function CategoryField({
         required
         disabled={disabled}
         placeholder="לדוגמה: קפה ואוכל"
-        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+        className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-base text-[#EEF0FF] shadow-sm placeholder:text-[#9DA3C8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
       />
       <datalist id="business-edit-category-options">
         {submissionCategories.map((option) => (
@@ -668,7 +668,7 @@ function FormStatus({
       <p
         role="status"
         aria-live="polite"
-        className="text-xs font-medium text-[#2DD4BF]"
+        className="text-sm font-medium text-[#2DD4BF]"
       >
         הפרטים עודכנו.
       </p>
@@ -678,7 +678,7 @@ function FormStatus({
     <p
       role="status"
       aria-live="polite"
-      className="text-xs font-medium text-[#FCA5A5]"
+      className="text-sm font-medium text-[#FCA5A5]"
     >
       {FAILURE_LABEL[state.reason]}
     </p>

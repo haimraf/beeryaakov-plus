@@ -47,7 +47,7 @@ export function UnpublishBusinessForm({ businessId }: CommonProps) {
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-xl border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.08)] px-3 py-1.5 text-xs font-semibold text-[#FBBF24] transition hover:bg-[rgba(251,191,36,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
+        className="rounded-xl border border-[rgba(251,191,36,0.4)] bg-[rgba(251,191,36,0.08)] px-3 py-1.5 text-sm font-semibold text-[#FBBF24] transition hover:bg-[rgba(251,191,36,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? "מבטל פרסום..." : "בטל פרסום"}
       </button>
@@ -72,7 +72,7 @@ export function ArchiveBusinessForm({ businessId }: CommonProps) {
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-xl border border-[rgba(99,108,200,0.4)] bg-[rgba(99,108,200,0.08)] px-3 py-1.5 text-xs font-semibold text-[#9DA3C8] transition hover:bg-[rgba(99,108,200,0.16)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
+        className="rounded-xl border border-[rgba(99,108,200,0.4)] bg-[rgba(99,108,200,0.08)] px-3 py-1.5 text-sm font-semibold text-[#9DA3C8] transition hover:bg-[rgba(99,108,200,0.16)] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? "מעביר לארכיון..." : "העבר לארכיון"}
       </button>
@@ -101,7 +101,7 @@ export function RestoreBusinessForm({ businessId }: CommonProps) {
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
+        className="rounded-xl border border-[rgba(45,212,191,0.4)] bg-[rgba(45,212,191,0.08)] px-3 py-1.5 text-sm font-semibold text-[#2DD4BF] transition hover:bg-[rgba(45,212,191,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? "מחזיר..." : "החזר לטיוטה"}
       </button>
@@ -140,7 +140,7 @@ export function DeleteBusinessDraftForm({ businessId }: CommonProps) {
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-xl border border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.08)] px-3 py-1.5 text-xs font-semibold text-[#FCA5A5] transition hover:bg-[rgba(239,68,68,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
+        className="rounded-xl border border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.08)] px-3 py-1.5 text-sm font-semibold text-[#FCA5A5] transition hover:bg-[rgba(239,68,68,0.16)] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? "מוחק..." : "מחק טיוטה"}
       </button>
@@ -178,7 +178,7 @@ function AdminActionForm({
       <input type="hidden" name="business_id" value={businessId} />
       <AdminReturnToInput />
       <div className="flex flex-wrap items-center gap-2">{children}</div>
-      <details className="group text-xs leading-6 text-[#9DA3C8]">
+      <details className="group text-sm leading-6 text-[#9DA3C8]">
         <summary className="cursor-pointer list-none font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 transition hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220]">
           מה זה עושה?
         </summary>
@@ -205,7 +205,7 @@ function ResultMessage({
       <p
         role="status"
         aria-live="polite"
-        className="text-xs font-medium text-[#2DD4BF]"
+        className="text-sm font-medium text-[#2DD4BF]"
       >
         {successText}
       </p>
@@ -215,7 +215,7 @@ function ResultMessage({
     <p
       role="status"
       aria-live="polite"
-      className="text-xs font-medium text-[#FCA5A5]"
+      className="text-sm font-medium text-[#FCA5A5]"
     >
       {describeFailure(state.reason)}
     </p>

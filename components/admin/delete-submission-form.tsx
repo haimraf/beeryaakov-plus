@@ -55,17 +55,17 @@ export default function DeleteSubmissionForm({ submissionId }: Props) {
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-xl border border-[rgba(239,68,68,0.5)] bg-[rgba(239,68,68,0.12)] px-3 py-2 text-sm font-semibold text-[#FCA5A5] transition hover:bg-[rgba(239,68,68,0.2)] focus:outline-none focus:ring-2 focus:ring-[#FCA5A5] focus:ring-offset-2 focus:ring-offset-[#161728] disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl border border-[rgba(239,68,68,0.5)] bg-[rgba(239,68,68,0.12)] px-3 py-2 text-base font-semibold text-[#FCA5A5] transition hover:bg-[rgba(239,68,68,0.2)] focus:outline-none focus:ring-2 focus:ring-[#FCA5A5] focus:ring-offset-2 focus:ring-offset-[#161728] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending ? "מוחק..." : "מחק פנייה"}
         </button>
         <ActionStatus state={state} isPending={isPending} />
       </div>
       <details className="group">
-        <summary className="cursor-pointer list-none text-xs font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#FCA5A5]">
+        <summary className="cursor-pointer list-none text-sm font-medium text-[#9DA3C8] underline decoration-[rgba(99,108,200,0.45)] underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#FCA5A5]">
           מה מחיקה עושה?
         </summary>
-        <p className="pt-2 text-xs leading-6 text-[#9DA3C8]">
+        <p className="pt-2 text-sm leading-6 text-[#9DA3C8]">
           מוחק את הפנייה הזו מלוח הבקרה לגמרי. מתאים לפניות בדיקה, כפילויות או
           מידע שלא צריך לשמור. אם קיימת טיוטת עסק לא מפורסמת, היא תימחק יחד
           איתה.
@@ -91,7 +91,7 @@ function ActionStatus({
       <p
         role="status"
         aria-live="polite"
-        className="text-xs font-medium text-[#2DD4BF]"
+        className="text-sm font-medium text-[#2DD4BF]"
       >
         הפנייה נמחקה מלוח הבקרה.
       </p>
@@ -102,7 +102,7 @@ function ActionStatus({
     <p
       role="status"
       aria-live="polite"
-      className="text-xs font-medium text-[#FCA5A5]"
+      className="text-sm font-medium text-[#FCA5A5]"
     >
       {FAILURE_LABEL[state.reason]}
     </p>
