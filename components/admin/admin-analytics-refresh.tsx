@@ -37,7 +37,7 @@ export default function AdminAnalyticsRefresh({
   }, [refresh]);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-[#9DA3C8]">
+    <div className="flex flex-wrap items-center gap-2 text-sm text-[#9DA3C8]">
       <span>עודכן: {loadedAtLabel}</span>
       <button
         type="button"

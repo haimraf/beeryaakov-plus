@@ -55,29 +55,29 @@ export default function CorrectSlugForm({
       <AdminReturnToInput />
 
       <div className="space-y-1">
-        <h4 className="text-sm font-semibold text-[#EEF0FF]">
+        <h4 className="text-base font-semibold text-[#EEF0FF]">
           שינוי כתובת ציבורית
         </h4>
-        <p className="text-xs leading-6 text-[#FCA5A5]">
+        <p className="text-sm leading-6 text-[#FCA5A5]">
           שינוי ה־URL אחרי פרסום יכול לשבור קישורים שכבר נשלחו ללקוחות או
           פורסמו בקבוצות. המערכת תשמור הפניה מהכתובת הישנה לכתובת החדשה כדי
           לשמור על קישורים קיימים.
         </p>
       </div>
 
-      <div className="space-y-1 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-xs leading-6 text-[#9DA3C8]">
+      <div className="space-y-1 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] px-3 py-2 text-sm leading-6 text-[#9DA3C8]">
         <p>
           <span className="font-semibold text-[#EEF0FF]">כתובת נוכחית: </span>
           /business/{currentSlug}
         </p>
-        <p className="text-[#5B6080]">
+        <p className="text-[#9DA3C8]">
           הזינו את הכתובת החדשה. אותיות לטיניות קטנות, ספרות ומקפים בלבד.
           ללא רווחים וללא אותיות בעברית.
         </p>
       </div>
 
       <label className="block space-y-1">
-        <span className="text-xs font-semibold text-[#9DA3C8]">
+        <span className="text-sm font-semibold text-[#9DA3C8]">
           כתובת ציבורית חדשה
         </span>
         <input
@@ -90,12 +90,12 @@ export default function CorrectSlugForm({
           autoCorrect="off"
           spellCheck={false}
           placeholder={currentSlug || "example-business"}
-          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] shadow-sm placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+          className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-base text-[#EEF0FF] shadow-sm placeholder:text-[#9DA3C8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
           dir="ltr"
         />
       </label>
 
-      <label className="flex cursor-pointer items-start gap-2 text-xs leading-6 text-[#EEF0FF]">
+      <label className="flex cursor-pointer items-start gap-2 text-sm leading-6 text-[#EEF0FF]">
         <input
           type="checkbox"
           name="confirm"
@@ -114,7 +114,7 @@ export default function CorrectSlugForm({
         <button
           type="submit"
           disabled={!canSubmit}
-          className="rounded-xl bg-gradient-to-r from-[#FCA5A5] to-[#F87171] px-4 py-2 text-sm font-semibold text-[#1C1E33] shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-gradient-to-r from-[#FCA5A5] to-[#F87171] px-4 py-2 text-base font-semibold text-[#1C1E33] shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#1C1E33] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isPending ? "שומר..." : "שנה כתובת ושמור הפניה"}
         </button>
@@ -141,7 +141,7 @@ function FormStatus({
     <p
       role="status"
       aria-live="polite"
-      className="text-xs font-medium text-[#FCA5A5]"
+      className="text-sm font-medium text-[#FCA5A5]"
     >
       {FAILURE_LABEL[state.reason]}
     </p>

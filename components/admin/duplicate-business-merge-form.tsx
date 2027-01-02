@@ -103,7 +103,7 @@ export default function DuplicateBusinessMergeForm({ source, candidates }: Props
 
   return (
     <details className="group rounded-xl border border-[rgba(251,191,36,0.34)] bg-[rgba(251,191,36,0.06)]">
-      <summary className="cursor-pointer list-none px-3 py-3 text-sm font-semibold text-[#FDE68A] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
+      <summary className="cursor-pointer list-none px-3 py-3 text-base font-semibold text-[#FDE68A] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]">
         <span className="mr-1 inline-block transition-transform group-open:rotate-90">
           ▸
         </span>
@@ -112,18 +112,18 @@ export default function DuplicateBusinessMergeForm({ source, candidates }: Props
       <form action={formAction} className="space-y-3 border-t border-[rgba(251,191,36,0.24)] p-3">
         <input type="hidden" name="source_business_id" value={source.id} />
         <AdminReturnToInput />
-        <p className="text-xs leading-6 text-[#D7D9EA]">
+        <p className="text-sm leading-6 text-[#D7D9EA]">
           בוחרים עסק יעד ואז רק את הפרטים להעברה. שום שדה אינו נבחר מראש, ושדה מלא בעסק היעד דורש אישור מפורש לפני דריסה.
         </p>
 
-        <label className="block space-y-1 text-xs font-semibold text-[#D7D9EA]">
+        <label className="block space-y-1 text-sm font-semibold text-[#D7D9EA]">
           <span>עסק יעד</span>
           <select
             name="target_business_id"
             value={targetId}
             onChange={(event) => setTargetId(event.target.value)}
             disabled={isPending}
-            className="w-full rounded-xl border border-[rgba(251,191,36,0.34)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+            className="w-full rounded-xl border border-[rgba(251,191,36,0.34)] bg-[#111220] px-3 py-2 text-base text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
           >
             <option value="">בחרו עסק יעד</option>
             {mergeCandidates.map((candidate) => (
@@ -141,15 +141,15 @@ export default function DuplicateBusinessMergeForm({ source, candidates }: Props
               href={`/business/${encodeURIComponent(target.slug)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex rounded-lg border border-[rgba(45,212,191,0.32)] px-2.5 py-1.5 text-xs font-semibold text-[#5DE5D2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
+              className="inline-flex rounded-lg border border-[rgba(45,212,191,0.32)] px-2.5 py-1.5 text-sm font-semibold text-[#5DE5D2] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
             >
               פתחו את כרטיס היעד
             </a>
             <fieldset className="space-y-2 rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#111220] p-3">
-              <legend className="px-1 text-xs font-semibold text-[#D7D9EA]">
+              <legend className="px-1 text-sm font-semibold text-[#D7D9EA]">
                 תצוגה מקדימה: מה יועבר
               </legend>
-              <p className="text-[11px] leading-5 text-[#9DA3C8]">
+              <p className="text-sm leading-5 text-[#9DA3C8]">
                 סמנו רק פרטים שנבדקו. צהוב מציין שדה קיים שיישאר ללא שינוי אלא אם תסמנו אותו ותאשרו דריסה.
               </p>
               {availableFields.map(([field, label]) => {
@@ -158,7 +158,7 @@ export default function DuplicateBusinessMergeForm({ source, candidates }: Props
                 return (
                   <label
                     key={field}
-                    className="grid gap-1 rounded-lg border border-[rgba(99,108,200,0.14)] p-2 text-xs sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]"
+                    className="grid gap-1 rounded-lg border border-[rgba(99,108,200,0.14)] p-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]"
                   >
                     <input
                       type="checkbox"
@@ -196,7 +196,7 @@ export default function DuplicateBusinessMergeForm({ source, candidates }: Props
             </fieldset>
 
             {overwriteCount > 0 ? (
-              <label className="flex items-start gap-2 rounded-xl border border-[rgba(251,191,36,0.34)] bg-[rgba(251,191,36,0.08)] p-3 text-xs leading-6 text-[#FDE68A]">
+              <label className="flex items-start gap-2 rounded-xl border border-[rgba(251,191,36,0.34)] bg-[rgba(251,191,36,0.08)] p-3 text-sm leading-6 text-[#FDE68A]">
                 <input
                   type="checkbox"
                   name="confirm_overwrite"
@@ -213,19 +213,19 @@ export default function DuplicateBusinessMergeForm({ source, candidates }: Props
           </>
         ) : null}
 
-        <label className="block space-y-1 text-xs font-semibold text-[#D7D9EA]">
+        <label className="block space-y-1 text-sm font-semibold text-[#D7D9EA]">
           <span>הערת אדמין</span>
           <textarea
             name="merge_note"
             rows={2}
             disabled={isPending}
             defaultValue="כפילות של עסק קיים. הפרטים נבדקו ומוזגו לכרטיס הראשי; אין לפרסם את טיוטת המקור."
-            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#111220] px-3 py-2 text-base text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
           />
         </label>
 
         {state && !state.ok ? (
-          <p role="alert" className="rounded-lg bg-[rgba(248,113,113,0.12)] px-3 py-2 text-xs leading-5 text-[#FCA5A5]">
+          <p role="alert" className="rounded-lg bg-[rgba(248,113,113,0.12)] px-3 py-2 text-sm leading-5 text-[#FCA5A5]">
             {FAILURE_LABEL[state.reason]}
           </p>
         ) : null}
@@ -233,7 +233,7 @@ export default function DuplicateBusinessMergeForm({ source, candidates }: Props
         <button
           type="submit"
           disabled={isPending || !target || selectedFields.length === 0}
-          className="rounded-xl bg-[#FBBF24] px-3 py-2 text-sm font-semibold text-[#161728] transition hover:bg-[#FCD34D] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl bg-[#FBBF24] px-3 py-2 text-base font-semibold text-[#161728] transition hover:bg-[#FCD34D] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending ? "ממזג…" : "שמור מיזוג והעבר להיסטוריה"}
         </button>

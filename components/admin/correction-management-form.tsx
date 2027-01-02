@@ -66,14 +66,14 @@ export default function CorrectionManagementForm({
 
       <div className="grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
         <label className="block space-y-1">
-          <span className="block text-xs font-semibold text-[#9DA3C8]">
+          <span className="block text-sm font-semibold text-[#9DA3C8]">
             סטטוס
           </span>
           <select
             name="status"
             defaultValue={safeInitialStatus}
             disabled={isPending}
-            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+            className="w-full rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-base text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -84,7 +84,7 @@ export default function CorrectionManagementForm({
         </label>
 
         <label className="block space-y-1">
-          <span className="block text-xs font-semibold text-[#9DA3C8]">
+          <span className="block text-sm font-semibold text-[#9DA3C8]">
             הערות אדמין
           </span>
           <textarea
@@ -92,7 +92,7 @@ export default function CorrectionManagementForm({
             defaultValue={initialNotes ?? ""}
             disabled={isPending}
             placeholder="מה בדקת, מה צריך לעדכן ידנית, או למה הדיווח נדחה."
-            className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] placeholder:text-[#5B6080] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+            className="min-h-20 w-full resize-y rounded-xl border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-base text-[#EEF0FF] placeholder:text-[#9DA3C8] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
           />
         </label>
       </div>
@@ -101,7 +101,7 @@ export default function CorrectionManagementForm({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220] disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl bg-gradient-to-r from-[#4F6FE8] to-[#8B5CF6] px-4 py-2 text-base font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 focus:ring-offset-[#111220] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending ? "שומר..." : "שמור טיפול"}
         </button>
@@ -124,14 +124,14 @@ function FormStatus({
 
   if (state.ok) {
     return (
-      <p role="status" aria-live="polite" className="text-xs font-medium text-[#2DD4BF]">
+      <p role="status" aria-live="polite" className="text-sm font-medium text-[#2DD4BF]">
         הטיפול נשמר.
       </p>
     );
   }
 
   return (
-    <p role="status" aria-live="polite" className="text-xs font-medium text-[#FCA5A5]">
+    <p role="status" aria-live="polite" className="text-sm font-medium text-[#FCA5A5]">
       {FAILURE_LABEL[state.reason]}
     </p>
   );

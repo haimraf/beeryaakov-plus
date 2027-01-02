@@ -265,14 +265,14 @@ export default function StructuredHoursEditor({ defaultValue, disabled }: Props)
       <input type="hidden" name="opening_hours_structured_json" value={json} />
 
       <div
-        className="rounded-xl border border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)] px-3 py-2 text-xs leading-6 text-[#FBBF24]"
+        className="rounded-xl border border-[rgba(251,191,36,0.28)] bg-[rgba(251,191,36,0.08)] px-3 py-2 text-sm leading-6 text-[#FBBF24]"
         role="note"
       >
         בדקו שהשעות נכונות לפני פרסום.
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-xs font-semibold text-[#9DA3C8]">
+        <legend className="text-sm font-semibold text-[#9DA3C8]">
           הגדרה מהירה
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -323,12 +323,12 @@ export default function StructuredHoursEditor({ defaultValue, disabled }: Props)
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="min-w-[3.5rem] text-sm font-bold text-[#EEF0FF]">
+                  <span className="min-w-[3.5rem] text-base font-bold text-[#EEF0FF]">
                     {label}
                   </span>
                   <label
                     htmlFor={toggleId}
-                    className="inline-flex items-center gap-2 text-xs font-medium text-[#9DA3C8]"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-[#9DA3C8]"
                   >
                     <input
                       id={toggleId}
@@ -346,12 +346,12 @@ export default function StructuredHoursEditor({ defaultValue, disabled }: Props)
                     type="button"
                     disabled={disabled}
                     onClick={() => addInterval(key)}
-                    className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1 text-[11px] font-semibold text-[#9DA3C8] transition hover:border-[#4F6FE8] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-full border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-1 text-sm font-semibold text-[#9DA3C8] transition hover:border-[#4F6FE8] hover:text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     הוסף טווח
                   </button>
                 ) : (
-                  <span className="text-[11px] text-[#5B6080]">
+                  <span className="text-sm text-[#9DA3C8]">
                     {label === "שבת" ? "שבת סגור" : "ללא שעות"}
                   </span>
                 )}
@@ -372,7 +372,7 @@ export default function StructuredHoursEditor({ defaultValue, disabled }: Props)
                         }`}
                       >
                         <label className="block space-y-1">
-                          <span className="text-[11px] font-medium text-[#9DA3C8]">
+                          <span className="text-sm font-medium text-[#9DA3C8]">
                             פתיחה
                           </span>
                           <input
@@ -386,11 +386,11 @@ export default function StructuredHoursEditor({ defaultValue, disabled }: Props)
                             }
                             aria-label={`${label} שעת פתיחה`}
                             aria-invalid={Boolean(issue)}
-                            className="w-full rounded-lg border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+                            className="w-full rounded-lg border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-base text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
                           />
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-[11px] font-medium text-[#9DA3C8]">
+                          <span className="text-sm font-medium text-[#9DA3C8]">
                             סגירה
                           </span>
                           <input
@@ -404,7 +404,7 @@ export default function StructuredHoursEditor({ defaultValue, disabled }: Props)
                             }
                             aria-label={`${label} שעת סגירה`}
                             aria-invalid={Boolean(issue)}
-                            className="w-full rounded-lg border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-sm text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
+                            className="w-full rounded-lg border border-[rgba(99,108,200,0.25)] bg-[#1C1E33] px-3 py-2 text-base text-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] disabled:opacity-60"
                           />
                         </label>
                         <div className="flex items-end justify-end">
@@ -413,7 +413,7 @@ export default function StructuredHoursEditor({ defaultValue, disabled }: Props)
                             disabled={disabled}
                             onClick={() => removeInterval(key, row.uid)}
                             aria-label={`הסרת טווח ${label}`}
-                            className="rounded-full border border-[rgba(252,165,165,0.35)] bg-transparent px-3 py-1.5 text-[11px] font-semibold text-[#FCA5A5] transition hover:border-[#FCA5A5] hover:bg-[rgba(252,165,165,0.08)] focus:outline-none focus:ring-2 focus:ring-[#FCA5A5] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="rounded-full border border-[rgba(252,165,165,0.35)] bg-transparent px-3 py-1.5 text-sm font-semibold text-[#FCA5A5] transition hover:border-[#FCA5A5] hover:bg-[rgba(252,165,165,0.08)] focus:outline-none focus:ring-2 focus:ring-[#FCA5A5] disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             הסר טווח
                           </button>
@@ -421,12 +421,12 @@ export default function StructuredHoursEditor({ defaultValue, disabled }: Props)
                         {issue ? (
                           <p
                             role="alert"
-                            className="sm:col-span-3 text-[11px] font-medium text-[#FCA5A5]"
+                            className="sm:col-span-3 text-sm font-medium text-[#FCA5A5]"
                           >
                             {issue.message}
                           </p>
                         ) : overnight ? (
-                          <p className="sm:col-span-3 text-[11px] text-[#FBBF24]">
+                          <p className="sm:col-span-3 text-sm text-[#FBBF24]">
                             טווח חוצה חצות (סגירה למחרת).
                           </p>
                         ) : null}
@@ -436,7 +436,7 @@ export default function StructuredHoursEditor({ defaultValue, disabled }: Props)
                 </div>
               ) : null}
 
-              <div className="text-[11px] tabular-nums text-[#9DA3C8]">
+              <div className="text-sm tabular-nums text-[#9DA3C8]">
                 סיכום: <bdi dir="ltr">{summary}</bdi>
               </div>
             </div>
@@ -447,14 +447,14 @@ export default function StructuredHoursEditor({ defaultValue, disabled }: Props)
       {hasErrors ? (
         <p
           role="alert"
-          className="rounded-xl border border-[rgba(252,165,165,0.45)] bg-[rgba(252,165,165,0.07)] px-3 py-2 text-xs font-medium text-[#FCA5A5]"
+          className="rounded-xl border border-[rgba(252,165,165,0.45)] bg-[rgba(252,165,165,0.07)] px-3 py-2 text-sm font-medium text-[#FCA5A5]"
         >
           יש שגיאות בטווחי השעות. תקנו אותן לפני שמירה.
         </p>
       ) : null}
 
       <div className="space-y-2">
-        <h4 className="text-xs font-semibold text-[#9DA3C8]">תצוגה מקדימה</h4>
+        <h4 className="text-sm font-semibold text-[#9DA3C8]">תצוגה מקדימה</h4>
         <div className="rounded-xl border border-[rgba(99,108,200,0.18)] bg-[#0D0E1A] p-3">
           <HoursHeatmap hours={heatmapValue} />
         </div>
@@ -475,7 +475,7 @@ function QuickActionButton({
   tone?: "default" | "danger";
 }) {
   const base =
-    "rounded-full border px-3 py-1.5 text-[11px] font-semibold transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60";
+    "rounded-full border px-3 py-1.5 text-sm font-semibold transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60";
   const palette =
     tone === "danger"
       ? "border-[rgba(252,165,165,0.35)] bg-transparent text-[#FCA5A5] hover:border-[#FCA5A5] hover:bg-[rgba(252,165,165,0.08)] focus:ring-[#FCA5A5]"
